@@ -109,7 +109,8 @@ export class Run {
 
   /** A picture of another state: there, or asked for. It stands on the screen at once when that state comes, until the sharp one is made. */
   thumb(s: State, why: 'ahead' | 'kept'): ImageBitmap | HTMLCanvasElement | null {
-    const shape = this.m.work.shape(s); if (!shape || this.m.work.at === 'page') return null; const key = JSON.stringify(s.work), p = this.small.get(key); if (p !== undefined) return p;
+    if (this.m.work.at === 'page') { if (why !== 'kept') return null; const c = document.createElement('canvas'), d = Math.min(3, devicePixelRatio || 1); c.width = c.height = Math.round(104 * d); void this.m.work.draw({ g: c.getContext('2d')!, w: c.width, h: c.height, s, for: 'kept', ink: this.house.ink(), t: 0 }); return c; }
+    const shape = this.m.work.shape(s); if (!shape) return null; const key = JSON.stringify(s.work), p = this.small.get(key); if (p !== undefined) return p;
     if (this.small.size > SMALL) this.small.delete(this.small.keys().next().value!); this.small.set(key, null); const h = Math.min(shape[1], Math.round(this.house.small())), w = Math.round(h * shape[0] / shape[1]);
     this.bench.ask({ do: 'draw', s, w, h, for: why, ink: this.house.ink() }, why === 'kept' ? 6 : 5, `small ${key}`).then(r => { this.small.set(key, r.picture); this.house.changed('picture'); }, () => { this.small.delete(key); });
     return null;
