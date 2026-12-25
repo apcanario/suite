@@ -1,6 +1,6 @@
 # grv in the suite
 
-The groovebox, on its real engine: `apps/grv/`, commit `43d4649` of `apcanario/groovebox`, 446 files, taken with `node tools/apps.mjs take grv`.
+The groovebox, on its real engine: `apps/grv/`, commit `43d4649` of `apcanario/groovebox`, 448 files, taken with `node tools/apps.mjs take grv`.
 
 ## What is taken, and what is not
 - Taken: `src/engine` (sound, sequencer, Drop, Morph), `src/music`, `src/data`, `src/styles`, `src/engines`. Not its page, not its storage, not its tests.

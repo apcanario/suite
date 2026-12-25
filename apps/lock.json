@@ -453,7 +453,7 @@
     "src/engines",
     "package.json"
    ],
-   "leave": "\\.test\\.ts$|\\.testkit\\.ts$|/fixtures/|file-out|wake-lock-native|[aA]udit\\.ts$|leadPrint",
+   "leave": "\\.test\\.ts$|\\.testkit\\.ts$|/fixtures/|[aA]udit\\.ts$|leadPrint",
    "commit": "43d4649227ab30fe69f3554028a1eaa15ea5bb8d",
    "files": [
     "4df243010f57af8fd7c63f6b14350d2b8a7697b54da47f2d855b1e667ead8033 package.json",
@@ -841,9 +841,11 @@
     "63ff96d17db05fa65b81a16ae06b01fa72ea22bc3d0edb19c9e7100846d2073f src/engine/sequencer.ts",
     "df9c556d05dbb793e08aaceb0e7e6c668449f3a434d50264745dbfc18aaf164a src/engine/song.ts",
     "d786b8002fd654da3150067d14f5178f25361f7df80e4566ab75585f76dd7523 src/engines/LICENSE",
+    "14f8dfd5f2fb1cfe07f4d53acd8ab2c494d4689981d46f9fb21002fa8ac8ddd6 src/engines/file-out.js",
     "5aa314c17a971960e615ea64d58ea56e5f9a4b9b4baba408deb9d045005470a8 src/engines/lock.json",
     "81aa3d2c3ecb39f1fc419c9de654366453246097162fd9eac4ca9f4b3526a6b6 src/engines/pitch.js",
     "3c8560b0b21916527965d204ef01eb06a7a7620f3c9eb3ad3dd9522603cb106d src/engines/random.js",
+    "b5e7979d0632fd5edfe615a78817858bf40779839c0f5ed080839086afd8e2a0 src/engines/wake-lock-native.js",
     "2e69d591c8a58254f78cafac5f52a55d521d2f8f4500793bfe0f1169fa11f9fa src/engines/wake-lock.js",
     "91f8ee27d5c3d0e4851404a24bc177bc4b5059e02daa3fbf1961d1f179da2dc0 src/music/arp.ts",
     "382c94f16a9f86c3872e9e947ae2d0363c3409e8e9a2c8d3d0b1eb7b3c8363e3 src/music/cells.ts",
