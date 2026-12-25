@@ -35,7 +35,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | File | file | yes |
 | Share | share | yes |
 | Save | save | yes |
-| Open in … | openIn |  |
+| Use in … | openIn |  |
 | Making | making |  |
 | On | on | yes |
 | Off | off | yes |
@@ -302,14 +302,100 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Seed | seed | yes |
 | Copy the seed … | seed: steps |  |
 
+## fnt
+
+| Word | Where | In SPEC.md |
+|---|---|---|
+| Your own typeface | what it does |  |
+| Letters | the work | yes |
+| Shuffle | main act | yes |
+| Your text | second act | yes |
+| Strokes | section | yes |
+| Strokes | tab of Strokes | yes |
+| Joins | tab of Strokes | yes |
+| Serifs | section | yes |
+| Serifs | tab of Serifs | yes |
+| Curves | section | yes |
+| Curves | tab of Curves | yes |
+| Heights | section | yes |
+| Heights | tab of Heights | yes |
+| Spacing | section | yes |
+| Spacing | tab of Spacing | yes |
+| Letters | section | yes |
+| a and g | tab of Letters | yes |
+| Decorative | tab of Letters | yes |
+| One letter | tab of Letters | yes |
+| Weight | weight | yes |
+| Width | width | yes |
+| Contrast | contrast | yes |
+| Serifs | serifs | yes |
+| Shape | shape | yes |
+| Square | square | yes |
+| Smooth, Eight sides, Six sides, Cut corners, Square | square: steps |  |
+| Smooth to square | bends | yes |
+| Smooth, Eight sides, Six sides, Cut corners, Square | bends: steps |  |
+| Corners | corners | yes |
+| Spacing | spacing | yes |
+| View | view | yes |
+| Letter, Word, Page | view: steps |  |
+| Letter | letter | yes |
+| a, b, c, d, e, f, g, h, i, j, k, l, m, n, o, p, q, r, s, t, u, v, w, x, y, z, A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, ., ,, :, ;, !, ?, -, /, (, ), ', ", –, —, ‘, ’, “, ”, á, à, â, ã, ä, å, ç, é, è, ê, ë, í, ì, î, ï, ñ, ó, ò, ô, õ, ö, ú, ù, û, ü, ý, ÿ, Á, À, Â, Ã, Ä, Å, Ç, É, È, Ê, Ë, Í, Ì, Î, Ï, Ñ, Ó, Ò, Ô, Õ, Ö, Ú, Ù, Û, Ü, Ý, æ, œ, ß, ø, Æ, Œ, Ø, &, %, @, €, ¿, ¡, «, », ‹, ›, #, $, *, +, <, =, >, [, \, ], ^, _, `, {, /, }, ~ | letter: steps |  |
+| Ink traps | trap | yes |
+| Sharp points | point | yes |
+| Seen on A M N V W v w | point: line under it |  |
+| Serif thickness | thick | yes |
+| Works when Serifs is over 0 | thick: when it is not there |  |
+| Serif curve | curve | yes |
+| Works when Serifs is over 0 | curve: when it is not there |  |
+| Aperture | ap | yes |
+| How open a c e s are | ap: line under it |  |
+| End cut | cut | yes |
+| Works when Smooth to square is Smooth | cut: when it is not there |  |
+| Small letters | xh | yes |
+| Ascenders | asc | yes |
+| Descenders | desc | yes |
+| Capitals | cap | yes |
+| Capital widths | capw | yes |
+| From even to old: a narrow E and S, a wide O | capw: line under it |  |
+| Old print | print | yes |
+| Letter a | a | yes |
+| Two storeys, One storey | a: steps |  |
+| Letter g | g | yes |
+| One storey, Two storeys | g: steps |  |
+| Auto: two storeys when there are serifs | g: line under it |  |
+| Change capitals | boxes | yes |
+| Closed tops, A slash through, Raised on a line, Notched stem, Feet, Bars, no stem, Dot inside, Arches, One cut, Filled, Plain and changed in one word | boxes: steps |  |
+| Works when Serifs is 0 | boxes: when it is not there |  |
+| Set serifs to 0 | no-serifs | yes |
+| Set serifs to 0 | no-serifs: steps | yes |
+| Letter to change | which |  |
+| A, B, C, D, E, F, H, I, J, K, M, N, O, P, Q, R, S, T, U, V, W, X, Y, 0, a, b, d, h, m, n, o, p, q, r, u | which: steps |  |
+| Works when Serifs is 0 | which: when it is not there |  |
+| Form of a | form |  |
+| Plain, Cut, Filled | form: steps |  |
+| Works when Serifs is 0 | form: when it is not there |  |
+| All plain | all-plain | yes |
+| All plain | all-plain: steps | yes |
+| Start from | from | yes |
+| Even, Circles, Book, Narrow, High contrast, Slab | from: steps |  |
+| Colour of the sheet | sheet |  |
+| Yellow, Orange, Rose, Green, Blue, Sky, Paper, Night | sheet: steps |  |
+| Your text | text | yes |
+| Title of the page | title |  |
+| Text of the page | para |  |
+| Which letters are wrong? | wrong | yes |
+| a, e, f, g, i, n, o, s, v, R | wrong: steps |  |
+| Copy your result | copy | yes |
+| Copy your result | copy: steps | yes |
+| Delete my setting | drop | yes |
+| Delete my setting | drop: steps | yes |
+
 ## Doors to apps that come later
 
 | Word | Where | In SPEC.md |
 |---|---|---|
 | Rings that play | rdr |  |
 | rdr comes later. Its own app plays today. | rdr |  |
-| Your own typeface | fnt |  |
-| fnt comes later. Its own app makes fonts today. | fnt |  |
 | Beats and layers | grv |  |
 | grv comes later. Its own app plays today. | grv |  |
 | Calm sound | esc |  |

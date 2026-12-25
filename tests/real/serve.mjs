@@ -19,3 +19,9 @@ export function realRstr() {
   execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', 'apps/rstr', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'], { stdio: ['ignore', 'ignore', 'inherit'] });
   return serve(out, unpack('public/packs/rstr.bin'));
 }
+/** The page of the real fnt. Its two fonts of the page itself are packages that the suite does not have: others stand in. They touch no letter that fnt makes. */
+export async function realFnt() {
+  const { build } = await import('vite'), root = join(process.cwd(), 'apps/fnt'), outDir = join(process.cwd(), '.real', 'fnt'), other = join(process.cwd(), 'apps/rstr/public/fonts/dm-sans-latin-400-normal.woff2');
+  await build({ configFile: false, root, base: './', logLevel: 'error', build: { outDir, emptyOutDir: true }, resolve: { alias: [{ find: /^@fontsource.*\.woff2$/, replacement: other }] } });
+  return serve(outDir);
+}

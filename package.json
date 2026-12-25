@@ -29,6 +29,7 @@
     "#rstr": {
       "types": "./doors/rstr.d.ts",
       "default": "./doors/rstr.ts"
-    }
+    },
+    "#fnt": "./doors/fnt.ts"
   }
 }
