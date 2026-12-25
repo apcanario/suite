@@ -16,7 +16,7 @@ test.describe('rdr', () => { test.describe.configure({ mode: 'parallel' });
   const put = (page, l) => page.evaluate(l => { for (const [id, v] of l) { const c = suite.run.control(id); suite.run.put(s => c.set(s, v, null)); } }, l);
 
   test('the same settings and the same seed give the same notes as the real app', async ({ browser }) => {
-    test.setTimeout(60000); const real = await serve(resolve('apps/rdr'));
+    test.setTimeout(90000); const real = await serve(resolve('apps/rdr'));
     // by the hand of each app: the sliders and lists of the real page, the controls of the suite. [id in the real page, its value], [id in the suite, its value]
     const SETS = [
       { real: { s_loop: 2 }, mine: [['speed', 60]] },
@@ -34,8 +34,8 @@ test.describe('rdr', () => { test.describe.configure({ mode: 'parallel' });
         const { C } = await import('/clock.js'), P = { ...C.P }; for (const k of ['scale', 'chord', 'barTranspose']) delete P[k]; $('play').click(); return { P, scale: C.scaleKey, prog: C.progKey }; }, set);
       if (set.bloom) await put(page, [['view', 2]]); await put(page, set.mine); await page.evaluate(set => { Math.random = () => .4321; for (const k of set.points ?? []) suite.run.put(s => suite.run.control('points').flip(s, k, null)); }, set); if (set.dice) await page.getByRole('button', { name: 'Dice' }).tap();
       const w = await page.evaluate(() => suite.run.s.work); expect(Object.keys(w.P).sort()).toEqual(Object.keys(its.P).sort()); for (const k in its.P) typeof its.P[k] === 'number' ? expect(w.P[k], k).toBeCloseTo(its.P[k], 12) : expect(w.P[k], k).toEqual(its.P[k]); expect([w.scale, w.prog]).toEqual([its.scale, its.prog]);
-      await main.tap(); await page.waitForTimeout(9000);
-      const read = p => p.evaluate(() => { const l = played.filter(q => q[0] > 0).sort((a, b) => a[0] - b[0] || a[1] - b[1]), t = l[0][0]; return l.map(([a, f, k]) => [+(a - t).toFixed(4), +f.toFixed(3), k]); }), [a, b] = [await read(other), await read(page)], n = Math.min(a.length, b.length) - 30;
+      await main.tap(); for (const p of [other, page]) await p.waitForFunction(() => played.filter(q => q[0] > 0).length >= 80, null, { timeout: 40000 });
+      const read = p => p.evaluate(() => { const l = played.filter(q => q[0] > 0).sort((a, b) => a[0] - b[0] || a[1] - b[1]), t = l[0][0]; return l.map(([a, f, k]) => [+(a - t).toFixed(4), +f.toFixed(3), k]); }), [a, b] = [await read(other), await read(page)], n = Math.min(a.length, b.length) - 10;
       // the first note can be moved a little when the sound has just been opened, so the times count from the notes in the middle
       expect(n, 'enough notes to compare').toBeGreaterThan(20); const mid = n >> 1; for (let i = 0; i < n; i++) { expect(b[i].slice(1), `voice ${i}`).toEqual(a[i].slice(1)); expect(b[i][0] - b[mid][0], `the time of voice ${i}`).toBeCloseTo(a[i][0] - a[mid][0], 2); }
       await c.close(); await end();
