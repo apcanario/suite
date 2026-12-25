@@ -5,7 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- vdo, the sixth app: the mirror of the real one with its four themes, effects, scenes and export, pinned to a commit. A poster of rstr is one theme more, and the live sound of rdr, grv or esc drives every theme.
+- vdo, the sixth app: the mirror of the real one with its four themes, effects, scenes and export, pinned to a commit that never flashes more than twice a second. A poster of rstr is one theme more, and the live sound of rdr, grv or esc drives every theme.
 - `docs/MVP.md`: what the suite does, what it does not do yet, and how to try it in 5 minutes.
 - "Use in vdo" in the export of rstr: the poster goes into the film. One test walks the whole chain by touch: font, poster, film, sound, reload.
 - A poster that moves: a poster of rstr moves in eight ways with the live sound of rdr, grv or esc, and a loop of it goes out as an MP4 with its sound.
@@ -53,6 +53,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - No word or figure of the strip is cut at an edge of a phone, all words of one strip have one size, and a figure keeps its distance from the value.
 - grv held every song that a change had made, for ever.
 - The page could stand for ever when a song of grv was loaded while its own tempo still glided: the clock of the sound library went on in steps of 0 seconds (`doors/tempo.ts`).
+- `tests/round.mjs` looks at the same song each time, with silent voices and clean workers: before, it measured the moment too. Its limits are the same.
 - esc loaded its recordings again on each visit, and the browser kept the bytes of every load.
 - The echo of esc stayed in memory after each visit, 30 MB each time, for up to 15 seconds and longer.
 - Quick taps on the strip were lost: five taps are five steps now.

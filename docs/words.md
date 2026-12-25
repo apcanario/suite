@@ -128,11 +128,11 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Look | finish | yes |
 | None, Grain, Grunge, VHS, Glitch | finish: steps |  |
 | Type | pairing | yes |
-| Silkscreen + Inter Tight, Tiny5 + Work Sans, Jersey 10 + Public Sans, Pixelify Sans + Inter, Tektur, Oxanium, Chakra Petch, Rajdhani, Teko, Squada One + Archivo, Unica One + Work Sans, Big Shoulders Display + Archivo | pairing: steps |  |
+| Inter Tight, Inter, DM Sans, Archivo, Archivo Narrow, Instrument Sans, Geist, Hanken Grotesk, Schibsted Grotesk, Work Sans, IBM Plex Sans, Space Grotesk, Inter / Alegreya, Franklin / Baskerville, Work Sans / Taviraj, Archivo / Instrument Serif, Chivo, Host Grotesk, Public Sans, Albert Sans, Onest, Golos Text, Radio Canada Big, Be Vietnam Pro, Rethink Sans, Reddit Sans, Barlow, Sofia Sans, Mona Sans, Hubot Sans, Archivo widths, Arimo | pairing: steps |  |
 | This design has no use for it | pairing: when it is not there |  |
 | Style | style | yes |
 | Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus, De Stijl | style: steps |  |
-| Bars and right angles | style: line under it |  |
+| Grid, one accent | style: line under it |  |
 | Dialect | dialect | yes |
 | Only in Swiss, Brutalist, Postmodern and Bauhaus | dialect: when it is not there |  |
 | Graphic tiles | tiles-graphic | yes |
@@ -221,14 +221,14 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Add a font | fonts: steps |  |
 | TTF, OTF, WOFF or WOFF2. They stay on this phone | fonts: line under it |  |
 | Palette | palette | yes |
-| Primary, Studio, Bright, Leck, Grey ground, Red and yellow, Blue and yellow, Red and blue | palette: steps |  |
+| Paper, Signal, Night, Yellow, Cobalt, Pine, Orange, Magenta, Mono, Vermilion, Black, Riso, Teal, Ultramarine | palette: steps |  |
 | Ground | mode | yes |
 | Light, Dark | mode: steps | yes |
 | New | new-palettes | yes |
 | New palettes | new-palettes: steps | yes |
 | Any style | any | yes |
 | Shelf | shelf | yes |
-| All, Movement | shelf: steps |  |
+| All, House | shelf: steps |  |
 | Ground colour | colour-ground | yes |
 | Ink colour | colour-ink | yes |
 | Accent colour | accents | yes |
@@ -764,7 +764,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Lead, Arp, Pad, Drone | layer1-mode: steps |  |
 | New notes | layer1-notes | yes |
 | New notes, Notes before | layer1-notes: steps |  |
-| Only a Lead, or an Arp in random order, has notes of its own | layer1-notes: line under it |  |
 | Lead style | layer1-style | yes |
 | Hook, Phrase, Roll, Drift, Pulse | layer1-style: steps |  |
 | Only in Lead | layer1-style: when it is not there |  |
@@ -913,9 +912,9 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Slot on | drums-slot-on | yes |
 | Effect | drums-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | drums-effect: steps |  |
-| Mix | drums-fx-0 | yes |
-| Time | drums-fx-1 | yes |
-| Feedback | drums-fx-2 |  |
+| Amount | drums-fx-0 | yes |
+| Tone | drums-fx-1 | yes |
+| Mix | drums-fx-2 | yes |
 | Cutoff | drums-cutoff | yes |
 | Resonance | drums-resonance | yes |
 | Delay | drums-delay | yes |
@@ -944,6 +943,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Drift time | bass-driftRate | yes |
 | On | synth-on | yes |
 | Slot | synth-slot | yes |
+| 1 Echo, 2 Tremolo | synth-slot: steps |  |
 | Slot on | synth-slot-on | yes |
 | Effect | synth-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | synth-effect: steps |  |
@@ -969,7 +969,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Effect | layer1-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | layer1-effect: steps |  |
 | Mix | layer1-fx-0 | yes |
-| Time | layer1-fx-1 | yes |
+| Rate | layer1-fx-1 | yes |
 | Feedback | layer1-fx-2 |  |
 | Cutoff | layer1-cutoff | yes |
 | Resonance | layer1-resonance | yes |
@@ -1099,13 +1099,13 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | None, Beat, Mic, File, rdr, grv, esc | source: steps |  |
 | The film goes by its own tempo | source: line under it |  |
 | Scene | scene | yes |
-| Dots, Triangles, Tiles, Dot waves, Ball, Stripes, Hidden disc, Rings, Fine lines, Half circles, Bulge, Globe, Funnel, Corridor, Cubes, Waves | scene: steps |  |
+| Dots, Triangles, Tiles, Dot waves, Ball, Stripes, Hidden disc, Rings, Fine lines, Half circles, Bulge, Globe, Funnel, Corridor, Cubes, Waves, Swarm | scene: steps |  |
 | It comes with its own colours, pace and form. Ground and effects stay | scene: line under it |  |
 | Evolve | evolve | yes |
 | A scene stays for about 4½ minutes | evolve: line under it |  |
 | Hold | held | yes |
 | Next scenes | pool | yes |
-| Dots, Triangles, Tiles, Dot waves, Ball, Stripes, Hidden disc, Rings, Fine lines, Half circles, Bulge, Globe, Funnel, Corridor, Cubes, Waves | pool: steps |  |
+| Dots, Triangles, Tiles, Dot waves, Ball, Stripes, Hidden disc, Rings, Fine lines, Half circles, Bulge, Globe, Funnel, Corridor, Cubes, Waves, Swarm | pool: steps |  |
 | Those that may come | pool: line under it |  |
 | Walk | walk |  |
 | Another film | walk: steps | yes |

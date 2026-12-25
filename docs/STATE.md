@@ -1,6 +1,18 @@
-# What works, what does not, and the traps
+# The state of the suite
 
-The long version of `docs/NEXT.md`. Read the traps before a change.
+For a reader who knows nothing of what came before. The next step stands in `docs/NEXT.md`.
+
+## What this is
+A test beside six real apps, never in their place: one wrapper with one look, and inside it mirrors of the apps on their real engines. Nothing goes from here into the repos of the apps.
+
+## Start here
+```
+npm ci
+export VERIFY_CHROMIUM=<path of a Chromium>     # only where one is there already; else: npx playwright install chromium
+npm run check                                   # types, unit tests, build, the page in a browser: about 5 minutes
+npm run build                                   # dist/, and dist/suite.html: all of it in one file, to hand to a person
+```
+Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the mirrors, 10 every control), then `docs/CONTRACT.md`. The example of a mirror is `src/mirrors/rstr.ts`.
 
 ## What works
 - The sync (`docs/sync.md`): once an hour the newest green version of an app comes into main by itself, or one pull request says what broke. Proved on local repos, at full size for a red and a green take. Not seen yet: a run on GitHub.
@@ -20,7 +32,8 @@ The long version of `docs/NEXT.md`. Read the traps before a change.
 - The Japanese fonts of rstr (21 MB) are not in the suite: the phone draws those letters, and a line says so.
 - In a closed frame a page may not save a file. The one-file build then shows the picture to hold.
 - The recordings of esc are not in the offline shell: with no network the engine makes those sounds.
-- Memory (`backlog/08-memory.md`): the process no longer grows (-1 and +19 MB in ten minutes) and the hang is repaired. With vdo as the sixth app `node tests/round.mjs 10` is red on the process (+53 MB, limit 40), most likely the shaders of vdo at their first use; the rest is inside its limits.
+- The ten-minute memory round is red on the process with vdo in it (`backlog/10-vdo.md`, point 6).
+- After a change of Audio, grv can throw (`backlog/09-second-engine-of-grv.md`).
 - `backlog/02-nightly.md` is open.
 
 ## What the reviewers found by touch, and is open

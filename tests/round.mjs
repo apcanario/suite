@@ -16,7 +16,7 @@ const look = async () => { for (let i = 0; i < 2; i++) for (const w of p.workers
 const same = async () => {
   if (!apps.includes('grv')) return; await p.evaluate(s => { suite.go('grv'); suite.run.put(() => s); }, song); const main = p.locator('.sf-acts .main');
   for (let i = 0; i < 2; i++) {
-    if (await main.textContent() === 'Play') await main.tap(); await p.waitForTimeout(2500); await main.tap(); await p.waitForTimeout(1500);
+    if (await main.textContent() === 'Play') await main.tap(); await p.waitForTimeout(2500); await main.tap(); await p.waitForTimeout(i ? 6000 : 1500); // a voice that still rings is not taken back
     const synths = await p.evaluate(() => { const seen = new Set(), out = [], walk = (x, d) => { if (!x || typeof x !== 'object' || seen.has(x) || d > 5) return; seen.add(x); if (typeof x._collectGarbage === 'function') { out.push(x._voices.length); for (let i = 0; i < 200; i++) x._collectGarbage(); } else for (const k of Object.keys(x)) if (!/^_?context$/.test(k)) walk(x[k], d + 1); }; walk(suite.run.m.sound.groove.live.graph.instruments, 0); return out; });
     if (!synths.length) throw new Error('no synth of grv was found: this look measures nothing');
     // the browser takes sound nodes away only while the sound runs, and it sleeps as soon as grv is left

@@ -22,9 +22,30 @@ From a fresh review by touch of all five, in the order of how much it hurts.
 9. One word for several things: Pad in grv is a kind of layer, in esc and rdr a view; Jam, Song, Rings and Bloom are each a view and something else.
 10. Small: on a tablet the words of the strip go on below with no sign; a phone on its side cuts the values at the edges; the kept pictures of rdr and grv are hard to tell apart; a black poster has no edge on dark grey.
 
+### 09-second-engine-of-grv · After a change of Audio, grv can throw (S)
+
+Found while the memory was measured, not repaired.
+
+- **What a person does:** Play in grv, another choice under Audio in the menu, Play again, then a song or an effect that needs a worklet (seen with Crush and with Shifter). The page throws a NotSupportedError.
+- **Why:** the engine loads its worklets once for the page (`workletReady` in `apps/grv/src/engine/fx.ts`). The real app loads its page again after a change of Audio. The suite makes a second engine in the same page (`again` in `src/mirrors/grv/groove.ts`), with a new sound context, and the worklets are not in that one.
+- **Seen:** two of two in a script that did just this and then turned the strip; none in 12 short tries that did not reach such an effect.
+- **Beside it:** right after the change the nodes of the old engine were still held (about 1300 closed Gain nodes). How long was not looked at.
+- **Ways:** give the worklets to each new context at a door, or let Audio take effect with the next load of the page, as the real app does. `apps/` is not edited here.
+
+### 10-vdo · vdo in the suite: what is open (M)
+
+1. **The hourly sync.** The repo of vdo is public now, so the sync can read it with no token. Not seen yet: a run on GitHub that takes vdo.
+2. **Keep stores the settings, not the moment.** The real app gives the state as it is on the screen (`now` in its contract). Here it is one line in `src/contract.ts` and one in `src/shell/run.ts`; the contract wants a yes.
+3. **The themes of the real app do not know the tempo** of rdr and grv. They hear each hit. To go by the bar, the engine must be able to take a tempo from outside: a change in the repo of vdo.
+4. **Effects over a poster.** The effects of vdo lie over any finished picture, so they could lie over a poster too. A change in the repo of vdo first: its pipe has no way in for a picture from outside.
+5. **More themes.** Pixel is in the repo of vdo and not in its list yet. It comes in by itself with a newer take; look then at the panel Theme at 360 px.
+6. **The memory with vdo.** The ten-minute round (`node tests/round.mjs 10`) over six apps was red on the process: +53 MB, the limit is 40 and stays. Heap, listeners and sound nodes were inside their limits. Likely cause: each theme and each effect builds its shaders at its first use, and the round reaches them one by one. For it: vdo alone +6 MB in 5 minutes; with all themes and effects used once first, +4 MB in 38 rounds. Not proved for all six together. Try: let the round use each theme and effect once before its first look. Measured with no graphics card: there the shaders stand in the memory of the machine.
+
+## Done
+
 ### 08-memory · The process grew round all apps, and one hang (M)
 
-The hang and two leaks are found and repaired: the process no longer grows. **Open:** the ten-minute run is still red, on sound nodes and, once, by a little on the heap.
+The hang and two leaks are found and repaired, and the ten-minute run passes with the limits that stood in it. It passed once in this last form; it was not repeated.
 
 | `node tests/round.mjs 10` | Process | Listeners | Heap | Sound nodes |
 |---|---|---|---|---|
@@ -33,19 +54,16 @@ The hang and two leaks are found and repaired: the process no longer grows. **Op
 | The same, new look | +94 MB | 0 | +1.3 MB | +883 |
 | Recordings repaired too, new look | **-1 MB** | **+2** | +1.3 MB | +675 |
 | The same, sound nodes cleaned awake | **+19 MB** | **0** | +3.2 MB | +780 |
-| Six apps, with vdo | **+53 MB** | +4 | +0.8 MB | +55 |
+| The same, voices silent before they are taken back | **+2 MB** | **-2** | **+1.2 MB** | **+34** |
 | Limit | 40 | 60 | 3 | 60 |
 
-#### With vdo as the sixth app
-- The ten-minute run is red on the process: 586 to 639 MB between the lowest looks. The other three are inside their limits.
-- The likely reason is a slow filling: each theme and each effect of vdo builds its shaders at its first use, and the round reaches them one by one. For it: vdo alone was +6 MB in 5 minutes; with all themes and effects used once before the first look, it moved by 4 MB in 38 rounds (2.5 minutes). vdo with rstr had 689 MB at minute 3 and 692 at minute 8, and its run was red too (+56).
-- Not proved for all six together. Try: let `tests/round.mjs` use each theme and effect of vdo once before the first look, as it does with the steps of Undo.
-- All of it was measured with no graphics card: there the shaders stand in the memory of the machine.
+#### The sound nodes and the heap: no leak
+- esc and rdr: after 97 rounds the count is exactly what it was after 28 (93).
+- grv: with the same song, and all voices silent before they are taken back, the count is exactly 1347 after 13, 39 and 65 rounds. Between them it stands higher by some voices (1356, 1498, 1648). So nothing stays behind from a round.
+- Why it jumped before: the look took the voices back 1.5 seconds after Stop, while pads still rang, and a voice that rings stays. It now waits 6 seconds.
+- The heap follows the nodes, about 3 KB for each. What rises beside that are the lists in which Tone writes down each change of a value: 3784 entries at the start, 13457 after 88 rounds. All but 9 of the 1300 lists stop at 1000 entries; the 9 without a ceiling (the tempo is one) grow by about 1 KB a round.
+- **A load that hangs** in esc (the network drops without a word) is waited for by each visit until the page is loaded again; before, each visit began a new one. It wants a limit of time.
 
-#### Next step
-- **Sound nodes.** They go up and down between looks (1451 to 2824 in the last run, to 10216 in the one before) and end where they were between. Whether that is a leak is not proved. The new look may make part of it itself: it takes back many voices at once, and the browser frees their nodes later. Try: wait in grv until the count stands, then read it.
-- **A load that hangs** in esc (the network drops without a word) is now waited for by each visit until the page is loaded again; before, each visit began a new one. It wants a limit of time.
-- **Heap.** 17.6 to 22.7 MB in the last run, 18.7 to 21.0 in the one before. Take two heap snapshots, at minute 3 and 10, and compare them.
 #### The memory: two leaks, both in esc
 - **The echo.** Each visit to esc opens a sound context and closes it. Closed it costs 0.2 to 0.9 MB, but its echo (a ConvolverNode with 3.4 seconds) 30 MB, as long as anything leads to it, and the timer of each note that rang leads to it for up to 15 seconds. Repaired by one cut before the echo (`hush` in `src/mirrors/esc/sound.ts`, the same in `piece.ts`).
 - **The recordings.** Chromium keeps the bytes of every `fetch(…).arrayBuffer()`, about 3 MB for a file of 2 MB, also on an empty page and with nothing done with them; it was not given back in the time that was looked at. Each visit to esc loaded two files again. Repaired: each file is loaded once for the page and kept (`src/mirrors/esc/layers.ts`), 8 MB for all five.
@@ -63,7 +81,7 @@ The limits are the ones of before. The listeners and the process also measured t
 - **The same song of grv**, and the voices of its synths taken back. A synth makes voices up to a ceiling (16 or 10) and gives one back for each second that it sounds; away from grv the sound sleeps and they stay.
 - **The workers are cleaned too**, not only the page, and the sound nodes while the sound still runs: asleep, the browser frees none.
 - That this hides no leak: with this look and without the second repair the run failed with the process at +94 MB.
-- The looks take time, so ten minutes have about 80 rounds and not 94. The run needs a quiet machine.
+- The looks take time, so ten minutes have about 70 rounds and not 94. The run needs a quiet machine.
 
 #### The check on GitHub: 7 min 52 s, target 5
 The page tests take 389 s of it. Measured here with 3 at a time: 204 s for the 113 that may run side by side (561 s of work), 86 s for the 10 that must run alone.
@@ -71,16 +89,6 @@ The page tests take 389 s of it. Measured here with 3 at a time: 204 s for the 1
 - Reckoned, not tried: 83 s for the start in each job, and half of 389 s: about 4 min 40 s. It costs about 80 s more of paid minutes for each run.
 - It changes `.github/workflows/gate.yml` and `scripts/release/`, which are guarded: it needs the label and a yes. The required check must then wait for both jobs.
 - The hook at the end of a turn needs `VERIFY_CHROMIUM` in the cloud, else every page test fails for want of a browser.
-
-### 09-vdo · vdo in the suite: what is open (M)
-
-1. **The hourly sync.** The repo of vdo is private, and the token of the workflow reads only the suite. Either vdo becomes public (then nothing has to change), or the workflow gets a token that reads it: the owner of the repos decides that. The suite stands on the branch restructure/VDO-5 of vdo; when that is in its main, the sync can follow.
-2. **Keep stores the settings, not the moment.** The real app gives the state as it is on the screen (`now` in its contract). Here it is one line in `src/contract.ts` and one in `src/shell/run.ts`; the contract wants a yes.
-3. **The themes of the real app do not know the tempo** of rdr and grv. They hear each hit. To go by the bar, the engine must be able to take a tempo from outside: a change in the repo of vdo.
-4. **Effects over a poster.** The effects of vdo lie over any finished picture, so they could lie over a poster too. A change in the repo of vdo first: its pipe has no way in for a picture from outside.
-5. **More themes.** Pixel is in the repo of vdo and not in its list yet. It comes in by itself with a newer take; look then at the panel Theme at 360 px.
-
-## Done
 
 ### 06-rstr-complete · rstr complete (M · blocked by 01-idea)
 

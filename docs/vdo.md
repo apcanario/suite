@@ -21,9 +21,8 @@ vdo has one source that it does not make itself: the microphone. It listens to i
 The themes of the real app go by their own tempo, Speed, and not by the one of rdr or grv; a hit is still seen when it is heard. Poster follows the tempo.
 
 ## What is another one here than in the real app
-- **Keep** stores the settings, and not the very moment on the screen: a kept film begins at the start of its scene. The real app has `now` in its contract for it; here that wants a yes (`backlog/09-vdo.md`).
+- **Keep** stores the settings, and not the very moment on the screen: a kept film begins at the start of its scene. The real app has `now` in its contract for it; here that wants a yes (`backlog/10-vdo.md`).
 - The film goes on when the person comes back to the app, when it has no sound. With a sound it waits for Play, unless that sound is on.
-- The sync does not reach vdo, for its repo is private (`backlog/09-vdo.md`). By hand, with read access: `node tools/apps.mjs take vdo <commit>`.
 
 # The theme Poster
 
