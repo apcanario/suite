@@ -48,7 +48,7 @@ The strip has only figures and short words. `short` is the word of a step on the
 
 ## The way of a font from fnt into rstr
 
-fnt has `gives.font`: from its state it makes a gift `{ kind: 'font', from: 'fnt', name, files: [{ name: 'Name.ttf', bytes }] }` with `fontFile` of its engine. rstr has `takes.font`. The wrapper puts "Open in rstr" into the export of fnt by itself, takes the gift there, and goes to Type. Nothing more is to be written.
+fnt has `gives.font`: from its state it makes a gift `{ kind: 'font', from: 'fnt', name, files: [{ name: 'Name.ttf', bytes }] }` with `fontFile` of its engine. rstr has `takes.font`. The wrapper puts "Use in rstr" into the export of fnt by itself, takes the gift there, and goes to Type. Later changes follow: when a person goes back to rstr and the work in fnt is another one, the wrapper asks for the gift again and gives it to `takes.font` under the same name; of that answer it uses no state, so it is no step of undo.
 
 ## Add an app
 

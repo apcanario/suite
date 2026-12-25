@@ -69,6 +69,8 @@ export class Run {
   /** Jobs run one after the other, each on the state of that moment. */
   job(name: string, arg?: unknown): Promise<void> { return this.said(() => this.bench.ask({ do: 'job', name, s: this.s, arg }, 1), name); }
   take(gift: Gift): Promise<void> { return this.said(() => this.bench.ask({ do: 'take', s: this.s, gift }, 1), 'take'); }
+  /** A gift that is in use already, in its new form and under its old name. The work stays as it is, so it is no step of undo; only the picture is made again. */
+  renew(gift: Gift): Promise<void> { const p = this.jobs.then(async () => { await this.bench.ask({ do: 'take', s: this.s, gift }, 1); this.forget(); this.draw(); }); this.jobs = p.catch(() => {}); return p; }
   private said(ask: () => Promise<Said<State>>, name: string): Promise<void> {
     const go = async () => {
       const { work: from, desk } = this.s; let a: Said<State>;

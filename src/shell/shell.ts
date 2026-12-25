@@ -16,6 +16,8 @@ interface Tile { id: string; name: string; does: string; later?: string; mirror?
 const TILES: Tile[] = [...ORDER, ...MIRRORS.map(m => m.id).filter(id => !ORDER.includes(id))].flatMap((id): Tile[] => { const m = MIRRORS.find(x => x.id === id), d = DOORS.find(x => x.id === id); return m ? [{ id, name: m.name, does: m.does, mirror: m }] : d ? [d] : []; });
 const KEPT = 'suite:kept', SEND = 'suite:send', APP = 'suite:app', SIDE = 'suite:side';
 
+const sum = (x: unknown) => { const t = JSON.stringify(x); let h = 2166136261; for (let i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return (h >>> 0).toString(36) + t.length.toString(36); };
+
 export class Shell {
   root: HTMLElement; prefs: Prefs; runs = new Map<string, Run>(); run!: Run; /** Not there while a new frame is made: the frame asks for its words before it is given back. */ f!: Frame;
   private extra: Extra = null; private to = 0; private goto = 0; private word = new Map<string, string>(); private view: 'work' | 'kept' = 'work';
@@ -53,7 +55,7 @@ export class Shell {
       sections: m.sections.map(s => ({ name: s.name, tabs: s.tabs.map(t => ({ name: t.name, fill: (box: HTMLElement) => { this.at = { section: s.name, tab: t.name }; this.fill(box, t.controls); } })) })),
       placeOf: w => this.placeOf(w.k), optionOf: (section, tab, now) => this.optionOf(section, tab, now), onMode: mode => this.onMode(mode),
     }, { mode: 'simple', left: this.prefs.left, words: { simple: W.simple, advanced: W.advanced, close: W.close, mode: W.mode, sections: W.sections, tabs: W.tabs } });
-    this.root.append(this.toast); this.f.strip.locked = new Set(m.locked?.(this.run.s) ?? []); this.f.strip.paint(); this.f.refresh(); this.run.draw(); this.prepare(first); this.beside(); m.sound?.follow(this.run.s);
+    this.root.append(this.toast); this.f.strip.locked = new Set(m.locked?.(this.run.s) ?? []); this.f.strip.paint(); this.f.refresh(); this.run.draw(); this.prepare(first); this.beside(); m.sound?.follow(this.run.s); void this.renew(this.run);
   }
   private lead() { const b = el('button', 'sf-name'); b.append(el('span', '', this.run.m.name)); b.dataset.name = 'app'; b.setAttribute('aria-label', `${this.run.m.name}: ${W.menu}`); b.addEventListener('click', () => this.simple ? this.setExtra(this.extra === 'apps' ? null : 'apps') : this.sheet?.dataset.is === 'menu' ? this.shut(true) : this.menu()); return this.leadEl = b; }
   private out() { const b = el('button', 'sf-out', W.export); b.dataset.name = 'out'; b.hidden = !this.run.m.out; b.addEventListener('click', () => this.simple ? this.setExtra(this.extra === 'export' ? null : 'export') : this.sheet?.dataset.is === 'export' ? this.shut(true) : this.exports()); return this.outEl = b; }
@@ -212,7 +214,12 @@ export class Shell {
   /** The thing of this app goes into another one, which opens where a person sees it. */
   async send(m: Mirror, kind: Gift['kind']) {
     if (this.busy) return; const from = this.run; this.busy = true; this.f.refresh();
-    try { const gift = await from.give(kind); this.busy = false; await this.receive(m, gift); } catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); } finally { this.busy = false; this.f.refresh(); }
+    try { const of = sum(from.s.work), gift = await from.give(kind); this.busy = false; if (kind === 'font') { this.prefs.ties[m.id] = { from: from.m.id, of }; store.prefs(this.prefs); } await this.receive(m, gift); } catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); } finally { this.busy = false; this.f.refresh(); }
+  }
+  /** The person comes back to an app that has a font from another one: when that has changed, the font of now takes the place of the old one. */
+  private async renew(r: Run) {
+    const t = this.prefs.ties[r.m.id], m = t && MIRRORS.find(x => x.id === t.from); if (!m?.gives?.font) return; const from = this.runOf(m), of = sum(from.s.work); if (of === t.of) return;
+    try { await r.renew(await from.give('font')); if (this.prefs.ties[r.m.id] === t) { t.of = of; store.prefs(this.prefs); } } catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); }
   }
   async receive(m: Mirror, gift: Gift) { const go = m.takes![gift.kind]!.go; this.go(m.id); await this.run.take(gift); this.goControl(go); this.say(W.from(gift.name, gift.from)); }
 
