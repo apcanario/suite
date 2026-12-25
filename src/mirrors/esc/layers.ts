@@ -30,7 +30,8 @@ export class Layers {
   }
   /** The swell of the waves goes with the breath. */
   breathe(t0: number, pattern: string) { for (const o of this.all()) o.amb.breathe(t0, pattern); }
-  end() { this.gone = true; this.want = []; for (const o of this.all()) o.amb.stop(); this.out.disconnect(); }
+  /** All is free: an open recording has 25 to 45 MB. */
+  end() { this.gone = true; this.want = []; for (const o of this.all()) { o.amb.stop(); o.amb.buffers = {}; } this.made.clear(); this.real.clear(); this.asked.clear(); this.out.disconnect(); }
 
   private all() { return [...this.made.values(), ...this.real.values()]; }
   /** It is wanted, and nothing of it plays yet. */

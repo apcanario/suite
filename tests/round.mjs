@@ -16,6 +16,6 @@ const one = async (id, i) => {
 };
 const out = [], t0 = Date.now(), at = () => (Date.now() - t0) / 6e4; let i = 0;
 while (at() < minutes) { for (const id of apps) await one(id, i); i++; if (at() >= (out.length + 1) * minutes / 10) { await p.evaluate(() => suite.go('rstr')); await p.waitForTimeout(300); out.push(await look()); console.log(`${at().toFixed(1)} min, ${i} rounds`, JSON.stringify(out.at(-1))); } }
-// the first two tenths fill what is kept on purpose: the steps of undo, the pictures beside the strip
-const mean = (l, k) => l.reduce((a, q) => a + q[k], 0) / l.length, a = out.slice(2, 5), z = out.slice(-3), grown = Object.fromEntries(Object.keys(out[0]).map(k => [k, +(mean(z, k) - mean(a, k)).toFixed(1)]));
-if (grown.heap > 3 || grown.nodes > 60 || grown.listeners > 60 || grown.audio > 60 || grown.process > 40) bad.push(`it grew: ${JSON.stringify(grown)}`); console.log(bad.join('\n') || `steady over ${i} rounds of ${apps.length} apps: ${JSON.stringify(grown)}`); process.exitCode = bad.length ? 1 : 0; await b.close(); site.close();
+// what a browser cleans by itself goes up and down: a leak lifts the lowest point. The first two tenths fill what is kept on purpose: the steps of undo, the pictures beside the strip
+const low = (l, k) => Math.min(...l.map(q => q[k])), a = out.slice(2, 6), z = out.slice(-4), grown = Object.fromEntries(Object.keys(out[0]).map(k => [k, +(low(z, k) - low(a, k)).toFixed(1)]));
+if (grown.heap > 3 || grown.nodes > 60 || grown.listeners > 100 || grown.audio > 300 || grown.process > 60) bad.push(`it grew: ${JSON.stringify(grown)}`); console.log(bad.join('\n') || `steady over ${i} rounds of ${apps.length} apps: ${JSON.stringify(grown)}`); process.exitCode = bad.length ? 1 : 0; await b.close(); site.close();

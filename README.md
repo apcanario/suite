@@ -15,7 +15,8 @@ It is a test beside the apps, not in their place. The real apps stay as they are
 |---|---|
 | rstr, posters | the whole app: Simple, Advanced, export |
 | esc, a place to listen to | the whole app: the pan, the ring, the scenes, the sounds |
-| rdr, fnt | the whole app |
+| rdr, rings that play | the whole app with its sound: Rings, Pad, Bloom (`docs/rdr.md`) |
+| fnt, your own typeface | the whole app: letter, word, page, the font file, and the way into rstr (`docs/fnt.md`) |
 | grv, groovebox | the whole app with its sound: Simple, Advanced, takes as WAV (`docs/grv.md`) |
 | video | the first version: a poster of rstr moves with the sound of rdr, grv or esc, and goes out as a film (`docs/video.md`) |
 

@@ -1,7 +1,7 @@
 # The suite: one new app with a mirror of each app
 
 One wrapper, one look, one strip. Inside it are mirrors of the apps, on the engines of the real apps. **The real apps stay exactly as they are, on their own, with their own look: nothing here goes into their repositories.**
-**First version:** rdr, rstr and fnt work. grv, esc and the video app are doors (9.5).
+**State:** rstr, fnt, esc, rdr and grv work. The video app is a door (9.5).
 Start with section 9 for the wrapper; sections 1 to 8 are the strip that all mirrors share.
 
 # The strip
@@ -11,9 +11,9 @@ The part is `src/strip/strip.js` with `strip.css` in this repo; `tests/page.spec
 
 ## 1. The two modes
 - **Simple:** top line, the work, the words, the strip, the acts. Nothing opens over the work: a choice from a list is steps on the strip, export and the change of app also use the strip, own text goes into one line at the top and the work follows each letter.
-- **Advanced:** a row of sections in the place of the strip. A tap on a section opens its panel above the row; tabs in the panel hold groups of at most about seven controls. A second tap, Close or Escape closes it.
+- **Advanced:** a row of sections in the place of the strip. A tap on a section opens its panel above the row; tabs in the panel hold groups of at most about seven controls. A second tap, Close or Escape closes it. On a phone the groups and Close share one row (six groups and more take the whole row), and the panel has at most 48 % of the height: the rest is for the work. On a tablet on its side a panel is always open, and the groups of a section stand under each other, each with its heading.
 - **One switch.** The chosen option and its value stay. Advanced opens the panel in which that option is; Simple comes back to an option of the open panel, else to the last one.
-- An app opens in Simple.
+- An app opens in Simple. When a person comes back to it, it stands as it was left: the mode, the option or the panel, the place in the panel.
 
 ## 2. Sizes (px of the page)
 | Thing | Phone | Tablet on its side |
@@ -114,8 +114,9 @@ f.setMode('advanced'); f.setSide('auto', true); f.setTheme('light'); f.strip.fol
 - **rdr, views:** Rings, Pad and Bloom are three steps of View. Each view has its own words. On a tablet on its side the picture stands a second time, small, above the words, while View, Points or Notes is chosen; Points are the eight trigger points, Notes makes the strip a playing surface (along it the note, across it the brightness).
 - **rstr:** Mood, Colour, Layout, Type, Energy and Look change the whole poster, so its designs beside the present one are made ahead. Colour and Layout are seven designs near the present one, which is the fourth. When a neighbour looks nearly the same (under 8 % of the picture differs), another seed is tried, at most four. While the strip moves the poster is the small picture, enlarged; at rest it is drawn sharp. A tap on the poster opens the line for its title or subtitle.
 - **fnt:** Square has five steps. A tap on the word opens the line for the text. Shuffle is new.
-- **grv:** a tap on a lane switches it, a hold opens it in Advanced. Its Lead, Arp, Pad and Drone groups show only in their own mode, as today.
-- **esc:** Sounds is any mix. No Undo and no Keep.
+- **In every app the same words:** Shuffle (rdr and grv say Dice at home), Keep and Kept, Full, Pad for the view that a finger plays. More stands to the right in every list and slider.
+- **grv:** Jam, 1 to 99, is another jam in the same vibe: Shuffle as a number. A tap on a lane switches it, a hold opens it in Advanced. Its Lead, Arp, Pad and Drone groups show only in their own mode, as today.
+- **esc:** Sounds is any mix. Undo and Keep are there, as in every app; the real app has none.
 - **Lock** (rstr) works on the option that stands on the strip: Colour, Layout or Type. Graphic is locked in Advanced.
 
 ## 9. The wrapper and the mirrors
@@ -140,7 +141,7 @@ The engines are in `apps/`, as they came, each pinned to a commit in `apps/lock.
 - After a new rstr with new fonts: `tools/fonts.py` packs them again.
 
 ### 9.3 The mirrors must not touch the real apps
-In the suite this is solved at the door: rstr runs in a worker where each database gets a name with `suite.` before it (`src/mirrors/rstr/doors.ts`), and a test looks at the names. rdr is still to do.
+In the suite this is solved at the door: rstr runs in a worker where each database gets a name with `suite.` before it (`src/mirrors/rstr/doors.ts`), and a test looks at the names. rdr, grv and esc are never asked to store anything: the wrapper keeps their state.
 
 Pages on one address share their storage. When the new app stands beside the real ones on one host, these functions would change the work of a real app; do not call them:
 - rstr: `src/ownfonts.ts` (`addFonts` writes to the database `rstr-fonts`), and any reading or writing of `rstr.app.v1`.
@@ -162,7 +163,7 @@ Work passes as data, in memory; the wrapper keeps it. In Export the strip has a 
 - **One sound at a time.** Leaving rdr does not stop it by itself. The wrapper decides: stop it, except when the video app uses it.
 
 ### 9.5 The doors
-The change of app has six steps. Three open a mirror. grv, esc and the video app show a quiet page in the look of the suite: the sign, the name, one line, and that it comes later. An act that opens the real grv or esc is not there yet: it needs their addresses. A door shows no controls that do nothing.
+The change of app has six steps. Five open a mirror. The video app shows a quiet page in the look of the suite: the sign, the name, one line, and that it comes later. A door shows no controls that do nothing.
 
 ### 9.6 Checks
 - **Seen working** in a desktop Chromium, from the three git dependencies above, built with Vite 8.4.5: the build; a font made in fnt on a poster of rstr, in about 0.4 s; the sound of rdr taken by `tapSound`; no storage written.

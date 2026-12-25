@@ -85,6 +85,8 @@ function touchOf(l: Lay, t: Finger, X: (x: number) => number, Y: (y: number) => 
 function pad(l: Lay, { T, now }: Now) {
   const { g, w, u } = l, h = l.h - foot(l.h, u), [lo, hi] = padRange(), Y = (n: number) => h * (hi - n) / (hi - lo), sc = scalePcs(), k = hp(), pcs = H.chordPcs(k, H.progress(k, T).n);
   for (let n = Math.ceil(lo); n <= hi; n++) { const p = mod(n, 12); if (!sc.includes(p)) continue; const on = pcs.includes(p), y = Math.round(Y(n)), name = on && y > 10 * u && y < h - 6 * u; g.fillStyle = on ? l.mark : l.soft; g.globalAlpha = on ? .75 : .3; g.fillRect(name ? 48 * u : 8 * u, y - (on ? u : u / 2), w - (name ? 56 : 16) * u, on ? 2 * u : u); g.globalAlpha = 1; if (name) write(l, noteName(n), 8 * u, y + 5 * u, 14, l.mark); }
+  // the voices that are held under the finger, in their colours: they go over to the next chord as they sound
+  padNow(T).slice(0, 8).forEach((n, i) => { const y = Y(n); if (y < 0 || y > h) return; g.fillStyle = l.col[i % 6]; g.globalAlpha = C.playing ? 1 : .55; g.fillRect(48 * u, y - 1.5 * u, w - 56 * u, 3 * u); g.globalAlpha = 1; });
   if (foot(l.h, u)) chords(l, T);
   if (fingers.size) played = true; const many = fingers.size > 2;
   for (const t of ghosts) touchOf(l, t, x => x * w, y => y * h, now, true);
