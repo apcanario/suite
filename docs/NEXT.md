@@ -32,7 +32,7 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 - The Japanese fonts of rstr (21 MB) are not in the suite: the phone draws those letters, and a line says so.
 - In a closed frame a page may not save a file. The one-file build then shows the picture to hold.
 - The recordings of esc are not in the offline shell: with no network the engine makes those sounds.
-- Memory (`backlog/08-memory.md`): the leak and the hang are repaired, but `node tests/round.mjs 10` passes one time and fails another. What still rises is given back under pressure (957 to 686 MB). Two looks of that script need a change, and a yes.
+- Memory (`backlog/08-memory.md`): the process no longer grows (-1 and +19 MB in ten minutes) and the hang is repaired. `node tests/round.mjs 10` is still red on sound nodes, and by a little on the heap; the next step stands in the backlog.
 - `backlog/02-nightly.md` is open.
 
 ## What the reviewers found by touch, and is open
@@ -47,6 +47,7 @@ Where it still feels like five apps, and what else is open: `backlog/07-one-app.
 - `.gitleaksignore` holds two false alarms: sums of public files in the first shape of the lock.
 
 ## Traps
+- Load a file once and keep its bytes: Chromium keeps those of every `fetch(…).arrayBuffer()`, so a load for each visit is a leak.
 - The echo of a sound (a ConvolverNode) holds 30 MB as long as anything leads to it, also in a closed context: cut the way to it.
 - Tone's clock can stand for ever on a glide between two tempos that differ only in the last digits: `doors/tempo.ts`. Keep it with a newer Tone until its own formula is right.
 - In a worker never name a font before it is loaded, not even to measure: it draws with the stand-in from then on. `form` in `src/mirrors/rstr/bench.ts` shows the way, and a test draws after each of fourteen shuffles beside the real app.

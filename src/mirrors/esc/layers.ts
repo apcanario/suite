@@ -7,6 +7,11 @@ interface One { amb: Ambient; gate: GainNode; on: boolean }
 /** Seconds: how long a sound waits for its recording before the made one starts; how long one glides into the other. */
 const WAIT = 0.9, OVER = 4;
 
+/** The files as they came, 0.7 to 2 MB each: each is loaded once for the page. Chromium keeps the bytes of every load, also when nobody has them any more:
+ *  a load for each visit was 2.7 MB more each time. Opened, a recording is large, and that is free when the person leaves. */
+const files = new Map<string, Promise<ArrayBuffer>>();
+const file = (n: string) => { let p = files.get(n); if (!p) { p = fetch(RECORDINGS[n]()).then(r => { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); }); files.set(n, p); p.catch(() => files.delete(n)); } return p; };
+
 export class Layers {
   private ctx: BaseAudioContext; private out: GainNode; private dest: AudioNode; private bg: number; private files: boolean; private want: string[] = []; private made = new Map<string, One>(); private real = new Map<string, One>(); private asked = new Map<string, Promise<void>>(); private gone = false;
   /** files: false in the build that is one file. */
@@ -45,7 +50,7 @@ export class Layers {
     let p = this.asked.get(n); if (p) return p;
     p = (async () => {
       try {
-        const r = await fetch(RECORDINGS[n]()); if (!r.ok) throw new Error(String(r.status)); const b = await this.ctx.decodeAudioData(await r.arrayBuffer()); if (this.gone) return;
+        const f = await file(n); if (this.gone) return; const b = await this.ctx.decodeAudioData(f.slice(0)).catch(e => { if (!this.gone) files.delete(n); throw e; }); if (this.gone) return; // what is no sound is loaded again the next time
         const made = this.made.get(n), o = this.make(this.real, n); o.amb.buffers[n] = b;
         if (this.want.includes(n)) { this.put(o, n, true, made?.on ? OVER : sec); this.put(made, n, false, OVER); }
       } catch { this.asked.delete(n); /* no network: the made sound plays on, and the next time it is asked for again */ }

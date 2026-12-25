@@ -23,6 +23,7 @@ Rain, leaves, birds, river and waves are recordings of 0.7 to 2 MB each, 8 MB to
 - Until a recording is there, and with no network, the engine makes the sound itself. When the recording comes, one glides into the other in 4 seconds.
 - **`dist/suite.html`, the one file, has none of the five recordings.** There rain, leaves, birds, river and waves are the made sounds of the engine. They are simpler: the birds are a few whistles, the river and the rain are shaped noise. All else is the same: melody, pan, ring, scenes, every control.
 - An open recording takes 25 to 45 MB of memory. When a person leaves esc, the audio is closed and all of it is free.
+- The file itself is loaded once for the page and kept, 8 MB for all five: Chromium keeps the bytes of every load.
 - The echo takes 30 MB more. A note that rang still leads to it for up to 15 seconds, so the way to the echo is cut when the audio is closed.
 
 ## How it behaves
