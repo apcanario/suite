@@ -14,6 +14,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dist/suite.html`: the whole suite in one file that asks no host for anything.
 - The way of a font from fnt into rstr: rstr takes the file of the engine of fnt, goes to Type and draws with it.
 - A toy app in the tests: the wrapper is tried for sound, views, a picture that is played, and the second picture under the thumb.
+- esc as a mirror: the handpan, six moods, six sounds, the ring and six scenes on its real engine, with all its controls (`docs/esc.md`). It plays the notes of the real app of the same commit.
+- The recordings of esc are files beside the build, loaded when their sound is on. The one-file build has the made sounds in their place.
+- In the contract, both optional: `Work.full`, a picture alone on the screen, and the hand for `Sound.play`.
+- Full shows a picture that lives, and it is played there.
 
 ### Changed
 - The look, after a person played with the trial: a flat scale with large white figures or short words and one small coloured point over the chosen one, in the place of the needle, the pictures and the separate value. Every corner is square. It starts in dark grey on every device.
