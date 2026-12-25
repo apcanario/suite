@@ -59,13 +59,12 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | No file came? Hold the picture to save it | hold |  |
 | Apps | apps | yes |
 | Mode | look | yes |
-| For all apps | suite |  |
 | Versions | versions |  |
 | Dark | dark | yes |
 | Light | light | yes |
-| Strip on a tablet | hand |  |
-| Right | right | yes |
-| Left | left | yes |
+| Side of the strip | hand |  |
+| Strip on the right | right |  |
+| Strip on the left | left |  |
 | Only for … | only |  |
 | Start again | fresh | yes |
 | A new start. Undo goes back | freshDone |  |

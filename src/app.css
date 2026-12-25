@@ -102,6 +102,9 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 #app .apps button { position: relative; display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; align-items: center; min-height: 66px; padding: 8px 12px; background: var(--strip-key); text-align: left; } .apps .sign { grid-row: 1 / 3; } .apps b { align-self: end; font-size: 18px; } .apps small { align-self: start; font-size: 13px; color: var(--strip-soft); }
 /* the app that is open has the point, as a chosen value has it on the strip */
 .apps [aria-current]::after { content: ""; position: absolute; right: 12px; top: 12px; width: 8px; height: 8px; background: var(--strip-accent); clip-path: circle(50%); }
+/* the settings of all apps: as wide as the fields, a pair at each edge */
+.set { display: flex; align-items: center; justify-content: space-between; margin-top: 6px; min-height: 48px; } .set .l { font-size: 15px; } .pair { display: flex; } #app .pair button { width: 56px; min-height: 48px; padding: 0; display: grid; place-items: center; background: var(--strip-key); } #app .pair [aria-pressed=true] { background: var(--strip-main); color: var(--strip-on-main); }
+.sheet[data-is=menu] .sf-head { padding: 0 14px; } #app .sheet[data-is=menu] .sf-head button { padding: 0; min-width: 44px; text-align: right; } .sheet[data-is=menu] .files { font-size: 11.5px; color: var(--strip-soft); }
 .sheet[data-is=menu] { bottom: var(--sf-low); padding-bottom: 0; max-height: calc(100% - var(--sf-low) - 60px); } .veil { position: absolute; inset: 0 0 var(--sf-low); z-index: 4; }
 .full.alive canvas { cursor: auto; } .full.alive:not(.bare) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); box-sizing: border-box; }
 .ctl .why[hidden] { display: none; }

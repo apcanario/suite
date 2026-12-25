@@ -11,3 +11,11 @@ export function sign(id: string, px: number): SVGElement {
 }
 /** Nine points: all apps. */
 export const grid = (): SVGElement => make('svg', { viewBox: '0 0 24 24', width: 24, height: 24, 'aria-hidden': 'true', fill: 'currentColor' }, ...[4, 10.5, 17].flatMap(y => [4, 10.5, 17].map(x => make('rect', { x, y, width: 3.5, height: 3.5 }))));
+const line = (d: string): SVGElement => make('svg', { viewBox: '0 0 24 24', width: 24, height: 24, 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.75 }, make('path', { d }));
+/** The settings, in the line weight of the signs: the sun and the moon, and an arrow to the side where the strip stands. */
+export const MARKS = {
+  light: () => line('M16 12a4 4 0 1 1-8 0a4 4 0 1 1 8 0M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1'),
+  dark: () => line('M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z'),
+  left: () => line('M4 4v16M21 12H8.5M13 7.5L8.5 12l4.5 4.5'),
+  right: () => line('M20 4v16M3 12h12.5M11 7.5l4.5 4.5l-4.5 4.5'),
+};

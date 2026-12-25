@@ -7,7 +7,7 @@ import { FACES } from '../mirrors/faces.ts';
 import { DOORS, MIRRORS, ORDER } from '../mirrors/index.ts';
 import { COLOURS, FONT, STEP, frame, type Frame, type FrameAct, type Mode, type Option } from '../strip/strip.js';
 import { W } from '../words.ts';
-import { grid, sign } from './icons.ts';
+import { grid, MARKS, sign } from './icons.ts';
 import { optionOf, room } from './option.ts';
 import { el, panel, type Panel } from './panel.ts';
 import { Run, spend, type Stored } from './run.ts';
@@ -240,11 +240,16 @@ export class Shell {
     const r = this.run, b = this.makeSheet('menu', W.apps, this.gridEl), apps = el('div', 'apps'), s = this.sheet!, v = this.veil = el('div', 'veil'), low = this.root.querySelector<HTMLElement>('.sf-acts')!.offsetHeight; this.gridEl.removeAttribute('aria-pressed'); this.gridEl.setAttribute('aria-expanded', 'true'); this.after = () => this.gridEl.focus({ preventScroll: true });
     this.root.style.setProperty('--sf-low', `${low}px`); v.addEventListener('click', () => this.shut(true)); s.before(v); const C = (globalThis as { CloseWatcher?: new () => { onclose: (() => void) | null; destroy(): void } }).CloseWatcher; if (C) { const w = new C(); w.onclose = () => { if (this.sheet === s) this.shut(true); }; this.watch = w; }
     for (const t of TILES) { const q = el('button'), here = t.id === r.m.id; q.append(sign(t.id, 28), el('b', '', t.name), el('small', '', t.later ? W.later : FACES[t.id]?.for ?? t.does)); q.dataset.app = t.id; q.disabled = !!t.later; if (here) q.setAttribute('aria-current', 'true'); q.addEventListener('click', () => here ? this.shut(true) : this.go(t.id)); apps.append(q); }
-    b.append(apps); if (!this.simple) { const own = el('div'); b.append(el('h3', '', W.only(r.m.name)), own); this.sheetPanel = panel(r, own, r.m.menu); }
+    // the settings of all apps: one line as wide as the fields
+    const pair = (all: string, l: { mark: keyof typeof MARKS; name: string; on: () => boolean; pick: () => void }[]) => { const g = el('div', 'pair'), bs = l.map(q => { const x = el('button'); x.append(MARKS[q.mark]()); x.setAttribute('aria-label', q.name); x.title = q.name; x.addEventListener('click', () => { q.pick(); now(); }); return x; }), now = () => bs.forEach((x, i) => x.setAttribute('aria-pressed', String(l[i].on()))); g.setAttribute('role', 'group'); g.setAttribute('aria-label', all); g.append(...bs); now(); return g; };
+    const set = el('div', 'set'), mode = pair(W.look, [{ mark: 'light', name: W.light, on: () => this.prefs.theme === 'light', pick: () => this.setTheme('light') }, { mark: 'dark', name: W.dark, on: () => this.prefs.theme === 'dark', pick: () => this.setTheme('dark') }]);
+    const hand = (left: boolean) => ({ mark: left ? 'left' as const : 'right' as const, name: left ? W.left : W.right, on: () => this.prefs.left === left, pick: () => { this.prefs.left = left; store.prefs(this.prefs); this.f.setSide('auto', left); } });
+    // the strip has a side only where it stands upright
+    if (this.f.strip.V || this.root.dataset.side !== 'no') set.append(mode, pair(W.hand, [hand(true), hand(false)])); else set.append(el('span', 'l', W.look), mode);
+    b.append(apps, set); if (!this.simple) { const own = el('div'); b.append(el('h3', '', W.only(r.m.name)), own); this.sheetPanel = panel(r, own, r.m.menu); }
     const acts = el('div', 'chips acts'); if (r.m.keep) { const k = el('button', '', `${r.m.keep.name}: ${r.kept.length}`); k.disabled = !r.kept.length; k.addEventListener('click', () => { this.shut(); this.f.setMode('advanced'); this.view = 'kept'; this.keptView(); this.viewRow(); }); acts.append(k); }
     const f = el('button', '', W.fresh); f.addEventListener('click', () => { r.fresh(); this.shut(true); this.say(W.freshDone); }); acts.append(f); if (!this.simple) b.append(acts);
-    const row = (name: string, list: string[], at: number, pick: (i: number) => void) => { const q = el('div', 'ctl ctl-steps'), g = el('div', 'chips'), bs = list.map((n, i) => { const x = el('button', '', n); x.setAttribute('aria-pressed', String(i === at)); x.addEventListener('click', () => { pick(i); bs.forEach((y, j) => y.setAttribute('aria-pressed', String(i === j))); }); return x; }); g.setAttribute('role', 'group'); g.setAttribute('aria-label', name); g.append(...bs); q.append(el('span', 'l', name), g); return q; };
-    b.append(el('h3', '', W.suite), row(W.look, [W.dark, W.light], +(this.prefs.theme === 'light'), i => this.setTheme(i ? 'light' : 'dark')), row(W.hand, [W.right, W.left], +this.prefs.left, i => { this.prefs.left = !!i; store.prefs(this.prefs); this.f.setSide('auto', this.prefs.left); }), el('p', 'files', `${W.versions}: ${MIRRORS.map(m => `${m.name} ${(VERSIONS as Record<string, string>)[m.engine]}`).join('; ')}`));
+    if (!this.simple) b.append(el('p', 'files', `${W.versions}: ${MIRRORS.map(m => `${m.name} ${(VERSIONS as Record<string, string>)[m.engine]}`).join('; ')}`));
   }
   private exports() {
     const r = this.run, o = r.m.out; if (!o) return; const b = this.makeSheet('export', W.export, this.outEl), own = el('div'), line = el('p', 'files'), acts = el('div', 'go'); b.append(...(o.controls.length ? [own] : []), line, acts); const p = panel(r, own, o.controls);
