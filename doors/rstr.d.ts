@@ -43,6 +43,8 @@ export function exportName(seed: string, f: Format, width: number, k: FileKind):
 export function makeExport(s: Spec, use: { pairing?: string }, z: Size, bleed: boolean, k: FileKind, limits?: object, force?: undefined, tell?: (i: number, n: number) => void): Promise<{ blob: Blob; w: number; h: number }>;
 export function workingSizes(f: Format, k: FileKind, sizes: Size[], bleed: boolean): Size[];
 export function render(c: HTMLCanvasElement | OffscreenCanvas, s: Spec, t: null, use: { pairing?: string }): Scene;
+/** Draws a scene, or only some of its items, on any canvas. `noLayer`: what keeps off the text is clipped and not cut out of a layer. */
+export function paint(c: unknown, sc: Scene, t: null, o: { noGround?: boolean; noLayer?: boolean }): void;
 export function scene(s: Spec, m?: undefined, use?: { pairing?: string }): Scene;
 export function choosePairing(s: Spec): Pairing;
 export function choosePalette(s: Spec): Form;

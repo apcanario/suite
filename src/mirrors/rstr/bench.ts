@@ -2,6 +2,7 @@
 import * as R from '#rstr';
 import type { Draw, Gift, Kit, Job, Made } from '../../contract.ts';
 import { doors } from './doors.ts';
+import { parts } from './parts.ts';
 import type { Desk, Seen, St } from './types.ts';
 
 type Spec = R.Spec;
@@ -127,4 +128,9 @@ export async function picture({ work: s }: St): Promise<Extract<Gift, { kind: 'p
   const { use } = await fontOf(s); await pictures(s);
   const m = await R.makeExport(s, use, '1x', false, 'png');
   return { kind: 'picture', from: 'rstr', name: R.seedCode(s.seeds), bytes: m.blob, w: m.w, h: m.h, words: s.text.filter(l => l.on).map(R.state.layerText) };
+}
+/** The poster of now, or the one of an earlier gift, as its parts. A finish and a copier are layers over all of it: they are not in it. */
+export async function pieces({ work: s }: St): Promise<Extract<Gift, { kind: 'parts' }>> {
+  const { use } = await fontOf(s); await pictures(s);
+  return { ...parts(R.scene(s, undefined, use), s.text.filter(l => l.on).map(R.state.layerText)), from: 'rstr', name: R.seedCode(s.seeds), work: s };
 }
