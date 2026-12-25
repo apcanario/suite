@@ -20,7 +20,7 @@ const STEPS = 60, KEPT = 500, SMALL = 90;
 export class Run {
   m: Mirror; house: House; bench: Bench; s: State; n: unknown = null; undo: unknown[] = []; kept: unknown[]; keptAt = 0;
   stage = document.createElement('canvas');
-  private held: unknown; private moving = false; private as: string | null = null; private made = 0; private sharp = -1; private asked = 0; private small = new Map<string, ImageBitmap | HTMLCanvasElement | null>(); private jobs: Promise<unknown> = Promise.resolve(); private frame = 0;
+  private held: unknown; private moving = false; private as: string | null = null; private made = 0; private sharp = -1; private asked = 0; private small = new Map<string, ImageBitmap | HTMLCanvasElement | null>(); private jobs: Promise<unknown> = Promise.resolve(); private frame = 0; private loud = false;
   readonly by = new Map<string, Control>();
   readonly hand: Hand<State, unknown>;
   constructor(m: Mirror, house: House, was?: Partial<Stored>) {
@@ -105,6 +105,8 @@ export class Run {
     const c = this.stage; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d')!; g.clearRect(0, 0, w, h);
     const n = this.m.work.draw({ g, w, h, s: this.s, for: this.moving ? 'moving' : 'work', ink: this.house.ink(), t: performance.now() / 1000 }); if (n && !(n instanceof Promise)) { this.n = n; this.m.work.heard?.(n); }
     c.dataset.drawn = String(+(c.dataset.drawn ?? 0) + 1); this.sharp = this.made; this.house.changed('picture'); if (this.m.sound?.playing() && c.isConnected && !this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; void this.now(); });
+    // the sound can end by itself, by a timer or by the phone: the button of Play follows
+    const loud = !!this.m.sound?.playing(); if (loud !== this.loud) { this.loud = loud; this.house.changed('heard'); }
   }
 
   /** A picture of another state: there, or asked for. It stands on the screen at once when that state comes, until the sharp one is made. */

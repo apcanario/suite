@@ -2,7 +2,7 @@
 // poster does not need, so the wrapper is tested for them with no engine.
 import { mirror, type Door } from '../../src/contract.ts';
 type Work = { rings: number; tone: number; key: number; dots: boolean[]; text: string }; type Desk = { view: number };
-const log: string[] = ((globalThis as any).toyLog = []); let on = false, finger: [number, number] | null = null;
+const log: string[] = ((globalThis as any).toyLog = []); (globalThis as any).toyEnd = () => { on = false; }; let on = false, finger: [number, number] | null = null;
 const toy = mirror<Work, Desk, { rings: number }>({
   id: 'toy', name: 'toy', does: 'A test', engine: 'toy', start: () => ({ work: { rings: 3, tone: 50, key: 0, dots: [true, false, false, true], text: 'Rivers' }, desk: { view: 0 } }), read: r => { const s = toy.start(), q = r as any; return { work: { ...s.work, ...(q?.work?.dots ? q.work : {}) }, desk: { view: q?.desk?.view === 1 ? 1 : 0 } }; },
   controls: [

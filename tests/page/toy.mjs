@@ -23,6 +23,13 @@ test.describe('the wrapper with a toy', () => {
     await page.getByRole('radio', { name: 'Simple' }).tap(); await page.locator('.sf-name').tap(); await page.locator('.strip-ruler').focus(); await page.keyboard.press('ArrowRight'); await h.still(); await log(); await page.getByRole('button', { name: 'Open other' }).tap(); expect(await log()).toContain('leave'); await expect(page.locator('.sf-name')).toHaveText('other'); await expect(main).toHaveText('Next'); await main.tap(); await end();
   });
 
+  test('a picture that lives: Full takes its own canvas, it moves on and is played there; a sound that ends by itself turns the button', async ({ browser }) => {
+    const { page, h, log, end } = await open(browser, 390, 844), main = page.locator('.sf-acts .main'), count = () => page.evaluate(() => +suite.run.stage.dataset.drawn); await page.getByRole('radio', { name: 'Advanced' }).tap(); await main.tap(); await page.locator('.views button', { hasText: 'Full' }).tap();
+    const box = await page.locator('.full canvas').boundingBox(); expect([box.width, box.height]).toEqual([390, 844]); const n = await count(); await h.wait(300); expect(await count() - n).toBeGreaterThan(5); await log(); await page.touchscreen.tap(195, 300); expect((await log()).join()).toMatch(/tap 0\.50 0\.3/);
+    await page.locator('.full button').tap(); await expect(page.locator('.stage canvas')).toBeVisible(); expect(await page.evaluate(() => document.activeElement.textContent)).toBe('Full'); await page.locator('.views button', { hasText: 'Full' }).tap(); await page.keyboard.press('Escape'); await expect(page.locator('.stage canvas')).toBeVisible();
+    await expect(main).toHaveText('Stop'); await page.evaluate(() => toyEnd()); await expect(main).toHaveText('Play'); await h.wait(100); const a = await count(); await h.wait(200); expect(await count(), 'silent, it stands still').toBe(a); await end();
+  });
+
   test('the tablet on its side: the strip is played, and the picture stands a second time under the thumb', async ({ browser }) => {
     const { page, h, log, end } = await open(browser, 1180, 820); expect(await page.evaluate(() => suite.f.strip.words.map(w => w.k))).toEqual(['view', 'dots', 'rings', 'tone']); await expect(page.locator('.small')).toHaveCount(0);
     await h.choose('dots'); await expect(page.locator('.small canvas')).toBeVisible(); const s = await page.locator('.small canvas').boundingBox(), r = await page.locator('.strip-ruler').boundingBox(); expect(s.x + s.width).toBeLessThanOrEqual(r.x); await page.locator('.strip-ruler').tap(); await h.still(); expect((await h.state()).work.dots[0]).toBe(false); await log(); await page.locator('.small canvas').tap(); expect((await log()).join()).toMatch(/tap 0\.5/);
