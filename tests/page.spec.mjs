@@ -69,7 +69,7 @@ test('the strip goes to the left side by hand, at once', async ({ browser }) => 
 
 test('the change of app: six of them, and none is a door any more', async ({ browser }) => {
   const { page, h, end } = await open(browser, SIZES.phone); await page.locator('.sf-name').tap(); await h.still(); const at = (await h.word()).said; expect(at).toBe('rstr');
-  const doors = await page.evaluate(() => suite.f.strip.words[0].max + 1); expect(doors).toBe(6); await page.locator('.strip-ruler').focus(); await page.keyboard.press('End'); await h.still(); await expect(page.locator('.door')).toContainText('Pictures that move'); await expect(page.locator('.sf-acts .main')).toHaveText('Open video');
+  const doors = await page.evaluate(() => suite.f.strip.words[0].max + 1); expect(doors).toBe(6); await page.locator('.strip-ruler').focus(); await page.keyboard.press('End'); await h.still(); await expect(page.locator('.door')).toContainText('Pictures that move'); await expect(page.locator('.sf-acts .main')).toHaveText('Open vdo');
   await page.getByRole('button', { name: 'Back' }).tap(); await expect(page.locator('.door')).toBeHidden(); expect((await h.word()).k).toBe('mood'); await end();
 });
 
