@@ -21,6 +21,7 @@ vdo has one source that it does not make itself: the microphone. It listens to i
 The themes of the real app go by their own tempo, Speed, and not by the one of rdr or grv; a hit is still seen when it is heard. Poster follows the tempo.
 
 ## What is another one here than in the real app
+- **Sound bars and Star flight** of Phosphor are not here for now: `OUT` in `doors/vdo.ts` takes them out, because they can flash more than twice a second (`backlog/10-vdo.md`, point 7).
 - **Keep** stores the settings, and not the very moment on the screen: a kept film begins at the start of its scene. The real app has `now` in its contract for it; here that wants a yes (`backlog/10-vdo.md`).
 - The film goes on when the person comes back to the app, when it has no sound. With a sound it waits for Play, unless that sound is on.
 

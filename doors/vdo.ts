@@ -3,15 +3,21 @@
 import { host } from '../apps/vdo/src/mirrors/vdo/host.ts';
 import type { Sounds } from '../apps/vdo/src/mirrors/vdo/sound.ts';
 import { Stream } from '../apps/vdo/src/engine/stream.ts';
+import { THEMES } from '../apps/vdo/src/themes/index.ts';
 export { default as film } from '../apps/vdo/src/mirrors/vdo.ts';
 export { Sounds } from '../apps/vdo/src/mirrors/vdo/sound.ts';
 export { listenTo, SIZE } from '../apps/vdo/src/mirrors/vdo/ear.ts';
 export { FORMATS, LENGTHS, SOURCES, type Desk, type Seen, type Work } from '../apps/vdo/src/mirrors/vdo/types.ts';
 export { serve } from '../apps/vdo/src/engine/stream.ts';
-export { THEMES } from '../apps/vdo/src/themes/index.ts';
 export { GROUNDS } from '../apps/vdo/src/themes/grounds.ts';
 export { EFFECTS } from '../apps/vdo/src/effects/index.ts';
-export { host };
+export { host, THEMES };
+
+/** Scenes of the real app that are not in the suite for now: with some seeds, at the ends of their settings, they go over two flashes in a second. They are taken
+ *  out of the lists before anybody reads them, here and in the worker, so nothing can name them: no choice, no Next, no walk, no stored film. An empty list
+ *  brings them back (backlog/10-vdo.md, point 7). */
+export const OUT: Record<string, string[]> = { phosphor: ['drift', 'meter'] };
+for (const t of THEMES) { const out = OUT[t.id]; if (!out) continue; t.scenes = t.scenes.filter(s => !out.includes(s.id)); t.entries = t.entries.filter(e => !out.includes(e.scene)).map(e => ({ ...e, pool: e.pool.filter(id => !out.includes(id)) })); }
 
 /** The worker that draws the film runs the bundle of the suite: vdo looks for its own one, which is not here. */
 export const drawWith = (address: string) => { Object.assign(host, { stream: new Stream(address) }); };
