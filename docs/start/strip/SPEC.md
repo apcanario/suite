@@ -22,8 +22,8 @@ The part is `src/strip/strip.js` with `strip.css` in this repo; `tests/page.spec
 | The strip itself | at most 108 high; 96 in a low window | 124 wide |
 | Words | one row, 44 high; all 17 | a column, 48 apart; all 17 |
 | Figures on the strip | 46 | 46 |
-| Words on the strip | 28; one size for all steps of an option, down to 19 when a word is long | the same, in 108 |
-| The point | 7 across, 14 under the top edge | 7 across, 34 over the middle |
+| Words on the strip | 28; one size for all steps of an option, down to 19 when a word is long | the same, in 90 |
+| The point | 7 across, 14 under the top edge | 7 across, at the edge beside the words, level with the chosen one |
 | Ticks (numbers only) | 1 wide; 12 long at a figure, 7 between two; the start value 2 wide, 16 long | the same |
 | Top line | 48 high | 48 high |
 | Main act | 56 high, 2.2 times as wide as the others | 74 high, full width of the column |
@@ -31,7 +31,7 @@ The part is `src/strip/strip.js` with `strip.css` in this repo; `tests/page.spec
 
 What takes height from the work without need gets smaller or goes. There is no separate large value over the strip: the chosen one stands in its middle.
 A word that is too long goes into two lines or gets smaller, it is never cut. A step can have a short word for the strip (`short`).
-**On its side** means: at least 900 wide and wider than high. Then the work fills one side and the strip stands upright at the other: right by default, left by one setting (`setSide('auto', true)`). Up is more. A tablet that stands upright has the frame of the phone.
+**On its side** means: wider than high, and at least 900 wide, or less than 500 high (a phone on its side). Then the work fills one side and the strip stands upright at the other: right by default, left by one setting (`setSide('auto', true)`). Up is more. A tablet that stands upright has the frame of the phone.
 
 ## 3. The scale
 | Kind | 1 is | On it |
@@ -42,7 +42,7 @@ A word that is too long goes into two lines or gets smaller, it is never cut. A 
 - The chosen value stands in the middle, white, with **one small point in the accent over it**. The others are grey, by colour and not by size. The strip moves under the point.
 - Between two figures the value itself stands in the middle (37 between 30 and 40); a figure that comes near fades and makes room.
 - **No pictures on the strip**, no needle, no frames. What a value does is seen on the work: it follows in the same frame. Where a drawing takes longer, the work with the values beside the chosen one is made ahead, one by one, while no finger moves (`ahead`), and stands there a little coarse until the finger rests.
-- Outside the ends the ground is darker (`shut`). Half a step (0.56) or 34 px of strip stands past each end, and more where the last figure is wider, so it is whole.
+- The strip has one ground from side to side; at an end the figures stop, and it gives way under the finger.
 - The tick of the start value is longer, once the value has left it.
 - Any mix (`toggle`): a full block is on, a frame is off, so it is read without colour. A swipe only looks; a tap on a block switches it.
 
@@ -76,14 +76,13 @@ Flat, matte and calm, as on the front of a good device: greys near each other, f
 |---|---|---|
 | Page | #161618 | #e4e3df |
 | Strip (`plane`) | #2c2c31 | #f6f5f1 |
-| Past the ends (`shut`) | #1a1a1d | #cfcec9 |
 | Marks, words that are chosen (`mark`, `ink`) | #f2f2f0 | #1a1a1d |
 | Words that are not chosen, ticks (`soft`) | #a9a9b0 | #5c5c63 |
 | Accent | #ff6b6b | #c9342f |
 | Main act | #f2f2f0, words #161618 | #1a1a1d, words #f6f5f1 |
 
 - **It starts in dark grey, on every device.** Light is a choice by a button: beside the change of app, and in the menu.
-- The accent is only the point: over the chosen value, and over the section, tab or view that is open. **Colour belongs to the work.**
+- The accent is only the point over a chosen value. A section, tab or view that is open is white, with a fine white line. **Colour belongs to the work.**
 - The rule: 4.5 to 1 for words, 3 for marks. A test measures both modes.
 - The colours are custom properties (`--strip-plane` and so on); call `strip.paint()` after a change. The mode is `data-theme` on `:root`.
 

@@ -14,8 +14,8 @@ export async function serve(dir, more = {}, headers = {}) {
 /** A pack of public/packs/ as { path: bytes }. */
 export function unpack(file) { const b = readFileSync(file), n = b.readUInt32LE(0), out = {}; let at = 4 + n; for (const [p, size] of JSON.parse(b.subarray(4, at).toString())) { out[p] = b.subarray(at, at + size); at += size; } return out; }
 /** The page of the real rstr, with the fonts that the suite has. */
-export function realRstr() {
-  const out = join(process.cwd(), '.real', 'rstr');
+export function realRstr(name = 'rstr') {
+  const out = join(process.cwd(), '.real', name);
   execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', 'apps/rstr', '--outDir', out, '--emptyOutDir', '--logLevel', 'error'], { stdio: ['ignore', 'ignore', 'inherit'] });
   return serve(out, unpack('public/packs/rstr.bin'));
 }

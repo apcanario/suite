@@ -86,10 +86,10 @@ export class Strip {
   get mid() { return this.V ? (this.o.left ? this.R / 2 : this.W - this.R / 2) : this.O + this.R / 2 + 4; }
   draw() {
     const g = this.g, C = this.col; if (!this.W || !this.words.length) return;
-    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.clearRect(0, 0, this.W, this.H); g.fillStyle = C.shut; this.bar(0, 0, this.L, this.R);
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.clearRect(0, 0, this.W, this.H); g.fillStyle = C.plane; this.bar(0, 0, this.L, this.R);
     const n = this.words.length - 1, q = clamp(this.pos, 0, n), j = this.jump || { a: Math.floor(q), b: Math.ceil(q) }, u = j.a === j.b ? 0 : (this.pos - j.a) / (j.b - j.a), s = Math.sign(j.b - j.a);
     this.ruler(this.words[j.a], -u * s * (this.L + 24)); if (j.a !== j.b) this.ruler(this.words[j.b], (1 - u) * s * (this.L + 24));
-    if (!this.word.pad) { const r = POINT + (calm() ? 0 : 1.2 * (this.swell - 0.3) + this.bump / 5), x = this.V ? this.mid : this.L / 2, y = this.V ? this.L / 2 - 34 : this.O + 14; g.fillStyle = C.accent; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    if (!this.word.pad) { const r = POINT + (calm() ? 0 : 1.2 * (this.swell - 0.3) + this.bump / 5), x = this.V ? (this.o.left ? this.R - 9 : this.O + 9) : this.L / 2, y = this.V ? this.L / 2 : this.O + 14; g.fillStyle = C.accent; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
     this.V ? this.column() : this.row();
   }
   /** The lines of a text in a room, and the largest size at which it fits: one line, or two at a space. */
@@ -98,17 +98,14 @@ export class Strip {
     let two = one, best = 1e9; for (let i = 1; i < words.length; i++) { const l = [words.slice(0, i).join(' '), words.slice(i).join(' ')], m = Math.max(...l.map(s => s.length)); if (m < best) { best = m; two = l; } }
     const b = fit(two, Math.min(size, 24)); return b > a ? { l: two, z: b } : { l: one, z: a };
   }
-  /** How much of the scale stands past its end: 34 px, or what the last figure needs. */
-  endOf(w, r) { if (w.end?.of !== r.hi) { this.g.font = `${WEIGHT} ${BIG}px ${FONT}`; w.end = { of: r.hi, z: Math.max(34, ...[r.lo, r.hi].map(v => this.g.measureText(this.said(w, v)).width / 2 + 8)) }; } return w.end.z; }
   /** One size for all steps of an option, so that no word is louder than the next. */
-  sizeOf(w) { const r = this.rng(w), key = [r.lo, r.hi, w.unit, this.R, this.V, this.dpr, r.hi - r.lo < 60 ? w.say?.(r.lo) + w.say?.(r.hi) : ''].join(), had = w.lay; if (had?.key === key) return had.z; const room = this.V ? this.R - 16 : w.unit - 14; let z = w.step ? (w.fig ? BIG : WORD) : BIG; for (let v = r.lo; v <= r.hi && v < r.lo + 60; v += w.step ? 1 : w.every) z = Math.min(z, Math.max(19, this.lay(this.said(w, v), z, w.step ? room : 1e4).z)); w.lay = { key, z }; return z; }
+  sizeOf(w) { const r = this.rng(w), key = [r.lo, r.hi, w.unit, this.R, this.V, this.dpr, r.hi - r.lo < 60 ? w.say?.(r.lo) + w.say?.(r.hi) : ''].join(), had = w.lay; if (had?.key === key) return had.z; const room = this.V ? this.R - 34 : w.unit - 14; let z = w.step ? (w.fig ? BIG : WORD) : BIG; for (let v = r.lo; v <= r.hi && v < r.lo + 60; v += w.step ? 1 : w.every) z = Math.min(z, Math.max(19, this.lay(this.said(w, v), z, w.step ? room : 1e4).z)); w.lay = { key, z }; return z; }
   said(w, v) { return w.say ? w.say(v) : String(v); }
   text(t, x, y, z, room) { const g = this.g, q = this.lay(t, z, room); g.font = `${WEIGHT} ${q.z}px ${FONT}`; g.textAlign = 'center'; q.l.forEach((s, i) => g.fillText(s, x, y + q.z * 0.355 + (i - (q.l.length - 1) / 2) * q.z * 1.16)); }
   ruler(w, off) {
     if (!w) return; const g = this.g, C = this.col, r = this.rng(w), p = w.p ?? w.get(), u = w.unit, X = v => this.at(v, p, u, off);
     if (w.pad) { g.fillStyle = C.plane; this.bar(off || 0, 0, this.L, this.R); g.fillStyle = g.strokeStyle = C.mark; w.pad.draw(g, this, off || 0); return; }
-    const pad = w.step ? u * 0.56 : this.V ? 34 : this.endOf(w, r); let a = X(this.V ? r.hi : r.lo) - pad, b = X(this.V ? r.lo : r.hi) + pad; a = Math.max(-2, a); b = Math.min(this.L + 2, b); if (b <= a) return;
-    g.fillStyle = C.plane; this.bar(a, 0, b - a, this.R);
+    const a = Math.max(0, off || 0), b = Math.min(this.L, this.L + (off || 0)); if (b <= a) return;
     g.save(); g.beginPath(); if (this.V) g.rect(this.o.left ? 0 : this.W - this.R, a, this.R, b - a); else g.rect(a, this.O, b - a, this.R); g.clip();
     const v1 = (this.L / 2 + Math.abs(off) + 90) / u, mid = this.L / 2 + (off || 0), now = Math.round(w.now ?? w.get()), z = this.sizeOf(w), cc = this.mid;
     // few and fine ticks, for numbers alone: they show that the scale moves between two figures. The start value has a longer one
@@ -116,11 +113,11 @@ export class Strip {
     if (w.home !== undefined && now !== w.home && w.home >= r.lo && w.home <= r.hi) { g.fillStyle = C.mark; this.bar(X(w.home) - 1, this.R - 16, 2, 16); }
     if (w.step) for (let v = Math.ceil(Math.max(r.lo, p - v1)); v <= Math.min(r.hi, p + v1); v++) {
       w.seen && w.seen(v); const x = X(v), on = now === v, px = this.V ? cc : x, py = this.V ? x : cc; g.fillStyle = g.strokeStyle = on ? C.mark : C.soft;
-      if (w.block) { const [t, is] = w.block(v), W = Math.min(u - 10, this.V ? this.R - 14 : 1e3), H = Math.min(44, u - 10); if (is) { g.fillRect(px - W / 2, py - H / 2, W, H); g.fillStyle = C.plane; } else { g.lineWidth = on ? 2 : 1; g.strokeRect(px - W / 2 + 1, py - H / 2 + 1, W - 2, H - 2); } this.text(t, px, py, 18, W - 10); }
-      else this.text(this.said(w, v), px, py, z, this.V ? this.R - 16 : u - 14);
+      if (w.block) { const [t, is] = w.block(v), W = Math.min(u - 10, this.V ? this.R - 34 : 1e3), H = Math.min(44, u - 10); if (is) { g.fillRect(px - W / 2, py - H / 2, W, H); g.fillStyle = C.plane; } else { g.lineWidth = on ? 2 : 1; g.strokeRect(px - W / 2 + 1, py - H / 2 + 1, W - 2, H - 2); } this.text(t, px, py, 18, W - 10); }
+      else this.text(this.said(w, v), px, py, z, this.V ? this.R - 34 : u - 14);
     } else {
       // between two figures of the scale the value itself stands in the middle; a figure that comes near makes room for it
-      for (let v = Math.ceil(Math.max(r.lo, p - v1) / w.every) * w.every; v <= Math.min(r.hi, p + v1); v += w.every) { const x = X(v), d = Math.abs(x - mid), near = this.V ? z * 1.25 : z * 1.3; if (v === now && d < 1) continue; const k = clamp((d - near) / 14, 0, 1); if (!k) continue; g.globalAlpha = k; g.fillStyle = C.soft; this.text(this.said(w, v), this.V ? cc : x, this.V ? x : cc, z, 1e4); g.globalAlpha = 1; }
+      for (let v = Math.ceil(Math.max(r.lo, p - v1) / w.every) * w.every; v <= Math.min(r.hi, p + v1); v += w.every) { const x = X(v), d = Math.abs(x - mid), near = this.V ? z * 1.05 : z * 1.3; if (v === now && d < 1) continue; const k = clamp((d - near) / 14, 0, 1); if (!k) continue; g.globalAlpha = k; g.fillStyle = C.soft; this.text(this.said(w, v), this.V ? cc : x, this.V ? x : cc, z, 1e4); g.globalAlpha = 1; }
       g.fillStyle = C.mark; this.text(this.said(w, now), this.V ? cc : mid, this.V ? mid : cc, z, 1e4);
     }
     g.restore();
@@ -234,7 +231,7 @@ export function frame(root, app, set = {}) {
   const top = el('div', 'sf-top'), work = el('div', 'sf-work'), hand = el('div', 'sf-hand'), low = el('div', 'sf-low'), acts = el('div', 'sf-acts'); work.append(app.work);
   const strip = new Strip({ get upright() { return isSide(); }, get left() { return left; }, before: app.before, after: app.after, zoom: set.zoom, chosen: w => { chosen = w.k; app.chosen && app.chosen(w); drawActs(); } });
   hand.append(low, acts); root.append(top, work, hand);
-  const isSide = () => side === 'auto' ? root.clientWidth >= 900 && root.clientWidth > root.clientHeight : !!side;
+  const isSide = () => side === 'auto' ? root.clientWidth > root.clientHeight && (root.clientWidth >= 900 || (root.clientHeight < 500 && root.clientWidth >= 640)) : !!side;
   function drawActs() { const f = document.activeElement?.closest?.('.sf-acts') && document.activeElement.dataset.name; acts.replaceChildren(...app.acts().map(a => { const b = el('button', a.main ? 'main' : '', a.name); b.dataset.name = a.key ?? a.name; if (a.on !== undefined) b.setAttribute('aria-pressed', !!a.on); b.disabled = !!a.off; b.addEventListener('click', () => { a.act(); drawActs(); }); return b; })); if (f) [...acts.children].find(b => b.dataset.name === f)?.focus(); }
   function drawTop() { const f = top.contains(document.activeElement) && document.activeElement.dataset.name; const n = el('strong', 'sf-name', app.name), sw = choice('sf-switch', words.mode, [words.simple, words.advanced], words[mode], v => setMode(v === words.simple ? 'simple' : 'advanced')); top.replaceChildren(...(app.lead ? [app.lead] : [n]), sw, ...(app.top ?? [])); if (f) [...sw.children].find(b => b.dataset.name === f)?.focus(); }
   function panel() {

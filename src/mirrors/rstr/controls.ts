@@ -34,7 +34,7 @@ const base = (get: Find, id: string, rows: string[], o: More) => ({
   free: (s: St, n: N) => { const c = get(s, n); return c ? work(s, x => R.apply(x, c, null)) : s; },
 });
 /** Words that say more than those of the engine. */
-const WORDS: Record<string, string> = { Tracking: 'Letter spacing', Title: 'Title size', Cols: 'Columns', Prim: 'Shape' };
+const WORDS: Record<string, string> = { Tracking: 'Letter spacing', Title: 'Title size', Cols: 'Columns', Prim: 'Shape', Sx: 'Split across', Sy: 'Split down' };
 const word = (t: string) => WORDS[t] ?? t;
 
 function one(get: Find, id: string, rows: string[], o: More = {}): Steps<St, Seen> {
@@ -157,7 +157,7 @@ const treatment: Steps<St, Seen> = { id: 'treatment', name: 'Treatment', rows: [
   held: (s, n) => !!photoNow(s, n)?.treatment, free: (s, n) => work(s, x => S.setPhotoOf(x, slotNow(s, n), { treatment: null })) };
 /** The settings of a treatment, of the photo that is in the panel. */
 const treat = (...ids: string[]): Find => { ids.forEach(i => taken.add(i)); return (s, n) => { const g = itemOf(s, n); return g ? R.treatControls(g, R.choosePalette(s.work)).find(c => ids.includes(c.id) && !(tiles(s) && c.id === 'photo.duo')) : undefined; }; };
-const noTreat = 'The treatment of now does not have it';
+const noTreat = (s: St, n: N) => photoNow(s, n) ? 'Another treatment has it' : noPhoto;
 const focus = (axis: 'x' | 'y', name: string): Range<St, Seen> => ({ id: `focus-${axis}`, name, rows: ['Focus'], kind: 'range', min: 0, max: 100, home: 50, there: (s, n) => tiles(s) && !!photoNow(s, n), why: styles('tiles'), get: (s, n) => Math.round((photoNow(s, n)?.focus?.[axis] ?? .5) * 100), set: (s, v, n) => work(s, x => S.setPhotoOf(x, slotNow(s, n), { focus: { x: .5, y: .5, ...photoNow(s, n)?.focus, [axis]: v / 100 } })) });
 const hasLogo = (s: St) => !!s.work.logo, noLogo = 'Add a logo first';
 const logo: Act<St, Seen> = { id: 'logo', name: 'Logo', rows: ['Logo: add, replace, remove'], kind: 'act', acts: s => [{ id: 'add', name: hasLogo(s) ? 'Replace logo' : 'Add a logo' }, { id: 'remove', name: 'Remove', off: !hasLogo(s) }],
@@ -181,17 +181,20 @@ const KINDS: R.FileKind[] = ['jpeg', 'png', 'webp'], SIZES: R.Size[] = ['1x', '2
 const outFormats: Mix<St, Seen> = { id: 'out-formats', name: 'Formats', rows: ['Export: formats'], kind: 'mix', steps: () => FORMATS.map(([id, name]) => ({ id, name })), on: (s, i) => asked(s).includes(R.FORMAT_LIST[i]), flip: (s, i) => { const f = R.FORMAT_LIST[i], l = asked(s), next = l.includes(f) ? l.filter(x => x !== f) : [...l, f]; return put(s, { formats: next.length ? next : l }); } };
 const outSize: Steps<St, Seen> = { id: 'out-size', name: 'Size', rows: ['Export: size'], kind: 'steps', steps: s => { const ok = asked(s).map(f => R.workingSizes(f, s.desk.out.kind, R.sizesOf(f), false)); return SIZES.map(z => ({ id: z, name: R.SIZE_LABEL[z], off: z === 'print' ? !paper(s) : ok.some(l => !l.includes(z)) })); }, get: s => SIZES.indexOf(s.desk.out.size), set: (s, i) => put(s, { size: SIZES[i] }), hint: s => paper(s) ? 'Print is A3 at 300 dpi' : 'Print is for A4' };
 const outBleed: Switch<St, Seen> = { id: 'out-bleed', name: 'Bleed', rows: ['Bleed'], kind: 'switch', there: s => s.desk.out.size === 'print' && paper(s), why: 'Bleed is for Print', get: s => s.desk.out.bleed, set: (s, bleed) => put(s, { bleed }), words: ['3 mm', 'None'] };
-const outKind: Steps<St, Seen> = { id: 'out-kind', name: 'File', rows: ['File'], kind: 'steps', steps: () => KINDS.map(k => ({ id: k, name: R.KIND_LABEL[k] })), get: s => KINDS.indexOf(s.desk.out.kind), set: (s, i) => put(s, { kind: KINDS[i] }) };
+const outKind: Steps<St, Seen> = { id: 'out-kind', name: 'File type', rows: ['File'], kind: 'steps', steps: () => KINDS.map(k => ({ id: k, name: R.KIND_LABEL[k] })), get: s => KINDS.indexOf(s.desk.out.kind), set: (s, i) => put(s, { kind: KINDS[i] }) };
 
 const copySeed: Act<St, Seen> = { id: 'seed', name: 'Seed', rows: ['Copy seed'], kind: 'act', acts: s => [{ id: 'copy', name: `Copy the seed ${R.seedCode(s.work.seeds)}` }], run: (_, h) => h.copy(R.seedCode(h.s.work.seeds)) };
 const style = pick('style', 'Style', ['Style'], R.STYLE_ORDER.map(x => [x, R.STYLES[x].name] as const), s => s.style, S.withStyle, { ahead: true, hint: s => R.STYLES[s.work.style].blurb });
+taken.add('pick.pairing');
+/** The fonts of the style. They need no drawing, so Type keeps its place on the strip while a new design is on its way. */
+const fontsOf: Find = (s, n) => ({ ...R.pairingPicker(s.work), drawn: n?.scene.style === s.work.style ? n.scene.pairing : R.choosePairing(s.work).id });
 const g = (id: string, rows: string[], o: More = {}) => one(find('graphic', id), id, rows, { lock: 'graphic', ...o });
 const l1 = (id: string, rows: string[], o: More = {}) => one(find('layout', id), id, rows, { lock: 'layout', ...o }), l2 = (id: string, rows: string[], o: More = {}) => ranged(find('layout', id), id, rows, { lock: 'layout', ...o });
 const strength: Find = (s, n) => lists(s, n)?.tabs.style.find(c => c.kind === 'range'); taken.add('type.pairing');
 
 export const controls: C[] = [
   format, mood, colour, layouts, energy, finish,
-  one(find('type', 'pick.pairing'), 'pick.pairing', ['Pairing'], { id: 'pairing', name: 'Type', lock: 'type', ahead: true, short: t => t.split(/ [+/] /)[0] }),
+  one(fontsOf, 'pick.pairing', ['Pairing'], { id: 'pairing', name: 'Type', lock: 'type', ahead: true, short: t => t.split(/ [+/] /)[0] }),
   style, l1('pick.dialect', ['Dialect'], { id: 'dialect', name: 'Dialect', why: styles('swiss', 'brutal', 'pomo', 'bauhaus') }),
   l1('modules.graphic', ['Modules: graphic'], { id: 'tiles-graphic', name: 'Graphic tiles', why: styles('tiles') }), l1('modules.photo', ['Modules: photo'], { id: 'tiles-photo', name: 'Photo tiles', why: styles('tiles') }), l1('modules.colour', ['Modules: colour'], { id: 'tiles-colour', name: 'Colour tiles', why: styles('tiles') }),
   ranged(strength, 'strength', ['Strength'], { name: 'Strength', why: 'Choose a look first' }), parts,

@@ -19,7 +19,6 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - "Open in rstr" is "Use in rstr".
-- The last figure of a scale is whole on the strip, also "100".
 - The look, after a person played with the trial: a flat scale with large white figures or short words and one small coloured point over the chosen one, in the place of the needle, the pictures and the separate value. Every corner is square. It starts in dark grey on every device.
 - On a phone the frame gives 54 px more height to the work.
 - In the contract, `ahead` is in the place of `pic`: the strip has no pictures, the work beside the chosen value is made ahead.
@@ -28,3 +27,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - After a flick on the strip the next tap on any button was lost.
 - Light mode: the signs of the apps and the strips in the menu take the new colours at once.
 - The row of views follows when a control changes the view, and the line for own words closes with its view.
+- After Shuffle a poster could be drawn and saved in the wrong typeface.
+- Type keeps its place on the strip through a Shuffle. Undo brings back a deleted kept poster, and is there after a new start. Kept shows the poster at the point.
+- Simple says how many files it saves, and has Bleed for Print.
+- The strip goes to the left side at once. A phone on its side has the strip beside the work. The poster is sharper while the finger moves.

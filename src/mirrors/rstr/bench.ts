@@ -51,13 +51,16 @@ export async function draw({ g, w, h, s: { work: s }, for: why }: Draw<St>): Pro
 }
 
 // ---- jobs ----
+/** A scene for a question about its form. A face that is not loaded must never be named here: a worker remembers the face that stood in for it,
+ *  and draws with that one also when the right one has come. So the default of the style, which is always there, stands in by its own name. */
+const form = (x: Spec) => { const want = R.choosePairing(x); return R.scene(x, undefined, { pairing: R.available(want) ? want.id : R.defaultPairing(x.style).id }); };
 let recent: string[] = [];
 const set = (s: St, work: Spec): St => ({ ...s, work });
 const shuffle: Job<St> = async s => {
-  const locks = s.desk.locks, spec = s.work, key = (x: Spec) => `${x.style}|${x.format}|${R.varietyKey(R.scene(x))}`;
+  const locks = s.desk.locks, spec = s.work, key = (x: Spec) => `${x.style}|${x.format}|${R.varietyKey(form(x))}`;
   await pictures(spec);
-  const held = locks.layout && spec.photo ? R.state.holdPhoto(spec, last?.s === spec ? last.sc : R.scene(spec)) : spec;
-  const r = R.state.shuffleFresh(held, locks, recent, key, undefined, x => !!x.logo && !!R.logoOf(x.logo.id) && !R.scene(x).logo?.drawn);
+  const held = locks.layout && spec.photo ? R.state.holdPhoto(spec, last?.s === spec ? last.sc : form(spec)) : spec;
+  const r = R.state.shuffleFresh(held, locks, recent, key, undefined, x => !!x.logo && !!R.logoOf(x.logo.id) && !form(x).logo?.drawn);
   recent = r.recent;
   return { s: set(s, r.spec) };
 };

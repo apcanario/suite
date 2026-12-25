@@ -4,9 +4,9 @@ export const NAME = 'Suite';
 export const W = {
   simple: 'Simple', advanced: 'Advanced', mode: 'Simple or Advanced', sections: 'Sections', tabs: 'Groups', words: 'What the strip sets', views: 'View',
   export: 'Export', undo: 'Undo', keep: 'Keep', lock: 'Lock', locked: 'Locked', play: 'Play', stop: 'Stop', back: 'Back', close: 'Close', done: 'Done', auto: 'Auto', full: 'Full',
-  app: 'App', open: (n: string) => `Open ${n}`, here: 'Stay here', later: 'Later', sendTo: 'Send to', file: 'File', share: 'Share', save: 'Save', openIn: (n: string) => `Use in ${n}`, making: 'Making', on: 'On', off: 'Off',
-  kept: 'Kept', already: 'It is kept already', opened: 'Kept one opened. Undo goes back', gone: 'Deleted', remove: 'Delete this one', nothingKept: 'Nothing is kept yet', keptFull: 'Kept is full: delete one first',
+  app: 'App', open: (n: string) => `Open ${n}`, here: 'Stay here', later: 'Later', sendTo: 'Send to', file: 'File', share: 'Share', save: 'Save', saveAll: (n: number) => `Save ${n} files`, openIn: (n: string) => `Use in ${n}`, making: 'Making', on: 'On', off: 'Off',
+  kept: 'Kept', already: 'It is kept already', opened: 'Kept one opened. Undo goes back', gone: 'Deleted. Undo brings it back', remove: 'Delete this one', nothingKept: 'Nothing is kept yet', keptFull: 'Kept is full: delete one first',
   noUndo: 'Nothing to undo', copied: 'Copied', noCopy: 'The phone did not copy it', wrong: 'That did not work', noPicture: 'The picture did not come', saved: (n: string) => `Saved: ${n}`, ready: 'Ready. Tap Share again', noShare: 'This browser does not share files. Use Save', hold: 'No file came? Hold the picture to save it',
   menu: 'Apps and settings', apps: 'Apps', look: 'Mode', suite: 'For all apps', dark: 'Dark', light: 'Light', hand: 'Strip on a tablet', right: 'Right', left: 'Left', only: (n: string) => `Only for ${n}`, fresh: 'Start again', freshDone: 'A new start. Undo goes back',
-  sets: (n: string) => `Lock: Shuffle keeps ${n}`, nothing: 'Nothing here for this one', notNow: (n: number) => `Not in this one: ${n}`, zoom: 'Pinch or tap twice to come nearer', from: (what: string, app: string) => `${what} from ${app} is in use`,
+  sets: (n: string) => `Lock: Shuffle keeps ${n}`, nothing: 'Nothing here for this one', notNow: (n: number) => `${n} more that this one does not use`, zoom: 'Pinch or tap twice to come nearer', from: (what: string, app: string) => `${what} from ${app} is in use`,
 };
