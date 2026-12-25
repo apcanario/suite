@@ -23,6 +23,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - In the contract, both optional: `Work.full`, a picture alone on the screen, and the hand for `Sound.play`.
 - Full shows a picture that lives, and it is played there.
 
+- grv as a mirror, with its real engine and its sound: eight options on the strip, the groove in motion in three views that are played with a finger, every control in Advanced, takes as WAV files. No MP3: its encoder has another licence.
+- In the contract: `busy` on the export, for a recording that the Export button shows and stops, and `when`, a tab that is there only in one mode.
+- For every app that sounds: the Play button follows a stop by itself, a kept thing has a picture, and Full goes on moving.
+
 ### Changed
 - "Open in rstr" is "Use in rstr".
 - The look, after a person played with the trial: a flat scale with large white figures or short words and one small coloured point over the chosen one, in the place of the needle, the pictures and the separate value. Every corner is square. It starts in dark grey on every device.

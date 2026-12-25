@@ -19,7 +19,7 @@ export class Strip {
   constructor(o?: StripSet);
   box: HTMLElement; line: HTMLElement; rule: HTMLElement; words: Option[]; col: Ink; locked: Set<string>; W: number; H: number; L: number; R: number; O: number; o: StripSet;
   readonly V: boolean; readonly word: Option; readonly busy: boolean;
-  set(words: Option[], k?: string): void; choose(k: string | number): void; follow(old?: number): void; paint(): void; size(): void; kick(): void; end(): void; aria(): void; destroy(): void;
+  set(words: Option[], k?: string): void; choose(k: string | number): void; follow(old?: number): void; paint(): void; size(): void; kick(): void; end(): void; aria(): void; /** Ends what a finger holds: the strip goes away under it. */ letGo(): void; destroy(): void;
 }
 export interface FrameAct { name: string; key?: string; main?: boolean; on?: boolean; off?: boolean; act(): void }
 export interface FrameApp {

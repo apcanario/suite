@@ -18,7 +18,8 @@ const FIVE = STOPS.bends!, square = (id: string, name: string): Steps<St, Seen> 
   id, name, rows: ['Smooth to square'], kind: 'steps', steps: () => FIVE.map(n => ({ id: n, name: n })), get: s => Math.round(s.work.s.bends / 25), set: (s, i) => put(s, { bends: i * 25 }),
 });
 const storeys = (k: 'a' | 'g', names: [string, string], why: (s: Setting) => string): Steps<St, Seen> => ({
-  id: k, name: `Letter ${k}`, rows: [`${k}, one or two storeys`], kind: 'steps', steps: () => names.map(n => ({ id: n, name: n })), get: s => (k === 'a' ? aOf : gOf)(s.work.s) / 100, set: (s, i) => put(s, { [k]: i * 100 }), there: s => !why(s.work.s), why: s => why(s.work.s),
+  id: k, name: `Letter ${k}`, rows: [`${k}, one or two storeys`], kind: 'steps', steps: () => names.map(n => ({ id: n, name: n })), // both letters: one storey first, then two. The engine has them the other way round for a
+  get: s => { const v = (k === 'a' ? aOf : gOf)(s.work.s) / 100; return k === 'a' ? 1 - v : v; }, set: (s, i) => put(s, { [k]: (k === 'a' ? 1 - i : i) * 100 }), there: s => !why(s.work.s), why: s => why(s.work.s),
 });
 
 // ---- the decorative letters ----
@@ -75,7 +76,7 @@ export const controls: C[] = [
   slide('xh', 'X-height', 'Small letters'), slide('asc', 'Ascenders'), slide('desc', 'Descenders'), slide('cap', 'Capital height', 'Capitals'), slide('capw', 'Capital widths', 'Capital widths', { hint: () => 'From even to old: a narrow E and S, a wide O' }),
   slide('print', 'Old print'),
 
-  storeys('a', ['Two storeys', 'One storey'], s => s.deco?.two ? 'Rests while plain and changed letters stand in one word' : aOf({ ...s, a: 100 }) !== 100 ? `Has two storeys at ${FIVE[Math.round(s.bends / 25)]}` : ''),
+  storeys('a', ['One storey', 'Two storeys'], s => s.deco?.two ? 'Rests while plain and changed letters stand in one word' : aOf({ ...s, a: 100 }) !== 100 ? `Has two storeys at ${FIVE[Math.round(s.bends / 25)]}` : ''),
   { ...storeys('g', ['One storey', 'Two storeys'], s => s.deco?.two ? 'Rests while plain and changed letters stand in one word' : ''), held: s => s.work.s.g !== null, free: s => put(s, { g: null }), hint: s => s.work.s.g === null ? 'Auto: two storeys when there are serifs' : '' },
   boxes,
   ...['no-serifs', 'no-serifs-here'].map(id => act(id, 'Set serifs to 0', 'Set serifs to 0', (_, h) => h.put(s => put(s, { serifs: 0 })), { there: s => s.work.s.serifs > 0 })),

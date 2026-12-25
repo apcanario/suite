@@ -124,7 +124,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Look | finish | yes |
 | None, Grain, Grunge, VHS, Glitch | finish: steps |  |
 | Type | pairing | yes |
-| Inter Tight, Inter, DM Sans, Archivo, Archivo Narrow, Instrument Sans, Geist, Hanken Grotesk, Schibsted Grotesk, Work Sans, IBM Plex Sans, Space Grotesk, Inter / Alegreya, Franklin / Baskerville, Work Sans / Taviraj, Archivo / Instrument Serif, Chivo, Host Grotesk, Public Sans, Albert Sans, Onest, Golos Text, Radio Canada Big, Be Vietnam Pro, Rethink Sans, Reddit Sans, Barlow, Sofia Sans, Mona Sans, Hubot Sans, Archivo widths, Arimo | pairing: steps |  |
 | This design has no use for it | pairing: when it is not there |  |
 | Style | style | yes |
 | Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus | style: steps |  |
@@ -217,14 +216,12 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Add a font | fonts: steps |  |
 | TTF, OTF, WOFF or WOFF2. They stay on this phone | fonts: line under it |  |
 | Palette | palette | yes |
-| Paper, Signal, Night, Yellow, Cobalt, Pine, Orange, Magenta, Mono, Vermilion, Black, Riso, Teal, Ultramarine | palette: steps |  |
 | Ground | mode | yes |
 | Light, Dark | mode: steps | yes |
 | New | new-palettes | yes |
 | New palettes | new-palettes: steps | yes |
 | Any style | any | yes |
 | Shelf | shelf | yes |
-| All, House | shelf: steps |  |
 | Ground colour | colour-ground | yes |
 | Ink colour | colour-ink | yes |
 | Accent colour | accents | yes |
@@ -362,7 +359,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | From even to old: a narrow E and S, a wide O | capw: line under it |  |
 | Old print | print | yes |
 | Letter a | a | yes |
-| Two storeys, One storey | a: steps |  |
+| One storey, Two storeys | a: steps |  |
 | Letter g | g | yes |
 | One storey, Two storeys | g: steps |  |
 | Auto: two storeys when there are serifs | g: line under it |  |
@@ -445,9 +442,9 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Haptics | haptics | yes |
 | Off, Light, Full | haptics: steps |  |
 | Motion | motion | yes |
-| Normal, Low | motion: steps |  |
+| Low, Normal | motion: steps |  |
 | Auto-hide in Full | autohide |  |
-| On, 5 s, Off | autohide: steps |  |
+| Off, On, 5 s | autohide: steps |  |
 | Fields | fields | yes |
 
 ## rdr
@@ -605,11 +602,460 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Delete my chords | mine-delete |  |
 | Delete  | mine-delete: steps | yes |
 
+## grv
+
+| Word | Where | In SPEC.md |
+|---|---|---|
+| Beats and layers | what it does |  |
+| Groove | the work |  |
+| Drop | second act | yes |
+| Drums | section | yes |
+| Beat | tab of Drums | yes |
+| Steps | tab of Drums | yes |
+| Kick | tab of Drums | yes |
+| Hats | tab of Drums | yes |
+| Kit | tab of Drums | yes |
+| Effects | tab of Drums | yes |
+| Filter | tab of Drums | yes |
+| Bass | section | yes |
+| Rhythm | tab of Bass | yes |
+| Sound | tab of Bass | yes |
+| Mod | tab of Bass | yes |
+| Effects | tab of Bass | yes |
+| Filter | tab of Bass | yes |
+| Synth | section | yes |
+| Rhythm | tab of Synth | yes |
+| Sound | tab of Synth | yes |
+| Mod | tab of Synth | yes |
+| Effects | tab of Synth | yes |
+| Filter | tab of Synth | yes |
+| Layer 1 | section | yes |
+| Notes | tab of Layer 1 | yes |
+| Lead | tab of Layer 1 | yes |
+| Feel | tab of Layer 1 | yes |
+| Arp | tab of Layer 1 | yes |
+| Pad | tab of Layer 1 | yes |
+| Drone | tab of Layer 1 | yes |
+| Sound | tab of Layer 1 | yes |
+| Mod | tab of Layer 1 | yes |
+| Effects | tab of Layer 1 | yes |
+| Filter | tab of Layer 1 | yes |
+| Layer 2 | section | yes |
+| Notes | tab of Layer 2 | yes |
+| Lead | tab of Layer 2 | yes |
+| Feel | tab of Layer 2 | yes |
+| Arp | tab of Layer 2 | yes |
+| Pad | tab of Layer 2 | yes |
+| Drone | tab of Layer 2 | yes |
+| Sound | tab of Layer 2 | yes |
+| Mod | tab of Layer 2 | yes |
+| Effects | tab of Layer 2 | yes |
+| Filter | tab of Layer 2 | yes |
+| Chords | section | yes |
+| Library | tab of Chords | yes |
+| Steps | tab of Chords | yes |
+| Key | tab of Chords | yes |
+| Harmony pad | tab of Chords | yes |
+| Song | section | yes |
+| Vibe | tab of Song | yes |
+| Tempo | tab of Song | yes |
+| Section | tab of Song | yes |
+| Mix | section | yes |
+| Master | tab of Mix | yes |
+| Levels | tab of Mix | yes |
+| Punch | tab of Mix | yes |
+| Room | tab of Mix | yes |
+| Drop | tab of Mix | yes |
+| Morph | tab of Mix | yes |
+| View | view | yes |
+| Jam, Song, Harmony | view: steps |  |
+| Vibe | vibe | yes |
+| Signature, Deep techno, Melodic techno, Minimal techno, Dub techno, Deep house, Progressive, Drum and bass, 2-step, Breakbeat, Lo-fi, Ambient, Drone, Downtempo, Synthwave, Tropical house, Acid house, Afro house, Dubstep, Future garage, IDM, EDM, Trance, Electro, Trap | vibe: steps |  |
+| Jam | jam | yes |
+| Each number is another jam in this vibe | jam: line under it |  |
+| Next vibe | vibe-next | yes |
+| Shuffle, Previous, Next | vibe-next: steps |  |
+| New jam | jams | yes |
+| New jam | jams: steps | yes |
+| Keep holds a jam. Kept jams are opened and deleted under Kept | jams: line under it |  |
+| Name of the jam | song-name |  |
+| Tempo | tempo | yes |
+| Swing | swing | yes |
+| Section | section | yes |
+| A Intro, B Groove, C Break, D Outro | section: steps |  |
+| This section | section-do | yes |
+| Copy, Add, Delete | section-do: steps | yes |
+| Four sections is the most: no copy, no new one. | section-do: line under it |  |
+| Name of B | section-name |  |
+| Edit without playing | apart | yes |
+| Change section | apart-which |  |
+| A Intro, B Groove, C Break, D Outro | apart-which: steps |  |
+| Beat | drums-beat | yes |
+| Four floor, Thump, Signature, Shuffle, Tropical, Techno, Dub, Progressive, 2-step, DnB, Boom bap, Halftime, Afro, Trap, Minimal, Acid, Garage, Breakbeat, DnB roller, Dubstep, Electro, Trance, EDM, Downtempo, Synthwave, Glitch, Slow pulse, None | drums-beat: steps |  |
+| Sound | drums-sound | yes |
+| Punchy, Soft, Deep, Crunchy, Tight, Boom, Machine, Big room, Dusty | drums-sound: steps |  |
+| Punch | drums-m-punch | yes |
+| Hats | drums-m-hats | yes |
+| Level | drums-level | yes |
+| Voice | drums-voice | yes |
+| Kick, Clap, Hat, Open, Perc, Shaker | drums-voice: steps |  |
+| View | drums-view | yes |
+| 8 steps, 16: 1 to 8, 16: 9 to 16 | drums-view: steps |  |
+| Steps | drums-steps | yes |
+| 1, 2, 3, 4, 5, 6, 7, 8 | drums-steps: steps |  |
+| Reset beat | drums-reset | yes |
+| Reset beat | drums-reset: steps | yes |
+| Kick | drums-kickLevel | yes |
+| Kick length | drums-kickDecay | yes |
+| Tune | drums-pitch | yes |
+| Root is on: the key tunes the kick | drums-pitch: when it is not there |  |
+| Kick drive | drums-drive | yes |
+| Click | drums-kickClick | yes |
+| Root | drums-root | yes |
+| The kick is tuned to the key | drums-root: line under it |  |
+| Kick pad | kick-pad | yes |
+| Clap | drums-clapLevel | yes |
+| Clap decay | drums-clapDecay | yes |
+| Hat | drums-hatLevel | yes |
+| Hat decay | drums-hatDecay | yes |
+| Open | drums-openLevel | yes |
+| Open decay | drums-openDecay | yes |
+| Perc | drums-percLevel | yes |
+| Perc decay | drums-percDecay | yes |
+| Perc pitch | drums-percPitch | yes |
+| Shaker | drums-shakerLevel | yes |
+| Shaker decay | drums-shakerDecay | yes |
+| Rhythm | bass-rhythm | yes |
+| Offbeat, Rolling, Long notes, Dub, Garage skip, DnB sub, Pedal, Octaves, Acid line, Reese hold, Wobble, 808 glide, Arp bass, Walking | bass-rhythm: steps |  |
+| Bright | bass-m-bright | yes |
+| Weight | bass-m-weight | yes |
+| Punch | bass-m-punch | yes |
+| Level | bass-level | yes |
+| Sound | bass-sound | yes |
+| Round, Sub, Pluck, Warm, Wobble, Acid, Reese, 808, Rubber | bass-sound: steps |  |
+| Env amount | bass-envAmount | yes |
+| Attack | bass-attack | yes |
+| Decay | bass-decay | yes |
+| Drive | bass-drive | yes |
+| Sub | bass-sub | yes |
+| Glide | bass-glide | yes |
+| Rhythm | synth-rhythm | yes |
+| Stabs, Offbeat, Held, Dub chord, Pluck 8ths, Push, Gate, Skank, Swell, Broken | synth-rhythm: steps |  |
+| Sound | synth-sound | yes |
+| Warm stab, Dub chord, Pluck, Soft keys, Pad swell, Organ, Glass, Supersaw, Brass | synth-sound: steps |  |
+| Bright | synth-m-bright | yes |
+| Punch | synth-m-punch | yes |
+| Space | synth-m-space | yes |
+| Level | synth-level | yes |
+| Detune | synth-detune | yes |
+| Attack | synth-attack | yes |
+| Decay | synth-decay | yes |
+| Release | synth-release | yes |
+| Filter env | synth-envAmount | yes |
+| Drive | synth-drive | yes |
+| Mode | layer1-mode | yes |
+| Lead, Arp, Pad, Drone | layer1-mode: steps |  |
+| New notes | layer1-notes | yes |
+| New notes, Notes before | layer1-notes: steps |  |
+| Lead style | layer1-style | yes |
+| Hook, Phrase, Roll, Drift, Pulse | layer1-style: steps |  |
+| Only in Lead | layer1-style: when it is not there |  |
+| Busy | layer1-m-busy | yes |
+| Evolve | layer1-m-evolve | yes |
+| Level | layer1-level | yes |
+| Bright | layer1-m-bright | yes |
+| Space | layer1-m-space | yes |
+| Sound | layer1-sound | yes |
+| Bell, Soft sine, Saw lead, Whistle, Warm pad, Airy pad, Dark pad, Breath, Drift pad, Square, Acid, Pluck, Strings, Shimmer, Choir, Glass pad, Tape pad | layer1-sound: steps |  |
+| Lock | layer1-lock | yes |
+| Only in Lead | layer1-lock: when it is not there |  |
+| Shape | layer1-shape | yes |
+| Only in Lead | layer1-shape: when it is not there |  |
+| Range | layer1-range | yes |
+| Only in Lead | layer1-range: when it is not there |  |
+| Register | layer1-register | yes |
+| Only in Lead | layer1-register: when it is not there |  |
+| Tension | layer1-tension | yes |
+| Only in Lead | layer1-tension: when it is not there |  |
+| Note length | layer1-noteLength | yes |
+| Only in Lead | layer1-noteLength: when it is not there |  |
+| Phrase | layer1-phrase | yes |
+| Only in Lead | layer1-phrase: when it is not there |  |
+| Variation | layer1-variation | yes |
+| Only in Lead | layer1-variation: when it is not there |  |
+| Repeats | layer1-repeats | yes |
+| Only in Lead | layer1-repeats: when it is not there |  |
+| Slide | layer1-slide | yes |
+| Only in Lead | layer1-slide: when it is not there |  |
+| Accent | layer1-accent | yes |
+| Only in Lead | layer1-accent: when it is not there |  |
+| Pulse hits | layer1-hits | yes |
+| Only in Lead with the style Pulse | layer1-hits: when it is not there |  |
+| Rotate | layer1-rotate | yes |
+| Only in Lead with the style Pulse | layer1-rotate: when it is not there |  |
+| Pulse length | layer1-length | yes |
+| Only in Lead with the style Pulse | layer1-length: when it is not there |  |
+| Direction | layer1-arp-direction | yes |
+| Up, Down, Up and down, Random | layer1-arp-direction: steps |  |
+| Only in Arp | layer1-arp-direction: when it is not there |  |
+| Rate | layer1-arp-rate | yes |
+| 1/4, 1/8, 1/16 | layer1-arp-rate: steps |  |
+| Only in Arp | layer1-arp-rate: when it is not there |  |
+| Octaves | layer1-arp-octaves | yes |
+| 1, 2, 3 | layer1-arp-octaves: steps |  |
+| Only in Arp | layer1-arp-octaves: when it is not there |  |
+| Gate | layer1-arp-gate | yes |
+| Only in Arp | layer1-arp-gate: when it is not there |  |
+| Voicing | layer1-voicing | yes |
+| Only in Pad and Drone | layer1-voicing: when it is not there |  |
+| Pad attack | layer1-pad-attack |  |
+| Only in Pad and Drone | layer1-pad-attack: when it is not there |  |
+| Pad release | layer1-pad-release |  |
+| Only in Pad and Drone | layer1-pad-release: when it is not there |  |
+| Pad bright | layer1-pad-brightness |  |
+| Only in Pad and Drone | layer1-pad-brightness: when it is not there |  |
+| Pad motion | layer1-pad-motion |  |
+| Only in Pad and Drone | layer1-pad-motion: when it is not there |  |
+| Pad swoop | layer1-pad-swoop |  |
+| Only in Pad and Drone | layer1-pad-swoop: when it is not there |  |
+| Drone | layer1-drone | yes |
+| Root, Root and fifth | layer1-drone: steps |  |
+| Only in Drone | layer1-drone: when it is not there |  |
+| Attack | layer1-attack | yes |
+| Decay | layer1-decay | yes |
+| Sustain | layer1-sustain | yes |
+| Release | layer1-release | yes |
+| Drive | layer1-drive | yes |
+| Mode | layer2-mode | yes |
+| Lead, Arp, Pad, Drone | layer2-mode: steps |  |
+| New notes | layer2-notes | yes |
+| New notes, Notes before | layer2-notes: steps |  |
+| Only a Lead, or an Arp in random order, has notes of its own | layer2-notes: line under it |  |
+| Lead style | layer2-style | yes |
+| Hook, Phrase, Roll, Drift, Pulse | layer2-style: steps |  |
+| Only in Lead | layer2-style: when it is not there |  |
+| Busy | layer2-m-busy | yes |
+| Evolve | layer2-m-evolve | yes |
+| Level | layer2-level | yes |
+| Bright | layer2-m-bright | yes |
+| Space | layer2-m-space | yes |
+| Sound | layer2-sound | yes |
+| Bell, Soft sine, Saw lead, Whistle, Warm pad, Airy pad, Dark pad, Breath, Drift pad, Square, Acid, Pluck, Strings, Shimmer, Choir, Glass pad, Tape pad | layer2-sound: steps |  |
+| Lock | layer2-lock | yes |
+| Only in Lead | layer2-lock: when it is not there |  |
+| Shape | layer2-shape | yes |
+| Only in Lead | layer2-shape: when it is not there |  |
+| Range | layer2-range | yes |
+| Only in Lead | layer2-range: when it is not there |  |
+| Register | layer2-register | yes |
+| Only in Lead | layer2-register: when it is not there |  |
+| Tension | layer2-tension | yes |
+| Only in Lead | layer2-tension: when it is not there |  |
+| Note length | layer2-noteLength | yes |
+| Only in Lead | layer2-noteLength: when it is not there |  |
+| Phrase | layer2-phrase | yes |
+| Only in Lead | layer2-phrase: when it is not there |  |
+| Variation | layer2-variation | yes |
+| Only in Lead | layer2-variation: when it is not there |  |
+| Repeats | layer2-repeats | yes |
+| Only in Lead | layer2-repeats: when it is not there |  |
+| Slide | layer2-slide | yes |
+| Only in Lead | layer2-slide: when it is not there |  |
+| Accent | layer2-accent | yes |
+| Only in Lead | layer2-accent: when it is not there |  |
+| Pulse hits | layer2-hits | yes |
+| Only in Lead with the style Pulse | layer2-hits: when it is not there |  |
+| Rotate | layer2-rotate | yes |
+| Only in Lead with the style Pulse | layer2-rotate: when it is not there |  |
+| Pulse length | layer2-length | yes |
+| Only in Lead with the style Pulse | layer2-length: when it is not there |  |
+| Direction | layer2-arp-direction | yes |
+| Up, Down, Up and down, Random | layer2-arp-direction: steps |  |
+| Only in Arp | layer2-arp-direction: when it is not there |  |
+| Rate | layer2-arp-rate | yes |
+| 1/4, 1/8, 1/16 | layer2-arp-rate: steps |  |
+| Only in Arp | layer2-arp-rate: when it is not there |  |
+| Octaves | layer2-arp-octaves | yes |
+| 1, 2, 3 | layer2-arp-octaves: steps |  |
+| Only in Arp | layer2-arp-octaves: when it is not there |  |
+| Gate | layer2-arp-gate | yes |
+| Only in Arp | layer2-arp-gate: when it is not there |  |
+| Voicing | layer2-voicing | yes |
+| Only in Pad and Drone | layer2-voicing: when it is not there |  |
+| Pad attack | layer2-pad-attack |  |
+| Only in Pad and Drone | layer2-pad-attack: when it is not there |  |
+| Pad release | layer2-pad-release |  |
+| Only in Pad and Drone | layer2-pad-release: when it is not there |  |
+| Pad bright | layer2-pad-brightness |  |
+| Only in Pad and Drone | layer2-pad-brightness: when it is not there |  |
+| Pad motion | layer2-pad-motion |  |
+| Only in Pad and Drone | layer2-pad-motion: when it is not there |  |
+| Pad swoop | layer2-pad-swoop |  |
+| Only in Pad and Drone | layer2-pad-swoop: when it is not there |  |
+| Drone | layer2-drone | yes |
+| Root, Root and fifth | layer2-drone: steps |  |
+| Only in Drone | layer2-drone: when it is not there |  |
+| Attack | layer2-attack | yes |
+| Decay | layer2-decay | yes |
+| Sustain | layer2-sustain | yes |
+| Release | layer2-release | yes |
+| Drive | layer2-drive | yes |
+| On | drums-on | yes |
+| Slot | drums-slot | yes |
+| Slot on | drums-slot-on | yes |
+| Effect | drums-effect | yes |
+| Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | drums-effect: steps |  |
+| Mix | drums-fx-0 | yes |
+| Time | drums-fx-1 | yes |
+| Feedback | drums-fx-2 |  |
+| Cutoff | drums-cutoff | yes |
+| Resonance | drums-resonance | yes |
+| Delay | drums-delay | yes |
+| Reverb | drums-reverb | yes |
+| Drums level | mix-drums | yes |
+| On | bass-on | yes |
+| Slot | bass-slot | yes |
+| Slot on | bass-slot-on | yes |
+| Effect | bass-effect | yes |
+| Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | bass-effect: steps |  |
+| Amount | bass-fx-0 | yes |
+| Tone | bass-fx-1 | yes |
+| Mix | bass-fx-2 | yes |
+| Cutoff | bass-cutoff | yes |
+| Resonance | bass-resonance | yes |
+| Delay | bass-delay | yes |
+| Reverb | bass-reverb | yes |
+| Bass level | mix-bass | yes |
+| Wave | bass-wave | yes |
+| Saw, Square, Triangle, Sine, FM, Noise | bass-wave: steps |  |
+| FM ratio | bass-fmRatio | yes |
+| FM depth | bass-fmIndex | yes |
+| LFO rate | bass-lfoRate | yes |
+| LFO | bass-lfoDepth | yes |
+| Drift | bass-drift | yes |
+| Drift time | bass-driftRate | yes |
+| On | synth-on | yes |
+| Slot | synth-slot | yes |
+| Slot on | synth-slot-on | yes |
+| Effect | synth-effect | yes |
+| Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | synth-effect: steps |  |
+| Mix | synth-fx-0 | yes |
+| Time | synth-fx-1 | yes |
+| Feedback | synth-fx-2 |  |
+| Cutoff | synth-cutoff | yes |
+| Resonance | synth-resonance | yes |
+| Delay | synth-delay | yes |
+| Reverb | synth-reverb | yes |
+| Synth level | mix-synth | yes |
+| Wave | synth-wave | yes |
+| Saw, Square, Triangle, Sine, FM, Noise | synth-wave: steps |  |
+| FM ratio | synth-fmRatio | yes |
+| FM depth | synth-fmIndex | yes |
+| LFO rate | synth-lfoRate | yes |
+| LFO | synth-lfoDepth | yes |
+| Drift | synth-drift | yes |
+| Drift time | synth-driftRate | yes |
+| On | layer1-on | yes |
+| Slot | layer1-slot | yes |
+| Slot on | layer1-slot-on | yes |
+| Effect | layer1-effect | yes |
+| Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | layer1-effect: steps |  |
+| Mix | layer1-fx-0 | yes |
+| Rate | layer1-fx-1 | yes |
+| Depth | layer1-fx-2 | yes |
+| Cutoff | layer1-cutoff | yes |
+| Resonance | layer1-resonance | yes |
+| Delay | layer1-delay | yes |
+| Reverb | layer1-reverb | yes |
+| Layer 1 level | mix-layer1 | yes |
+| Wave | layer1-wave | yes |
+| Saw, Square, Triangle, Sine, FM, Noise | layer1-wave: steps |  |
+| FM ratio | layer1-fmRatio | yes |
+| FM depth | layer1-fmIndex | yes |
+| LFO rate | layer1-lfoRate | yes |
+| LFO | layer1-lfoDepth | yes |
+| Drift | layer1-drift | yes |
+| Drift time | layer1-driftRate | yes |
+| On | layer2-on | yes |
+| Slot | layer2-slot | yes |
+| Slot on | layer2-slot-on | yes |
+| Effect | layer2-effect | yes |
+| Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | layer2-effect: steps |  |
+| Mix | layer2-fx-0 | yes |
+| Vowel | layer2-fx-1 |  |
+| Rate | layer2-fx-2 | yes |
+| Cutoff | layer2-cutoff | yes |
+| Resonance | layer2-resonance | yes |
+| Delay | layer2-delay | yes |
+| Reverb | layer2-reverb | yes |
+| Layer 2 level | mix-layer2 | yes |
+| Wave | layer2-wave | yes |
+| Saw, Square, Triangle, Sine, FM, Noise | layer2-wave: steps |  |
+| FM ratio | layer2-fmRatio | yes |
+| FM depth | layer2-fmIndex | yes |
+| LFO rate | layer2-lfoRate | yes |
+| LFO | layer2-lfoDepth | yes |
+| Drift | layer2-drift | yes |
+| Drift time | layer2-driftRate | yes |
+| Feel | feel | yes |
+| Bright, Warm, Dreamy, Dark, Tense, Uplifting | feel: steps |  |
+| Progression | progression | yes |
+| It starts on the next bar | progression: line under it |  |
+| Key step | key-step | yes |
+| Lower, Higher | key-step: steps | yes |
+| Add chord | chord-add | yes |
+| It comes at the end of the row | chord-add: line under it |  |
+| Selected | chord-row | yes |
+| The number is its length in bars | chord-row: line under it |  |
+| Change it | chord-do | yes |
+| Left, Right, Length, Remove | chord-do: steps | yes |
+| Mood | mood | yes |
+| Major, Minor, House, Deep, Dark | mood: steps |  |
+| Key | key | yes |
+| C, C#, D, D#, E, F, F#, G, G#, A, A#, B | key: steps |  |
+| Colour | colour | yes |
+| Dark, Sad | colour: steps |  |
+| From darker to brighter, on the next bar | colour: line under it |  |
+| Follow the pad | follow | yes |
+| Lead, Arp, Synth, Pad | follow: steps |  |
+| The bass never follows | follow: line under it |  |
+| Latch | latch | yes |
+| Tone | tone | yes |
+| 50 is open. Lower is darker, higher is thinner | tone: line under it |  |
+| Pump | pump | yes |
+| Grit | grit | yes |
+| Punch pads | punch | yes |
+| Hold one. Echo and Wash last a bar | punch: line under it |  |
+| For one beat | punch-beat |  |
+| Cut, Filter, Stutter, Echo, Wash, Riser | punch-beat: steps |  |
+| Tail | tail | yes |
+| Air | air | yes |
+| Lo-fi | lofi | yes |
+| Build | build | yes |
+| 2 bars, 4 bars, 8 bars | build: steps |  |
+| Cliffhanger | cliff | yes |
+| Gap, Hold, None | cliff: steps |  |
+| Wind-down | wind | yes |
+| 2 bars, 4 bars | wind: steps |  |
+| Drop width | width | yes |
+| Morph | morph | yes |
+| Morph moves | morph-moves | yes |
+| Sound, Leads, Voicing, Drop-outs, Sections | morph-moves: steps |  |
+| Morph speed | morph-speed | yes |
+| Morph depth | morph-depth | yes |
+| Audio | audio | yes |
+| Fast, Balanced, Safe | audio: steps |  |
+| If it crackles, take Safe. A change stops the sound | audio: line under it |  |
+| Motion | motion | yes |
+| Moving, Still | motion: steps |  |
+| Record | record | yes |
+| Lanes | lanes | yes |
+| Drums, Bass, Synth, Layer 1, Layer 2 | lanes: steps | yes |
+| Notes | notes | yes |
+
 ## Doors to apps that come later
 
 | Word | Where | In SPEC.md |
 |---|---|---|
-| Beats and layers | grv |  |
-| grv comes later. Its own app plays today. | grv |  |
 | Posters that move | video |  |
 | The video app is not made yet. It comes later. | video |  |

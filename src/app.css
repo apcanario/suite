@@ -6,6 +6,8 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .sf-name { font-weight: 700; padding: 0 8px !important; }
 .sf-name span::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 8px; border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 #app .sf-out { background: var(--strip-key); padding: 0 12px; }
+/* a recording runs: the button has the point, and one tap ends it */
+#app .sf-out { min-width: 72px; } .sf-out.busy::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 7px 1px 0; background: var(--strip-accent); clip-path: circle(50%); }
 #app .sf-top > [aria-pressed=true] { background: var(--strip-main); color: var(--strip-on-main); }
 .sf-acts button:active, .chips button:active { transform: translateY(1px); }
 
@@ -13,7 +15,7 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .body { position: absolute; inset: 0; display: flex; flex-direction: column; }
 .views { flex: none; display: flex; padding: 0 10px; border-bottom: 1px solid var(--strip-line); }
 .views[hidden], .note[hidden], .over[hidden], .hint[hidden] { display: none; }
-#app .views button { flex: 1; position: relative; color: var(--strip-soft); }
+#app .views button { flex: 1 1 auto; padding: 0 6px; position: relative; color: var(--strip-soft); }
 #app .views [aria-pressed=true] { color: var(--strip-ink); }
 .views [aria-pressed=true]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 6px; height: 1px; background: var(--strip-ink); }
 .stage { flex: 1 1 0; min-height: 0; display: grid; place-items: center; padding: 8px 10px; box-sizing: border-box; overflow: hidden; }
@@ -43,6 +45,8 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .sr { position: absolute !important; width: 1px !important; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .chips { flex: 1 1 150px; min-width: 0; display: flex; flex-wrap: wrap; gap: 4px; }
 #app .chips button { flex: 0 1 auto; background: var(--strip-key); font-size: 14px; }
+/* eight steps of a bar: a beat is a pair, a row is half of them */
+.chips.cells { flex: 1 0 100%; display: grid; grid-template-columns: repeat(4, 1fr); } #app .cells button { min-height: 52px; }
 #app .chips [aria-checked=true], #app .chips [aria-pressed=true] { background: var(--strip-main); color: var(--strip-on-main); font-weight: 600; }
 /* Auto: the one that the app has chosen by itself */
 #app .chips .drawn { outline: 1px solid var(--strip-soft); outline-offset: -1px; }
@@ -69,6 +73,10 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .rest summary { min-height: 44px; display: flex; align-items: center; font-size: 14px; color: var(--strip-soft); cursor: pointer; } .rest summary::before { content: "+"; width: 18px; } .rest[open] summary::before { content: "–"; } .rest summary:focus-visible { outline: 3px solid var(--strip-ink); outline-offset: -3px; }
 .sf-body .none { padding: 14px 0; color: var(--strip-soft); }
 .sf-panel { min-height: 176px; }
+/* eight sections on a narrow phone: 44 px and more for each */
+[data-side=no] .sf-sections:has(button:nth-child(8)) button { flex: 1 1 0; padding: 0; font-size: 11.5px; }
+/* six groups and more fill the row on a phone: a second tap on the section closes the panel */
+@media (max-width: 500px) { .sf-head:has(.sf-tabs button:nth-child(6)) { padding: 0 4px; } .sf-head:has(.sf-tabs button:nth-child(6)) .sf-close { display: none; } .sf-tabs:has(button:nth-child(6)) button { padding: 0 3px; font-size: 13px; } }
 /* the work keeps its place over a panel */
 .strip-frame[data-side=no][data-mode=advanced] .sf-hand { max-height: 48%; }
 .sf-body h3 { font-size: 16px; padding: 10px 0 4px; } .sf-body .group + h3 + .group { border-top: 1px solid var(--strip-line); } .sf-body .group + h3 { margin-top: 12px !important; } .sf-body .group + .sr + .group { margin-top: 12px; padding-top: 6px; }

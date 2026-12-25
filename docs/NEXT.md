@@ -22,6 +22,8 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 - rdr with all its controls, its three views and its sound: docs/rdr.md. The same settings give the same notes as the real app.
 - The engines work in a worker, so the strip moves in the frame of the finger. A test measures it with forty drawings waiting.
 - A font that the engine of fnt makes goes into rstr and is there after a new start. It follows when the letters change in fnt and the person comes back.
+- grv with its sound and all its controls (`docs/grv.md`): the same notes and the same values as the real app of the same commit.
+- A strip that goes away under a finger lets go of it (`letGo`); a hold opens nothing while a finger is on the strip.
 - `tests/toy/mirrors.ts`: an app that sounds, has views and is played with a finger. It proves the parts of the wrapper that rdr needs.
 - fnt with all its controls: `docs/fnt.md`. 24 settings give the same font file as the real app, byte for byte.
 - The engine of rdr is in `apps/` already, pinned.

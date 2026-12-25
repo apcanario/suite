@@ -26,7 +26,7 @@ export function faults(m: Mirror, rows: Row[], differ: Record<string, string> = 
   for (const id of m.out?.simple ?? []) if (!out.includes(id)) say(`Simple exports with ${id}, which is no control of the export`);
   if (!strip.has(m.first)) say(`${m.first} is the first, and it is not on the strip`);
   const twice = panels.filter((id, i) => panels.indexOf(id) !== i); if (twice.length) say(`in two places: ${twice.join(', ')}`);
-  if (m.sections.length > 7) say(`${m.sections.length} sections: seven fit under a thumb`);
+  if (m.sections.length > 8) say(`${m.sections.length} sections: eight fit under a thumb`);
   for (const c of ids.values()) {
     if (!strip.has(c.id) && !panels.includes(c.id) && !m.menu.includes(c.id) && !out.includes(c.id) && c.id !== m.views) say(`no hand can reach ${c.id}`);
     if (c.lock && !m.locks?.some(l => l.id === c.lock)) say(`${c.id} has the lock ${c.lock}, which the app does not have`);

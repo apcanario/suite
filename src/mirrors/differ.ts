@@ -8,4 +8,7 @@ export const DIFFER: Record<string, Record<string, string>> = {
   esc: {
     'Four breaths': 'On the strip in the view Breathe, in the place of Mood: a unit test looks at it there.',
   },
+  grv: {
+    'Lane on or off': 'A tap on the lane, and Lanes on the strip of a tablet on its side; the switch On of each part is the same in Advanced.',
+  },
 };
