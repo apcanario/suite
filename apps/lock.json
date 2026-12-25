@@ -442,6 +442,50 @@
     "4b9289e13d830c783332ba697747151c9dbe1d6d0b4f2e1fdc147c2fc3f85b0c src/ui/slider.ts",
     "d6f60dbd2b744e123b3fa530c44f88952f0a37bdb17de6d580b3dc38a5dd8efe vite.config.ts"
    ]
+  },
+  "esc": {
+   "repo": "apcanario/esc",
+   "take": [
+    "engine",
+    "engines",
+    "audio"
+   ],
+   "leave": "^(engine/(main|visual|capture)\\.js|audio/pan/)",
+   "commit": "8df9f8bf3728133a8c70d3cf85b0900ada08880b",
+   "files": [
+    "eba4921183b8deb1cd2d71b365e51177365a911da927d7c4f9d6f89a631673f8 audio/README.md",
+    "3fcb4b4e0a4a9af0be0df78b0cda9220d589e3658cc4d9c3468cedb194c7b87e audio/birds.mp3",
+    "01d9e8de8cc6a8b6c2ef14e32d01238e10f59fd884cca212cb6c8c3577a1dbb2 audio/files.json",
+    "34a68edd237fc44053c43d70bfec086ca5b0dc80a1d52340845bc81f33f1c639 audio/leaves.mp3",
+    "a6ca51434598823c10df25a2428755c3cbf1165db5f88406c3feeda2a0048e97 audio/rain.mp3",
+    "687c8d776b89a81d1d34df198e73bb3c775acf432eda28d1b3ccfb3606d27cf9 audio/river.mp3",
+    "26be101d3140e4a3bc34153be860aa3af53ac9d0ea560fad99bb7d4015b7b186 audio/waves.mp3",
+    "640ce192502974b42bf687c443ba5fb50ad8e1adc3ea82751452be9657492a8d engine/ambient.js",
+    "3b52e21b04b06e3019bb1812dcdc75dce908a97a462e51c26204ac58759366ab engine/breath.js",
+    "9e64bb919e74af40dfaa21ea98e70ed3dd6980b152c8c9629e455ba894d3cda4 engine/gen.js",
+    "5518785d833ffc54f30c8dba8dc5d04b7a2a31c4479bd8b9141f170a18742049 engine/haptic.js",
+    "4dfc60f77be063b542d597d2c4d3d2dd5eee2e1c1ff985c7e3c817e307c1ac4f engine/moods.js",
+    "6a773b4170c07802caccb11a6b79f211f14c37c7936281ad21b8a0fb283e633f engine/pan.js",
+    "deaa3774cd6e2871643a2a99e1923e3f0e8f4bd7bdd7b526372456a8eba46909 engine/scenes/bokeh.js",
+    "7ea6cdfd79298768b2225a2a152e95e0456d24f95ab4d7d1827fd917588901d8 engine/scenes/common.js",
+    "f05a55a38afaa3684ee2cba71c4e422d7af5faf63b03f16873d2bee5300ff25e engine/scenes/drift.js",
+    "4aa1b4396436cef82fc0a3c49259d4a9116ea38cd05eeba9bd4f95edee52db66 engine/scenes/ink.js",
+    "244f7406a91da78e9d9163be2dc99ea518e05452f04a510b7fa09b208f090826 engine/scenes/light.js",
+    "47356ecb47b33d5562020a6430938291dcd8710cb99b09cf7d6baf7a8d21afff engine/scenes/rings.js",
+    "fc33391ac482eeadae61051e43bf6bd50231a17299f21577950896d15956fad3 engine/scenes/tide.js",
+    "efbfe75a30cc736c7816db7c6e30e7047cde58266961beff761d8a0fa5564976 engine/scenes/wind.js",
+    "4b0ef23584103a56d145418de84aff268a5939fe85161a5f51be634fe25b79d7 engine/store.js",
+    "f7b263cedae83a047c6b9f9e2aa5ff3c7cbd8fe835311cc687663d3e575b3c76 engine/theme.js",
+    "b52419c7fafb7b5c0d0628482747c6914a87e2aecb12d232ca9a1a1d47880c5e engines/clock.js",
+    "f0d308dad61acef71c73e0e8c0f610dbe96ace8c6523c80c297fa45efbfc2181 engines/haptics.js",
+    "c9e55326132f7b2dea031f9f4a5aa0cb20e3466c9300e1dfbcaf30444e540c0a engines/lock.json",
+    "81aa3d2c3ecb39f1fc419c9de654366453246097162fd9eac4ca9f4b3526a6b6 engines/pitch.js",
+    "3c8560b0b21916527965d204ef01eb06a7a7620f3c9eb3ad3dd9522603cb106d engines/random.js",
+    "bf8dadfa00c56a12170d766f52c8dbcfd6a5a5363a2be9d8383044f2147c8990 engines/sound-start.js",
+    "c40ccb17906028f42e4b193807f97d9c2efbdb6c05b23338d48de9b14d58efbb engines/stage.js",
+    "b5e7979d0632fd5edfe615a78817858bf40779839c0f5ed080839086afd8e2a0 engines/wake-lock-native.js",
+    "2e69d591c8a58254f78cafac5f52a55d521d2f8f4500793bfe0f1169fa11f9fa engines/wake-lock.js"
+   ]
   }
  }
 }

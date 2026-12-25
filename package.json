@@ -8,7 +8,7 @@
     "dev": "vite",
     "types": "tsc",
     "test": "node tools/taken.mjs lib engines && node tools/apps.mjs check && node tools/words.mjs check && vitest run",
-    "build": "node tools/build.mjs && node tools/onefile.mjs",
+    "build": "node tools/build.mjs && node tools/later.mjs && node tools/onefile.mjs",
     "page": "npm run build && playwright test && node scripts/release/pwa.mjs dist",
     "shot": "npm run build && node tools/shot.mjs",
     "check": "npm run types && npm test && npm run page",
@@ -29,6 +29,10 @@
     "#rstr": {
       "types": "./doors/rstr.d.ts",
       "default": "./doors/rstr.ts"
+    },
+    "#esc": {
+      "types": "./doors/esc.d.ts",
+      "default": "./doors/esc.ts"
     }
   }
 }
