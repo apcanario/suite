@@ -3,7 +3,7 @@ import { B } from '#rdr';
 import { mirror } from '../contract.ts';
 import { controls, words } from './rdr/controls.ts';
 import { draw, lineAt, padY, pointAt } from './rdr/draw.ts';
-import { down, follow, halt, hold, leave, listen, move, play, playing, slide, up } from './rdr/sound.ts';
+import { beat, down, follow, halt, hold, leave, listen, move, play, playing, slide, up } from './rdr/sound.ts';
 import { KEYS, PROGS, choose, picked, read, start, type Desk, type St, type Work } from './rdr/state.ts';
 
 const any = (n: number) => Math.floor(Math.random() * n), other = (n: number, not: number) => (Math.max(0, not) + 1 + any(n - 1)) % n;
@@ -33,8 +33,7 @@ export default mirror<Work, Desk, null>({
   menu: ['mine', 'mine-delete'],
   second: { name: 'Shuffle', run: dice }, keep: { name: 'Kept' }, undo: true,
 
-  // `listen` is beside the contract: another app of the suite can read the sound with it (docs/rdr.md)
-  sound: Object.assign({ playing, play, stop: halt, follow, leave }, { listen }),
+  sound: { playing, play, stop: halt, follow, leave, listen, beat },
   work: {
     at: 'page', name: 'Rings', shape: () => null, draw, words, small: ['view', 'points', 'notes'],
     // each view answers in the moment the finger comes down

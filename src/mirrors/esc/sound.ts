@@ -34,6 +34,11 @@ class Host {
   /** The session that the state asks for. */
   private wanted() { const s = this.s!; return s.desk.view === 'breathe' && !this.parked ? s.work.breath : null; }
 
+  // ---- another app listens ----
+  private ears = new Set<(ctx: AudioContext, out: AudioNode) => void>();
+  /** The sound of esc ends when the person leaves, and is made again: each time there is a new node. */
+  listen(ear: (ctx: AudioContext, out: AudioNode) => void): () => void { if (this.ctx) ear(this.ctx, this.bus.master); else this.ears.add(ear); return () => { this.ears.delete(ear); }; }
+
   // ---- start and stop ----
   private boot() {
     const s = this.s!; this.box = openSound('playback'); if (!this.box) return false; const ctx = this.ctx = this.box.ctx;
@@ -44,6 +49,7 @@ class Host {
     // the phone takes the sound away, for a call: the button says Play again, and one touch brings it back
     ctx.addEventListener('statechange', () => { if (ctx !== this.ctx) return; if (ctx.state === 'running') { ran = true; this.lost = false; } else if (ran && this.on) this.lost = true; });
     if (!this.listens) { this.listens = true; document.addEventListener('visibilitychange', () => { if (document.hidden) this.leave(); }); addEventListener('pagehide', () => this.leave()); }
+    for (const f of [...this.ears]) { this.ears.delete(f); f(ctx, this.bus.master); }
     return true;
   }
   /** Only from a touch. `hand`: Play can open the ring, or Full. */

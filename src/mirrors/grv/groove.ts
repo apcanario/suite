@@ -109,7 +109,7 @@ class Groove {
   /** From a touch or a key only: a phone lets a page sound from there. */
   play(s: St) {
     this.follow(s); const e = this.live!, turn = ++this.turn; this.want = true; this.trouble = ''; this.fresh = false; clearTimeout(this.nap); void awake(true);
-    const go = () => { if (turn !== this.turn || !this.want) return; getDestination().volume.rampTo(0, .01); void getContext().rawContext.resume?.().catch(() => {}); taking(() => e.play()); };
+    const go = () => { if (turn !== this.turn || !this.want) return; getDestination().volume.rampTo(0, .01); void getContext().rawContext.resume?.().catch(() => {}); taking(() => e.play()); if (this.ears.size) { const l = this.cross(); if (l) for (const f of [...this.ears]) { this.ears.delete(f); f(l.ctx, l.out); } } };
     if (e.ready) go(); else e.init(this.hint).then(go, (err: unknown) => { if (turn !== this.turn) return; this.want = false; this.trouble = `The sound did not start: ${err instanceof Error ? err.message : String(err)}`; });
   }
   stop() { this.want = false; this.turn++; void awake(false); const e = this.live; if (!e) return; this.finger = null; if (e.ready) { e.harmony(null); e.stop(); } this.pos = { ...this.pos, playing: false }; if (this.work && this.desk) this.settle({ work: this.work, desk: this.desk }); this.rev++; }
@@ -142,6 +142,16 @@ class Groove {
   // ---- for another mirror ----
   /** All that is heard also goes into this node. The answer takes it out again. Null before the first sound. */
   listen(node: AudioNode): (() => void) | null { const g = (this.live as unknown as { graph: { tap(n: AudioNode): void; untap(n: AudioNode): void } | null } | null)?.graph; if (!g) return null; g.tap(node); return () => g.untap(node); }
+  private far: { raw: unknown; ctx: AudioContext; out: GainNode } | null = null; private ears = new Set<(ctx: AudioContext, out: AudioNode) => void>();
+  /** For another app of the suite. The audio of the engine is wrapped by its library, and a node of the browser cannot be joined to it: so the sound crosses over as a stream
+   *  into a context of the browser, about 20 ms late. That context opens when somebody listens, and is no second way to the loudspeaker. */
+  hear(ear: (ctx: AudioContext, out: AudioNode) => void): () => void { const l = this.cross(); if (l) ear(l.ctx, l.out); else this.ears.add(ear); return () => { this.ears.delete(ear); }; }
+  private cross() {
+    const e = this.live; if (!e?.ready) return null; const raw = getContext().rawContext; if (this.far?.raw === raw) { void this.far.ctx.resume().catch(() => {}); return this.far; } if (this.far) void this.far.ctx.close().catch(() => {});
+    const to = raw.createMediaStreamDestination(), ctx = new AudioContext({ latencyHint: 'interactive' }), out = ctx.createGain(); this.listen(to as unknown as AudioNode); ctx.createMediaStreamSource((to as unknown as { stream: MediaStream }).stream).connect(out); void ctx.resume().catch(() => {}); return this.far = { raw, ctx, out };
+  }
+  /** The tempo, and where a bar began, in the time of the context that `hear` gives. */
+  tempo(): { long: number; at: number; bar: number } | null { const f = this.far, bpm = this.live?.bpm; if (!f || !bpm || !this.pos.playing) return null; const step = 15 / bpm; return { long: 60 / bpm, at: f.ctx.currentTime - (performance.now() - this.beat) / 1000 - this.pos.step * step, bar: 4 }; }
   context(): BaseAudioContext | null { return this.live?.ready ? getContext().rawContext : null; }
   /** What sounds now: the bar as notes, and the place in it in sixteenths. */
   now(): { playing: boolean; bpm: number; section: number; bar: number; at: number; notes: LaneBar['notes']; on: Record<Inst, boolean> } | null { if (!this.live || !this.work || !this.desk) return null; const l = this.lanes({ work: this.work, desk: this.desk }); return { playing: this.pos.playing, bpm: this.live.bpm, section: l.section, bar: this.pos.bar, at: Math.max(0, this.head(false)), notes: l.notes, on: l.on }; }
