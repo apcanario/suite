@@ -54,8 +54,8 @@
 .sf-tabs button { flex: 1 0 auto; padding: 0 6px; font-size: 14px; position: relative; }
 .sf-tabs button, .sf-sections button { color: var(--strip-soft); }
 .sf-tabs [aria-selected=true] { color: var(--strip-ink); }
-/* what is on has the point; clip-path makes it round, so that no corner of a component is */
-.sf-tabs [aria-selected=true]::before, .sf-sections [aria-expanded=true]::before { content: ""; position: absolute; left: 50%; top: 5px; width: 6px; height: 6px; margin-left: -3px; background: var(--strip-accent); clip-path: circle(50%); }
+/* what is open has a fine white line; the point in the accent stands only over a chosen value */
+.sf-tabs [aria-selected=true]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 6px; height: 1px; background: var(--strip-ink); }
 .sf-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 14px 10px; }
 
 /* the tablet on its side: the work at one side, the strip upright under the thumb */
@@ -76,3 +76,5 @@
 [data-side=left] .sf-sections { margin: 0 auto 0 0; }
 [data-side=right] .sf-sections button, [data-side=left] .sf-sections button { flex: 0 1 48px; min-height: 44px; font-size: 14px; }
 @media (max-height: 700px) { .strip-frame[data-side=no] .strip { height: 140px; } }
+/* a phone on its side: the strip stands beside the work, and what lies under it is low */
+@media (max-height: 500px) { [data-side=right] .sf-acts .main, [data-side=left] .sf-acts .main { min-height: 48px; } [data-side=right] .sf-acts button, [data-side=left] .sf-acts button { min-height: 44px; } [data-side=right] .sf-sections, [data-side=left] .sf-sections { justify-content: flex-start; overflow-y: auto; } [data-side=right] .sf-sections button, [data-side=left] .sf-sections button { flex: none; } [data-side=right] .sf-panel, [data-side=left] .sf-panel { justify-content: flex-start; } }

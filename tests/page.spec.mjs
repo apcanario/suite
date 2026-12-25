@@ -51,6 +51,14 @@ for (const [name, size] of Object.entries(SIZES)) test(`${name}: every button is
   await page.locator('.sf-name').tap(); await look('menu'); await page.locator('.sheet .sf-head button').tap(); await page.locator('.sf-out').tap(); await look('export'); expect(bad).toEqual([]); await end();
 });
 
+test('a phone on its side: the strip stands beside the work, which has the height', async ({ browser }) => {
+  const { page, h, end } = await open(browser, [844, 390]); expect(await h.upright()).toBe(true); const s = await page.locator('.stage canvas').boundingBox(); expect(s.height).toBeGreaterThan(330); const r = await page.locator('.strip-ruler').boundingBox(); expect(r.height).toBeGreaterThan(180); expect(await page.evaluate(() => [...document.querySelectorAll('.sf-acts button, .sf-top button')].every(b => { const q = b.getBoundingClientRect(); return q.height >= 44 && q.bottom <= innerHeight; }))).toBe(true); await end();
+});
+
+test('the strip goes to the left side by hand, at once', async ({ browser }) => {
+  const { page, h, end } = await open(browser, SIZES.wide), x = async () => (await page.locator('.sf-hand').boundingBox()).x; expect(await x()).toBe(844); await page.locator('.sf-name').tap(); await h.still(); await h.choose('suite:side'); await h.swipe(90); await h.still(); await page.waitForFunction(() => document.querySelector('.sf-hand').getBoundingClientRect().x === 0); expect((await h.word()).said).toBe('Left'); await page.getByRole('button', { name: 'Back' }).tap(); expect(await x()).toBe(0); await end();
+});
+
 test('the change of app, and the doors that say later', async ({ browser }) => {
   const { page, h, end } = await open(browser, SIZES.phone); await page.locator('.sf-name').tap(); await h.still(); const at = (await h.word()).said; expect(at).toBe('rstr');
   const doors = await page.evaluate(() => suite.f.strip.words[0].max + 1); expect(doors).toBe(6); await page.locator('.strip-ruler').focus(); await page.keyboard.press('End'); await h.still(); await expect(page.locator('.door')).toContainText('comes later'); await expect(page.locator('.sf-acts .main')).toBeDisabled();

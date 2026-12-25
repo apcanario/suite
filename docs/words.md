@@ -70,7 +70,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | A new start. Undo goes back | freshDone |  |
 | Lock: Shuffle keeps … | sets |  |
 | Nothing here for this one | nothing |  |
-| Not in this one: … | notNow |  |
+| … more that this one does not use | notNow |  |
 | Pinch or tap twice to come nearer | zoom |  |
 | … from … is in use | from |  |
 

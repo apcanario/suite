@@ -33,8 +33,10 @@ test.describe('rstr', () => { test.describe.configure({ mode: 'parallel' });
   test('what Shuffle has just made has the letters of the real app: its font was asked for a moment ago', async ({ browser }) => {
     test.setTimeout(60000); const real = await realRstr('rstr-shuffle'), { page, c } = await open(browser), other = await c.newPage(); await other.route(u => u.origin !== real.origin, r => r.abort()); await other.goto(real.origin); await other.waitForFunction(() => globalThis.__rstr?.app);
     const hash = `(d => { let h = 2166136261; for (let i = 0; i < d.length; i++) { h ^= d[i]; h = Math.imul(h, 16777619); } return (h >>> 0).toString(16) + ':' + d.length; })`;
-    for (let i = 0; i < 14; i++) {
-      await page.bringToFront(); await page.locator('.sf-acts .main').tap(); await page.waitForFunction(n => suite.run.undo.length === n && suite.run.settled, i + 1);
+    for (let i = 0; i < 18; i++) {
+      await page.bringToFront(); await page.locator('.sf-acts .main').tap(); await page.waitForFunction(n => suite.run.undo.length >= n && suite.run.settled, i + 1);
+      // the last ones: a swipe of Mood to Raw, a style with other rules for its fonts
+      if (i > 13) { await page.evaluate(() => { const r = suite.run, c = r.control('mood'); r.put(s => c.set(s, 2, r.n)); r.put(s => c.set(s, 3, r.n)); }); await page.waitForFunction(() => suite.run.settled); }
       const mine = await page.evaluate(async hash => { const s = suite.run.s, [w, h] = suite.m.work.shape(s), a = await suite.run.bench.ask({ do: 'draw', s, w, h, for: 'work', ink: {} }, 0), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(a.picture, 0, 0); return { spec: s.work, hash: eval(hash)(g.getImageData(0, 0, w, h).data), pairing: a.n.scene.pairing }; }, hash);
       const its = await other.evaluate(async spec => { __rstr.app.load(spec); await new Promise(r => setTimeout(r, 0)); for (let i = 0; i < 400; i++) { await __rstr.idle(); if (JSON.stringify(__rstr.app.state().spec) === JSON.stringify(spec)) break; await new Promise(r => setTimeout(r, 10)); } await __rstr.idle(); return __rstr.app.stage(); }, mine.spec);
       expect.soft(mine.hash, `after Shuffle ${i}: ${mine.spec.style} ${mine.pairing}`).toBe(its);
