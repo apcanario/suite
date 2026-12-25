@@ -52,6 +52,14 @@ for (const [name, size] of Object.entries(SIZES)) test(`${name}: every button is
   await page.locator('.sf-name').tap(); await look('menu'); await page.locator('.sheet .sf-head button').tap(); await page.locator('.sf-out').tap(); await look('export'); expect(bad).toEqual([]); await end();
 });
 
+test('a phone on its side: the strip stands beside the work, which has the height', async ({ browser }) => {
+  const { page, h, end } = await open(browser, [844, 390]); expect(await h.upright()).toBe(true); const s = await page.locator('.stage canvas').boundingBox(); expect(s.height).toBeGreaterThan(330); const r = await page.locator('.strip-ruler').boundingBox(); expect(r.height).toBeGreaterThan(180); expect(await page.evaluate(() => [...document.querySelectorAll('.sf-acts button, .sf-top button')].every(b => { const q = b.getBoundingClientRect(); return q.height >= 44 && q.bottom <= innerHeight; }))).toBe(true); await end();
+});
+
+test('the strip goes to the left side by hand, at once', async ({ browser }) => {
+  const { page, h, end } = await open(browser, SIZES.wide), x = async () => (await page.locator('.sf-hand').boundingBox()).x; expect(await x()).toBe(844); await page.locator('.sf-name').tap(); await h.still(); await h.choose('suite:side'); await h.swipe(90); await h.still(); await page.waitForFunction(() => document.querySelector('.sf-hand').getBoundingClientRect().x === 0); expect((await h.word()).said).toBe('Left'); await page.getByRole('button', { name: 'Back' }).tap(); expect(await x()).toBe(0); await end();
+});
+
 test('the change of app, and the doors that say later', async ({ browser }) => {
   const { page, h, end } = await open(browser, SIZES.phone); await page.locator('.sf-name').tap(); await h.still(); const at = (await h.word()).said; expect(at).toBe('rstr');
   const doors = await page.evaluate(() => suite.f.strip.words[0].max + 1); expect(doors).toBe(6); await page.locator('.strip-ruler').focus(); await page.keyboard.press('End'); await h.still(); await expect(page.locator('.door')).toContainText('comes later'); await expect(page.locator('.sf-acts .main')).toBeDisabled();
@@ -60,16 +68,16 @@ test('the change of app, and the doors that say later', async ({ browser }) => {
 
 test('Simple and Advanced: the option and its value stay, and the focus comes back', async ({ browser }) => {
   const { page, h, end } = await open(browser, SIZES.phone), sw = n => page.getByRole('radio', { name: n, exact: true }).tap(), tab = () => page.locator('.sf-tabs [aria-selected=true]').textContent();
-  await h.choose('finish'); await sw('Advanced'); expect(await tab()).toBe('Finish'); await sw('Simple'); expect((await h.word()).k).toBe('finish'); await h.choose('offer'); await sw('Advanced'); expect(await tab()).toBe('Palette'); await page.locator('.sf-close').tap(); expect(await page.evaluate(() => document.activeElement.textContent)).toBe('Colour');
+  await h.choose('finish'); await sw('Advanced'); await page.keyboard.press('Escape'); await expect(page.locator('.sf-panel')).toHaveCount(0); await page.evaluate(() => suite.f.open('Style', 'Finish')); expect(await tab()).toBe('Finish'); await sw('Simple'); expect((await h.word()).k).toBe('finish'); await h.choose('offer'); await sw('Advanced'); expect(await tab()).toBe('Palette'); await page.locator('.sf-close').tap(); expect(await page.evaluate(() => document.activeElement.textContent)).toBe('Colour');
   await page.getByRole('button', { name: 'Layout', exact: true }).tap(); await sw('Simple'); expect((await h.word()).k).toBe('near'); await end();
 });
 
 test('Keep, open, delete, and all of it after a new start', async ({ browser }) => {
   const { page, h, end } = await open(browser, SIZES.phone), keep = page.getByRole('button', { name: /^Keep/ }), first = (await h.state()).work;
   await keep.tap(); await keep.tap(); await expect(page.locator('.toast')).toHaveText('It is kept already'); await page.locator('.sf-acts .main').tap(); await page.waitForFunction(() => suite.run.undo.length === 1); await h.drawn(); await keep.tap(); expect(await page.evaluate(() => suite.run.kept.length)).toBe(2);
-  await h.choose('suite:kept'); await page.locator('.strip-ruler').focus(); await page.keyboard.press('Home'); await h.drawn(); expect((await h.state()).work).toEqual(first);
-  await page.evaluate(() => dispatchEvent(new Event('pagehide'))); await page.reload(); await page.waitForFunction(() => suite.run.settled); expect((await h.state()).work).toEqual(first); expect(await page.evaluate(() => suite.run.kept.length)).toBe(2);
-  await page.getByRole('radio', { name: 'Advanced' }).tap(); await page.locator('.views button', { hasText: 'Kept' }).tap(); await page.locator('.drop').first().tap(); expect(await page.evaluate(() => suite.run.kept.length)).toBe(1); await page.locator('.pic').first().tap(); await expect(page.locator('.over')).toBeHidden(); await end();
+  await h.drawn(); await page.locator('.sf-acts .main').tap(); await page.waitForFunction(() => suite.run.undo.length === 2); await h.choose('suite:kept'); await h.drawn(); expect(await page.evaluate(() => JSON.stringify(suite.run.kept[1]) === JSON.stringify(suite.run.s.work)), 'the kept one at the point is on the screen').toBe(true); await page.locator('.strip-ruler').focus(); await page.keyboard.press('Home'); await h.drawn(); expect((await h.state()).work).toEqual(first);
+  await page.evaluate(() => dispatchEvent(new Event('pagehide'))); await page.reload(); await page.waitForFunction(() => suite.run.settled); expect((await h.state()).work).toEqual(first); expect(await page.evaluate(() => suite.run.kept.length)).toBe(2); await expect(page.getByRole('button', { name: 'Undo' }), 'the steps back are there too').toBeEnabled();
+  await page.getByRole('radio', { name: 'Advanced' }).tap(); await page.locator('.views button', { hasText: 'Kept' }).tap(); await page.locator('.drop').first().tap(); expect(await page.evaluate(() => suite.run.kept.length)).toBe(1); await page.getByRole('button', { name: 'Undo' }).tap(); await expect(page.locator('.pic')).toHaveCount(2); await page.locator('.drop').first().tap(); await page.locator('.pic').first().tap(); await expect(page.locator('.over')).toBeHidden(); await end();
 });
 
 test('less motion: nothing moves by itself, and the value is there at once', async ({ browser }) => {

@@ -60,7 +60,7 @@ export function changes(s: Spec, mine: string, c: Ctl, trial: (s: Spec) => Scene
 export function designSig(sc: Scene): string;
 export const TRIED: string[];
 export function apply(s: Spec, c: Ctl, v: Value): Spec; export function read(s: Spec, w: Where): Value; export function human(id: string): string;
-export function setColour(s: Spec, roles: readonly string[], hex: string | null): Spec; export function editedForm(p: Form, s: Spec): Form;
+export function pairingPicker(s: Spec): Choice; export function setColour(s: Spec, roles: readonly string[], hex: string | null): Spec; export function editedForm(p: Form, s: Spec): Form;
 export function treatControls(g: Item, p: Form): Ctl[]; export function treatmentControl(drawn?: string, form?: Form, style?: string): Choice; export function withOwnFont(s: Spec, name: string): Spec;
 export function treatmentsFor(style: string): string[]; export function treatOffered(t: string, form: Form): boolean; export const TREATMENT_LABEL: Record<string, string>;
 export const STYLES: Record<StyleId, { name: string; blurb: string }>;

@@ -147,7 +147,7 @@ export interface Out<S> {
   controls: string[]; simple: string[];
   /** Makes the files, on the bench for a `Work` on the bench. `tell`: how much is done. An error says in its message what went wrong. */
   make(s: S, tell: (done: number, of: number) => void): Promise<Made[]>;
-  /** What the files will be, in one line. */
+  /** The names of the files, with ', ' between them. */
   line(s: S): string;
 }
 /** What one app gives to another. */
