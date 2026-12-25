@@ -32,7 +32,7 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 - The Japanese fonts of rstr (21 MB) are not in the suite: the phone draws those letters, and a line says so.
 - In a closed frame a page may not save a file. The one-file build then shows the picture to hold.
 - The recordings of esc are not in the offline shell: with no network the engine makes those sounds.
-- Memory: repaired, and the hang too (`backlog/08-memory.md`). The process stays under about 1 GB in 20 minutes; what else it holds at that level is not traced.
+- Memory (`backlog/08-memory.md`): the leak and the hang are repaired, but `node tests/round.mjs 10` passes one time and fails another. What still rises is given back under pressure (957 to 686 MB). Two looks of that script need a change, and a yes.
 - `backlog/02-nightly.md` is open.
 
 ## What the reviewers found by touch, and is open
