@@ -56,9 +56,12 @@ fnt has `gives.font`: from its state it makes a gift `{ kind: 'font', from: 'fnt
 2. `src/mirrors/<app>.ts`: `export default mirror<Work, Desk, Seen>({ ... })`. rstr is the example.
 3. Its line in `src/mirrors/index.ts`. It then takes the place of its door.
 4. `npx tsc && npm test`. The test says in words what is missing.
-5. `tests/page/<app>.mjs`, and its import in `tests/page.spec.mjs`. One test puts the mirror beside the real engine: the same settings, the same bytes. The two engines without a page of their own to ask (`rdr`, `fnt`) can be loaded from `apps/` in a page of the test.
-6. `node tools/words.mjs`, then `npm run check`.
+5. `tests/toy/mirrors.ts` shows an app that sounds, has views and is played with a finger; `tests/page/toy.mjs` shows what the wrapper does with it. `tests/real/font.ts` makes a font as fnt does.
+6. `tests/page/<app>.mjs`, and its import in `tests/page.spec.mjs`. One test puts the mirror beside the real engine: the same settings, the same bytes. The two engines without a page of their own to ask (`rdr`, `fnt`) can be loaded from `apps/` in a page of the test.
+7. `node tools/words.mjs`, then `npm run check`.
 
 An engine that needs something of the world gets it at a door, never by a change in `apps/`. `src/mirrors/rstr/doors.ts` shows it: the fonts come out of a pack, no host is asked, and the databases have names of the suite, so those of the real app are safe when both stand at one address.
+
+The build has one bundle: the worker runs the same file as the page. A dynamic import of an engine would make a second one, and `npm run build` then says so. Name that module in `doors/<app>.ts` too (`export { outlines } from '../apps/fnt/src/font/join.ts'` for fnt), and it comes in with the rest. `paper`, which fnt needs for it, is already in `package.json`.
 
 An app with sound: `sound.play` is called only from a touch. `sound.leave` stops everything when another app comes to the front. A worker cannot sound, so its `work.at` is `'page'`.

@@ -1,8 +1,9 @@
 // The built suite in Chromium: what a person does, with real touches, at the sizes of a phone and of a tablet on its side.
 import { expect, test } from '@playwright/test';
 import { RULE_NAMES, serve, verifySite } from 'toolkit/verify';
-import { hand } from './page/hand.mjs';
+import { hand, same } from './page/hand.mjs';
 import './page/rstr.mjs';
+import './page/toy.mjs';
 
 // The rule pack of the toolkit, in both modes. `allowEmpty`: rules that find nothing to read here. dist/suite.html has a test of its own.
 // Not in it: `motion`. It takes two pictures of the screen right after the start, and then the posters still come from the bench. The test
@@ -11,7 +12,7 @@ verifySite({ base: 'dist', rules: RULE_NAMES.filter(r => r !== 'motion'), pages:
 
 let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site.close());
 export const SIZES = { small: [360, 640], phone: [390, 844], side: [1024, 768], wide: [1180, 820] };
-const open = async (browser, [width, height], more = {}) => { const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', ...more }), page = await c.newPage(), bad = []; page.setDefaultTimeout(6000); page.on('pageerror', e => bad.push(e.message)); page.on('request', r => { if (!r.url().startsWith(site.origin) && !r.url().startsWith('blob:')) bad.push(`asks ${r.url()}`); }); await page.goto(site.origin); await page.waitForFunction(() => suite.run.settled); const h = await hand(page); return { page, h, bad, end: async () => { expect(bad).toEqual([]); await c.close(); } }; };
+const open = async (browser, [width, height], more = {}) => { const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', ...more }), page = await c.newPage(), bad = []; page.setDefaultTimeout(6000); page.on('pageerror', e => bad.push(e.message)); page.on('request', r => { if (!r.url().startsWith(site.origin) && !r.url().startsWith('blob:')) bad.push(`asks ${r.url()}`); }); await same(page); await page.goto(site.origin); await page.waitForFunction(() => suite.run.settled); const h = await hand(page); return { page, h, bad, end: async () => { expect(bad).toEqual([]); await c.close(); } }; };
 
 for (const colorScheme of ['light', 'dark']) test(`${colorScheme}: each file is in the build, and a start with no network gives the same page`, async ({ browser }) => {
   const own = await serve('dist'), context = await browser.newContext({ viewport: { width: 360, height: 740 }, colorScheme }), page = await context.newPage(), bad = [];

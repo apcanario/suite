@@ -12,3 +12,5 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The bench: engines draw in a worker, so the strip moves in the frame of the finger while they work.
 - rstr as the first mirror, with all its controls. Doors for the other apps.
 - `dist/suite.html`: the whole suite in one file that asks no host for anything.
+- The way of a font from fnt into rstr: rstr takes the file of the engine of fnt, goes to Type and draws with it.
+- A toy app in the tests: the wrapper is tried for sound, views, a picture that is played, and the second picture under the thumb.

@@ -17,3 +17,5 @@ export async function hand(page) {
   };
   return h;
 }
+/** The same start each time: the seeds of a first design come from Math.random. */
+export const same = page => page.addInitScript(() => { let n = 20261225; Math.random = () => { n = Math.imul(n ^ n >>> 15, n | 1); n ^= n + Math.imul(n ^ n >>> 7, n | 61); return ((n ^ n >>> 14) >>> 0) / 4294967296; }; });

@@ -26,7 +26,7 @@ const find = (tab: Tab, id: string): Find => { taken.add(id); return (s, n) => n
 const styles = (...l: R.StyleId[]) => `Only in ${l.map(x => R.STYLES[x].name).join(', ').replace(/, ([^,]*)$/, ' and $1')}`;
 
 // ---- a control of the engine as one of the suite ----
-interface More { id?: string; name?: string; why?: string; lock?: string; pic?: Picture<St, Seen>; unit?: number }
+interface More { id?: string; name?: string; why?: string | ((s: St, n: N) => string); lock?: string; pic?: Picture<St, Seen>; unit?: number }
 const base = (get: Find, id: string, rows: string[], o: More) => ({
   id: o.id ?? id, rows, lock: o.lock, name: (s: St, n: N) => o.name ?? word(get(s, n)?.label ?? id),
   there: (s: St, n: N) => !!get(s, n), why: o.why ?? 'This design has no use for it',
@@ -34,7 +34,7 @@ const base = (get: Find, id: string, rows: string[], o: More) => ({
   free: (s: St, n: N) => { const c = get(s, n); return c ? work(s, x => R.apply(x, c, null)) : s; },
 });
 /** Words that say more than those of the engine. */
-const WORDS: Record<string, string> = { Tracking: 'Letter spacing', Title: 'Title size' };
+const WORDS: Record<string, string> = { Tracking: 'Letter spacing', Title: 'Title size', Cols: 'Columns', Prim: 'Shape' };
 const word = (t: string) => WORDS[t] ?? t;
 
 function one(get: Find, id: string, rows: string[], o: More = {}): Steps<St, Seen> {
@@ -125,6 +125,11 @@ const tune: Steps<St, Seen> = { id: 'tune', name: 'Tune which', rows: ['Tune: wh
 const tunes: Group<St, Seen> = { id: 'tunes', name: 'Tune', rows: ['Tune: the sliders of that graphic'], kind: 'group', of: (s, n) => { const { l, names } = tuned(s, n), at = names[s.desk.tune % Math.max(1, names.length)]; return l.filter(c => c.id.split('.')[1] === at).map(c => as(c, 'graphic', [])); } };
 
 // ---- colour ----
+/** The palettes of the shelf; the one of now stands first when it is of another shelf. */
+const palettes = (s: St, n: N): Step[] => { const l = R.pickerList(s.work.style, s.desk.any, shelfOf(s)).map(p => ({ id: p.id, name: p.name })), now = s.work.pick.palette ?? n?.scene.palette; return now && !l.some(p => p.id === now) ? [{ id: now, name: R.plainName(now, s.work.style) || now }, ...l] : l; };
+taken.add('pick.palette');
+const palette: Steps<St, Seen> = { id: 'palette', name: 'Palette', rows: ['Palette'], kind: 'steps', lock: 'colour', pic: 'work', steps: palettes, get: (s, n) => { const now = s.work.pick.palette ?? n?.scene.palette; return palettes(s, n).findIndex(p => p.id === now); },
+  set: (s, i, n) => { const p = palettes(s, n)[i]; return p ? work(s, x => ({ ...x, pick: { ...x.pick, palette: p.id, colours: null } })) : s; }, held: s => s.work.pick.palette !== null, free: s => work(s, x => ({ ...x, pick: { ...x.pick, palette: null, colours: null } })) };
 const mode = pick('mode', 'Ground', ['Light, Dark'], [['light', 'Light'], ['dark', 'Dark']], s => s.mode, (s, mode) => ({ ...s, mode }), { lock: 'colour' });
 const anyStyle: Switch<St, Seen> = { id: 'any', name: 'Any style', rows: ['Any style'], kind: 'switch', get: s => s.desk.any, set: (s, any) => desk(s, { any }), words: ['All palettes', 'Of this style'] };
 const shelf: Steps<St, Seen> = { id: 'shelf', name: 'Shelf', rows: ['Shelf'], kind: 'steps', steps: s => [{ id: 'all', name: 'All' }, ...shelves(s).map(x => ({ id: x, name: R.SHELF_LABEL[x] }))], get: s => { const q = shelfOf(s); return q ? shelves(s).indexOf(q) + 1 : 0; }, set: (s, i) => desk(s, { shelf: shelves(s)[i - 1] ?? null }) };
@@ -146,7 +151,7 @@ const photo: Act<St, Seen> = { id: 'photo', name: 'Photo', rows: ['Photo: add, r
   hint: (s, n) => { const p = photoNow(s, n), q = p && n?.photos[p.id]; return !p ? 'It stays on this phone' : q ? `${q[0]} × ${q[1]} px` : n ? 'The photo is not on this phone' : ''; },
   acts: (s, n) => { const has = !!photoNow(s, n); return [{ id: 'add', name: has ? 'Change photo' : 'Add a photo' }, { id: 'remove', name: 'Remove', off: !has }, ...(tiles(s) ? [] : [{ id: 'crop', name: 'New crop', off: !has }])]; },
   run: (id, h) => { const k = slotNow(h.s, h.n); if (id === 'add') return files(h, 'image/*', false, ([file]) => h.job('photo', { file, slot: k })); h.put(s => work(s, x => id === 'crop' ? S.newCrop(x) : tiles(s) ? S.removePhotoSlot(x, k) : S.withPhoto(x, null))); } };
-const noPhoto = 'Add a photo first';
+const noPhoto = 'Add a photo first', noPlace = (s: St, n: N) => tiles(s) && photoNow(s, n) ? 'Tiles puts the photo in its place by itself' : noPhoto;
 const itemOf = (s: St, n: N) => { const p = photoNow(s, n); return p && n?.scene.items.find(i => i.kind === 'graphic' && i.name === 'photo' && i.params.id === p.id); };
 const treatment: Steps<St, Seen> = { id: 'treatment', name: 'Treatment', rows: ['Treatment'], kind: 'steps', there: (s, n) => !!photoNow(s, n), why: noPhoto,
   steps: s => { const form = R.choosePalette(s.work); return R.treatmentsFor(s.work.style).map(t => ({ id: t, name: R.TREATMENT_LABEL[t], off: !R.treatOffered(t, form) })); },
@@ -203,10 +208,10 @@ export const controls: C[] = [
   more('graphic-more', 'graphic', c => c.id.startsWith('g.') || c.where.at === 'element'),
   one(find('type', 'type.weight'), 'type.weight', ['Weight'], { id: 'weight', name: 'Weight', lock: 'type', why: 'Only in Swiss, and for a font of yours' }), ranged(find('type', 'type.cap'), 'type.cap', ['Size cap'], { id: 'cap', name: 'Size cap', lock: 'type', why: 'Here the title already has all its room' }), ranged(find('type', 'type.track'), 'type.track', ['Tracking'], { id: 'track', name: 'Letter spacing', lock: 'type' }), one(find('type', 'type.case'), 'type.case', ['Case'], { id: 'case', name: 'Case', lock: 'type' }), reroll('new-type', 'type', 'New type', []),
   one(find('type', 'type.fill'), 'type.fill', ['Fill'], { id: 'fill', name: 'Fill', lock: 'type', why: 'Only in Brutalist, Heavy' }), one(find('type', 'type.underline'), 'type.underline', ['Underline'], { id: 'underline', name: 'Underline', lock: 'type', why: 'Only in Brutalist, Raw' }), toggled(find('type', 'pomo.paperEdge'), 'pomo.paperEdge', ['Paper edge'], { id: 'paper-edge', name: 'Paper edge', lock: 'type', why: 'Only in Postmodern, Photocopy' }), more('type-more', 'type'), fonts,
-  one(find('colour', 'pick.palette'), 'pick.palette', ['Palette'], { id: 'palette', name: 'Palette', lock: 'colour', pic: 'work' }), mode, reroll('new-palettes', 'colour', 'New palettes', ['New palettes']), anyStyle, shelf,
+  palette, mode, reroll('new-palettes', 'colour', 'New palettes', ['New palettes']), anyStyle, shelf,
   swatch('colour-ground', 'Ground colour', ['Ground'], c => c.roles[0] === 'ground'), swatch('colour-ink', 'Ink colour', ['Ink'], c => c.roles[0] === 'ink'), accents, resetColours,
   textOf('headline', 'headline', ['Headline']), textOf('subhead', 'subhead', ['Subhead']), textOf('data', 'data', ['Data']), textOf('caption', 'caption', ['Caption']), others, layer, rank, place, thisLayer,
-  slot, photo, one(find('photo', 'photo.role'), 'photo.role', ['Role'], { id: 'role', name: 'Role', why: noPhoto }), ranged(find('photo', 'photo.scale'), 'photo.scale', ['Scale'], { id: 'photo-scale', name: 'Scale', why: noPhoto }), ranged(find('photo', 'photo.x'), 'photo.x', ['Across'], { id: 'photo-x', name: 'Across', why: noPhoto }), ranged(find('photo', 'photo.y'), 'photo.y', ['Down'], { id: 'photo-y', name: 'Down', why: noPhoto }), focus('x', 'Focus across'), focus('y', 'Focus down'),
+  slot, photo, one(find('photo', 'photo.role'), 'photo.role', ['Role'], { id: 'role', name: 'Role', why: noPlace }), ranged(find('photo', 'photo.scale'), 'photo.scale', ['Scale'], { id: 'photo-scale', name: 'Scale', why: noPlace }), ranged(find('photo', 'photo.x'), 'photo.x', ['Across'], { id: 'photo-x', name: 'Across', why: noPlace }), ranged(find('photo', 'photo.y'), 'photo.y', ['Down'], { id: 'photo-y', name: 'Down', why: noPlace }), focus('x', 'Focus across'), focus('y', 'Focus down'),
   treatment, one(treat('photo.duo'), 'photo.duo', ['Colours of the treatment'], { id: 'duo', name: 'Two colours', why: noTreat }), ranged(treat('photo.contrast'), 'photo.contrast', ['Contrast'], { id: 'contrast', name: 'Contrast', why: noTreat }), ranged(treat('photo.screen', 'photo.dot'), 'photo.screen', ['Screen, Pixel'], { id: 'screen', name: 'Screen', why: noTreat }), ranged(treat('photo.angle'), 'photo.angle', ['Angle'], { id: 'screen-angle', name: 'Screen angle', why: noTreat }), ranged(treat('photo.level'), 'photo.level', ['Level, Colours'], { id: 'level', name: 'Level', why: noTreat }), one(treat('photo.levels'), 'photo.levels', ['Level, Colours'], { id: 'levels', name: 'Colours', why: noTreat }),
   logo, logoColour, logoFrom, drawnAs, logoPlace, logoSize,
   outFormats, outSize, outBleed, outKind, copySeed,

@@ -58,6 +58,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Apps and settings | menu |  |
 | Apps | apps |  |
 | Mode | look | yes |
+| For all apps | suite |  |
 | Dark | dark | yes |
 | Light | light | yes |
 | As the phone | phone |  |
@@ -214,7 +215,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Add a font | fonts: steps |  |
 | TTF, OTF, WOFF or WOFF2. They stay on this phone | fonts: line under it |  |
 | Palette | palette | yes |
-| This design has no use for it | palette: when it is not there |  |
+| Sketch, Civic, Orchard, Riviera, Signal, Mineral, Candy, Press | palette: steps |  |
 | Ground | mode | yes |
 | Light, Dark | mode: steps | yes |
 | New | new-palettes | yes |

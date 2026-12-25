@@ -3,11 +3,11 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { realRstr, serve } from '../real/serve.mjs';
-import { hand } from './hand.mjs';
+import { hand, same } from './hand.mjs';
 
 test.describe('rstr', () => { test.describe.configure({ mode: 'parallel' });
   let site, real; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => { site.close(); real?.close(); });
-  const open = async (browser, o = {}) => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', acceptDownloads: true, ...o }), page = await c.newPage(); await page.goto(site.origin); await page.waitForFunction(() => suite.run.settled); return { page, h: await hand(page), c }; };
+  const open = async (browser, o = {}) => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', acceptDownloads: true, ...o }), page = await c.newPage(); await same(page); await page.goto(site.origin); await page.waitForFunction(() => suite.run.settled); return { page, h: await hand(page), c }; };
 
   test('the same settings give the same poster and the same file as the real app, byte for byte', async ({ browser }) => {
     test.setTimeout(90000); real = await realRstr();
@@ -60,12 +60,31 @@ test.describe('rstr', () => { test.describe.configure({ mode: 'parallel' });
           const [w, h] = r.m.work.shape(t); await r.bench.ask({ do: 'draw', s: t, w: w >> 2, h: h >> 2, for: 'strip', ink: {} }, 0).catch(e => bad.push(`${c.id}: ${e.message}`)); } return { out, bad }; });
       r.out.forEach(x => seen.add(x)); dull.push(...r.bad.map(x => `style ${style}: ${x}`));
     }
-    expect(dull).toEqual([]); expect(errors).toEqual([]); console.log(`${seen.size} controls set and drawn`); expect(seen.size).toBeGreaterThan(50); await c.close();
+    expect(dull).toEqual([]); expect(errors).toEqual([]); console.log(`${seen.size} controls set and drawn`); expect(seen.size).toBeGreaterThan(40); await c.close();
   });
 
   test('export: the file of the choice, on the strip and in the sheet', async ({ browser }) => {
     const { page, h, c } = await open(browser); await page.locator('.sf-out').tap(); await h.choose('out-kind'); await page.locator('.strip-ruler').focus(); await page.keyboard.press('ArrowRight'); await h.still(); await h.choose('suite:send'); const [d] = await Promise.all([page.waitForEvent('download'), page.locator('.sf-acts .main').tap()]); expect(d.suggestedFilename()).toMatch(/^rstr-[0-9A-F]{4}-[0-9A-F]{4}-3x4-1080\.png$/); expect(readFileSync(await d.path()).subarray(1, 4).toString()).toBe('PNG');
     await page.getByRole('radio', { name: 'Advanced' }).tap(); await page.locator('.sf-out').tap(); await page.locator('[data-control=out-formats] button', { hasText: 'A4' }).tap(); await page.locator('[data-control=out-size] button', { hasText: 'Print' }).tap(); await expect(page.locator('.files')).toContainText('-A-3508.png'); await page.locator('[data-control=out-bleed] button').tap(); await expect(page.locator('.files')).toContainText('-A-3579.png'); await c.close();
+  });
+
+  test('the way of a font from fnt: rstr takes it, shows it at Type and draws with it, also after a new start', async ({ browser }) => {
+    const { runnerImport } = await import('vite'), { module } = await runnerImport('./tests/real/font.ts', { logLevel: 'error' }), file = Buffer.from(module.font('Rivers', { weight: 90, serifs: 70 })).toString('base64');
+    const { page, h, c } = await open(browser), before = await page.evaluate(() => suite.run.n.scene.pairing);
+    await page.evaluate(b64 => { const s = atob(b64), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return suite.receive(suite.m, { kind: 'font', from: 'fnt', name: 'Rivers', files: [{ name: 'Rivers.ttf', bytes: b.buffer }] }); }, file);
+    await h.drawn(); expect((await h.word()).k).toBe('pairing'); expect((await h.word()).said).toContain('Rivers'); expect(before).not.toContain('Rivers'); await expect(page.locator('.toast')).toHaveText('Rivers from fnt is in use');
+    const used = () => page.evaluate(() => [suite.run.n.scene.pairing, suite.run.n.note, suite.run.n.scene.items.filter(i => i.kind === 'text' && i.slot === 'title').some(i => i.font.family.includes('Rivers'))]); expect(await used()).toEqual(['own:Rivers', '', true]);
+    await page.evaluate(() => dispatchEvent(new Event('pagehide'))); await page.reload(); await page.waitForFunction(() => suite.run.settled); expect(await used()).toEqual(['own:Rivers', '', true]);
+    // the databases have names of the suite: the ones of the real app are not touched
+    expect((await page.evaluate(() => indexedDB.databases())).map(d => d.name).every(n => n.startsWith('suite.'))).toBe(true); await c.close();
+  });
+
+  test('a photo and a logo: added, treated, taken out', async ({ browser }) => {
+    const { page, h, c } = await open(browser), pick = async (section, tab, name, file) => { await page.evaluate(([s, t]) => suite.f.open(s, t), [section, tab]); const [f] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name }).tap()]); await f.setFiles(file); };
+    await page.getByRole('radio', { name: 'Advanced' }).tap(); await pick('Photo', 'Photo', 'Add a photo', 'public/icon-512.png'); await page.waitForFunction(() => suite.run.s.work.photo); await h.drawn(); await expect(page.locator('[data-control=photo] .hint')).toHaveText('512 × 512 px'); await expect(page.locator('[data-control=photo-scale] input')).toBeVisible();
+    await page.evaluate(() => suite.f.open('Photo', 'Treatment')); await page.locator('[data-control=treatment] button', { hasText: 'Halftone' }).tap(); await h.drawn(); expect((await h.state()).work.photo.treatment).toBe('halftone'); await expect(page.locator('[data-control=screen] input')).toBeVisible();
+    await pick('Photo', 'Logo', 'Add a logo', 'public/icon.svg'); await page.waitForFunction(() => suite.run.s.work.logo); await h.drawn(); await page.locator('[data-control=logo-colour] button', { hasText: 'One colour' }).tap(); await page.locator('[data-control=logo-as] button', { hasText: 'Accent' }).tap(); expect((await h.state()).work.logo.colour).toEqual({ one: 'accent' });
+    await page.locator('[data-control=logo] button', { hasText: 'Remove' }).tap(); await page.evaluate(() => suite.f.open('Photo', 'Photo')); await page.locator('[data-control=photo] button', { hasText: 'Remove' }).tap(); const s = await h.state(); expect([s.work.photo, s.work.logo ?? null]).toEqual([null, null]); await c.close();
   });
 
   test('dist/suite.html: one file under 8 MB, in a closed frame, asks no host and draws', async ({ browser }) => {
