@@ -33,7 +33,14 @@ The hang and two leaks are found and repaired: the process no longer grows. **Op
 | The same, new look | +94 MB | 0 | +1.3 MB | +883 |
 | Recordings repaired too, new look | **-1 MB** | **+2** | +1.3 MB | +675 |
 | The same, sound nodes cleaned awake | **+19 MB** | **0** | +3.2 MB | +780 |
+| Six apps, with vdo | **+53 MB** | +4 | +0.8 MB | +55 |
 | Limit | 40 | 60 | 3 | 60 |
+
+#### With vdo as the sixth app
+- The ten-minute run is red on the process: 586 to 639 MB between the lowest looks. The other three are inside their limits.
+- The likely reason is a slow filling: each theme and each effect of vdo builds its shaders at its first use, and the round reaches them one by one. For it: vdo alone was +6 MB in 5 minutes; with all themes and effects used once before the first look, it moved by 4 MB in 38 rounds (2.5 minutes). vdo with rstr had 689 MB at minute 3 and 692 at minute 8, and its run was red too (+56).
+- Not proved for all six together. Try: let `tests/round.mjs` use each theme and effect of vdo once before the first look, as it does with the steps of Undo.
+- All of it was measured with no graphics card: there the shaders stand in the memory of the machine.
 
 #### Next step
 - **Sound nodes.** They go up and down between looks (1451 to 2824 in the last run, to 10216 in the one before) and end where they were between. Whether that is a leak is not proved. The new look may make part of it itself: it takes back many voices at once, and the browser frees their nodes later. Try: wait in grv until the count stands, then read it.

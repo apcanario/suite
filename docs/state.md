@@ -20,7 +20,7 @@ The long version of `docs/NEXT.md`. Read the traps before a change.
 - The Japanese fonts of rstr (21 MB) are not in the suite: the phone draws those letters, and a line says so.
 - In a closed frame a page may not save a file. The one-file build then shows the picture to hold.
 - The recordings of esc are not in the offline shell: with no network the engine makes those sounds.
-- Memory (`backlog/08-memory.md`): the process no longer grows (-1 and +19 MB in ten minutes) and the hang is repaired. `node tests/round.mjs 10` is still red on sound nodes, and by a little on the heap; the next step stands in the backlog.
+- Memory (`backlog/08-memory.md`): the process no longer grows (-1 and +19 MB in ten minutes) and the hang is repaired. With vdo as the sixth app `node tests/round.mjs 10` is red on the process (+53 MB, limit 40), most likely the shaders of vdo at their first use; the rest is inside its limits.
 - `backlog/02-nightly.md` is open.
 
 ## What the reviewers found by touch, and is open

@@ -29,5 +29,5 @@ Open `dist/suite.html` (`npm run build` makes it), or the page that was sent. A 
 - Keep in vdo stores the settings, and not the very moment on the screen.
 - vdo is not in the hourly sync, for its repo is private.
 - An export needs the length of the film to record the sound, and then the time to draw it. It is slower without a graphics card.
-- After ten minutes round all apps the count of sound nodes is not steady yet (`backlog/08-memory.md`).
+- After ten minutes round all six apps the memory of the page has grown by 53 MB; the limit is 40 (`backlog/08-memory.md`).
 - No name, no public address, no store: left out on purpose.
