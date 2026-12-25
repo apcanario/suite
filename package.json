@@ -17,15 +17,22 @@
     "take": "node tools/apps.mjs take"
   },
   "devDependencies": {
+    "@breezystack/lamejs": "file:doors/no-mp3",
     "@playwright/test": "1.66.1",
     "paper": "0.17.0",
     "preact": "11.2.0",
+    "standardized-audio-context": "25.3.77",
+    "tone": "15.1.22",
     "toolkit": "github:apcanario/toolkit#870d1453689118816f1dbb6c7cd32a993b29766e",
     "typescript": "7.1.2",
     "vite": "8.4.5",
     "vitest": "5.1.2"
   },
   "imports": {
+    "#grv": {
+      "types": "./doors/grv.d.ts",
+      "default": "./doors/grv.ts"
+    },
     "#rstr": {
       "types": "./doors/rstr.d.ts",
       "default": "./doors/rstr.ts"

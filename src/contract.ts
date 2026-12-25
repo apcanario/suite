@@ -150,6 +150,8 @@ export interface Out<S> {
   controls: string[]; simple: string[];
   /** Makes the files, on the bench for a `Work` on the bench. `tell`: how much is done. An error says in its message what went wrong. */
   make(s: S, tell: (done: number, of: number) => void): Promise<Made[]>;
+  /** Something runs that makes a file, such as a recording. While `on`, the Export button has the point and says Stop, one tap ends it, and the picture is drawn on. `name`: what a screen reader says. */
+  busy?: { on(s: S): boolean; stop(s: S): void; name: string };
   /** The names of the files, with ', ' between them. */
   line(s: S): string;
 }
@@ -161,7 +163,7 @@ export type Gift =
 
 // ---- the mirror -----------------------------------------------------------------------------------------------------------------------
 
-export interface Section { name: string; tabs: { name: string; controls: string[] }[] }
+export interface Section<S = any> { name: string; tabs: { name: string; controls: string[]; /** The tab is there only then: a group that belongs to one mode of the app. */ when?(s: S): boolean }[] }
 export interface Mirror<W = any, D = any, N = any> {
   id: string;
   name: string;
@@ -181,7 +183,7 @@ export interface Mirror<W = any, D = any, N = any> {
   /** The one that is chosen on the first day. */
   first: string;
   /** Advanced: the row of sections and their tabs. */
-  sections: Section[];
+  sections: Section<State<W, D>>[];
   /** In the menu of the app name. */
   menu: string[];
   /** The control of the views, `steps`: in Advanced a row above the work. */

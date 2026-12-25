@@ -16,7 +16,8 @@ It is a test beside the apps, not in their place. The real apps stay as they are
 | rstr, posters | the whole app: Simple, Advanced, export |
 | esc, a place to listen to | the whole app: the pan, the ring, the scenes, the sounds |
 | rdr, fnt | a door: the mirror is the next step |
-| grv, video | a door that says that they come later |
+| grv, groovebox | the whole app with its sound: Simple, Advanced, takes as WAV (`docs/grv.md`) |
+| video | a door that says that it comes later |
 
 ## Work on it
 
