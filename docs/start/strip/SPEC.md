@@ -42,7 +42,7 @@ A word that is too long goes into two lines or gets smaller, it is never cut. A 
 - The chosen value stands in the middle, white, with **one small point in the accent over it**. The others are grey, by colour and not by size. The strip moves under the point.
 - Between two figures the value itself stands in the middle (37 between 30 and 40); a figure that comes near fades and makes room.
 - **No pictures on the strip**, no needle, no frames. What a value does is seen on the work: it follows in the same frame. Where a drawing takes longer, the work with the values beside the chosen one is made ahead, one by one, while no finger moves (`ahead`), and stands there a little coarse until the finger rests.
-- Outside the ends the ground is darker (`shut`). Half a step (0.56) or 34 px of strip stands past each end.
+- Outside the ends the ground is darker (`shut`). Half a step (0.56) or 34 px of strip stands past each end, and more where the last figure is wider, so it is whole.
 - The tick of the start value is longer, once the value has left it.
 - Any mix (`toggle`): a full block is on, a frame is off, so it is read without colour. A swipe only looks; a tap on a block switches it.
 

@@ -11,6 +11,7 @@
 //     lock,                                 a name; a small lock shows while strip.locked has it
 //     pad: { down(u, c), move(u, c), up(), draw(g, strip, off) } }   the strip is a playing surface: u along it, c across, 0 to 1
 // Values are whole numbers. An app that has 0 to 1, or a list, turns them in get and set.
+import { noThrow } from '../../lib/core.js';
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
@@ -54,7 +55,7 @@ export class Strip {
 
   /** Reads the colours again: call it after the mode has changed. */
   paint() {
-    const cs = getComputedStyle(this.box), c = {}; for (const k in PROPS) c[k] = cs.getPropertyValue(PROPS[k]).trim() || (this.o.colours ? this.o.colours()[k] : COLOURS.dark[k]);
+    const cs = getComputedStyle(this.box), c = {}; for (const k in PROPS) c[k] = cs.getPropertyValue(PROPS[k]).trim() || (this.o.colours ? this.o.colours()[k] : COLOURS[document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'][k]); // out of the page, as in Advanced, no style reaches it
     this.col = c; this.kick();
   }
   size() {
@@ -66,7 +67,7 @@ export class Strip {
     else { s.cssText = `left:0;right:0;bottom:0;height:${this.R}px`; l.cssText = `left:0;right:0;top:0;height:${this.O}px`; }
     this.touch(); this.paint(); this.draw();
   }
-  touch() { const w = this.word; this.rule.style.touchAction = w && w.pad ? 'none' : this.V ? 'pan-x' : 'pan-y'; this.line.style.touchAction = this.V ? 'pan-x' : 'pan-y'; this.rule.setAttribute('aria-orientation', this.V ? 'vertical' : 'horizontal'); }
+  touch() { const w = this.word; this.box.toggleAttribute('data-up', !!this.V); this.rule.style.touchAction = w && w.pad ? 'none' : this.V ? 'pan-x' : 'pan-y'; this.line.style.touchAction = this.V ? 'pan-x' : 'pan-y'; this.rule.setAttribute('aria-orientation', this.V ? 'vertical' : 'horizontal'); }
 
   /** The options, and the one that is chosen. Call it again when the list changes. */
   set(words, k) {
@@ -97,6 +98,8 @@ export class Strip {
     let two = one, best = 1e9; for (let i = 1; i < words.length; i++) { const l = [words.slice(0, i).join(' '), words.slice(i).join(' ')], m = Math.max(...l.map(s => s.length)); if (m < best) { best = m; two = l; } }
     const b = fit(two, Math.min(size, 24)); return b > a ? { l: two, z: b } : { l: one, z: a };
   }
+  /** How much of the scale stands past its end: 34 px, or what the last figure needs. */
+  endOf(w, r) { if (w.end?.of !== r.hi) { this.g.font = `${WEIGHT} ${BIG}px ${FONT}`; w.end = { of: r.hi, z: Math.max(34, ...[r.lo, r.hi].map(v => this.g.measureText(this.said(w, v)).width / 2 + 8)) }; } return w.end.z; }
   /** One size for all steps of an option, so that no word is louder than the next. */
   sizeOf(w) { const r = this.rng(w), key = [r.lo, r.hi, w.unit, this.R, this.V, this.dpr, r.hi - r.lo < 60 ? w.say?.(r.lo) + w.say?.(r.hi) : ''].join(), had = w.lay; if (had?.key === key) return had.z; const room = this.V ? this.R - 16 : w.unit - 14; let z = w.step ? (w.fig ? BIG : WORD) : BIG; for (let v = r.lo; v <= r.hi && v < r.lo + 60; v += w.step ? 1 : w.every) z = Math.min(z, Math.max(19, this.lay(this.said(w, v), z, w.step ? room : 1e4).z)); w.lay = { key, z }; return z; }
   said(w, v) { return w.say ? w.say(v) : String(v); }
@@ -104,7 +107,7 @@ export class Strip {
   ruler(w, off) {
     if (!w) return; const g = this.g, C = this.col, r = this.rng(w), p = w.p ?? w.get(), u = w.unit, X = v => this.at(v, p, u, off);
     if (w.pad) { g.fillStyle = C.plane; this.bar(off || 0, 0, this.L, this.R); g.fillStyle = g.strokeStyle = C.mark; w.pad.draw(g, this, off || 0); return; }
-    const pad = w.step ? u * 0.56 : 34; let a = X(this.V ? r.hi : r.lo) - pad, b = X(this.V ? r.lo : r.hi) + pad; a = Math.max(-2, a); b = Math.min(this.L + 2, b); if (b <= a) return;
+    const pad = w.step ? u * 0.56 : this.V ? 34 : this.endOf(w, r); let a = X(this.V ? r.hi : r.lo) - pad, b = X(this.V ? r.lo : r.hi) + pad; a = Math.max(-2, a); b = Math.min(this.L + 2, b); if (b <= a) return;
     g.fillStyle = C.plane; this.bar(a, 0, b - a, this.R);
     g.save(); g.beginPath(); if (this.V) g.rect(this.o.left ? 0 : this.W - this.R, a, this.R, b - a); else g.rect(a, this.O, b - a, this.R); g.clip();
     const v1 = (this.L / 2 + Math.abs(off) + 90) / u, mid = this.L / 2 + (off || 0), now = Math.round(w.now ?? w.get()), z = this.sizeOf(w), cc = this.mid;
@@ -169,6 +172,8 @@ export class Strip {
   // ---- fingers and keys ----
   bind() {
     const z = () => this.o.zoom ? this.o.zoom() : 1, m = e => (this.V ? -e.clientY : e.clientX) / z(), rel = e => { const b = this.rule.getBoundingClientRect(); return [(this.V ? e.clientY - b.top : e.clientX - b.left) / z(), (this.V ? e.clientX - b.left : e.clientY - b.top) / z()]; }, R = this.rule, part = e => rel(e).map((v, i) => v / (i ? this.R : this.L)); let d = null;
+    // a flick is a throw for the browser, which then takes the next tap on any button away
+    noThrow(this.box, '.strip:not([data-up]) > *', true); noThrow(this.box, '.strip[data-up] > *', true);
     R.addEventListener('pointerdown', e => {
       if (d) return; R.setPointerCapture(e.pointerId); if (this.slide) { this.pos = this.slide.to; this.slide = this.jump = null; this.arrive(); } const w = this.word;
       if (w.pad) { this.held = true; d = { id: e.pointerId, w, pad: true }; w.pad.down(...part(e)); return this.kick(); }

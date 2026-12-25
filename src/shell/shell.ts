@@ -65,7 +65,8 @@ export class Shell {
   private changed(why: 'work' | 'desk' | 'heard' | 'picture' | 'kept') {
     const s = this.f?.strip; if (!s) return;
     if (why === 'kept') { this.words(); if (this.view === 'kept') this.keptView(); }
-    if (why === 'desk') { this.viewNow(); s.locked = new Set(this.m.locked?.(this.run.s) ?? []); s.aria(); }
+    if (why === 'desk' || why === 'work') this.viewNow();
+    if (why === 'desk') { s.locked = new Set(this.m.locked?.(this.run.s) ?? []); s.aria(); }
     if (why === 'work' || why === 'desk' || why === 'heard') { this.panel?.sync(); this.sheetPanel?.sync(); if (!s.busy) this.repaintActs(); if (this.view === 'kept' && why === 'work') this.toWork(); }
     if (why === 'heard') { const t = (this.run.n as { note?: string } | null)?.note ?? ''; this.note.textContent = t; this.note.hidden = !t; if (this.simple && !s.busy && s.word) this.refill(s.word); }
     if (why === 'picture') { this.panel?.sync(); if (this.view === 'kept') this.keptPictures(); this.tiny(); }
@@ -153,8 +154,9 @@ export class Shell {
     if (m.keep) { const b = el('button', '', m.keep.name); b.setAttribute('aria-pressed', String(this.view === 'kept')); b.addEventListener('click', () => { this.view = 'kept'; this.keptView(); this.viewRow(); }); bs.push(b); }
     const f = el('button', '', W.full); f.addEventListener('click', () => this.full(f)); bs.push(f); this.views.setAttribute('role', 'group'); this.views.setAttribute('aria-label', W.views); this.views.replaceChildren(...bs);
   }
+  private seenView: unknown;
   /** The view changed by another way than its row. */
-  private viewNow() { const r = this.run, c = r.m.views ? r.control(r.m.views) : undefined; if (this.simple || this.view === 'kept' || c?.kind !== 'steps') return; const at = c.get(r.s, r.n), l = c.steps(r.s, r.n).length; [...this.views.children].slice(0, l).forEach((b, i) => b.setAttribute('aria-pressed', String(i === at))); }
+  private viewNow() { const r = this.run, c = r.m.views ? r.control(r.m.views) : undefined, was = this.seenView, now = c?.kind === 'steps' ? `${r.m.id} ${c.get(r.s, r.n)}` : ''; this.seenView = now; if (this.line && was !== undefined && was !== now) this.unwrite(); if (this.simple || this.view === 'kept' || c?.kind !== 'steps') return; const at = c.get(r.s, r.n), l = c.steps(r.s, r.n).length; [...this.views.children].slice(0, l).forEach((b, i) => b.setAttribute('aria-pressed', String(i === at))); }
   private toWork() { if (this.view === 'work') return; this.view = 'work'; this.over.hidden = true; this.over.replaceChildren(); this.over.dataset.is = ''; this.viewRow(); }
   private keptView() {
     const r = this.run, box = el('div', 'kept'); if (!r.kept.length) box.append(el('p', 'none', W.nothingKept));
@@ -180,13 +182,15 @@ export class Shell {
   private shut(focus = false) { this.sheetPanel?.destroy(); this.sheetPanel = null; const s = this.sheet, f = this.after; this.sheet = null; this.after = null; s?.remove(); if (s?.dataset.is === 'full') this.toast.classList.remove('on'); if (s) { this.leadEl?.setAttribute('aria-pressed', 'false'); this.outEl?.setAttribute('aria-pressed', 'false'); } if (this.line) this.unwrite(); if (s && focus) f?.(); }
   private menu() {
     const r = this.run, b = this.makeSheet('menu', W.menu, this.leadEl), apps = el('div', 'apps');
-    for (const t of TILES) { const q = el('button'), cv = el('canvas'), d = Math.min(3, devicePixelRatio || 1); cv.width = cv.height = 44 * d; const g = cv.getContext('2d')!; g.scale(d, d); g.fillStyle = g.strokeStyle = this.ink().mark; drawIcon(g, t.id, 22, 22, 36, { ...this.ink(), plane: this.colour('--strip-key') }); q.append(cv, el('b', '', t.name), el('small', '', t.later ? W.later : t.does)); q.setAttribute('aria-pressed', String(t.id === r.m.id)); q.addEventListener('click', () => t.later ? this.say(t.later) : t.id === r.m.id ? this.shut(true) : (this.go(t.id), this.f.setMode('advanced'))); apps.append(q); }
-    b.append(apps); const own = el('div'); b.append(el('h3', '', W.only(r.m.name)), own); this.sheetPanel = panel(r, own, r.m.menu);
+    for (const t of TILES) { const q = el('button'), cv = el('canvas'); cv.dataset.sign = t.id; q.append(cv, el('b', '', t.name), el('small', '', t.later ? W.later : t.does)); q.setAttribute('aria-pressed', String(t.id === r.m.id)); q.addEventListener('click', () => t.later ? this.say(t.later) : t.id === r.m.id ? this.shut(true) : (this.go(t.id), this.f.setMode('advanced'))); apps.append(q); }
+    b.append(apps); this.signs(); const own = el('div'); b.append(el('h3', '', W.only(r.m.name)), own); this.sheetPanel = panel(r, own, r.m.menu);
     const acts = el('div', 'chips acts'); if (r.m.keep) { const k = el('button', '', `${r.m.keep.name}: ${r.kept.length}`); k.disabled = !r.kept.length; k.addEventListener('click', () => { this.shut(); this.view = 'kept'; this.keptView(); this.viewRow(); }); acts.append(k); }
     const f = el('button', '', W.fresh); f.addEventListener('click', () => { r.fresh(); this.shut(true); this.say(W.freshDone); }); acts.append(f); b.append(acts);
     const row = (name: string, list: string[], at: number, pick: (i: number) => void) => { const q = el('div', 'ctl ctl-steps'), g = el('div', 'chips'), bs = list.map((n, i) => { const x = el('button', '', n); x.setAttribute('aria-pressed', String(i === at)); x.addEventListener('click', () => { pick(i); bs.forEach((y, j) => y.setAttribute('aria-pressed', String(i === j))); }); return x; }); g.setAttribute('role', 'group'); g.setAttribute('aria-label', name); g.append(...bs); q.append(el('span', 'l', name), g); return q; };
     b.append(el('h3', '', W.suite), row(W.look, [W.dark, W.light], +(this.prefs.theme === 'light'), i => this.setTheme(i ? 'light' : 'dark')), row(W.hand, [W.right, W.left], +this.prefs.left, i => { this.prefs.left = !!i; store.prefs(this.prefs); this.f.setSide('auto', this.prefs.left); }));
   }
+  /** The signs of the apps in the menu, in the colours of now. */
+  private signs() { const d = Math.min(3, devicePixelRatio || 1); for (const cv of this.root.querySelectorAll<HTMLCanvasElement>('canvas[data-sign]')) { cv.width = cv.height = 44 * d; const g = cv.getContext('2d')!; g.scale(d, d); g.fillStyle = g.strokeStyle = this.ink().mark; drawIcon(g, cv.dataset.sign!, 22, 22, 36, { ...this.ink(), plane: this.colour('--strip-key') }); } }
   private exports() {
     const r = this.run, o = r.m.out; if (!o) return; const b = this.makeSheet('export', W.export, this.outEl), own = el('div'), line = el('p', 'files'), acts = el('div', 'go'); b.append(...(o.controls.length ? [own] : []), line, acts); const p = panel(r, own, o.controls);
     const say = () => { line.textContent = o.line(r.s); acts.replaceChildren(...this.targets().map((t, i) => { const q = el('button', i ? '' : 'main', this.busy && !i ? W.making : t.act); q.disabled = this.busy; q.addEventListener('click', () => void t.go()); return q; })); };
@@ -234,7 +238,7 @@ export class Shell {
   }
   /** Own words go into one line at the top, and the work follows each letter. */
   write(id: string) {
-    const c = this.run.control(id) as Text<State, unknown> | undefined; if (c?.kind !== 'text') return; this.shut(); const r = this.run, b = el('div', 'line'), i = el('input'), ok = el('button', '', W.done), key = `line ${id} ${performance.now()}`; i.value = c.get(r.s, r.n); i.setAttribute('aria-label', r.name(c)); i.placeholder = r.name(c); i.spellcheck = false; i.enterKeyHint = 'done';
+    const c = this.run.control(id) as Text<State, unknown> | undefined; if (c?.kind !== 'text') return; this.shut(); this.viewNow(); const r = this.run, b = el('div', 'line'), i = el('input'), ok = el('button', '', W.done), key = `line ${id} ${performance.now()}`; i.value = c.get(r.s, r.n); i.setAttribute('aria-label', r.name(c)); i.placeholder = r.name(c); i.spellcheck = false; i.enterKeyHint = 'done';
     i.addEventListener('input', () => r.put(s => c.set(s, i.value, r.n), key)); i.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.unwrite(true); } }); ok.addEventListener('click', () => this.unwrite(true));
     const others = this.m.controls.filter((q): q is Text<State, unknown> => q.kind === 'text'); if (others.length > 1) { const n = el('button', 'which', r.name(c)); n.setAttribute('aria-label', `${r.name(c)}: ${W.open(r.name(others[(others.indexOf(c) + 1) % others.length]))}`); n.addEventListener('click', () => this.write(others[(others.indexOf(c) + 1) % others.length].id)); b.append(n); }
     b.append(i, ok); this.root.append(b); this.line = b; i.focus(); i.select();
@@ -253,6 +257,6 @@ export class Shell {
   private pick(accept: string, many: boolean): Promise<File[]> { return new Promise(ok => { const i = el('input'); i.type = 'file'; if (accept) i.accept = accept; i.multiple = many; i.hidden = true; const end = (l: File[]) => { i.remove(); ok(l); }; i.addEventListener('change', () => end([...i.files ?? []])); i.addEventListener('cancel', () => end([])); this.root.append(i); i.click(); }); }
   private ink(): Ink { return this.f?.strip.col ?? COLOURS.dark; }
   private colour(p: string) { return getComputedStyle(this.root).getPropertyValue(p).trim(); }
-  private theme() { const light = this.prefs.theme === 'light'; document.documentElement.dataset.theme = this.prefs.theme; document.querySelector('meta[name=theme-color]')?.setAttribute('content', light ? '#e4e3df' : '#161618'); if (!this.f) return; this.f.strip.paint(); this.panel?.paint(); this.door(); if (this.run.m.work.at === 'page') this.run.draw(); }
+  private theme() { const light = this.prefs.theme === 'light'; document.documentElement.dataset.theme = this.prefs.theme; document.querySelector('meta[name=theme-color]')?.setAttribute('content', light ? '#e4e3df' : '#161618'); if (!this.f) return; this.f.strip.paint(); this.panel?.paint(); this.sheetPanel?.paint(); this.signs(); this.door(); if (this.run.m.work.at === 'page') this.run.draw(); }
 }
 export { FONT };
