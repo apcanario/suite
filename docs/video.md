@@ -22,6 +22,8 @@ It has no engine of its own: the poster is drawn by the engine of rstr, the soun
 - The poster that stands in rstr comes in each time the person opens Video. Undo brings the one before it back. "Follow rstr" off: the film keeps its poster. The design is in the state of the film, so Kept and a new start have it.
 
 ## The ways, from calm to wild
+![One row for each way, on the first poster](video-ways.png)
+
 | Way | What it does |
 |---|---|
 | Drift | layers slide past each other along one line of the poster |
