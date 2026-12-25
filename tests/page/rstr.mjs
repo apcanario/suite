@@ -30,6 +30,18 @@ test.describe('rstr', () => { test.describe.configure({ mode: 'parallel' });
     await c.close();
   });
 
+  test('what Shuffle has just made has the letters of the real app: its font was asked for a moment ago', async ({ browser }) => {
+    test.setTimeout(60000); const real = await realRstr('rstr-shuffle'), { page, c } = await open(browser), other = await c.newPage(); await other.route(u => u.origin !== real.origin, r => r.abort()); await other.goto(real.origin); await other.waitForFunction(() => globalThis.__rstr?.app);
+    const hash = `(d => { let h = 2166136261; for (let i = 0; i < d.length; i++) { h ^= d[i]; h = Math.imul(h, 16777619); } return (h >>> 0).toString(16) + ':' + d.length; })`;
+    for (let i = 0; i < 14; i++) {
+      await page.bringToFront(); await page.locator('.sf-acts .main').tap(); await page.waitForFunction(n => suite.run.undo.length === n && suite.run.settled, i + 1);
+      const mine = await page.evaluate(async hash => { const s = suite.run.s, [w, h] = suite.m.work.shape(s), a = await suite.run.bench.ask({ do: 'draw', s, w, h, for: 'work', ink: {} }, 0), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(a.picture, 0, 0); return { spec: s.work, hash: eval(hash)(g.getImageData(0, 0, w, h).data), pairing: a.n.scene.pairing }; }, hash);
+      const its = await other.evaluate(async spec => { __rstr.app.load(spec); await new Promise(r => setTimeout(r, 0)); for (let i = 0; i < 400; i++) { await __rstr.idle(); if (JSON.stringify(__rstr.app.state().spec) === JSON.stringify(spec)) break; await new Promise(r => setTimeout(r, 10)); } await __rstr.idle(); return __rstr.app.stage(); }, mine.spec);
+      expect.soft(mine.hash, `after Shuffle ${i}: ${mine.spec.style} ${mine.pairing}`).toBe(its);
+    }
+    real.close(); await c.close();
+  });
+
   test('the finger never waits: the strip moves in the same frame while the bench is busy', async ({ browser }) => {
     const { page, h, c } = await open(browser); await h.choose('mood'); expect(await page.evaluate(() => suite.run.bench.at)).toBe('worker');
     await page.evaluate(() => { const s = suite.run; globalThis.late = []; globalThis.busy = 0; const p = suite.f.strip, draw = p.draw.bind(p); let t = 0; p.rule.addEventListener('pointermove', () => { t ||= performance.now(); if (s.bench.now) busy++; }); p.draw = () => { draw(); if (t) { late.push(performance.now() - t); t = 0; } };
@@ -43,6 +55,10 @@ test.describe('rstr', () => { test.describe.configure({ mode: 'parallel' });
     const { page, h, c } = await open(browser); await h.choose('mood'); await page.waitForFunction(() => suite.run.bench.idle && !suite.f.strip.busy);
     const u = await page.evaluate(() => suite.f.strip.word.unit), r = await page.locator('.strip-ruler').boundingBox(), y = r.y + r.height / 2, drawn = () => page.evaluate(() => [+suite.run.stage.dataset.drawn, suite.run.s.work.pick.mood, suite.f.strip.busy]), a = await drawn();
     await h.t('touchStart', 300, y); for (let i = 1; i <= 6; i++) await h.t('touchMove', 300 - u * i / 8, y); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); const b = await drawn(); expect(b[1]).not.toBe(a[1]); expect(b[2], 'the finger is still down').toBe(true); expect(b[0], 'and the other poster stands there').toBeGreaterThan(a[0]); await h.t('touchEnd'); await h.drawn(); await c.close();
+  });
+
+  test('Type stays under the point through ten shuffles, and a screen reader hears the font of now', async ({ browser }) => {
+    const { page, h, c } = await open(browser); await h.choose('pairing'); for (let i = 1; i <= 10; i++) { await page.locator('.sf-acts .main').tap(); await page.waitForFunction(n => suite.run.undo.length === n, i); expect((await h.word()).k).toBe('pairing'); } await h.drawn(); const w = await h.word(); expect(w.k).toBe('pairing'); expect(await page.locator('.strip-ruler').getAttribute('aria-valuetext')).toBe(w.said); await c.close();
   });
 
   test('Shuffle and the locks: a locked thing stays', async ({ browser }) => {
@@ -71,7 +87,9 @@ test.describe('rstr', () => { test.describe.configure({ mode: 'parallel' });
 
   test('export: the file of the choice, on the strip and in the sheet', async ({ browser }) => {
     const { page, h, c } = await open(browser); await page.locator('.sf-out').tap(); await h.choose('out-kind'); await page.locator('.strip-ruler').focus(); await page.keyboard.press('ArrowRight'); await h.still(); await h.choose('suite:send'); const [d] = await Promise.all([page.waitForEvent('download'), page.locator('.sf-acts .main').tap()]); expect(d.suggestedFilename()).toMatch(/^rstr-[0-9A-F]{4}-[0-9A-F]{4}-3x4-1080\.png$/); expect(readFileSync(await d.path()).subarray(1, 4).toString()).toBe('PNG');
-    await page.getByRole('radio', { name: 'Advanced' }).tap(); await page.locator('.sf-out').tap(); await page.locator('[data-control=out-formats] button', { hasText: 'A4' }).tap(); await page.locator('[data-control=out-size] button', { hasText: 'Print' }).tap(); await expect(page.locator('.files')).toContainText('-A-3508.png'); await page.locator('[data-control=out-bleed] button').tap(); await expect(page.locator('.files')).toContainText('-A-3579.png'); await c.close();
+    await page.getByRole('radio', { name: 'Advanced' }).tap(); await page.locator('.sf-out').tap(); await page.locator('[data-control=out-formats] button', { hasText: 'A4' }).tap(); await page.locator('[data-control=out-size] button', { hasText: 'Print' }).tap(); await expect(page.locator('.files')).toContainText('-A-3508.png'); await page.locator('[data-control=out-bleed] button').tap(); await expect(page.locator('.files')).toContainText('-A-3579.png');
+    // Simple says how many files come, and has Bleed when Print is chosen
+    await page.getByRole('radio', { name: 'Simple' }).tap(); await page.locator('.sf-out').tap(); await h.still(); await expect(page.locator('.sf-acts .main')).toHaveText('Save 2 files'); expect(await page.evaluate(() => suite.f.strip.words.map(w => w.k))).toContain('out-bleed'); await h.choose('out-size'); await page.locator('.strip-ruler').focus(); await page.keyboard.press('Home'); await h.still(); expect(await page.evaluate(() => suite.f.strip.words.map(w => w.k))).not.toContain('out-bleed'); await c.close();
   });
 
   test('the way of a font from fnt: rstr takes it, shows it at Type and draws with it, also after a new start', async ({ browser }) => {

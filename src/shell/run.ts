@@ -14,17 +14,20 @@ export interface House {
   save(): void;
   /** Height in device px of a picture that is made ahead. */ small(): number;
 }
-export interface Stored { s: State; kept: unknown[]; at?: string; mode?: string }
-const STEPS = 60, KEPT = 500, SMALL = 90;
+/** One step back: the work before it, or the kept list before a deletion. */
+export type Back = { work: unknown } | { kept: unknown[]; at: number };
+export interface Stored { s: State; kept: unknown[]; undo?: Back[] }
+const STEPS = 60, STORED = 20, KEPT = 500, SMALL = 90;
 
 export class Run {
-  m: Mirror; house: House; bench: Bench; s: State; n: unknown = null; undo: unknown[] = []; kept: unknown[]; keptAt = 0;
+  m: Mirror; house: House; bench: Bench; s: State; n: unknown = null; undo: Back[] = []; kept: unknown[]; keptAt = 0;
   stage = document.createElement('canvas');
   private held: unknown; private moving = false; private as: string | null = null; private made = 0; private sharp = -1; private asked = 0; private small = new Map<string, ImageBitmap | HTMLCanvasElement | null>(); private jobs: Promise<unknown> = Promise.resolve(); private frame = 0;
   readonly by = new Map<string, Control>();
   readonly hand: Hand<State, unknown>;
   constructor(m: Mirror, house: House, was?: Partial<Stored>) {
     this.m = m; this.house = house; this.bench = new Bench(m); this.s = was?.s ? m.read(was.s) : m.start(); this.kept = (was?.kept ?? []).map(k => m.read({ work: k, desk: this.s.desk }).work); this.keptAt = Math.max(0, this.kept.length - 1);
+    const whole = (w: unknown) => m.read({ work: w, desk: this.s.desk }).work; this.undo = (Array.isArray(was?.undo) ? was.undo : []).flatMap((u): Back[] => u && 'work' in u ? [{ work: whole(u.work) }] : u && Array.isArray(u.kept) ? [{ kept: u.kept.map(whole), at: Number(u.at) || 0 }] : []);
     for (const c of m.controls) { if (this.by.has(c.id)) throw new Error(`${m.id}: two controls ${c.id}`); this.by.set(c.id, c); }
     this.stage.setAttribute('role', 'img');
     const run = this;
@@ -47,10 +50,12 @@ export class Run {
     this.m.sound?.follow(s); if (work || this.m.work.at === 'page') this.draw();
     this.house.changed(work ? 'work' : 'desk'); this.house.save();
   }
-  private step(work: unknown) { this.undo.push(work); if (this.undo.length > STEPS) this.undo.shift(); }
+  private step(work: unknown) { this.undo.push({ work }); if (this.undo.length > STEPS) this.undo.shift(); }
   begin() { if (this.moving) return; this.moving = true; this.as = null; this.held = this.s.work; }
   end() { if (!this.moving) return; this.moving = false; if (this.held !== this.s.work && JSON.stringify(this.held) !== JSON.stringify(this.s.work)) this.step(this.held); this.held = undefined; this.draw(); this.house.changed('work'); this.house.save(); }
-  back(): boolean { const w = this.undo.pop(); if (w === undefined) return false; this.as = null; this.s = { ...this.s, work: w }; this.m.sound?.follow(this.s); this.draw(); this.house.changed('work'); this.house.save(); return true; }
+  back(): boolean {
+    const b = this.undo.pop(); if (!b) return false; this.as = null; if ('kept' in b) { this.kept = b.kept; this.keptAt = b.at; this.house.changed('kept'); this.house.save(); return true; }
+    this.s = { ...this.s, work: b.work }; this.m.sound?.follow(this.s); this.draw(); this.house.changed('work'); this.house.save(); return true; }
   /** Undo can take it back. */
   fresh() { this.put(() => this.m.start()); }
 
@@ -60,8 +65,10 @@ export class Run {
     if (at >= 0) { this.keptAt = at; return 'already'; } if (this.kept.length >= KEPT) return 'full';
     this.kept.push(this.s.work); this.keptAt = this.kept.length - 1; this.house.changed('kept'); this.house.save(); return 'kept';
   }
+  /** The kept one at the point is the one on the screen. */
+  get shows() { return JSON.stringify(this.kept[this.keptAt]) === JSON.stringify(this.s.work); }
   openKept(i: number) { const w = this.kept[i]; if (w === undefined) return; this.keptAt = i; this.put(s => ({ ...s, work: w })); }
-  dropKept(i: number) { this.kept.splice(i, 1); this.keptAt = Math.max(0, Math.min(this.keptAt, this.kept.length - 1)); this.house.changed('kept'); this.house.save(); }
+  dropKept(i: number) { this.undo.push({ kept: [...this.kept], at: this.keptAt }); this.kept.splice(i, 1); this.keptAt = Math.max(0, Math.min(this.keptAt, this.kept.length - 1)); this.house.changed('kept'); this.house.save(); }
 
   // ---- the bench ----
   /** Jobs run one after the other, each on the state of that moment. */
@@ -119,5 +126,5 @@ export class Run {
   /** Pictures that nobody waits for any more. */
   calm() { this.bench.drop('small'); }
   forget() { this.small.clear(); this.calm(); }
-  stored(): Stored { return { s: this.s, kept: this.kept }; }
+  stored(): Stored { return { s: this.s, kept: this.kept, undo: this.undo.slice(-STORED) }; }
 }

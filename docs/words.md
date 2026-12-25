@@ -35,6 +35,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | File | file | yes |
 | Share | share | yes |
 | Save | save | yes |
+| Save … files | saveAll |  |
 | Open in … | openIn |  |
 | Making | making |  |
 | On | on | yes |
@@ -42,7 +43,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Kept | kept | yes |
 | It is kept already | already |  |
 | Kept one opened. Undo goes back | opened |  |
-| Deleted | gone |  |
+| Deleted. Undo brings it back | gone |  |
 | Delete this one | remove |  |
 | Nothing is kept yet | nothingKept |  |
 | Kept is full: delete one first | keptFull |  |
@@ -122,6 +123,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Look | finish | yes |
 | None, Grain, Grunge, VHS, Glitch | finish: steps |  |
 | Type | pairing | yes |
+| Anton + Instrument Serif, League Gothic + Newsreader, Bebas Neue + Source Serif 4, Oswald + Lora, Antonio + Literata, Barlow Condensed + Fraunces, Sofia Sans Extra Condensed + EB Garamond, Fjalla One + Libre Caslon Text, Big Shoulders Display + Newsreader, Archivo ExtraCondensed + Source Serif 4 | pairing: steps |  |
 | This design has no use for it | pairing: when it is not there |  |
 | Style | style | yes |
 | Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus | style: steps |  |
@@ -263,17 +265,17 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Colour, Mono, Duotone, Halftone, Threshold, Posterise, Dither, Tile | treatment: steps |  |
 | Add a photo first | treatment: when it is not there |  |
 | Two colours | duo | yes |
-| The treatment of now does not have it | duo: when it is not there |  |
+| Add a photo first | duo: when it is not there |  |
 | Contrast | contrast | yes |
-| The treatment of now does not have it | contrast: when it is not there |  |
+| Add a photo first | contrast: when it is not there |  |
 | Screen | screen | yes |
-| The treatment of now does not have it | screen: when it is not there |  |
+| Add a photo first | screen: when it is not there |  |
 | Screen angle | screen-angle | yes |
-| The treatment of now does not have it | screen-angle: when it is not there |  |
+| Add a photo first | screen-angle: when it is not there |  |
 | Level | level | yes |
-| The treatment of now does not have it | level: when it is not there |  |
+| Add a photo first | level: when it is not there |  |
 | Colours | levels | yes |
-| The treatment of now does not have it | levels: when it is not there |  |
+| Add a photo first | levels: when it is not there |  |
 | Logo | logo | yes |
 | Add a logo, Remove | logo: steps |  |
 | PNG or SVG. It stays on this phone | logo: line under it |  |
@@ -297,7 +299,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Print is for A4 | out-size: line under it |  |
 | Bleed | out-bleed | yes |
 | Bleed is for Print | out-bleed: when it is not there |  |
-| File | out-kind | yes |
+| File type | out-kind |  |
 | JPEG, PNG, WebP | out-kind: steps |  |
 | Seed | seed | yes |
 | Copy the seed … | seed: steps |  |

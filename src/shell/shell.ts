@@ -27,7 +27,7 @@ export class Shell {
     this.body.append(this.views, this.place, this.over, this.note); this.small.append(this.smallCv); this.over.hidden = true; this.note.hidden = true;
     this.theme(); this.go(MIRRORS.some(m => m.id === this.prefs.app) ? this.prefs.app! : MIRRORS[0].id);
     new ResizeObserver(() => { this.run.draw(); this.beside(); }).observe(this.place);
-    addEventListener('keydown', e => { if (e.key === 'Escape') this.shut(true); else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
+    addEventListener('keydown', e => { if (e.key === 'Escape') { if (this.sheet || this.line) this.shut(true); else if (this.extra) this.setExtra(null); else if (!this.simple && this.panel) { this.f.close(); this.panel.destroy(); this.panel = null; } } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
     addEventListener('pagehide', () => store.now()); document.addEventListener('visibilitychange', () => { if (document.hidden) store.now(); });
   }
   get m(): Mirror { return this.run.m; }
@@ -49,7 +49,7 @@ export class Shell {
       options: () => this.options(), acts: () => this.acts(),
       before: w => { if (!w.k.startsWith('suite:') || w.k === KEPT) this.run.begin(); this.run.bench.hold = true; },
       after: w => { this.run.bench.hold = false; if (!w.k.startsWith('suite:') || w.k === KEPT) this.run.end(); this.run.bench.go(); this.refill(w); },
-      chosen: w => { if (!this.extra) { this.word.set(this.m.id, w.k); this.prepare(w.k); } this.beside(); },
+      chosen: w => { if (!this.extra) { this.word.set(this.m.id, w.k); this.prepare(w.k); if (w.k === KEPT && !this.run.shows) { this.run.openKept(this.run.keptAt); this.say(W.opened); } } this.beside(); },
       sections: m.sections.map(s => ({ name: s.name, tabs: s.tabs.map(t => ({ name: t.name, fill: (box: HTMLElement) => { this.at = { section: s.name, tab: t.name }; this.fill(box, t.controls); } })) })),
       placeOf: w => this.placeOf(w.k), optionOf: (section, tab, now) => this.optionOf(section, tab, now), onMode: mode => this.onMode(mode),
     }, { mode: 'simple', left: this.prefs.left, words: { simple: W.simple, advanced: W.advanced, close: W.close, mode: W.mode, sections: W.sections, tabs: W.tabs } });
@@ -63,7 +63,9 @@ export class Shell {
   private changed(why: 'work' | 'desk' | 'heard' | 'picture' | 'kept') {
     const s = this.f?.strip; if (!s) return;
     if (why === 'kept') { this.words(); if (this.view === 'kept') this.keptView(); }
-    if (why === 'desk') { s.locked = new Set(this.m.locked?.(this.run.s) ?? []); s.aria(); }
+    if (why === 'desk') s.locked = new Set(this.m.locked?.(this.run.s) ?? []);
+    // what a screen reader hears follows a change that no finger on the strip made
+    if (why !== 'picture' && !s.busy) s.aria();
     if (why === 'work' || why === 'desk' || why === 'heard') { this.panel?.sync(); this.sheetPanel?.sync(); if (!s.busy) this.repaintActs(); if (this.view === 'kept' && why === 'work') this.toWork(); }
     if (why === 'heard') { const t = (this.run.n as { note?: string } | null)?.note ?? ''; this.note.textContent = t; this.note.hidden = !t; if (this.simple && !s.busy && s.word) this.refill(s.word); }
     if (why === 'picture') { this.panel?.sync(); if (this.view === 'kept') this.keptPictures(); this.tiny(); }
@@ -82,7 +84,10 @@ export class Shell {
   }
   private words(k?: string) { if (this.simple) this.f.options(k ?? this.f.strip.word?.k); }
   /** A control has come or gone with the value that has just come to rest: the row of words follows. */
-  private refill(w: Option) { if (!this.simple || this.extra) return; const now = this.f.strip.words.map(x => x.k).join(), next = this.options().map(x => x.k).join(); if (now !== next) this.words(w.k); this.prepare(w.k); }
+  private refill(w: Option) {
+    if (!this.simple || this.extra === 'apps') return; const next = this.options().map(x => x.k), want = this.extra ? w.k : this.word.get(this.m.id) ?? w.k;
+    if (this.f.strip.words.map(x => x.k).join() !== next.join()) this.words(next.includes(want) ? want : w.k); if (!this.extra) this.prepare(w.k);
+  }
   /** The list of a control is worked out while no finger moves. */
   private prepare(id: string) { const c = this.run.control(id); if (c?.kind === 'steps' && c.prepare && !c.prepare.ready(this.run.s)) { const r = this.run, p = c.prepare; clearTimeout(this.tick); this.tick = window.setTimeout(() => { if (this.run === r && !this.f.strip.busy && !p.ready(r.s)) void r.job(p.job); }, 350); } }
   private keptOption(): Option { const r = this.run; return { ...STEP, k: KEPT, name: r.m.keep!.name, fig: true, min: 0, get max() { return Math.max(0, r.kept.length - 1); }, get: () => r.keptAt, set: v => r.openKept(v), say: v => String(v + 1), seen: v => { if (r.kept[v] !== undefined) r.ahead({ ...r.s, work: r.kept[v] }); } } as Option; }
@@ -193,7 +198,7 @@ export class Shell {
   private exportOptions(): Option[] { const r = this.run, l = this.targets(); return [this.list(SEND, W.sendTo, l.map(t => t.name), () => this.to, v => { this.to = v; this.f.refresh(); }), ...(r.m.out?.simple ?? []).map(id => r.control(id)).filter((c): c is Control => !!c && r.there(c)).map(c => optionOf(r, c, this.f?.strip.V))]; }
   private targets(): { name: string; act: string; app?: string; go(): Promise<void> | void }[] {
     const r = this.run, kinds = Object.keys(r.m.gives ?? {}) as Gift['kind'][], others = MIRRORS.filter(m => m !== r.m && kinds.some(k => m.takes?.[k]));
-    return [{ name: W.file, act: W.save, go: () => this.save() }, { name: W.share, act: W.share, go: () => this.shareIt() }, ...others.map(m => ({ name: m.name, act: W.openIn(m.name), app: m.id, go: () => this.send(m, kinds.find(k => m.takes?.[k])!) }))];
+    const many = r.m.out ? r.m.out.line(r.s).split(', ').length : 1; return [{ name: W.file, act: many > 1 ? W.saveAll(many) : W.save, go: () => this.save() }, { name: W.share, act: W.share, go: () => this.shareIt() }, ...others.map(m => ({ name: m.name, act: W.openIn(m.name), app: m.id, go: () => this.send(m, kinds.find(k => m.takes?.[k])!) }))];
   }
   private async files(): Promise<File[] | null> {
     if (this.busy) return null; const r = this.run; this.busy = true; this.f.refresh(); this.sheetPanel?.sync();
