@@ -7,7 +7,7 @@
 
 A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
 
-### 07-one-app · What still feels like five apps (M · needs Pedro)
+### 07-one-app · What still feels like five apps (M)
 
 From a fresh review by touch of all five, in the order of how much it hurts.
 

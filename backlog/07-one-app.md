@@ -5,7 +5,7 @@ size: M
 state: ready
 blocked_by: []
 touches: src/shell/, src/mirrors/
-needs_pedro: which of these matter after playing with it
+needs_pedro:
 place: C-cloud
 model:
 done_when: each point is done or dropped with a reason
