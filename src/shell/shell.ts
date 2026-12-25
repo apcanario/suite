@@ -1,0 +1,255 @@
+// The wrapper: one frame round every app. The strip and the words in Simple, sections and panels in Advanced, the change of app, undo, Keep,
+// export, the look. It knows only the contract; no word about an app stands here.
+import { canShare, save as saveFile } from '../../engines/file-out.js';
+import type { Control, Gift, Hand, Ink, Mirror, State, Text } from '../contract.ts';
+import { DOORS, MIRRORS, ORDER } from '../mirrors/index.ts';
+import { COLOURS, FONT, STEP, frame, type Frame, type FrameAct, type Mode, type Option } from '../strip/strip.js';
+import { W } from '../words.ts';
+import { drawIcon } from './icons.ts';
+import { framed, optionOf, words } from './option.ts';
+import { el, panel, type Panel } from './panel.ts';
+import { Run, type Stored } from './run.ts';
+import { store, type Prefs } from './store.ts';
+
+type Extra = null | 'apps' | 'export';
+interface Tile { id: string; name: string; does: string; later?: string; mirror?: Mirror }
+const TILES: Tile[] = [...ORDER, ...MIRRORS.map(m => m.id).filter(id => !ORDER.includes(id))].flatMap((id): Tile[] => { const m = MIRRORS.find(x => x.id === id), d = DOORS.find(x => x.id === id); return m ? [{ id, name: m.name, does: m.does, mirror: m }] : d ? [d] : []; });
+const KEPT = 'suite:kept', SEND = 'suite:send', APP = 'suite:app', LOOK = 'suite:look', SIDE = 'suite:side';
+
+export class Shell {
+  root: HTMLElement; prefs: Prefs; runs = new Map<string, Run>(); run!: Run; /** Not there while a new frame is made: the frame asks for its words before it is given back. */ f!: Frame;
+  private extra: Extra = null; private to = 0; private goto = 0; private word = new Map<string, string>(); private view: 'work' | 'kept' = 'work';
+  private body = el('div', 'body'); private views = el('div', 'views'); private place = el('div', 'stage'); private over = el('div', 'over'); private note = el('p', 'note'); private toast = el('div', 'toast'); private small = el('div', 'small'); private smallCv = el('canvas');
+  private panel: Panel | null = null; private at: { section: string; tab?: string } | null = null; private sheet: HTMLElement | null = null; private line: HTMLElement | null = null; private clock = 0; private busy = false; private sheetPanel: Panel | null = null; private late: { of: string; files: File[] } | null = null; private tick = 0;
+
+  constructor(root: HTMLElement) {
+    this.root = root; this.prefs = store.prefs(); this.toast.setAttribute('role', 'status'); this.note.setAttribute('role', 'status');
+    this.body.append(this.views, this.place, this.over, this.note); this.small.append(this.smallCv); this.over.hidden = true; this.note.hidden = true;
+    this.theme(); this.go(MIRRORS.some(m => m.id === this.prefs.app) ? this.prefs.app! : MIRRORS[0].id);
+    new ResizeObserver(() => { this.run.draw(); this.beside(); }).observe(this.place);
+    matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => this.theme());
+    addEventListener('keydown', e => { if (e.key === 'Escape') this.shut(true); else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
+    addEventListener('pagehide', () => store.now()); document.addEventListener('visibilitychange', () => { if (document.hidden) store.now(); });
+  }
+  get m(): Mirror { return this.run.m; }
+  get simple() { return this.f?.mode !== 'advanced'; }
+
+  // ---- one app ----
+  private runOf(m: Mirror): Run {
+    let r = this.runs.get(m.id); if (r) return r;
+    r = new Run(m, { changed: why => { if (this.run === r) this.changed(why); }, say: w => this.say(w), files: (a, many) => this.pick(a, many), go: id => this.goControl(id), ink: () => this.ink(), save: () => store.app(m.id, () => r!.stored()), small: () => 96 * Math.min(2, devicePixelRatio || 1) }, store.read(m.id) as Partial<Stored> | undefined);
+    this.runs.set(m.id, r); this.fingers(r, r.stage); return r;
+  }
+  go(id: string, word?: string) {
+    const m = MIRRORS.find(x => x.id === id); if (!m) return; const old = this.run as Run | undefined;
+    if (old && old.m !== m) { old.m.sound?.leave(); old.calm(); }
+    this.shut(); this.extra = null; this.view = 'work'; this.panel?.destroy(); this.panel = null; this.at = null; this.f?.destroy(); this.f = undefined as unknown as Frame; this.run = this.runOf(m); this.prefs.app = id; store.prefs(this.prefs);
+    this.place.replaceChildren(this.run.stage); this.over.hidden = true; this.views.hidden = true; const first = word ?? this.word.get(id) ?? m.first;
+    this.f = frame(this.root, {
+      name: m.name, work: this.body, first, lead: this.lead(), top: [this.out()],
+      options: () => this.options(), acts: () => this.acts(),
+      before: w => { if (!w.k.startsWith('suite:') || w.k === KEPT) this.run.begin(); this.run.bench.hold = true; },
+      after: w => { this.run.bench.hold = false; if (!w.k.startsWith('suite:') || w.k === KEPT) this.run.end(); this.run.bench.go(); this.refill(w); },
+      chosen: w => { if (!this.extra) { this.word.set(this.m.id, w.k); this.prepare(w.k); } this.beside(); },
+      sections: m.sections.map(s => ({ name: s.name, tabs: s.tabs.map(t => ({ name: t.name, fill: (box: HTMLElement) => { this.at = { section: s.name, tab: t.name }; this.fill(box, t.controls); } })) })),
+      placeOf: w => this.placeOf(w.k), optionOf: (section, tab, now) => this.optionOf(section, tab, now), onMode: mode => this.onMode(mode),
+    }, { mode: 'simple', left: this.prefs.left, words: { simple: W.simple, advanced: W.advanced, close: W.close, mode: W.mode, sections: W.sections, tabs: W.tabs } });
+    this.root.append(this.toast); this.f.strip.locked = new Set(m.locked?.(this.run.s) ?? []); this.f.strip.paint(); this.f.refresh(); this.run.draw(); this.prepare(first); this.beside(); m.sound?.follow(this.run.s);
+  }
+  private lead() { const b = el('button', 'sf-name'); b.append(el('span', '', this.run.m.name)); b.dataset.name = 'app'; b.setAttribute('aria-label', `${this.run.m.name}: ${W.menu}`); b.addEventListener('click', () => this.simple ? this.setExtra(this.extra === 'apps' ? null : 'apps') : this.sheet?.dataset.is === 'menu' ? this.shut(true) : this.menu()); return this.leadEl = b; }
+  private out() { const b = el('button', 'sf-out', W.export); b.dataset.name = 'out'; b.hidden = !this.run.m.out; b.addEventListener('click', () => this.simple ? this.setExtra(this.extra === 'export' ? null : 'export') : this.sheet?.dataset.is === 'export' ? this.shut(true) : this.exports()); return this.outEl = b; }
+  private leadEl!: HTMLElement; private outEl!: HTMLElement;
+
+  // ---- what changed ----
+  private changed(why: 'work' | 'desk' | 'heard' | 'picture' | 'kept') {
+    const s = this.f?.strip; if (!s) return;
+    if (why === 'kept') { this.words(); if (this.view === 'kept') this.keptView(); }
+    if (why === 'desk') { s.locked = new Set(this.m.locked?.(this.run.s) ?? []); s.aria(); }
+    if (why === 'work' || why === 'desk' || why === 'heard') { this.panel?.sync(); this.sheetPanel?.sync(); if (!s.busy) this.repaintActs(); if (this.view === 'kept' && why === 'work') this.toWork(); }
+    if (why === 'heard') { const t = (this.run.n as { note?: string } | null)?.note ?? ''; this.note.textContent = t; this.note.hidden = !t; if (this.simple && !s.busy && s.word) this.refill(s.word); }
+    if (why === 'picture') { this.panel?.sync(); if (this.view === 'kept') this.keptPictures(); this.tiny(); }
+    s.kick();
+  }
+  private actsKey = '';
+  /** The acts are drawn again only when a word or a state of them is another one. */
+  private repaintActs() { const k = JSON.stringify(this.acts().map(a => [a.name, a.on, a.off])); if (k !== this.actsKey) { this.actsKey = k; if (this.simple) this.f.refresh(); else this.actsIn(); } }
+  /** In Advanced a refresh of the frame would make the panel new under a finger: only the buttons change. */
+  private actsIn() { const l = this.acts(), b = [...this.root.querySelectorAll<HTMLButtonElement>('.sf-acts button')]; l.forEach((a, i) => { const e = b[i]; if (!e) return; e.textContent = a.name; e.disabled = !!a.off; if (a.on !== undefined) e.setAttribute('aria-pressed', String(!!a.on)); }); }
+
+  // ---- the words of the strip ----
+  private options(): Option[] {
+    if (this.extra === 'apps') return this.appOptions(); if (this.extra === 'export') return this.exportOptions();
+    const r = this.run, l = r.m.strip(r.s, this.f?.strip.V ?? false).map(id => r.control(id)).filter((c): c is Control => !!c && r.there(c)).map(c => optionOf(r, c));
+    r.V = this.f?.strip.V ?? false; return r.m.keep && r.kept.length ? [...l, this.keptOption()] : l;
+  }
+  private words(k?: string) { if (this.simple) this.f.options(k ?? this.f.strip.word?.k); }
+  /** A control has come or gone with the value that has just come to rest: the row of words follows. */
+  private refill(w: Option) { if (!this.simple || this.extra) return; const now = this.f.strip.words.map(x => x.k).join(), next = this.options().map(x => x.k).join(); if (now !== next) this.words(w.k); this.prepare(w.k); }
+  /** The list of a control is worked out while no finger moves. */
+  private prepare(id: string) { const c = this.run.control(id); if (c?.kind === 'steps' && c.prepare && !c.prepare.ready(this.run.s)) { const r = this.run, p = c.prepare; clearTimeout(this.tick); this.tick = window.setTimeout(() => { if (this.run === r && !this.f.strip.busy && !p.ready(r.s)) void r.job(p.job); }, 350); } }
+  private keptOption(): Option {
+    const r = this.run; return { ...STEP, unit: 84, k: KEPT, name: r.m.keep!.name, fig: true, min: 0, get max() { return Math.max(0, r.kept.length - 1); }, get: () => r.keptAt, set: v => r.openKept(v), say: v => String(v + 1),
+      pic: (g, v, x, y, h, z) => { const p = r.kept[v] !== undefined && r.thumb({ ...r.s, work: r.kept[v] }, 'kept'); if (p) framed(g, p, x, y, h * z * 1.02, 76 * z); else words(g, String(v + 1), x, y, 34 * z, 70); } } as Option;
+  }
+  private setExtra(x: Extra) {
+    this.shut(); this.extra = x; this.to = 0; this.goto = Math.max(0, TILES.findIndex(t => t.id === this.m.id)); this.leadEl.setAttribute('aria-pressed', String(x === 'apps')); this.outEl.setAttribute('aria-pressed', String(x === 'export')); this.door();
+    this.f.options(x === 'apps' ? APP : x === 'export' ? SEND : this.word.get(this.m.id) ?? this.m.first); this.f.strip.locked = new Set(x ? [] : this.m.locked?.(this.run.s) ?? []); this.f.strip.rule.focus({ preventScroll: true });
+  }
+  private list(k: string, name: string, list: string[], get: () => number, set: (v: number) => void, pic?: Option['pic'], unit = 104): Option { return { ...STEP, unit, k, name, min: 0, max: list.length - 1, get, set, say: v => list[v] ?? '', pic: pic ?? ((g, v, x, y, _h, z) => words(g, list[v], x, y, 20 * z, unit - 12)) } as Option; }
+  private appOptions(): Option[] {
+    return [this.list(APP, W.app, TILES.map(t => t.name), () => this.goto, v => { this.goto = v; this.door(); this.f.refresh(); }, (g, v, x, y, h, z, _on, ink) => { if (TILES[v].later) g.globalAlpha = .6; drawIcon(g, TILES[v].id, x, y, h * z * .92, ink); }, 92), this.lookOption(), ...(this.root.clientWidth >= 900 ? [this.sideOption()] : [])];
+  }
+  private lookOption() { const l = [W.dark, W.light, W.phone], at = ['dark', 'light', null] as const; return this.list(LOOK, W.look, l, () => at.indexOf(this.prefs.theme), v => { this.prefs.theme = at[v]; store.prefs(this.prefs); this.theme(); }, (g, v, x, y, h, z, _on, ink) => drawIcon(g, ['dark', 'light', 'phone'][v], x, y, h * z * .8, ink), 92); }
+  private sideOption() { return this.list(SIDE, W.hand, [W.right, W.left], () => +this.prefs.left, v => { this.prefs.left = !!v; store.prefs(this.prefs); setTimeout(() => { if (!this.f.strip.busy) this.f.setSide('auto', this.prefs.left); }, 260); }); }
+  /** A door says plainly that the app comes later; an app shows what it is. */
+  private door() {
+    const t = this.extra === 'apps' ? TILES[this.goto] : null; if (!t || t.id === this.m.id) { if (this.over.dataset.is === 'door') { this.over.hidden = true; this.over.dataset.is = ''; this.over.replaceChildren(); } return; }
+    const cv = el('canvas'), h = el('h2', '', t.name), box = el('div', 'door'); box.append(cv, h, el('p', '', t.does), ...(t.later ? [el('p', 'later', t.later)] : [])); this.over.replaceChildren(box); this.over.dataset.is = 'door'; this.over.hidden = false;
+    const d = Math.min(3, devicePixelRatio || 1), z = 132; cv.width = cv.height = z * d; cv.style.width = cv.style.height = `${z}px`; const g = cv.getContext('2d')!; g.scale(d, d); g.fillStyle = g.strokeStyle = this.ink().mark; drawIcon(g, t.id, z / 2, z / 2, z * .9, { ...this.ink(), plane: this.colour('--strip-page') });
+  }
+
+  // ---- the acts ----
+  private acts(): FrameAct[] {
+    const r = this.run, m = r.m;
+    if (this.extra === 'apps') { const t = TILES[this.goto], here = t.id === m.id; return [{ name: W.back, act: () => this.setExtra(null) }, { name: here ? W.here : t.later ? W.later : W.open(t.name), key: 'main', main: true, off: !!t.later, act: () => here ? this.setExtra(null) : this.go(t.id) }]; }
+    if (this.extra === 'export') { const t = this.targets()[this.to]; return [{ name: W.back, act: () => this.setExtra(null) }, { name: this.busy ? W.making : t.act, key: 'main', main: true, off: this.busy, act: () => void t.go() }]; }
+    const main: FrameAct = m.sound ? { name: m.sound.playing() ? W.stop : W.play, key: 'main', main: true, act: () => { m.sound!.playing() ? m.sound!.stop() : m.sound!.play(r.s); r.draw(); this.f.refresh(); } } : { name: m.main!.name, key: 'main', main: true, act: () => void this.main() };
+    const out: FrameAct[] = m.undo ? [{ name: W.undo, off: !r.undo.length, act: () => this.undo() }, main] : [main];
+    if (m.second === 'lock') { const id = this.lockNow(), on = !!id && !!m.locked?.(r.s).includes(id); out.push({ name: on ? W.locked : W.lock, key: 'lock', on, off: !id, act: () => { r.put(s => m.lock!(s, id!, !on)); if (!on) this.say(W.sets(m.locks!.find(l => l.id === id)!.name)); } }); }
+    else if (m.second) { const q = m.second; out.push({ name: q.name, key: 'second', act: () => this.follow(() => { let open = ''; r.put(s => { const a = q.run(s, r.hand); if (typeof a === 'string') { open = a; return s; } return a; }); if (open) this.write(open); }) }); }
+    if (m.keep) out.push({ name: r.kept.length ? `${W.keep} ${r.kept.length}` : W.keep, key: 'keep', act: () => this.keep() });
+    return out;
+  }
+  private lockNow(): string | undefined {
+    const r = this.run; if (this.simple) return this.f?.strip.word?.lock; const t = this.at && r.m.sections.find(s => s.name === this.at!.section)?.tabs.find(t => t.name === this.at!.tab); if (!t || !this.panel) return undefined;
+    return t.controls.map(id => r.control(id)?.lock).find(Boolean);
+  }
+  /** Something that changes many values at once: the strip turns to the new one. */
+  private follow(f: () => void) { const w = this.simple ? this.f.strip.word : null, old = w && !w.pad ? w.get() : undefined; f(); if (w) { this.refill(w); this.f.strip.word?.k === w.k && this.f.strip.follow(old); } }
+  private async main() { const r = this.run, m = r.m.main!; if (m.run) return this.follow(() => r.put(m.run!)); const w = this.simple ? this.f.strip.word : null, old = w && !w.pad ? w.get() : undefined; r.calm(); await r.job(m.job!); if (this.run === r && w && this.simple && this.f.strip.word === w && !this.f.strip.busy) { this.f.strip.follow(old); this.refill(w); } this.repaintActs(); }
+  undo() { if (this.line) return; let ok = true; this.follow(() => { ok = this.run.back(); }); if (!ok) this.say(W.noUndo); this.repaintActs(); }
+  private keep() { const a = this.run.keep(); this.say(a === 'kept' ? W.kept : a === 'already' ? W.already : W.keptFull); if (a === 'kept') this.hop(); this.repaintActs(); }
+  /** A small copy of the work flies to its place. */
+  private hop() {
+    const s = this.run.stage, a = s.getBoundingClientRect(), b = [...this.root.querySelectorAll('.sf-acts button')].at(-1)?.getBoundingClientRect(); if (!b || matchMedia('(prefers-reduced-motion: reduce)').matches || !s.width) return; const c = el('canvas', 'hop'), k = 120 / Math.max(s.width, s.height); c.width = s.width * k; c.height = s.height * k; c.getContext('2d')!.drawImage(s, 0, 0, c.width, c.height); this.root.append(c); const o = this.root.getBoundingClientRect(), x = a.x + a.width / 2 - o.x, y = a.y + a.height / 2 - o.y;
+    c.animate([{ transform: `translate(${x}px,${y}px) translate(-50%,-50%) scale(1.6)`, opacity: 1 }, { transform: `translate(${b.x + b.width / 2 - o.x}px,${b.y + b.height / 2 - o.y}px) translate(-50%,-50%) scale(.2)`, opacity: .4 }], { duration: 420, easing: 'cubic-bezier(.5,0,.7,.4)' }).onfinish = () => c.remove();
+  }
+
+  // ---- Simple and Advanced ----
+  private rowOf(id: string) { return this.run.control(id)?.rows ?? []; }
+  private placeOf(id: string) { const s = this.m.sections, has = (x: string) => { for (const q of s) for (const t of q.tabs) if (t.controls.includes(x)) return { section: q.name, tab: t.name }; return undefined; }; const own = has(id); if (own) return own; const rows = this.rowOf(id), same = this.m.controls.find(c => c.id !== id && c.rows.some(r => rows.includes(r)) && has(c.id)); return same && has(same.id); }
+  private optionOf(section: string, tab: string, now: string) {
+    const t = this.m.sections.find(s => s.name === section)?.tabs.find(x => x.name === tab), s = this.m.strip(this.run.s, this.f.strip.V), hit = (id: string) => !!t && (t.controls.includes(id) || t.controls.some(c => this.rowOf(c).some(r => this.rowOf(id).includes(r))));
+    return hit(now) ? now : s.find(hit);
+  }
+  private onMode(mode: Mode) { this.extra = null; this.shut(); this.door(); this.leadEl.setAttribute('aria-pressed', 'false'); this.outEl.setAttribute('aria-pressed', 'false'); if (mode === 'simple') { this.panel?.destroy(); this.panel = null; this.at = null; this.toWork(); const k = this.f.strip.word.k; if (k.startsWith('suite:') && k !== KEPT) this.f.options(this.word.get(this.m.id) ?? this.m.first); this.word.set(this.m.id, this.f.strip.word.k); this.f.strip.locked = new Set(this.m.locked?.(this.run.s) ?? []); } this.viewRow(); this.run.draw(); this.actsKey = ''; this.beside(); }
+  private fill(box: HTMLElement, list: string[]) { this.panel?.destroy(); const p = this.panel = panel(this.run, box, list); queueMicrotask(() => { p.paint(); this.actsKey = ''; this.repaintActs(); this.run.draw(); }); }
+  goControl(id: string) {
+    this.shut(); if (this.simple) { const k = this.m.strip(this.run.s, this.f.strip.V).find(x => x === id || this.rowOf(x).some(r => this.rowOf(id).includes(r))); if (k) { this.f.options(k); return; } this.f.setMode('advanced'); }
+    const p = this.placeOf(id); if (p) this.f.open(p.section, p.tab);
+  }
+
+  // ---- views in Advanced ----
+  private viewRow() {
+    const r = this.run, m = r.m, c = m.views ? r.control(m.views) : undefined; this.views.hidden = this.simple; if (this.simple) return; const own = c?.kind === 'steps' ? c.steps(r.s, r.n).map(x => x.name) : [m.work.name], now = this.view === 'kept' ? -1 : c?.kind === 'steps' ? c.get(r.s, r.n) : 0;
+    const go = (i: number) => { this.toWork(); if (c?.kind === 'steps') r.put(s => c.set(s, i, r.n)); this.viewRow(); };
+    const bs = own.map((n, i) => { const b = el('button', '', n); b.setAttribute('aria-pressed', String(i === now)); b.addEventListener('click', () => go(i)); return b; });
+    if (m.keep) { const b = el('button', '', m.keep.name); b.setAttribute('aria-pressed', String(this.view === 'kept')); b.addEventListener('click', () => { this.view = 'kept'; this.keptView(); this.viewRow(); }); bs.push(b); }
+    const f = el('button', '', W.full); f.addEventListener('click', () => this.full(f)); bs.push(f); this.views.setAttribute('role', 'group'); this.views.setAttribute('aria-label', W.views); this.views.replaceChildren(...bs);
+  }
+  private toWork() { if (this.view === 'work') return; this.view = 'work'; this.over.hidden = true; this.over.replaceChildren(); this.over.dataset.is = ''; this.viewRow(); }
+  private keptView() {
+    const r = this.run, box = el('div', 'kept'); if (!r.kept.length) box.append(el('p', 'none', W.nothingKept));
+    r.kept.forEach((_, i) => { const q = el('div', 'one'), b = el('button', 'pic'), x = el('button', 'drop', '×'); b.setAttribute('aria-label', `${r.m.keep!.name} ${i + 1}`); b.append(el('canvas')); b.addEventListener('click', () => { r.openKept(i); this.toWork(); this.say(W.opened); }); x.setAttribute('aria-label', `${W.remove}: ${i + 1}`); x.addEventListener('click', () => { r.dropKept(i); this.say(W.gone); (this.over.querySelectorAll<HTMLElement>('.drop')[Math.max(0, i - 1)] ?? this.views.querySelector<HTMLElement>('button'))?.focus(); this.repaintActs(); }); q.append(b, x); box.prepend(q); });
+    this.over.replaceChildren(box); this.over.dataset.is = 'kept'; this.over.hidden = false; this.keptPictures();
+  }
+  private keptPictures() { const r = this.run, l = [...this.over.querySelectorAll<HTMLCanvasElement>('.pic canvas')].reverse(); r.kept.slice(0, l.length).forEach((w, i) => { const c = l[i]; if (c.dataset.on) return; const p = r.thumb({ ...r.s, work: w }, 'kept'); if (!p) return; c.width = p.width; c.height = p.height; c.getContext('2d')!.drawImage(p, 0, 0); c.dataset.on = '1'; }); }
+  /** The whole screen: two fingers, the wheel or two taps come nearer. */
+  private full(back: HTMLElement) {
+    const r = this.run, o = el('div', 'full'), c = el('canvas'), x = el('button', '', W.close), shape = r.m.work.shape(r.s) ?? [this.root.clientWidth, this.root.clientHeight]; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', r.m.work.words(r.s)); c.width = shape[0]; c.height = shape[1]; c.getContext('2d')!.drawImage(r.stage, 0, 0, shape[0], shape[1]); o.append(c, x); this.root.append(o); this.sheet = o; o.dataset.is = 'full'; this.after = () => back.isConnected && back.focus(); x.addEventListener('click', () => this.shut(true)); x.focus();
+    r.bench.ask({ do: 'draw', s: r.s, w: shape[0], h: shape[1], for: 'work', ink: this.ink() }, 0).then(a => { const g = c.getContext('2d')!; g.clearRect(0, 0, c.width, c.height); g.drawImage(a.picture, 0, 0); c.dataset.sharp = '1'; }, () => {});
+    let z = 1, X = 0, Y = 0; const at = new Map<number, [number, number]>(), set = () => { const w = c.offsetWidth * (z - 1) / 2, h = c.offsetHeight * (z - 1) / 2; X = Math.max(-w, Math.min(w, X)); Y = Math.max(-h, Math.min(h, Y)); c.style.transform = `translate(${X}px,${Y}px) scale(${z})`; }, to = (n: number, px: number, py: number) => { const b = o.getBoundingClientRect(), cx = px - b.x - b.width / 2, cy = py - b.y - b.height / 2, k = Math.max(1, Math.min(6, n)); X = cx - (cx - X) * k / z; Y = cy - (cy - Y) * k / z; z = k; set(); }; let last = 0;
+    c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); at.set(e.pointerId, [e.clientX, e.clientY]); if (at.size === 1) { if (e.timeStamp - last < 320) { to(z > 1.2 ? 1 : 2.6, e.clientX, e.clientY); last = 0; } else last = e.timeStamp; } });
+    c.addEventListener('pointermove', e => { const p = at.get(e.pointerId); if (!p) return; const o2 = [...at].find(q => q[0] !== e.pointerId)?.[1]; if (o2) { const was = Math.hypot(p[0] - o2[0], p[1] - o2[1]), now = Math.hypot(e.clientX - o2[0], e.clientY - o2[1]); if (was > 4) to(z * now / was, (e.clientX + o2[0]) / 2, (e.clientY + o2[1]) / 2); } else { X += e.clientX - p[0]; Y += e.clientY - p[1]; set(); } at.set(e.pointerId, [e.clientX, e.clientY]); });
+    for (const n of ['pointerup', 'pointercancel'] as const) c.addEventListener(n, e => at.delete(e.pointerId)); o.addEventListener('wheel', e => { e.preventDefault(); to(z * Math.exp(-e.deltaY / 300), e.clientX, e.clientY); }, { passive: false });
+    o.addEventListener('keydown', e => { if (e.key === '+' || e.key === '=') to(z * 1.4, innerWidth / 2, innerHeight / 2); if (e.key === '-') to(z / 1.4, innerWidth / 2, innerHeight / 2); const d = ({ ArrowLeft: [60, 0], ArrowRight: [-60, 0], ArrowUp: [0, 60], ArrowDown: [0, -60] } as Record<string, number[]>)[e.key]; if (d) { X += d[0]; Y += d[1]; set(); } if (e.key === 'Tab') { e.preventDefault(); x.focus(); } }); this.say(W.zoom);
+  }
+
+  // ---- sheets of Advanced: the menu of the app name, export ----
+  private after: (() => void) | null = null;
+  private makeSheet(is: string, title: string, from: HTMLElement) { this.shut(); const s = el('section', 'sheet'), h = el('div', 'sf-head'), x = el('button', '', W.close); s.dataset.is = is; s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', title); h.append(el('h2', '', title), x); x.addEventListener('click', () => this.shut(true)); s.append(h); this.root.append(s); this.sheet = s; from.setAttribute('aria-pressed', 'true'); this.after = () => { from.setAttribute('aria-pressed', 'false'); from.focus({ preventScroll: true }); }; const body = el('div', 'sheet-body'); s.append(body); x.focus({ preventScroll: true }); return body; }
+  /** Closes what lies over the frame. `focus`: the focus goes back to what opened it. */
+  private shut(focus = false) { this.sheetPanel?.destroy(); this.sheetPanel = null; const s = this.sheet, f = this.after; this.sheet = null; this.after = null; s?.remove(); if (s) { this.leadEl?.setAttribute('aria-pressed', 'false'); this.outEl?.setAttribute('aria-pressed', 'false'); } if (this.line) this.unwrite(); if (s && focus) f?.(); }
+  private menu() {
+    const r = this.run, b = this.makeSheet('menu', W.menu, this.leadEl), apps = el('div', 'apps');
+    for (const t of TILES) { const q = el('button'), cv = el('canvas'), d = Math.min(3, devicePixelRatio || 1); cv.width = cv.height = 44 * d; const g = cv.getContext('2d')!; g.scale(d, d); g.fillStyle = g.strokeStyle = this.ink().mark; drawIcon(g, t.id, 22, 22, 36, { ...this.ink(), plane: this.colour('--strip-key') }); q.append(cv, el('b', '', t.name), el('small', '', t.later ? W.later : t.does)); q.setAttribute('aria-pressed', String(t.id === r.m.id)); q.addEventListener('click', () => t.later ? this.say(t.later) : t.id === r.m.id ? this.shut(true) : (this.go(t.id), this.f.setMode('advanced'))); apps.append(q); }
+    b.append(apps); const own = el('div'); b.append(el('h3', '', W.only(r.m.name)), own); this.sheetPanel = panel(r, own, r.m.menu);
+    const acts = el('div', 'chips acts'); if (r.m.keep) { const k = el('button', '', `${r.m.keep.name}: ${r.kept.length}`); k.disabled = !r.kept.length; k.addEventListener('click', () => { this.shut(); this.view = 'kept'; this.keptView(); this.viewRow(); }); acts.append(k); }
+    const f = el('button', '', W.fresh); f.addEventListener('click', () => { r.fresh(); this.shut(true); this.say(W.freshDone); }); acts.append(f); b.append(acts);
+    const row = (name: string, o: Option, list: string[]) => { const q = el('div', 'ctl ctl-steps'), g = el('div', 'chips'), bs = list.map((n, i) => { const x = el('button', '', n); x.setAttribute('aria-pressed', String(o.get() === i)); x.addEventListener('click', () => { o.set(i); bs.forEach((y, j) => y.setAttribute('aria-pressed', String(i === j))); }); return x; }); g.setAttribute('role', 'group'); g.setAttribute('aria-label', name); g.append(...bs); q.append(el('span', 'l', name), g); return q; };
+    b.append(el('h3', '', W.look), row(W.look, this.lookOption(), [W.dark, W.light, W.phone]), row(W.hand, this.sideOption(), [W.right, W.left]));
+  }
+  private exports() {
+    const r = this.run, o = r.m.out; if (!o) return; const b = this.makeSheet('export', W.export, this.outEl), own = el('div'), line = el('p', 'files'), acts = el('div', 'go'); b.append(own, line, acts); const p = panel(r, own, o.controls);
+    const say = () => { line.textContent = o.line(r.s); acts.replaceChildren(...this.targets().map((t, i) => { const q = el('button', i ? '' : 'main', this.busy && !i ? W.making : t.act); q.disabled = this.busy; q.addEventListener('click', () => void t.go()); return q; })); };
+    this.sheetPanel = { sync() { p.sync(); say(); }, paint() { p.paint(); }, destroy() { p.destroy(); } }; say(); p.paint();
+  }
+
+  // ---- export ----
+  private exportOptions(): Option[] { const r = this.run, l = this.targets(); return [this.list(SEND, W.sendTo, l.map(t => t.name), () => this.to, v => { this.to = v; this.f.refresh(); }, (g, v, x, y, h, z, _on, ink) => l[v].app ? drawIcon(g, l[v].app!, x, y, h * z * .92, ink) : words(g, l[v].name, x, y, 22 * z, 80), 92), ...(r.m.out?.simple ?? []).map(id => r.control(id)).filter((c): c is Control => !!c && r.there(c)).map(c => optionOf(r, c))]; }
+  private targets(): { name: string; act: string; app?: string; go(): Promise<void> | void }[] {
+    const r = this.run, kinds = Object.keys(r.m.gives ?? {}) as Gift['kind'][], others = MIRRORS.filter(m => m !== r.m && kinds.some(k => m.takes?.[k]));
+    return [{ name: W.file, act: W.save, go: () => this.save() }, { name: W.share, act: W.share, go: () => this.shareIt() }, ...others.map(m => ({ name: m.name, act: W.openIn(m.name), app: m.id, go: () => this.send(m, kinds.find(k => m.takes?.[k])!) }))];
+  }
+  private async files(): Promise<File[] | null> {
+    if (this.busy) return null; const r = this.run; this.busy = true; this.f.refresh(); this.sheetPanel?.sync();
+    try { return (await r.make((d, n) => { if (n > 1 || d < n) this.say(`${W.making} ${Math.round(d / n * 100)} %`, true); })).map(m => new File([m.bytes], m.name, { type: m.type })); }
+    catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); return null; } finally { this.busy = false; this.f.refresh(); this.sheetPanel?.sync(); }
+  }
+  private async save() { const l = await this.files(); if (!l) return; for (const f of l) { saveFile(f, 60000); if (l.length > 1) await new Promise(r => setTimeout(r, 150)); } this.say(W.saved(l.map(f => f.name).join(', '))); if (this.extra === 'export') this.setExtra(null); if (document.getElementById('suite-code')) this.show(l); }
+  /** A page that may not save a file shows it: the person holds the picture. */
+  private show(l: File[]) { const p = l.filter(f => f.type.startsWith('image/')); if (!p.length) return; const b = this.makeSheet('made', W.saved(''), this.outEl); b.append(el('p', '', W.hold)); for (const f of p) { const i = el('img'), u = URL.createObjectURL(f); i.src = u; i.alt = f.name; b.append(i); } }
+  private async shareIt() {
+    const of = JSON.stringify([this.m.id, this.run.s.work, this.m.out!.line(this.run.s)]), was = this.late?.of === of ? this.late.files : null, l = was ?? await this.files(); this.late = null; if (!l) return; if (!canShare(l)) { this.say(W.noShare); return; }
+    try { await navigator.share({ files: l }); if (this.extra === 'export') this.setExtra(null); } catch (e) { if ((e as Error).name === 'NotAllowedError' && !was) { this.late = { of, files: l }; this.say(W.ready); } }
+  }
+  /** The thing of this app goes into another one, which opens where a person sees it. */
+  async send(m: Mirror, kind: Gift['kind']) {
+    if (this.busy) return; const from = this.run; this.busy = true; this.f.refresh();
+    try { const gift = await from.give(kind); this.busy = false; await this.receive(m, gift); } catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); } finally { this.busy = false; this.f.refresh(); }
+  }
+  async receive(m: Mirror, gift: Gift) { const go = m.takes![gift.kind]!.go; this.go(m.id); await this.run.take(gift); this.goControl(go); this.say(W.from(gift.name, gift.from)); }
+
+  // ---- a finger on the picture, and words ----
+  private fingers(r: Run, c: HTMLCanvasElement) {
+    const at = (e: PointerEvent): [number, number] => { const b = c.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)), Math.max(0, Math.min(1, (e.clientY - b.top) / b.height))]; }, t = r.m.work.touch, tap = r.m.work.tap, hand = r.hand as Hand<State, unknown>; const on = new Set<number>(); let down: [number, number] | null = null;
+    c.addEventListener('pointerdown', e => { if (t?.on(r.s)) { on.add(e.pointerId); c.setPointerCapture(e.pointerId); t.down(e.pointerId, ...at(e), hand); } else down = [e.clientX, e.clientY]; });
+    c.addEventListener('pointermove', e => { if (on.has(e.pointerId)) t!.move(e.pointerId, ...at(e), hand); }); for (const n of ['pointerup', 'pointercancel'] as const) c.addEventListener(n, e => { if (on.delete(e.pointerId)) t!.up(e.pointerId, hand); });
+    c.addEventListener('click', e => { if (!tap || t?.on(r.s) || (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10)) return; const id = tap(...at(e as PointerEvent), hand); if (id) this.write(id); });
+    if (tap && c === r.stage) { c.tabIndex = 0; c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const id = tap(.5, .4, hand); if (id) this.write(id); } }); }
+    c.style.touchAction = t ? 'none' : 'manipulation';
+  }
+  /** Own words go into one line at the top, and the work follows each letter. */
+  write(id: string) {
+    const c = this.run.control(id) as Text<State, unknown> | undefined; if (c?.kind !== 'text') return; this.shut(); const r = this.run, b = el('div', 'line'), i = el('input'), ok = el('button', '', W.done), key = `line ${id} ${performance.now()}`; i.value = c.get(r.s, r.n); i.setAttribute('aria-label', r.name(c)); i.placeholder = r.name(c); i.spellcheck = false; i.enterKeyHint = 'done';
+    i.addEventListener('input', () => r.put(s => c.set(s, i.value, r.n), key)); i.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.unwrite(true); } }); ok.addEventListener('click', () => this.unwrite(true));
+    const others = this.m.controls.filter((q): q is Text<State, unknown> => q.kind === 'text'); if (others.length > 1) { const n = el('button', 'which', r.name(c)); n.setAttribute('aria-label', `${r.name(c)}: ${W.open(r.name(others[(others.indexOf(c) + 1) % others.length]))}`); n.addEventListener('click', () => this.write(others[(others.indexOf(c) + 1) % others.length].id)); b.append(n); }
+    b.append(i, ok); this.root.append(b); this.line = b; i.focus(); i.select();
+  }
+  private unwrite(focus = false) { this.line?.remove(); this.line = null; if (focus) this.run.stage.focus({ preventScroll: true }); this.repaintActs(); }
+
+  // ---- the tablet on its side: the picture a second time, under the thumb ----
+  private beside() {
+    const s = this.f.strip, m = this.m, on = this.simple && !this.extra && s.V && !!m.work.small?.includes(s.word?.k), low = this.root.querySelector('.sf-low'); if (!on || !low) { this.small.remove(); return; }
+    if (this.small.parentNode !== low) { low.append(this.small); const c = el('canvas'); this.smallCv.replaceWith(c); this.smallCv = c; this.fingers(this.run, c); c.setAttribute('aria-hidden', 'true'); } this.small.dataset.side = this.prefs.left ? 'left' : 'right'; this.tiny();
+  }
+  private tiny() { if (!this.small.isConnected) return; const s = this.run.stage, c = this.smallCv, w = this.small.clientWidth, h = this.small.clientHeight; if (!w || !s.width) return; const k = Math.min(w / s.width, h / s.height), d = Math.min(2, devicePixelRatio || 1); c.style.width = `${s.width * k}px`; c.style.height = `${s.height * k}px`; const W2 = Math.round(s.width * k * d), H2 = Math.round(s.height * k * d); if (c.width !== W2 || c.height !== H2) { c.width = W2; c.height = H2; } const g = c.getContext('2d')!; g.clearRect(0, 0, W2, H2); g.imageSmoothingQuality = 'high'; g.drawImage(s, 0, 0, W2, H2); }
+
+  // ---- small things ----
+  say(t: string, stay = false) { this.toast.textContent = t; this.toast.classList.add('on'); clearTimeout(this.clock); this.clock = window.setTimeout(() => this.toast.classList.remove('on'), stay ? 20000 : Math.max(2200, t.length * 60)); }
+  private pick(accept: string, many: boolean): Promise<File[]> { return new Promise(ok => { const i = el('input'); i.type = 'file'; if (accept) i.accept = accept; i.multiple = many; i.hidden = true; const end = (l: File[]) => { i.remove(); ok(l); }; i.addEventListener('change', () => end([...i.files ?? []])); i.addEventListener('cancel', () => end([])); this.root.append(i); i.click(); }); }
+  private ink(): Ink { return this.f?.strip.col ?? COLOURS.dark; }
+  private colour(p: string) { return getComputedStyle(this.root).getPropertyValue(p).trim(); }
+  private theme() { const t = this.prefs.theme, d = document.documentElement; if (t) d.dataset.theme = t; else delete d.dataset.theme; const light = t ? t === 'light' : matchMedia('(prefers-color-scheme: light)').matches; document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', light ? '#e4e3df' : '#161618')); if (!this.f) return; this.f.strip.paint(); this.panel?.paint(); this.door(); if (this.run.m.work.at === 'page') this.run.draw(); }
+}
+export { FONT };

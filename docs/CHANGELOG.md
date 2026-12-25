@@ -1,0 +1,14 @@
+# Changelog
+
+The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+- The repo from the project template, and the start: the strip as code, its specification and the source of the trial page.
+- The engines of rstr, rdr and fnt in `apps/`, each pinned to a commit, with one command that takes a newer one and a check that nobody edited the copy.
+- The contract of a mirror (`src/contract.ts`, `docs/CONTRACT.md`) and a test that reads the table of SPEC.md and names each control that is missing.
+- The wrapper: the strip and its words, Simple and Advanced, the change of app on the strip, undo, Keep, export, dark and light, the tablet on its side.
+- The bench: engines draw in a worker, so the strip moves in the frame of the finger while they work.
+- rstr as the first mirror, with all its controls. Doors for the other apps.
+- `dist/suite.html`: the whole suite in one file that asks no host for anything.

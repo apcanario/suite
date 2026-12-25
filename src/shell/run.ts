@@ -1,0 +1,123 @@
+// One app while it runs: its state, undo, Keep, and the drawing. The finger never waits: a change is in the state in the same frame, the
+// picture comes when the bench has it, and of many only the last is drawn.
+import { Bench, Gone } from '../bench/page.ts';
+import type { Control, For, Gift, Group, Hand, Ink, Made, Mirror, Said, State } from '../contract.ts';
+import { W } from '../words.ts';
+
+export interface House {
+  /** Something of the app changed. `work`: what a person makes; `heard`: a drawing said something new. */
+  changed(why: 'work' | 'desk' | 'heard' | 'picture' | 'kept'): void;
+  say(words: string): void;
+  files(accept: string, many: boolean): Promise<File[]>;
+  go(id: string): void;
+  ink(): Ink;
+  save(): void;
+  /** Device px of a picture on the strip. */ small(): number;
+}
+export interface Stored { s: State; kept: unknown[]; at?: string; mode?: string }
+const STEPS = 60, KEPT = 500, SMALL = 220;
+
+export class Run {
+  m: Mirror; house: House; bench: Bench; s: State; n: unknown = null; undo: unknown[] = []; kept: unknown[]; keptAt = 0;
+  stage = document.createElement('canvas');
+  /** The strip stands upright. */ V = false;
+  private held: unknown; private moving = false; private as: string | null = null; private made = 0; private sharp = -1; private asked = 0; private small = new Map<string, ImageBitmap | HTMLCanvasElement | null>(); private jobs: Promise<unknown> = Promise.resolve(); private frame = 0;
+  readonly by = new Map<string, Control>();
+  readonly hand: Hand<State, unknown>;
+  constructor(m: Mirror, house: House, was?: Partial<Stored>) {
+    this.m = m; this.house = house; this.bench = new Bench(m); this.s = was?.s ? m.read(was.s) : m.start(); this.kept = (was?.kept ?? []).map(k => m.read({ work: k, desk: this.s.desk }).work); this.keptAt = Math.max(0, this.kept.length - 1);
+    for (const c of m.controls) { if (this.by.has(c.id)) throw new Error(`${m.id}: two controls ${c.id}`); this.by.set(c.id, c); }
+    this.stage.setAttribute('role', 'img');
+    const run = this;
+    this.hand = {
+      get s() { return run.s; }, get n() { return run.n; }, put: (f, as) => run.put(f, as), job: (name, arg) => run.job(name, arg), files: (a, many) => house.files(a, !!many), say: w => house.say(w), draw: () => run.draw(), go: id => house.go(id),
+      copy: t => { const p = navigator.clipboard?.writeText(t); p ? p.then(() => house.say(W.copied), () => house.say(W.noCopy)) : house.say(W.noCopy); },
+    };
+  }
+  control(id: string): Control | undefined { const c = this.by.get(id); if (c) return c; for (const g of this.m.controls) if (g.kind === 'group') { const q = (g as Group<State, unknown>).of(this.s, this.n).find(x => x.id === id); if (q) return q; } return undefined; }
+  name(c: Control) { return typeof c.name === 'function' ? c.name(this.s, this.n) : c.name; }
+  there(c: Control) { return c.there?.(this.s, this.n) ?? true; }
+
+  // ---- changes ----
+  /** A change is one step of undo. While a finger holds (`begin` to `end`) all changes together are one. */
+  put(f: (s: State) => State, as?: string) {
+    const was = this.s, s = f(was); if (s === was || (s.work === was.work && s.desk === was.desk)) return;
+    this.s = s; const work = s.work !== was.work;
+    if (work && !this.moving && !(as && as === this.as)) this.step(was.work);
+    if (work && !this.moving) this.as = as ?? null;
+    this.m.sound?.follow(s); if (work || this.m.work.at === 'page') this.draw();
+    this.house.changed(work ? 'work' : 'desk'); this.house.save();
+  }
+  private step(work: unknown) { this.undo.push(work); if (this.undo.length > STEPS) this.undo.shift(); }
+  begin() { if (this.moving) return; this.moving = true; this.as = null; this.held = this.s.work; }
+  end() { if (!this.moving) return; this.moving = false; if (this.held !== this.s.work && JSON.stringify(this.held) !== JSON.stringify(this.s.work)) this.step(this.held); this.held = undefined; this.draw(); this.house.changed('work'); this.house.save(); }
+  back(): boolean { const w = this.undo.pop(); if (w === undefined) return false; this.as = null; this.s = { ...this.s, work: w }; this.m.sound?.follow(this.s); this.draw(); this.house.changed('work'); this.house.save(); return true; }
+  /** Undo can take it back. */
+  fresh() { this.put(() => this.m.start()); }
+
+  // ---- Keep ----
+  keep(): 'kept' | 'already' | 'full' {
+    const t = JSON.stringify(this.s.work), at = this.kept.findIndex(k => JSON.stringify(k) === t);
+    if (at >= 0) { this.keptAt = at; return 'already'; } if (this.kept.length >= KEPT) return 'full';
+    this.kept.push(this.s.work); this.keptAt = this.kept.length - 1; this.house.changed('kept'); this.house.save(); return 'kept';
+  }
+  openKept(i: number) { const w = this.kept[i]; if (w === undefined) return; this.keptAt = i; this.put(s => ({ ...s, work: w })); }
+  dropKept(i: number) { this.kept.splice(i, 1); this.keptAt = Math.max(0, Math.min(this.keptAt, this.kept.length - 1)); this.house.changed('kept'); this.house.save(); }
+
+  // ---- the bench ----
+  /** Jobs run one after the other, each on the state of that moment. */
+  job(name: string, arg?: unknown): Promise<void> { return this.said(() => this.bench.ask({ do: 'job', name, s: this.s, arg }, 1), name); }
+  take(gift: Gift): Promise<void> { return this.said(() => this.bench.ask({ do: 'take', s: this.s, gift }, 1), 'take'); }
+  private said(ask: () => Promise<Said<State>>, name: string): Promise<void> {
+    const go = async () => {
+      const { work: from, desk } = this.s; let a: Said<State>;
+      try { a = await ask(); } catch (e) { this.house.say(e instanceof Error && e.message ? e.message : W.wrong); return; }
+      const steady = this.s.work === from && !this.moving;
+      if (a.s && (steady || a.always)) { const s = a.s, same = JSON.stringify(s.work) === JSON.stringify(from); this.put(now => ({ work: same ? now.work : s.work, desk: now.desk === desk ? s.desk : now.desk })); }
+      if (a.say) this.house.say(a.say); if (name !== 'near') this.draw();
+    };
+    const p = this.jobs.then(go); this.jobs = p; return p;
+  }
+  make(tell: (d: number, n: number) => void): Promise<Made[]> { return this.bench.ask({ do: 'make', s: this.s }, 2, undefined, tell); }
+  give(kind: Gift['kind']): Promise<Gift> { return this.bench.ask({ do: 'give', kind, s: this.s }, 2); }
+
+  // ---- the picture ----
+  /** The size of the picture in its place: css px, and the px that it is drawn with. */
+  fit(): { w: number; h: number; W: number; H: number } | null {
+    const box = this.stage.parentElement; if (!box) return null; const shape = this.m.work.shape(this.s), d = Math.min(3, devicePixelRatio || 1), css = getComputedStyle(box), bw = box.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight), bh = box.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom); if (bw < 2 || bh < 2) return null;
+    if (!shape) return { w: bw, h: bh, W: Math.round(bw * d), H: Math.round(bh * d) };
+    const k = Math.min(bw / shape[0], bh / shape[1]), z = Math.min(1, k * d); return { w: shape[0] * k, h: shape[1] * k, W: Math.round(shape[0] * z), H: Math.round(shape[1] * z) };
+  }
+  /** The sharp picture of this very state stands on the screen. */
+  get settled() { return this.sharp === this.made && !this.frame; }
+  draw() { this.made++; if (!this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; void this.now(); }); }
+  private async now() {
+    const f = this.fit(), at = this.made; if (!f) return; this.stage.setAttribute('aria-label', this.m.work.words(this.s)); this.stage.style.width = `${f.w}px`; this.stage.style.height = `${f.h}px`;
+    if (this.m.work.at === 'page') { this.onPage(f.W, f.H); return; }
+    // the small picture of this very thing is there: it stands at once, large, until the sharp one comes
+    const s = this.small.get(JSON.stringify(this.s.work)); if (s) this.show(s, f.W, f.H); if (s && this.moving) return;
+    const why: For = this.moving ? 'moving' : 'work'; this.asked = at;
+    try { const a = await this.bench.ask({ do: 'draw', s: this.s, w: f.W, h: f.H, for: why, ink: this.house.ink() }, 0, 'work'); if (at === this.asked) { this.show(a.picture, f.W, f.H); if (why === 'work') this.sharp = at; } if (a.n) { this.n = a.n; this.m.work.heard?.(a.n); this.house.changed('heard'); } this.house.changed('picture'); }
+    catch (e) { if (!(e instanceof Gone)) this.house.say(e instanceof Error && e.message ? `${W.noPicture}: ${e.message}` : W.noPicture); }
+  }
+  private show(p: ImageBitmap | HTMLCanvasElement, w: number, h: number) { const c = this.stage; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d')!; g.imageSmoothingQuality = 'high'; g.clearRect(0, 0, w, h); g.drawImage(p, 0, 0, w, h); c.dataset.drawn = String(+(c.dataset.drawn ?? 0) + 1); }
+  /** An app that draws in the page: a frame now, and more of them while it sounds. */
+  private onPage(w: number, h: number) {
+    const c = this.stage; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d')!; g.clearRect(0, 0, w, h);
+    const n = this.m.work.draw({ g, w, h, s: this.s, for: this.moving ? 'moving' : 'work', ink: this.house.ink(), t: performance.now() / 1000 }); if (n && !(n instanceof Promise)) { this.n = n; this.m.work.heard?.(n); }
+    c.dataset.drawn = String(+(c.dataset.drawn ?? 0) + 1); this.sharp = this.made; this.house.changed('picture'); if (this.m.sound?.playing() && c.isConnected && !this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; void this.now(); });
+  }
+
+  /** A small picture of a state, for the strip and for Kept: there, or asked for. */
+  thumb(s: State, why: 'strip' | 'kept', control?: string): ImageBitmap | HTMLCanvasElement | null {
+    const key = why === 'strip' || !this.m.work.shape(s) ? `${JSON.stringify(s.work)}${this.m.work.shape(s) ? '' : control ?? ''}` : JSON.stringify(s.work), p = this.small.get(key); if (p !== undefined) return p;
+    if (this.small.size > SMALL) this.small.delete(this.small.keys().next().value!); this.small.set(key, null);
+    const [a, b] = this.m.work.shape(s) ?? [1, 1], h = Math.round(this.house.small()), w = Math.round(h * a / b);
+    this.bench.ask({ do: 'draw', s, w, h, for: why, control, ink: this.house.ink() }, why === 'kept' ? 6 : 5, `small ${key}`).then(r => { this.small.set(key, r.picture); this.house.changed('picture'); }, () => { this.small.delete(key); });
+    return null;
+  }
+  /** Pictures that nobody waits for any more. */
+  calm() { this.bench.drop('small'); }
+  forget() { this.small.clear(); this.calm(); }
+  stored(): Stored { return { s: this.s, kept: this.kept }; }
+}

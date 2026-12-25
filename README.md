@@ -1,2 +1,30 @@
-# suite
-The creative suite: one wrapper, one look, the engines of the apps inside. A test beside the apps.
+# Suite
+
+One wrapper and one look for a set of creative apps, with the engines of the real apps inside. "Suite" is a working name.
+
+It is a test beside the apps, not in their place. The real apps stay as they are, in their own repos, and nothing goes from here into them.
+
+- **Simple:** one huge strip under the thumb. Words slide above it and choose what it sets; the work changes in the same frame. Nothing opens over it.
+- **Advanced:** every option of the real app, in sections, one tap away.
+- On a tablet on its side the strip stands upright under one thumb, and the work stands beside it.
+- Dark grey, or light. It works with no network and no account.
+
+## What it does today
+
+| App | State |
+|---|---|
+| rstr, posters | the whole app: Simple, Advanced, export |
+| rdr, fnt | a door: the mirror is the next step |
+| grv, esc, video | a door that says that they come later |
+
+## Work on it
+
+```
+npm ci
+npm run dev                         # the page while you work
+npm run check                       # types, tests, build, the page in Chromium
+npm run build                       # dist/, and dist/suite.html: all of it in one file
+node tools/apps.mjs take rstr       # a newer engine: the newest commit of main, or name one
+node tools/apps.mjs check           # nobody edited an engine by hand
+```
+How an app comes in: `docs/CONTRACT.md`. The strip: `docs/start/strip/SPEC.md`. The words, all drafts: `docs/words.md`.
