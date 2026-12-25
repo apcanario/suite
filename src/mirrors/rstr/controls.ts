@@ -1,7 +1,7 @@
 // The controls of rstr. What a control can set comes from the engine (`advancedOf`), so a style that has a control shows it and a new one
 // of the engine comes in by itself (the groups "more"). Here stand only its place, its word and its rows of SPEC.md.
 import * as R from '#rstr';
-import type { Act, Colour, Control, Group, Hand, Mix, Picture, Range, Step, Steps, Switch, Text } from '../../contract.ts';
+import type { Act, Colour, Control, Group, Hand, Mix, Range, Step, Steps, Switch, Text } from '../../contract.ts';
 import { layoutAt, nearKey, nearSeed } from './bench.ts';
 import type { Desk, Seen, St } from './types.ts';
 
@@ -26,7 +26,7 @@ const find = (tab: Tab, id: string): Find => { taken.add(id); return (s, n) => n
 const styles = (...l: R.StyleId[]) => `Only in ${l.map(x => R.STYLES[x].name).join(', ').replace(/, ([^,]*)$/, ' and $1')}`;
 
 // ---- a control of the engine as one of the suite ----
-interface More { id?: string; name?: string; why?: string | ((s: St, n: N) => string); lock?: string; pic?: Picture<St, Seen>; unit?: number }
+interface More { id?: string; name?: string; why?: string | ((s: St, n: N) => string); lock?: string; ahead?: boolean; short?: (name: string) => string }
 const base = (get: Find, id: string, rows: string[], o: More) => ({
   id: o.id ?? id, rows, lock: o.lock, name: (s: St, n: N) => o.name ?? word(get(s, n)?.label ?? id),
   there: (s: St, n: N) => !!get(s, n), why: o.why ?? 'This design has no use for it',
@@ -40,8 +40,8 @@ const word = (t: string) => WORDS[t] ?? t;
 function one(get: Find, id: string, rows: string[], o: More = {}): Steps<St, Seen> {
   const real = (s: St, n: N) => { const c = get(s, n); return c?.kind === 'choice' ? c : null; };
   const list = (s: St, n: N) => real(s, n)?.options.filter(x => x.v !== null) ?? [];
-  return { ...base(get, id, rows, o), kind: 'steps', unit: o.unit, pic: o.pic,
-    steps: (s, n) => list(s, n).map(x => ({ id: String(x.v), name: x.label })),
+  return { ...base(get, id, rows, o), kind: 'steps', ahead: o.ahead,
+    steps: (s, n) => list(s, n).map(x => ({ id: String(x.v), name: x.label, ...(o.short ? { short: o.short(x.label) } : {}) })),
     get: (s, n) => { const c = real(s, n); if (!c) return -1; const v = R.read(s.work, c.where) ?? c.drawn; return list(s, n).findIndex(x => x.v === v); },
     set: (s, i, n) => { const c = real(s, n), v = list(s, n)[i]; return c && v ? work(s, x => R.apply(x, c, v.v)) : s; } };
 }
@@ -50,7 +50,7 @@ function ranged(get: Find, id: string, rows: string[], o: More = {}): Range<St, 
   const real = (s: St, n: N) => { const c = get(s, n); return c?.kind === 'range' ? c : null; };
   const whole = (c: R.Ranged) => c.step >= 1, at = (c: R.Ranged, v: number) => whole(c) ? Math.round(v) : Math.round((c.log && c.min > 0 ? Math.log(v / c.min) / Math.log(c.max / c.min) : (v - c.min) / (c.max - c.min)) * 100);
   const back = (c: R.Ranged, v: number) => whole(c) ? v : Number((c.log && c.min > 0 ? c.min * (c.max / c.min) ** (v / 100) : c.min + (c.max - c.min) * v / 100).toPrecision(4));
-  return { ...base(get, id, rows, o), kind: 'range', min: 0, max: 100, pic: o.pic,
+  return { ...base(get, id, rows, o), kind: 'range', min: 0, max: 100, ahead: o.ahead,
     ends: (s, n) => { const c = real(s, n); return c && whole(c) ? [c.min, c.max] : [0, 100]; },
     get: (s, n) => { const c = real(s, n); if (!c) return 0; const v = R.read(s.work, c.where); return Math.max(0, at(c, typeof v === 'number' ? v : c.shown ?? c.min)); },
     set: (s, v, n) => { const c = real(s, n); return c ? work(s, x => R.apply(x, c, back(c, v))) : s; },
@@ -75,22 +75,20 @@ const pick = <T extends string>(id: string, name: string, rows: string[], list: 
 
 // ---- Simple's own ----
 const FORMATS = R.FORMAT_LIST.map(f => [f, f === 'A' ? 'A4' : f] as const);
-const format = pick('format', 'Format', ['Format'], FORMATS, s => s.format, (s, format) => ({ ...s, format }), { unit: 84, pic: ({ g, v, x, y, z, ink }) => {
-  const [a, b] = R.FORMATS[R.FORMAT_LIST[v]], H = Math.sqrt(2300 * b / a) * z, W = H * a / b; g.fillRect(x - W / 2, y - H / 2, W, H); g.fillStyle = ink.plane; g.textAlign = 'center'; g.font = `600 ${v === 2 ? 14 : 16}px system-ui, sans-serif`; g.fillText(FORMATS[v][1], x, y + 6);
-} });
+const format = pick('format', 'Format', ['Format'], FORMATS, s => s.format, (s, format) => ({ ...s, format }), { });
 const MOODS: R.Mood[] = ['textonly', 'clean', 'geometric', 'raw', 'quirky', 'dreamy'];
-const mood = pick('mood', 'Mood', ['Mood'], MOODS.map(m => [m, R.RECIPES.find(r => r.id === m)!.name] as const), s => s.pick.mood, S.withMood, { pic: 'work', unit: 84, hint: s => s.work.pick.mood ? '' : 'You chose a style by hand. A mood takes it back' });
-const energy = pick('energy', 'Energy', ['Energy'], R.ENERGY_LIST.map(e => [e.id, e.name] as const), s => s.pick.mood ? s.pick.energy ?? 'bold' : null, S.withEnergy, { pic: 'work', unit: 84, there: s => !!s.work.pick.mood, why: 'Energy belongs to a mood. Choose a mood first' });
+const mood = pick('mood', 'Mood', ['Mood'], MOODS.map(m => [m, R.RECIPES.find(r => r.id === m)!.name] as const), s => s.pick.mood, S.withMood, { ahead: true, hint: s => s.work.pick.mood ? '' : 'You chose a style by hand. A mood takes it back' });
+const energy = pick('energy', 'Energy', ['Energy'], R.ENERGY_LIST.map(e => [e.id, e.name] as const), s => s.pick.mood ? s.pick.energy ?? 'bold' : null, S.withEnergy, { ahead: true, there: s => !!s.work.pick.mood, why: 'Energy belongs to a mood. Choose a mood first' });
 const FINISH = [['clean', 'None'], ['grain', 'Grain'], ['grunge', 'Grunge'], ['vhs', 'VHS'], ['glitch', 'Glitch']] as const;
-const finish = pick('finish', 'Look', ['Finish'], FINISH, s => s.finish, (s, finish) => ({ ...s, finish }), { pic: 'work', unit: 84 });
+const finish = pick('finish', 'Look', ['Finish'], FINISH, s => s.finish, (s, finish) => ({ ...s, finish }), { ahead: true });
 /** Seven palettes that the colour seed offers, the one of now in the middle. */
 const offers = (s: Spec) => { const id = s.pick.palette, l = R.offersFor(s, 7), at = id ? l.findIndex(o => o.id === id) : 0, all = at < 0 ? R.chipsFor(s, 7) : l, first = all[0]; if (!first) return all; const rest = all.slice(1); return [...rest.slice(0, 3), first, ...rest.slice(3)]; };
-const colour: Steps<St, Seen> = { id: 'offer', name: 'Colour', rows: ['Palette'], kind: 'steps', lock: 'colour', unit: 84, pic: 'work',
-  steps: s => offers(s.work).map(o => ({ id: o.id, name: R.plainName(o.id, s.work.style), colours: o.colours })),
+const colour: Steps<St, Seen> = { id: 'offer', name: 'Colour', rows: ['Palette'], kind: 'steps', lock: 'colour', ahead: true,
+  steps: s => offers(s.work).map(o => ({ id: o.id, name: R.plainName(o.id, s.work.style) })),
   get: s => { const l = offers(s.work), id = s.work.pick.palette; return id ? l.findIndex(o => o.id === id) : Math.min(3, l.length - 1); },
   set: (s, i) => { const o = offers(s.work)[i]; return o ? work(s, x => ({ ...x, pick: { ...x.pick, palette: o.id, colours: null } })) : s; } };
 const seeds = (s: St) => { const q = s.desk.near; return q && q.of === nearKey(s.work) && q.seeds.includes(s.work.seeds.layout) ? q.seeds : [0, 1, 2, 3, 4, 5, 6].map(i => nearSeed(s.work.seeds.layout, i)); };
-const layouts: Steps<St, Seen> = { id: 'near', name: 'Layout', rows: ['Layout'], kind: 'steps', lock: 'layout', unit: 84, pic: 'work', steps: () => [1, 2, 3, 4, 5, 6, 7].map(i => ({ id: String(i), name: String(i) })),
+const layouts: Steps<St, Seen> = { id: 'near', name: 'Layout', rows: ['Layout'], kind: 'steps', lock: 'layout', ahead: true, steps: () => [1, 2, 3, 4, 5, 6, 7].map(i => ({ id: String(i), name: String(i) })),
   get: s => s.work.pick.layout ? 3 : seeds(s).indexOf(s.work.seeds.layout), set: (s, i) => { const l = seeds(s); return { work: layoutAt(s.work, l[i]), desk: { ...s.desk, near: { of: nearKey(s.work), seeds: l } } }; },
   prepare: { job: 'near', ready: s => s.desk.near?.of === nearKey(s.work) && s.desk.near.seeds.includes(s.work.seeds.layout) } };
 
@@ -128,7 +126,7 @@ const tunes: Group<St, Seen> = { id: 'tunes', name: 'Tune', rows: ['Tune: the sl
 /** The palettes of the shelf; the one of now stands first when it is of another shelf. */
 const palettes = (s: St, n: N): Step[] => { const l = R.pickerList(s.work.style, s.desk.any, shelfOf(s)).map(p => ({ id: p.id, name: p.name })), now = s.work.pick.palette ?? n?.scene.palette; return now && !l.some(p => p.id === now) ? [{ id: now, name: R.plainName(now, s.work.style) || now }, ...l] : l; };
 taken.add('pick.palette');
-const palette: Steps<St, Seen> = { id: 'palette', name: 'Palette', rows: ['Palette'], kind: 'steps', lock: 'colour', pic: 'work', steps: palettes, get: (s, n) => { const now = s.work.pick.palette ?? n?.scene.palette; return palettes(s, n).findIndex(p => p.id === now); },
+const palette: Steps<St, Seen> = { id: 'palette', name: 'Palette', rows: ['Palette'], kind: 'steps', lock: 'colour', ahead: true, steps: palettes, get: (s, n) => { const now = s.work.pick.palette ?? n?.scene.palette; return palettes(s, n).findIndex(p => p.id === now); },
   set: (s, i, n) => { const p = palettes(s, n)[i]; return p ? work(s, x => ({ ...x, pick: { ...x.pick, palette: p.id, colours: null } })) : s; }, held: s => s.work.pick.palette !== null, free: s => work(s, x => ({ ...x, pick: { ...x.pick, palette: null, colours: null } })) };
 const mode = pick('mode', 'Ground', ['Light, Dark'], [['light', 'Light'], ['dark', 'Dark']], s => s.mode, (s, mode) => ({ ...s, mode }), { lock: 'colour' });
 const anyStyle: Switch<St, Seen> = { id: 'any', name: 'Any style', rows: ['Any style'], kind: 'switch', get: s => s.desk.any, set: (s, any) => desk(s, { any }), words: ['All palettes', 'Of this style'] };
@@ -186,24 +184,24 @@ const outBleed: Switch<St, Seen> = { id: 'out-bleed', name: 'Bleed', rows: ['Ble
 const outKind: Steps<St, Seen> = { id: 'out-kind', name: 'File', rows: ['File'], kind: 'steps', steps: () => KINDS.map(k => ({ id: k, name: R.KIND_LABEL[k] })), get: s => KINDS.indexOf(s.desk.out.kind), set: (s, i) => put(s, { kind: KINDS[i] }) };
 
 const copySeed: Act<St, Seen> = { id: 'seed', name: 'Seed', rows: ['Copy seed'], kind: 'act', acts: s => [{ id: 'copy', name: `Copy the seed ${R.seedCode(s.work.seeds)}` }], run: (_, h) => h.copy(R.seedCode(h.s.work.seeds)) };
-const style = pick('style', 'Style', ['Style'], R.STYLE_ORDER.map(x => [x, R.STYLES[x].name] as const), s => s.style, S.withStyle, { pic: 'work', hint: s => R.STYLES[s.work.style].blurb });
+const style = pick('style', 'Style', ['Style'], R.STYLE_ORDER.map(x => [x, R.STYLES[x].name] as const), s => s.style, S.withStyle, { ahead: true, hint: s => R.STYLES[s.work.style].blurb });
 const g = (id: string, rows: string[], o: More = {}) => one(find('graphic', id), id, rows, { lock: 'graphic', ...o });
 const l1 = (id: string, rows: string[], o: More = {}) => one(find('layout', id), id, rows, { lock: 'layout', ...o }), l2 = (id: string, rows: string[], o: More = {}) => ranged(find('layout', id), id, rows, { lock: 'layout', ...o });
 const strength: Find = (s, n) => lists(s, n)?.tabs.style.find(c => c.kind === 'range'); taken.add('type.pairing');
 
 export const controls: C[] = [
   format, mood, colour, layouts, energy, finish,
-  one(find('type', 'pick.pairing'), 'pick.pairing', ['Pairing'], { id: 'pairing', name: 'Type', lock: 'type', pic: 'work', unit: 84 }),
+  one(find('type', 'pick.pairing'), 'pick.pairing', ['Pairing'], { id: 'pairing', name: 'Type', lock: 'type', ahead: true, short: t => t.split(/ [+/] /)[0] }),
   style, l1('pick.dialect', ['Dialect'], { id: 'dialect', name: 'Dialect', why: styles('swiss', 'brutal', 'pomo', 'bauhaus') }),
   l1('modules.graphic', ['Modules: graphic'], { id: 'tiles-graphic', name: 'Graphic tiles', why: styles('tiles') }), l1('modules.photo', ['Modules: photo'], { id: 'tiles-photo', name: 'Photo tiles', why: styles('tiles') }), l1('modules.colour', ['Modules: colour'], { id: 'tiles-colour', name: 'Colour tiles', why: styles('tiles') }),
   ranged(strength, 'strength', ['Strength'], { name: 'Strength', why: 'Choose a look first' }), parts,
   pick('marks', 'Marks', ['Off, Full'], MARKS, s => s.marks, (s, marks) => ({ ...s, marks })),
   mixed('marks-which', 'Which marks', ['Marks'], 'style', () => true, 'Turn marks on first'),
-  l1('pick.layout', ['Layout'], { id: 'layout', name: 'Layout', pic: 'work' }), l1('layout.size', ['Title'], { id: 'title', name: 'Title size', why: 'Here the title already has all its room' }), l1('layout.transform', ['Turn'], { id: 'turn', name: 'Turn', why: styles('swiss', 'brutal', 'pomo', 'vapor') }),
+  l1('pick.layout', ['Layout'], { id: 'layout', name: 'Layout', ahead: true }), l1('layout.size', ['Title'], { id: 'title', name: 'Title size', why: 'Here the title already has all its room' }), l1('layout.transform', ['Turn'], { id: 'turn', name: 'Turn', why: styles('swiss', 'brutal', 'pomo', 'vapor') }),
   l1('layout.cols', ['Columns'], { id: 'columns', name: 'Columns', why: 'This layout has no columns' }), l2('layout.margin', ['Margin'], { id: 'margin', name: 'Margin', why: styles('swiss', 'brutal', 'bauhaus') }), l2('layout.share', ['Graphic share'], { id: 'share', name: 'Graphic share', why: 'Only in Swiss layouts with a graphic beside the text' }), reroll('new-layout', 'layout', 'New layout', []),
   l1('layout.crop', ['Crop'], { id: 'crop', name: 'Crop', why: 'Only in Brutalist, on a cropped title' }), l2('layout.cropBy', ['Crop by'], { id: 'crop-by', name: 'Crop by', why: 'Only in Brutalist, on a cropped title' }), l1('layout.axis', ['Axis'], { id: 'axis', name: 'Axis', why: 'Only in some Swiss layouts' }),
   l1('layout.vertical', ['Setting'], { id: 'setting', name: 'Setting', why: 'For a title in Japanese' }), l2('layout.horizon', ['Horizon'], { id: 'horizon', name: 'Horizon', why: styles('vapor') }), l2('layout.bar', ['Bar'], { id: 'bar', name: 'Bar', why: styles('bauhaus') }), more('layout-more', 'layout'),
-  g('pick.motif', ['First graphic'], { id: 'motif', name: 'First', pic: 'work', why: 'This layout draws no graphic of the list' }), g('graphics.second', ['Second'], { id: 'second', name: 'Second' }), g('graphics.cut', ['Cut in'], { id: 'cut', name: 'Cut in' }), g('graphics.cutShape', ['Cut as'], { id: 'cut-as', name: 'Cut as' }), g('g.pattern.kind', ['Pattern'], { id: 'pattern', name: 'Pattern', why: 'Only in Postmodern with a pattern' }), reroll('new-graphic', 'graphic', 'New graphic', []),
+  g('pick.motif', ['First graphic'], { id: 'motif', name: 'First', ahead: true, why: 'This layout draws no graphic of the list' }), g('graphics.second', ['Second'], { id: 'second', name: 'Second' }), g('graphics.cut', ['Cut in'], { id: 'cut', name: 'Cut in' }), g('graphics.cutShape', ['Cut as'], { id: 'cut-as', name: 'Cut as' }), g('g.pattern.kind', ['Pattern'], { id: 'pattern', name: 'Pattern', why: 'Only in Postmodern with a pattern' }), reroll('new-graphic', 'graphic', 'New graphic', []),
   tune, tunes, mixed('elements', 'Shuffle may use', ['Elements'], 'graphic', c => c.where.at === 'element', 'This style has no list', 'graphic'), g('vapor.extras', ['Extras'], { id: 'extras', name: 'Extras', why: styles('vapor') }), g('vapor.first', ['Sky'], { id: 'sky', name: 'Sky', why: styles('vapor') }), g('vapor.second', [], { id: 'floor', name: 'Floor', why: styles('vapor') }),
   more('graphic-more', 'graphic', c => c.id.startsWith('g.') || c.where.at === 'element'),
   one(find('type', 'type.weight'), 'type.weight', ['Weight'], { id: 'weight', name: 'Weight', lock: 'type', why: 'Only in Swiss, and for a font of yours' }), ranged(find('type', 'type.cap'), 'type.cap', ['Size cap'], { id: 'cap', name: 'Size cap', lock: 'type', why: 'Here the title already has all its room' }), ranged(find('type', 'type.track'), 'type.track', ['Tracking'], { id: 'track', name: 'Letter spacing', lock: 'type' }), one(find('type', 'type.case'), 'type.case', ['Case'], { id: 'case', name: 'Case', lock: 'type' }), reroll('new-type', 'type', 'New type', []),

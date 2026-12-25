@@ -14,3 +14,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `dist/suite.html`: the whole suite in one file that asks no host for anything.
 - The way of a font from fnt into rstr: rstr takes the file of the engine of fnt, goes to Type and draws with it.
 - A toy app in the tests: the wrapper is tried for sound, views, a picture that is played, and the second picture under the thumb.
+
+### Changed
+- The look, after a person played with the trial: a flat scale with large white figures or short words and one small coloured point over the chosen one, in the place of the needle, the pictures and the separate value. Every corner is square. It starts in dark grey on every device.
+- On a phone the frame gives 54 px more height to the work.
+- In the contract, `ahead` is in the place of `pic`: the strip has no pictures, the work beside the chosen value is made ahead.

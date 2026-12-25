@@ -12,15 +12,14 @@ export interface House {
   go(id: string): void;
   ink(): Ink;
   save(): void;
-  /** Device px of a picture on the strip. */ small(): number;
+  /** Height in device px of a picture that is made ahead. */ small(): number;
 }
 export interface Stored { s: State; kept: unknown[]; at?: string; mode?: string }
-const STEPS = 60, KEPT = 500, SMALL = 220;
+const STEPS = 60, KEPT = 500, SMALL = 90;
 
 export class Run {
   m: Mirror; house: House; bench: Bench; s: State; n: unknown = null; undo: unknown[] = []; kept: unknown[]; keptAt = 0;
   stage = document.createElement('canvas');
-  /** The strip stands upright. */ V = false;
   private held: unknown; private moving = false; private as: string | null = null; private made = 0; private sharp = -1; private asked = 0; private small = new Map<string, ImageBitmap | HTMLCanvasElement | null>(); private jobs: Promise<unknown> = Promise.resolve(); private frame = 0;
   readonly by = new Map<string, Control>();
   readonly hand: Hand<State, unknown>;
@@ -108,14 +107,15 @@ export class Run {
     c.dataset.drawn = String(+(c.dataset.drawn ?? 0) + 1); this.sharp = this.made; this.house.changed('picture'); if (this.m.sound?.playing() && c.isConnected && !this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; void this.now(); });
   }
 
-  /** A small picture of a state, for the strip and for Kept: there, or asked for. */
-  thumb(s: State, why: 'strip' | 'kept', control?: string): ImageBitmap | HTMLCanvasElement | null {
-    const key = why === 'strip' || !this.m.work.shape(s) ? `${JSON.stringify(s.work)}${this.m.work.shape(s) ? '' : control ?? ''}` : JSON.stringify(s.work), p = this.small.get(key); if (p !== undefined) return p;
-    if (this.small.size > SMALL) this.small.delete(this.small.keys().next().value!); this.small.set(key, null);
-    const [a, b] = this.m.work.shape(s) ?? [1, 1], h = Math.round(this.house.small()), w = Math.round(h * a / b);
-    this.bench.ask({ do: 'draw', s, w, h, for: why, control, ink: this.house.ink() }, why === 'kept' ? 6 : 5, `small ${key}`).then(r => { this.small.set(key, r.picture); this.house.changed('picture'); }, () => { this.small.delete(key); });
+  /** A picture of another state: there, or asked for. It stands on the screen at once when that state comes, until the sharp one is made. */
+  thumb(s: State, why: 'ahead' | 'kept'): ImageBitmap | HTMLCanvasElement | null {
+    const shape = this.m.work.shape(s); if (!shape || this.m.work.at === 'page') return null; const key = JSON.stringify(s.work), p = this.small.get(key); if (p !== undefined) return p;
+    if (this.small.size > SMALL) this.small.delete(this.small.keys().next().value!); this.small.set(key, null); const h = Math.min(shape[1], Math.round(this.house.small())), w = Math.round(h * shape[0] / shape[1]);
+    this.bench.ask({ do: 'draw', s, w, h, for: why, ink: this.house.ink() }, why === 'kept' ? 6 : 5, `small ${key}`).then(r => { this.small.set(key, r.picture); this.house.changed('picture'); }, () => { this.small.delete(key); });
     return null;
   }
+  /** Makes a state ready that the finger can reach next. */
+  ahead(s: State) { this.thumb(s, 'ahead'); }
   /** Pictures that nobody waits for any more. */
   calm() { this.bench.drop('small'); }
   forget() { this.small.clear(); this.calm(); }

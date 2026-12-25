@@ -2,13 +2,13 @@
 import type { Ink } from '../contract.ts';
 export interface Option {
   k: string; name: string; min: number; max: number; get(): number; set(v: number): void;
-  range?(): { lo: number; hi: number }; say?(v: number): string; swatch?(v: number): string[]; toggle?(v: number): void;
-  pic?(g: CanvasRenderingContext2D, v: number, x: number, y: number, h: number, z: number, on: boolean, ink: Ink): void;
-  unit?: number; sub?: number; every?: number; step?: boolean; fig?: boolean; tk?(n: number): number; home?: number; lock?: string; anim?: boolean;
+  range?(): { lo: number; hi: number }; say?(v: number): string; toggle?(v: number): void; block?(v: number): [word: string, on: boolean];
+  /** A value that comes into sight. */ seen?(v: number): void;
+  unit?: number; sub?: number; every?: number; step?: boolean; fig?: boolean; tk?(n: number): number; home?: number; lock?: string;
   pad?: { down(u: number, c: number): void; move(u: number, c: number): void; up(): void; draw(g: CanvasRenderingContext2D, strip: Strip, off: number): void };
   /** While it moves: the place, the whole value. */ p?: number; now?: number;
 }
-export interface StripSet { upright?: boolean; left?: boolean; still?: boolean; wordsLabel?: string; zoom?(): number; room?(): number; before?(w: Option): void; after?(w: Option, moved: boolean): void; chosen?(w: Option): void; log?(t: string): void }
+export interface StripSet { upright?: boolean; left?: boolean; still?: boolean; wordsLabel?: string; zoom?(): number; before?(w: Option): void; after?(w: Option, moved: boolean): void; chosen?(w: Option): void; log?(t: string): void }
 export const NUM: Partial<Option>;
 export const STEP: Partial<Option>;
 export const COLOURS: Record<'dark' | 'light', Ink>;

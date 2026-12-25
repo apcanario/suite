@@ -11,7 +11,7 @@ export function bench(m: Mirror, kit: Kit) {
     async serve(a: Ask, tell: (done: number, of: number) => void): Promise<Answers[keyof Answers]> {
       await open;
       if (a.do === 'draw') {
-        const c = canvas(a.w, a.h), g = c.getContext('2d') as OffscreenCanvasRenderingContext2D, n = await m.work.draw({ g, w: a.w, h: a.h, s: a.s, for: a.for, control: a.control, ink: a.ink, t: 0 });
+        const c = canvas(a.w, a.h), g = c.getContext('2d') as OffscreenCanvasRenderingContext2D, n = await m.work.draw({ g, w: a.w, h: a.h, s: a.s, for: a.for, ink: a.ink, t: 0 });
         return { picture: 'transferToImageBitmap' in c ? c.transferToImageBitmap() : c, n };
       }
       if (a.do === 'job') { const job = m.jobs?.[a.name]; if (!job) throw new Error(`${m.id} has no job ${a.name}`); return job(a.s, a.arg, kit); }

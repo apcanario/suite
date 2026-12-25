@@ -36,7 +36,7 @@ TypeScript, Vite, no framework: native elements in `index.html`, code and CSS in
 - `src/contract.ts` is the contract of a mirror (`docs/CONTRACT.md`). It does not change without a yes of the person who conducts the run.
 - The wrapper (`src/shell/`, `src/bench/`, `src/strip/`) has no word about any app.
 - The finger never waits: what takes longer than 8 ms runs on the bench. A test measures it.
-- Every row of `docs/start/strip/SPEC.md`, section 9, has a control. `npm test` names those that are missing.
+- Every row of `docs/start/strip/SPEC.md`, section 10, has a control. `npm test` names those that are missing.
 - All words are drafts until Pedro says otherwise. `docs/words.md` is made by `node tools/words.mjs`. The name of the suite stands in `src/words.ts`.
 - `dist/suite.html` is one file under 8 MB that asks no host for anything.
 - The repo can become public: nothing private, no address of a session, no name of a model in any file.

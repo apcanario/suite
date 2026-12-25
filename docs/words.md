@@ -30,8 +30,8 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | App | app | yes |
 | Open … | open |  |
 | Stay here | here |  |
-| Later | later |  |
-| Send to | sendTo |  |
+| Later | later | yes |
+| Send to | sendTo | yes |
 | File | file | yes |
 | Share | share | yes |
 | Save | save | yes |
@@ -56,12 +56,11 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | This browser does not share files. Use Save | noShare |  |
 | No file came? Hold the picture to save it | hold |  |
 | Apps and settings | menu |  |
-| Apps | apps |  |
+| Apps | apps | yes |
 | Mode | look | yes |
 | For all apps | suite |  |
 | Dark | dark | yes |
 | Light | light | yes |
-| As the phone | phone |  |
 | Strip on a tablet | hand |  |
 | Right | right | yes |
 | Left | left | yes |

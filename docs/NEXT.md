@@ -1,5 +1,48 @@
 # Next
 
-NEXT: put rdr and fnt on the contract (docs/CONTRACT.md, "Add an app"), each on a branch of its own that stands on this one
+NEXT: put rdr and fnt on the contract (docs/CONTRACT.md, "Add an app"), each on its own branch that stands on this one, then finish rstr (backlog/06)
 Where: a session for each, on suite
-Notes: The contract does not change without a yes. rstr is the example: src/mirrors/rstr.ts and src/mirrors/rstr/.
+Notes: written for a reader who knows nothing of what came before.
+
+## What this is
+A test beside six real apps, never in their place: one wrapper with one look, and inside it mirrors of the apps on their real engines. Nothing goes from here into the repos of the apps.
+
+## Start here
+```
+npm ci
+export VERIFY_CHROMIUM=<path of a Chromium>     # only where one is there already; else: npx playwright install chromium
+npm run check                                   # types, unit tests, build, the page in a browser: about 2 minutes
+npm run build                                   # dist/, and dist/suite.html: all of it in one file, to hand to a person
+```
+Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the mirrors, 10 every control), then `docs/CONTRACT.md`. The example of a mirror is `src/mirrors/rstr.ts`.
+
+## What works
+- The wrapper: Simple with one strip, Advanced with sections and panels, the change of app with doors, undo, Keep, export, dark and light, the tablet on its side with the strip at the right or the left. It has no word about any app.
+- rstr with all its controls, in Simple and in Advanced. The same settings give the same bytes as the real app of the same commit: 24 designs and 3 files.
+- The engines work in a worker, so the strip moves in the frame of the finger. A test measures it with forty drawings waiting.
+- A font that the engine of fnt makes goes into rstr and is there after a new start. rstr has its half (`takes.font`); the mirror of fnt has to give it (`gives.font`).
+- `tests/toy/mirrors.ts`: an app that sounds, has views and is played with a finger. It proves the parts of the wrapper that rdr needs.
+- The engines of rdr and fnt are in `apps/` already, pinned.
+
+## What does not work, or was not seen
+- rdr and fnt are doors. grv, esc and the video app are doors that say "later"; an act that opens the real grv or esc needs their addresses.
+- No real phone, no Safari, no Firefox, no real thumb. All was seen in Chromium on a desktop, with real touch events.
+- The Japanese fonts of rstr (21 MB) are not in the suite: the phone draws those letters, and a line says so.
+- The one-file build has fewer weights for the title of Swiss posters: the second font pack is not in it. A line says which font stands in.
+- In a closed frame a page may not save a file. The one-file build then shows the picture to hold.
+- Safari has the worker, but this code was never run there. Where no worker starts, the page does the work itself and the poster comes later.
+- `backlog/02-nightly.md` is open.
+
+## Tried and dropped
+- A coloured strip: coloured things on it did not stand out.
+- Pictures of the posters on the strip, a needle, a large value beside the name: too much noise. The strip has figures and words, and the poster itself moves.
+- Rounded corners, shadows, a light start on a light device.
+- The engines as git dependencies: they stand in `apps/` with a lock and a check, so a change by hand is found, and the build needs no network but for its tools.
+- `.gitleaksignore` holds two false alarms: sums of public files in the first shape of the lock.
+
+## Traps
+- Every file of `src/` is loaded in the worker too. A `document` or `window` at the top of a file kills the worker, and the page does all the work itself without a word. Two tests look at it (`bench.at`).
+- One bundle: the worker runs the same file as the page. A dynamic import of an engine breaks the build; name that module in `doors/<app>.ts`.
+- A change of an engine that writes to a database goes through a door (`src/mirrors/rstr/doors.ts`), else it would write into the real app on the same address. rdr's `main.js` must never run here.
+- `src/contract.ts` does not change without a yes of the person who conducts the run.
+- All words are drafts (`docs/words.md`), and so is the name.

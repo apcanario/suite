@@ -38,11 +38,11 @@ The types are the contract: `src/contract.ts`. This page says how to use them. I
 | `out` | the files, and the controls of their options |
 | `gives`, `takes` | what goes to another app: a font, a picture, a sound |
 
-A control names in `rows` the rows of section 9 of `docs/start/strip/SPEC.md` that it stands for. `npm test` reads that table and names each row that has no control, or stands in another place. Two controls can stand for one row: in rstr, Layout is seven near ones on the strip and a list by name in Advanced. The switch between Simple and Advanced goes from one to the other by the row.
+A control names in `rows` the rows of section 10 of `docs/start/strip/SPEC.md` that it stands for. `npm test` reads that table and names each row that has no control, or stands in another place. Two controls can stand for one row: in rstr, Layout is seven near ones on the strip and a list by name in Advanced. The switch between Simple and Advanced goes from one to the other by the row.
 
 `n`, the second value that a control gets, is what the last drawing said of itself (`Work.draw` gives it). It is `null` before the first drawing, so a control must be able to live with that.
 
-A picture on the strip is `pic: 'work'` (the wrapper draws the thing itself with that value, on the bench, one by one while no finger moves) or a function that draws at once.
+The strip has only figures and short words. `short` is the word of a step on the strip when its name is long. `ahead: true` is for a control that changes the whole work in an app whose drawing takes longer than a frame: the wrapper then makes the work with the values beside the chosen one on the bench, one by one while no finger moves, and it follows the strip in the same frame. An app that draws in the page does not need it.
 
 `there` is false when the thing of now has no such control. With a `why` it then stands closed at the end of its panel, so nothing is lost.
 
@@ -63,5 +63,7 @@ fnt has `gives.font`: from its state it makes a gift `{ kind: 'font', from: 'fnt
 An engine that needs something of the world gets it at a door, never by a change in `apps/`. `src/mirrors/rstr/doors.ts` shows it: the fonts come out of a pack, no host is asked, and the databases have names of the suite, so those of the real app are safe when both stand at one address.
 
 The build has one bundle: the worker runs the same file as the page. A dynamic import of an engine would make a second one, and `npm run build` then says so. Name that module in `doors/<app>.ts` too (`export { outlines } from '../apps/fnt/src/font/join.ts'` for fnt), and it comes in with the rest. `paper`, which fnt needs for it, is already in `package.json`.
+
+The look: every corner square, no shadow, one point in the accent on what is on, dark grey as the start. `SPEC.md`, sections 2, 3 and 5. A mirror draws no component of its own.
 
 An app with sound: `sound.play` is called only from a touch. `sound.leave` stops everything when another app comes to the front. A worker cannot sound, so its `work.at` is `'page'`.

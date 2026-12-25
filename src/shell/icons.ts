@@ -1,4 +1,4 @@
-// Small signs on the strip: one for each app, and for the look. Drawn with lines in the colour of the marks; x, y is the middle, h the height.
+// Small signs, one for each app, for the menu and the doors. Drawn with lines in the colour of the marks; x, y is the middle, h the height.
 import type { Ink } from '../contract.ts';
 import { FONT } from '../strip/strip.js';
 
@@ -12,8 +12,5 @@ const ICONS: Record<string, (g: G, x: number, y: number, h: number, ink: Ink) =>
   esc(g, x, y, h) { g.lineWidth = h / 26; circ(g, x, y, h * .47); circ(g, x, y, h * .13); for (let i = 0; i < 8; i++) circ(g, x + Math.cos(i * TAU / 8) * h * .31, y + Math.sin(i * TAU / 8) * h * .31, h * .075); },
   fnt(g, x, y, h) { letter(g, 'a', x, y - h * .06, h * 1.05); },
   video(g, x, y, h) { g.beginPath(); g.moveTo(x - h * .3, y - h * .4); g.lineTo(x + h * .42, y); g.lineTo(x - h * .3, y + h * .4); g.fill(); },
-  dark(g, x, y, h) { g.beginPath(); g.arc(x, y, h * .42, .6, Math.PI + 1.55); g.arc(x + h * .16, y - h * .16, h * .34, Math.PI + .85, .3, true); g.fill(); },
-  light(g, x, y, h) { circ(g, x, y, h * .22, true); g.lineWidth = h / 14; g.lineCap = 'round'; for (let i = 0; i < 8; i++) { const a = i * TAU / 8; g.beginPath(); g.moveTo(x + Math.cos(a) * h * .33, y + Math.sin(a) * h * .33); g.lineTo(x + Math.cos(a) * h * .45, y + Math.sin(a) * h * .45); g.stroke(); } },
-  phone(g, x, y, h) { g.lineWidth = h / 14; g.beginPath(); g.roundRect(x - h * .25, y - h * .45, h * .5, h * .9, h * .08); g.stroke(); g.fillRect(x - h * .08, y + h * .29, h * .16, h * .05); },
 };
 export function drawIcon(g: G, name: string, x: number, y: number, h: number, ink: Ink) { g.save(); const f = ICONS[name]; if (f) f(g, x, y, h, ink); else letter(g, name, x, y, h * .4); g.restore(); }

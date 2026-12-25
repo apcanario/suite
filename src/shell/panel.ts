@@ -10,7 +10,7 @@ export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text
 interface Row { sig: string; box: HTMLElement; sync(): void; end?(): void }
 export interface Panel { sync(): void; paint(): void; destroy(): void }
 let ids = 0;
-/** As many steps as this, with short names, stand as buttons; more stand on a strip. */
+/** As many steps as this stand as buttons; more stand on a strip. */
 const BUTTONS = 9;
 
 export function panel(run: Run, box: HTMLElement, list: string[]): Panel {
@@ -44,7 +44,7 @@ export function panel(run: Run, box: HTMLElement, list: string[]): Panel {
       const show = () => { const v = c.get(run.s, run.n), t = c.say?.(v, run.s, run.n) ?? String(v); if (i.valueAsNumber !== v) i.value = String(v); out.textContent = t; i.setAttribute('aria-valuetext', t); i.style.setProperty('--at', `${(v - +i.min) / (+i.max - +i.min || 1) * 100}%`); }; more.push(show); row.append(i, out);
     } else if (c.kind === 'steps' && !buttons(run, c)) {
       row.classList.add('ctl-strip');
-      const s = new Strip({ room: () => auto?.classList.contains('held') ? 56 : 0, before: () => run.begin(), after: () => run.end() }), o = optionOf(run, c); strips.add(s); s.set([o], c.id); row.append(s.box); label.classList.add('sr'); end = () => { strips.delete(s); s.destroy(); }; more.push(() => { s.kick(); s.aria(); });
+      const s = new Strip({ before: () => run.begin(), after: () => run.end() }), o = optionOf(run, c); strips.add(s); s.set([o], c.id); row.append(s.box); label.classList.add('sr'); end = () => { strips.delete(s); s.destroy(); }; more.push(() => { s.kick(); s.aria(); });
       s.line.inert = true;
     } else if (c.kind === 'steps' || c.kind === 'mix') {
       const g = el('div', 'chips'), steps = c.steps(run.s, run.n); g.setAttribute('role', c.kind === 'steps' ? 'radiogroup' : 'group'); g.setAttribute('aria-labelledby', id);
@@ -75,8 +75,8 @@ export function panel(run: Run, box: HTMLElement, list: string[]): Panel {
   sync();
   return { sync, paint() { strips.forEach(s => s.paint()); sync(); }, destroy() { gone = true; rows.forEach(r => r.end?.()); rows.clear(); } };
 }
-/** Few steps with short names and no picture of the work: buttons. */
-function buttons(run: Run, c: Control): boolean { if (c.kind !== 'steps' || c.pic === 'work') return false; const l = c.steps(run.s, run.n); return l.length <= BUTTONS; }
+/** Few steps that change the work a little stand as buttons; a list whose work is made ahead stands on a strip, to swipe through it. */
+function buttons(run: Run, c: Control): boolean { if (c.kind !== 'steps' || c.ahead) return false; const l = c.steps(run.s, run.n); return l.length <= BUTTONS; }
 /** What decides the shape of a row. The values are not in it. */
 function signature(run: Run, c: Control): string {
   const s = run.s, n = run.n, there = run.there(c); if (!there) return `off ${typeof c.why === 'function' ? c.why(s, n) : c.why}`;

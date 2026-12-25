@@ -6,7 +6,7 @@ import { DOORS, MIRRORS, ORDER } from '../mirrors/index.ts';
 import { COLOURS, FONT, STEP, frame, type Frame, type FrameAct, type Mode, type Option } from '../strip/strip.js';
 import { W } from '../words.ts';
 import { drawIcon } from './icons.ts';
-import { framed, optionOf, words } from './option.ts';
+import { optionOf, room } from './option.ts';
 import { el, panel, type Panel } from './panel.ts';
 import { Run, type Stored } from './run.ts';
 import { store, type Prefs } from './store.ts';
@@ -14,7 +14,7 @@ import { store, type Prefs } from './store.ts';
 type Extra = null | 'apps' | 'export';
 interface Tile { id: string; name: string; does: string; later?: string; mirror?: Mirror }
 const TILES: Tile[] = [...ORDER, ...MIRRORS.map(m => m.id).filter(id => !ORDER.includes(id))].flatMap((id): Tile[] => { const m = MIRRORS.find(x => x.id === id), d = DOORS.find(x => x.id === id); return m ? [{ id, name: m.name, does: m.does, mirror: m }] : d ? [d] : []; });
-const KEPT = 'suite:kept', SEND = 'suite:send', APP = 'suite:app', LOOK = 'suite:look', SIDE = 'suite:side';
+const KEPT = 'suite:kept', SEND = 'suite:send', APP = 'suite:app', SIDE = 'suite:side';
 
 export class Shell {
   root: HTMLElement; prefs: Prefs; runs = new Map<string, Run>(); run!: Run; /** Not there while a new frame is made: the frame asks for its words before it is given back. */ f!: Frame;
@@ -27,7 +27,6 @@ export class Shell {
     this.body.append(this.views, this.place, this.over, this.note); this.small.append(this.smallCv); this.over.hidden = true; this.note.hidden = true;
     this.theme(); this.go(MIRRORS.some(m => m.id === this.prefs.app) ? this.prefs.app! : MIRRORS[0].id);
     new ResizeObserver(() => { this.run.draw(); this.beside(); }).observe(this.place);
-    matchMedia('(prefers-color-scheme: light)').addEventListener('change', () => this.theme());
     addEventListener('keydown', e => { if (e.key === 'Escape') this.shut(true); else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
     addEventListener('pagehide', () => store.now()); document.addEventListener('visibilitychange', () => { if (document.hidden) store.now(); });
   }
@@ -37,7 +36,7 @@ export class Shell {
   // ---- one app ----
   private runOf(m: Mirror): Run {
     let r = this.runs.get(m.id); if (r) return r;
-    r = new Run(m, { changed: why => { if (this.run === r) this.changed(why); }, say: w => this.say(w), files: (a, many) => this.pick(a, many), go: id => this.goControl(id), ink: () => this.ink(), save: () => store.app(m.id, () => r!.stored()), small: () => 96 * Math.min(2, devicePixelRatio || 1) }, store.read(m.id) as Partial<Stored> | undefined);
+    r = new Run(m, { changed: why => { if (this.run === r) this.changed(why); }, say: w => this.say(w), files: (a, many) => this.pick(a, many), go: id => this.goControl(id), ink: () => this.ink(), save: () => store.app(m.id, () => r!.stored()), small: () => 240 * Math.min(2, devicePixelRatio || 1) }, store.read(m.id) as Partial<Stored> | undefined);
     this.runs.set(m.id, r); this.fingers(r, r.stage); return r;
   }
   go(id: string, word?: string) {
@@ -79,27 +78,22 @@ export class Shell {
   // ---- the words of the strip ----
   private options(): Option[] {
     if (this.extra === 'apps') return this.appOptions(); if (this.extra === 'export') return this.exportOptions();
-    const r = this.run, l = r.m.strip(r.s, this.f?.strip.V ?? false).map(id => r.control(id)).filter((c): c is Control => !!c && r.there(c)).map(c => optionOf(r, c));
-    r.V = this.f?.strip.V ?? false; return r.m.keep && r.kept.length ? [...l, this.keptOption()] : l;
+    const r = this.run, l = r.m.strip(r.s, this.f?.strip.V ?? false).map(id => r.control(id)).filter((c): c is Control => !!c && r.there(c)).map(c => optionOf(r, c, this.f?.strip.V)); return r.m.keep && r.kept.length ? [...l, this.keptOption()] : l;
   }
   private words(k?: string) { if (this.simple) this.f.options(k ?? this.f.strip.word?.k); }
   /** A control has come or gone with the value that has just come to rest: the row of words follows. */
   private refill(w: Option) { if (!this.simple || this.extra) return; const now = this.f.strip.words.map(x => x.k).join(), next = this.options().map(x => x.k).join(); if (now !== next) this.words(w.k); this.prepare(w.k); }
   /** The list of a control is worked out while no finger moves. */
   private prepare(id: string) { const c = this.run.control(id); if (c?.kind === 'steps' && c.prepare && !c.prepare.ready(this.run.s)) { const r = this.run, p = c.prepare; clearTimeout(this.tick); this.tick = window.setTimeout(() => { if (this.run === r && !this.f.strip.busy && !p.ready(r.s)) void r.job(p.job); }, 350); } }
-  private keptOption(): Option {
-    const r = this.run; return { ...STEP, unit: 84, k: KEPT, name: r.m.keep!.name, fig: true, min: 0, get max() { return Math.max(0, r.kept.length - 1); }, get: () => r.keptAt, set: v => r.openKept(v), say: v => String(v + 1),
-      pic: (g, v, x, y, h, z) => { const p = r.kept[v] !== undefined && r.thumb({ ...r.s, work: r.kept[v] }, 'kept'); if (p) framed(g, p, x, y, h * z * 1.02, 76 * z); else words(g, String(v + 1), x, y, 34 * z, 70); } } as Option;
-  }
+  private keptOption(): Option { const r = this.run; return { ...STEP, k: KEPT, name: r.m.keep!.name, fig: true, min: 0, get max() { return Math.max(0, r.kept.length - 1); }, get: () => r.keptAt, set: v => r.openKept(v), say: v => String(v + 1), seen: v => { if (r.kept[v] !== undefined) r.ahead({ ...r.s, work: r.kept[v] }); } } as Option; }
   private setExtra(x: Extra) {
     this.shut(); this.extra = x; this.to = 0; this.goto = Math.max(0, TILES.findIndex(t => t.id === this.m.id)); this.leadEl.setAttribute('aria-pressed', String(x === 'apps')); this.outEl.setAttribute('aria-pressed', String(x === 'export')); this.door();
     this.f.options(x === 'apps' ? APP : x === 'export' ? SEND : this.word.get(this.m.id) ?? this.m.first); this.f.strip.locked = new Set(x ? [] : this.m.locked?.(this.run.s) ?? []); this.f.strip.rule.focus({ preventScroll: true });
   }
-  private list(k: string, name: string, list: string[], get: () => number, set: (v: number) => void, pic?: Option['pic'], unit = 104): Option { return { ...STEP, unit, k, name, min: 0, max: list.length - 1, get, set, say: v => list[v] ?? '', pic: pic ?? ((g, v, x, y, _h, z) => words(g, list[v], x, y, 20 * z, unit - 12)) } as Option; }
-  private appOptions(): Option[] {
-    return [this.list(APP, W.app, TILES.map(t => t.name), () => this.goto, v => { this.goto = v; this.door(); this.f.refresh(); }, (g, v, x, y, h, z, _on, ink) => { if (TILES[v].later) g.globalAlpha = .6; drawIcon(g, TILES[v].id, x, y, h * z * .92, ink); }, 92), this.lookOption(), ...(this.root.clientWidth >= 900 ? [this.sideOption()] : [])];
-  }
-  private lookOption() { const l = [W.dark, W.light, W.phone], at = ['dark', 'light', null] as const; return this.list(LOOK, W.look, l, () => at.indexOf(this.prefs.theme), v => { this.prefs.theme = at[v]; store.prefs(this.prefs); this.theme(); }, (g, v, x, y, h, z, _on, ink) => drawIcon(g, ['dark', 'light', 'phone'][v], x, y, h * z * .8, ink), 92); }
+  private list(k: string, name: string, list: string[], get: () => number, set: (v: number) => void): Option { return { ...STEP, unit: room(list, this.f?.strip.V ?? false), k, name, min: 0, max: list.length - 1, get, set, say: v => list[v] ?? '' } as Option; }
+  private appOptions(): Option[] { return [this.list(APP, W.app, TILES.map(t => t.name), () => this.goto, v => { this.goto = v; this.door(); this.f.refresh(); }), ...(this.root.clientWidth >= 900 ? [this.sideOption()] : [])]; }
+  /** Dark is the start, on every device. Light is the choice of the person. */
+  private setTheme(t: Prefs['theme']) { this.prefs.theme = t; store.prefs(this.prefs); this.theme(); }
   private sideOption() { return this.list(SIDE, W.hand, [W.right, W.left], () => +this.prefs.left, v => { this.prefs.left = !!v; store.prefs(this.prefs); setTimeout(() => { if (!this.f.strip.busy) this.f.setSide('auto', this.prefs.left); }, 260); }); }
   /** A door says plainly that the app comes later; an app shows what it is. */
   private door() {
@@ -111,7 +105,7 @@ export class Shell {
   // ---- the acts ----
   private acts(): FrameAct[] {
     const r = this.run, m = r.m;
-    if (this.extra === 'apps') { const t = TILES[this.goto], here = t.id === m.id; return [{ name: W.back, act: () => this.setExtra(null) }, { name: here ? W.here : t.later ? W.later : W.open(t.name), key: 'main', main: true, off: !!t.later, act: () => here ? this.setExtra(null) : this.go(t.id) }]; }
+    if (this.extra === 'apps') { const t = TILES[this.goto], here = t.id === m.id; return [{ name: W.back, act: () => this.setExtra(null) }, { name: here ? W.here : t.later ? W.later : W.open(t.name), key: 'main', main: true, off: !!t.later, act: () => here ? this.setExtra(null) : this.go(t.id) }, { name: this.prefs.theme === 'light' ? W.dark : W.light, key: 'theme', act: () => this.setTheme(this.prefs.theme === 'light' ? 'dark' : 'light') }]; }
     if (this.extra === 'export') { const t = this.targets()[this.to]; return [{ name: W.back, act: () => this.setExtra(null) }, { name: this.busy ? W.making : t.act, key: 'main', main: true, off: this.busy, act: () => void t.go() }]; }
     const main: FrameAct = m.sound ? { name: m.sound.playing() ? W.stop : W.play, key: 'main', main: true, act: () => { m.sound!.playing() ? m.sound!.stop() : m.sound!.play(r.s); r.draw(); this.f.refresh(); } } : { name: m.main!.name, key: 'main', main: true, act: () => void this.main() };
     const out: FrameAct[] = m.undo ? [{ name: W.undo, off: !r.undo.length, act: () => this.undo() }, main] : [main];
@@ -186,8 +180,8 @@ export class Shell {
     b.append(apps); const own = el('div'); b.append(el('h3', '', W.only(r.m.name)), own); this.sheetPanel = panel(r, own, r.m.menu);
     const acts = el('div', 'chips acts'); if (r.m.keep) { const k = el('button', '', `${r.m.keep.name}: ${r.kept.length}`); k.disabled = !r.kept.length; k.addEventListener('click', () => { this.shut(); this.view = 'kept'; this.keptView(); this.viewRow(); }); acts.append(k); }
     const f = el('button', '', W.fresh); f.addEventListener('click', () => { r.fresh(); this.shut(true); this.say(W.freshDone); }); acts.append(f); b.append(acts);
-    const row = (name: string, o: Option, list: string[]) => { const q = el('div', 'ctl ctl-steps'), g = el('div', 'chips'), bs = list.map((n, i) => { const x = el('button', '', n); x.setAttribute('aria-pressed', String(o.get() === i)); x.addEventListener('click', () => { o.set(i); bs.forEach((y, j) => y.setAttribute('aria-pressed', String(i === j))); }); return x; }); g.setAttribute('role', 'group'); g.setAttribute('aria-label', name); g.append(...bs); q.append(el('span', 'l', name), g); return q; };
-    b.append(el('h3', '', W.suite), row(W.look, this.lookOption(), [W.dark, W.light, W.phone]), row(W.hand, this.sideOption(), [W.right, W.left]));
+    const row = (name: string, list: string[], at: number, pick: (i: number) => void) => { const q = el('div', 'ctl ctl-steps'), g = el('div', 'chips'), bs = list.map((n, i) => { const x = el('button', '', n); x.setAttribute('aria-pressed', String(i === at)); x.addEventListener('click', () => { pick(i); bs.forEach((y, j) => y.setAttribute('aria-pressed', String(i === j))); }); return x; }); g.setAttribute('role', 'group'); g.setAttribute('aria-label', name); g.append(...bs); q.append(el('span', 'l', name), g); return q; };
+    b.append(el('h3', '', W.suite), row(W.look, [W.dark, W.light], +(this.prefs.theme === 'light'), i => this.setTheme(i ? 'light' : 'dark')), row(W.hand, [W.right, W.left], +this.prefs.left, i => { this.prefs.left = !!i; store.prefs(this.prefs); this.f.setSide('auto', this.prefs.left); }));
   }
   private exports() {
     const r = this.run, o = r.m.out; if (!o) return; const b = this.makeSheet('export', W.export, this.outEl), own = el('div'), line = el('p', 'files'), acts = el('div', 'go'); b.append(own, line, acts); const p = panel(r, own, o.controls);
@@ -196,7 +190,7 @@ export class Shell {
   }
 
   // ---- export ----
-  private exportOptions(): Option[] { const r = this.run, l = this.targets(); return [this.list(SEND, W.sendTo, l.map(t => t.name), () => this.to, v => { this.to = v; this.f.refresh(); }, (g, v, x, y, h, z, _on, ink) => l[v].app ? drawIcon(g, l[v].app!, x, y, h * z * .92, ink) : words(g, l[v].name, x, y, 22 * z, 80), 92), ...(r.m.out?.simple ?? []).map(id => r.control(id)).filter((c): c is Control => !!c && r.there(c)).map(c => optionOf(r, c))]; }
+  private exportOptions(): Option[] { const r = this.run, l = this.targets(); return [this.list(SEND, W.sendTo, l.map(t => t.name), () => this.to, v => { this.to = v; this.f.refresh(); }), ...(r.m.out?.simple ?? []).map(id => r.control(id)).filter((c): c is Control => !!c && r.there(c)).map(c => optionOf(r, c, this.f?.strip.V))]; }
   private targets(): { name: string; act: string; app?: string; go(): Promise<void> | void }[] {
     const r = this.run, kinds = Object.keys(r.m.gives ?? {}) as Gift['kind'][], others = MIRRORS.filter(m => m !== r.m && kinds.some(k => m.takes?.[k]));
     return [{ name: W.file, act: W.save, go: () => this.save() }, { name: W.share, act: W.share, go: () => this.shareIt() }, ...others.map(m => ({ name: m.name, act: W.openIn(m.name), app: m.id, go: () => this.send(m, kinds.find(k => m.takes?.[k])!) }))];
@@ -250,6 +244,6 @@ export class Shell {
   private pick(accept: string, many: boolean): Promise<File[]> { return new Promise(ok => { const i = el('input'); i.type = 'file'; if (accept) i.accept = accept; i.multiple = many; i.hidden = true; const end = (l: File[]) => { i.remove(); ok(l); }; i.addEventListener('change', () => end([...i.files ?? []])); i.addEventListener('cancel', () => end([])); this.root.append(i); i.click(); }); }
   private ink(): Ink { return this.f?.strip.col ?? COLOURS.dark; }
   private colour(p: string) { return getComputedStyle(this.root).getPropertyValue(p).trim(); }
-  private theme() { const t = this.prefs.theme, d = document.documentElement; if (t) d.dataset.theme = t; else delete d.dataset.theme; const light = t ? t === 'light' : matchMedia('(prefers-color-scheme: light)').matches; document.querySelectorAll('meta[name=theme-color]').forEach(m => m.setAttribute('content', light ? '#e4e3df' : '#161618')); if (!this.f) return; this.f.strip.paint(); this.panel?.paint(); this.door(); if (this.run.m.work.at === 'page') this.run.draw(); }
+  private theme() { const light = this.prefs.theme === 'light'; document.documentElement.dataset.theme = this.prefs.theme; document.querySelector('meta[name=theme-color]')?.setAttribute('content', light ? '#e4e3df' : '#161618'); if (!this.f) return; this.f.strip.paint(); this.panel?.paint(); this.door(); if (this.run.m.work.at === 'page') this.run.draw(); }
 }
 export { FONT };

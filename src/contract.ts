@@ -15,16 +15,13 @@ export interface Ink { plane: string; shut: string; mark: string; soft: string; 
 
 // ---- controls -------------------------------------------------------------------------------------------------------------------
 
-/** What a small picture on the strip gets: the pen in the colour of the marks, the value, the middle, the height that is free, the zoom. */
-export interface Pic<S, N> { g: Pen; v: number; x: number; y: number; h: number; z: number; on: boolean; ink: Ink; s: S; n: N | null }
-
 /** S: the state of the app. N: what its last drawing said (`Work.draw`), or null before the first. */
 export interface Base<S, N> {
   /** Its own in the app, for ever: it is in what is stored and in the tests. */
   id: string;
   /** The word that a person reads. */
   name: string | ((s: S, n: N | null) => string);
-  /** The rows of docs/start/strip/SPEC.md, section 9, that it stands for: the text of their first cell. */
+  /** The rows of docs/start/strip/SPEC.md, section 10, that it stands for: the text of their first cell. */
   rows: string[];
   /** Its lock, by the id in `Mirror.locks`. */
   lock?: string;
@@ -38,9 +35,6 @@ export interface Base<S, N> {
   /** A short line under the control in a panel. */
   hint?(s: S, n: N | null): string;
 }
-/** A picture that the strip shows on a value. 'work': the thing itself with this value, made on the bench by `Work.draw`; until it is there the word stands. */
-export type Picture<S, N> = 'work' | ((p: Pic<S, N>) => void);
-
 /** Whole numbers between two ends, as a person sees them. An engine that has 0 to 1 turns them in get and set. */
 export interface Range<S, N> extends Base<S, N> {
   kind: 'range'; min: number; max: number;
@@ -53,23 +47,23 @@ export interface Range<S, N> extends Base<S, N> {
   home?: number;
   /** On the strip: 8 px for 1 and a figure at each 10, or, for 16 values and fewer, a step for each. Other numbers for this one: */
   ruler?: { unit?: number; every?: number; steps?: boolean };
-  pic?: Picture<S, N>;
+  ahead?: boolean;
 }
-export interface Step { id: string; name: string; /** It is there and cannot be taken now. */ off?: boolean; /** Colours in place of a word. */ colours?: string[] }
+export interface Step { id: string; name: string; /** The word on the strip, where the name is long. */ short?: string; /** It is there and cannot be taken now. */ off?: boolean; /** Colours in place of a word. */ colours?: string[] }
 /** One of a list. */
 export interface Steps<S, N> extends Base<S, N> {
   kind: 'steps';
   steps(s: S, n: N | null): Step[];
   /** The place in the list; -1 for none of them. */
   get(s: S, n: N | null): number; set(s: S, i: number, n: N | null): S;
-  /** Width of a step on the strip, px. Without it 84, or 104 when words stand on it. */
-  unit?: number;
-  pic?: Picture<S, N>;
-  /** The list is worked out on the bench: the name of a job (`Mirror.jobs`) that runs when the control comes to the needle and `ready` is false. */
+  /** The work with the values beside the chosen one is made ahead on the bench, while no finger moves: when the strip moves, it follows in
+   *  the same frame. For an app on the bench whose drawing takes longer than a frame. The strip itself has only figures and words. */
+  ahead?: boolean;
+  /** The list is worked out on the bench: the name of a job (`Mirror.jobs`) that runs when the control comes to the middle and `ready` is false. */
   prepare?: { job: string; ready(s: S): boolean };
 }
 /** Any mix of a list. On the strip a swipe only looks, a tap switches. */
-export interface Mix<S, N> extends Base<S, N> { kind: 'mix'; steps(s: S, n: N | null): Step[]; on(s: S, i: number, n: N | null): boolean; flip(s: S, i: number, n: N | null): S; unit?: number; pic?: Picture<S, N> }
+export interface Mix<S, N> extends Base<S, N> { kind: 'mix'; steps(s: S, n: N | null): Step[]; on(s: S, i: number, n: N | null): boolean; flip(s: S, i: number, n: N | null): S }
 export interface Switch<S, N> extends Base<S, N> { kind: 'switch'; get(s: S, n: N | null): boolean; set(s: S, on: boolean, n: N | null): S; words?: [on: string, off: string] }
 /** Words of a person. Typing is one step of undo from the first letter to the last. */
 export interface Text<S, N> extends Base<S, N> { kind: 'text'; get(s: S, n: N | null): string; set(s: S, text: string, n: N | null): S; /** More than one line. */ long?: boolean }
@@ -108,9 +102,9 @@ export interface Kit {
   /** True in the build that is one file: public/packs/<app>-more.bin is not in it. */
   small: boolean;
 }
-/** 'work': the picture on the screen, sharp. 'moving': the same while a finger moves, may be coarse. 'strip': on the strip. 'kept': a kept one. */
-export type For = 'work' | 'moving' | 'strip' | 'kept';
-export interface Draw<S> { g: Pen; w: number; h: number; s: S; for: For; /** The control on whose value the picture stands. */ control?: string; ink: Ink; /** Seconds, for what moves. */ t: number }
+/** 'work': the picture on the screen, sharp. 'moving': the same while a finger moves, may be coarse. 'ahead': made before it is asked for, `Steps.ahead`, may be coarse. 'kept': a small one of a kept thing. */
+export type For = 'work' | 'moving' | 'ahead' | 'kept';
+export interface Draw<S> { g: Pen; w: number; h: number; s: S; for: For; ink: Ink; /** Seconds, for what moves. */ t: number }
 export interface Work<S, N> {
   /** 'bench': `draw` runs in the worker, the picture comes when it comes. 'page': it runs in the page, in each frame while something plays or moves; keep it under 8 ms. */
   at: 'bench' | 'page';
@@ -181,7 +175,7 @@ export interface Mirror<W = any, D = any, N = any> {
   controls: Control<State<W, D>, N>[];
   /** Simple: the ids on the strip, in their order. `upright`: a tablet on its side. */
   strip(s: State<W, D>, upright: boolean): string[];
-  /** The one at the needle on the first day. */
+  /** The one that is chosen on the first day. */
   first: string;
   /** Advanced: the row of sections and their tabs. */
   sections: Section[];
@@ -196,7 +190,7 @@ export interface Mirror<W = any, D = any, N = any> {
 
   /** The big button. For an app with `sound` it is Play and Stop, and `main` is not there. */
   main?: { name: string; run?(s: State<W, D>): State<W, D>; /** Or a job, when it takes longer than 8 ms. */ job?: string };
-  /** The button beside it. 'lock': the lock of the control at the needle. */
+  /** The button beside it. 'lock': the lock of the control that is chosen. */
   second?: 'lock' | { name: string; run(s: State<W, D>, hand: Hand<State<W, D>, N>): State<W, D> | string };
   /** Keep: whole things that a person comes back to. `name`: the word on the strip and in the views. */
   keep?: { name: string };

@@ -1,4 +1,4 @@
-// Rows of docs/start/strip/SPEC.md, section 9, that stand elsewhere than the table says, each with its reason. The test knows them from here.
+// Rows of docs/start/strip/SPEC.md, section 10, that stand elsewhere than the table says, each with its reason. The test knows them from here.
 export const DIFFER: Record<string, Record<string, string>> = {
   rstr: {
     'Off, Full': 'In the real app this row is the level of the marks: Off, Light, Full. It stands in Style, Finish as Marks, above Which marks.',

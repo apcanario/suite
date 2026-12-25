@@ -2,7 +2,7 @@
 import type { Control, Mirror } from './contract.ts';
 
 export interface Row { today: string; simple: string; advanced: string; kind: string }
-/** The rows of one app in docs/start/strip/SPEC.md, section 9. */
+/** The rows of one app in docs/start/strip/SPEC.md, section 10. */
 export function rowsOf(spec: string, app: string): Row[] {
   const part = spec.split(/^### /m).find(p => p.startsWith(`${app}\n`)); if (!part) return [];
   return part.split('\n').filter(l => l.startsWith('| ') && !l.startsWith('| Today')).map(l => { const [today, simple, advanced, kind] = l.split('|').slice(1, 5).map(c => c.trim()); return { today, simple, advanced, kind }; });

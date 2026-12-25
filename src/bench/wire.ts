@@ -1,7 +1,7 @@
 // What the page and a bench say to each other. Plain data both ways.
 import type { For, Gift, Ink, Made, Said, State } from '../contract.ts';
 export type Ask =
-  | { do: 'draw'; s: State; w: number; h: number; for: For; control?: string; ink: Ink }
+  | { do: 'draw'; s: State; w: number; h: number; for: For; ink: Ink }
   | { do: 'job'; name: string; s: State; arg?: unknown }
   | { do: 'take'; s: State; gift: Gift }
   | { do: 'give'; kind: Gift['kind']; s: State }

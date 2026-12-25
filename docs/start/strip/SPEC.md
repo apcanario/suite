@@ -7,7 +7,7 @@ Start with section 9 for the wrapper; sections 1 to 8 are the strip that all mir
 # The strip
 
 One huge slider under the thumb. Words slide above it and choose what it sets. Simple mode has nothing else; Advanced opens panels.
-`strip.js` and `strip.css` are the part, `engines.ts` is the door to the engines (section 9), `demo.html` shows it with a subject of its own, `node check.mjs` plays the demo in a browser and tests the rules below (it needs Playwright). No dependency at run time.
+The part is `src/strip/strip.js` with `strip.css` in this repo; `tests/page.spec.mjs` tests the rules below. `engines.ts` in this folder is a sketch of how the engines are called; the code of the suite is `doors/` and `src/mirrors/` (section 9). No dependency at run time.
 
 ## 1. The two modes
 - **Simple:** top line, the work, the words, the strip, the acts. Nothing opens over the work: a choice from a list is steps on the strip, export and the change of app also use the strip, own text goes into one line at the top and the work follows each letter.
@@ -18,30 +18,33 @@ One huge slider under the thumb. Words slide above it and choose what it sets. S
 ## 2. Sizes (px of the page)
 | Thing | Phone | Tablet on its side |
 |---|---|---|
-| Strip and words together | 196 high; 172 when the window is at most 700 high | fills the hand column, which is 336 wide |
-| The strip itself | 62 % of that, at most 124 | 46 % of the column, at most 132 wide |
-| Words | 17; the chosen one 29 | 17, 48 apart; the chosen one 26 |
-| Value | numbers 54, words 29, bold | numbers 46, words 27, bold |
-| Needle | 4 wide, 60 over the words, 22 (steps) or 30 (numbers) into the strip | the same, 54 over the words |
-| Ticks | 10, 18, 27 long; 72 % of that on steps | the same |
-| Pictures | height of the strip less 46; 0.84 at the side, 1.06 at the needle | 64 |
-| Main act | 62 high, 2.2 times as wide as the others | 74 high, full width of the column |
+| Strip and words together | 152 high; 140 when the window is at most 700 high | fills the hand column, which is 336 wide |
+| The strip itself | at most 108 high; 96 in a low window | 124 wide |
+| Words | one row, 44 high; all 17 | a column, 48 apart; all 17 |
+| Figures on the strip | 46 | 46 |
+| Words on the strip | 28; one size for all steps of an option, down to 19 when a word is long | the same, in 108 |
+| The point | 7 across, 14 under the top edge | 7 across, 34 over the middle |
+| Ticks (numbers only) | 1 wide; 12 long at a figure, 7 between two; the start value 2 wide, 16 long | the same |
+| Top line | 48 high | 48 high |
+| Main act | 56 high, 2.2 times as wide as the others | 74 high, full width of the column |
 | Smallest target | 44 x 44 | 44 x 44 |
 
-A name or a value that is too long gets smaller, it is never cut.
+What takes height from the work without need gets smaller or goes. There is no separate large value over the strip: the chosen one stands in its middle.
+A word that is too long goes into two lines or gets smaller, it is never cut. A step can have a short word for the strip (`short`).
 **On its side** means: at least 900 wide and wider than high. Then the work fills one side and the strip stands upright at the other: right by default, left by one setting (`setSide('auto', true)`). Up is more. A tablet that stands upright has the frame of the phone.
 
-## 3. The ruler
-| Kind | 1 is | Ticks | Pictures |
-|---|---|---|---|
-| Numbers (`NUM`) | 8 px | short each 1, middle each 5, long each 10 | each 10 |
-| Steps (`STEP`) | 78 px; 84 to 124 when the picture has words | 8 between two steps | each step |
+## 3. The scale
+| Kind | 1 is | On it |
+|---|---|---|
+| Numbers (`NUM`) | 8 px | a figure at each 10, a fine tick at each 5 |
+| Steps (`STEP`) | 78 px; up to 160 when words need it | a figure or a word at each step, no ticks |
 
-- The needle stands still in the middle. The strip moves under it.
+- The chosen value stands in the middle, white, with **one small point in the accent over it**. The others are grey, by colour and not by size. The strip moves under the point.
+- Between two figures the value itself stands in the middle (37 between 30 and 40); a figure that comes near fades and makes room.
+- **No pictures on the strip**, no needle, no frames. What a value does is seen on the work: it follows in the same frame. Where a drawing takes longer, the work with the values beside the chosen one is made ahead, one by one, while no finger moves (`ahead`), and stands there a little coarse until the finger rests.
 - Outside the ends the ground is darker (`shut`). Half a step (0.56) or 34 px of strip stands past each end.
-- The tick of the start value is 4 px wide in the accent, once the value has left it.
-- Any mix (`toggle`): a full block is on, a frame is off. A swipe only looks; a tap on a block switches it.
-- A picture shows what the value does, not its number: real letters, real designs, real rings. Make pictures that cost more than about 5 ms one by one, while no finger moves; until then the number stands there at 70 %.
+- The tick of the start value is longer, once the value has left it.
+- Any mix (`toggle`): a full block is on, a frame is off, so it is read without colour. A swipe only looks; a tap on a block switches it.
 
 ## 4. Movement
 | What | Number |
@@ -59,28 +62,30 @@ A name or a value that is too long gets smaller, it is never cut.
 | Words: drag | 130 px for one option (phone), 56 px (upright) |
 | Words: flick | at most 2 options further; comes to rest in 75 ms |
 | Words more than one apart | the strip changes directly from one to the other |
-| Click at a long tick | the needle grows 9 px for a moment; vibration 4 ms (numbers), 8 ms (steps) where the phone has it |
-| While held | ticks near the needle grow to 1.55, the needle by 13 px |
+| Click at a figure or a step | the point grows for a moment; vibration 4 ms (numbers), 8 ms (steps) where the phone has it |
+| While held | the point is a little larger |
 
 All these times are time constants (the way left falls to 37 %).
 **Less motion** (`prefers-reduced-motion`): no run, no slide, no growing; the value is there at once. The strip still follows the finger.
 **Undo:** one touch, from down to rest, is one step. A touch that changes nothing is none. A look (which view, which kept piece) is no step.
 
-## 5. Colours
+## 5. Look and colours
+Flat, matte and calm, as on the front of a good device: greys near each other, fine scales, small quiet labels, white for what is read, one small spot of colour for what is on. **Every corner of a component is square**: no `border-radius`, no shadow, no gloss. Round things belong to the work.
+
 | | Dark (the start) | Light |
 |---|---|---|
 | Page | #161618 | #e4e3df |
 | Strip (`plane`) | #2c2c31 | #f6f5f1 |
 | Past the ends (`shut`) | #1a1a1d | #cfcec9 |
-| Marks, words (`mark`, `ink`) | #f2f2f0 | #1a1a1d |
-| Small ticks (`soft`) | #a9a9b0 | #5c5c63 |
+| Marks, words that are chosen (`mark`, `ink`) | #f2f2f0 | #1a1a1d |
+| Words that are not chosen, ticks (`soft`) | #a9a9b0 | #5c5c63 |
 | Accent | #ff6b6b | #c9342f |
 | Main act | #f2f2f0, words #161618 | #1a1a1d, words #f6f5f1 |
 
-- The accent is only on the needle, on the start tick, on the line under an open section or tab, and on the slider of a panel. **Colour belongs to the work.**
-- A coloured thing on the strip gets a line of 1 to 2 px in `mark`, so that it stands out on any ground.
-- Measured: words 12.2 or more, marks 12.4 or more, small ticks 5.9 or more, needle 4.1 or more to 1. The rule: 4.5 for words, 3 for marks.
-- The colours are custom properties (`--strip-plane` and so on). An app may give its own; call `strip.paint()` after a change. The mode follows the device; `data-theme="dark"` or `"light"` on the frame or on `:root` wins.
+- **It starts in dark grey, on every device.** Light is a choice by a button: beside the change of app, and in the menu.
+- The accent is only the point: over the chosen value, and over the section, tab or view that is open. **Colour belongs to the work.**
+- The rule: 4.5 to 1 for words, 3 for marks. A test measures both modes.
+- The colours are custom properties (`--strip-plane` and so on); call `strip.paint()` after a change. The mode is `data-theme` on `:root`.
 
 ## 6. Keys and screen reader
 - Tab stops: the switch, the chosen word, the strip, each act.
@@ -94,7 +99,7 @@ All these times are time constants (the way left falls to 37 %).
 import { frame, STEP, NUM } from './strip.js';
 const f = frame(root, {
   name, work, first: 'weight',
-  options: () => [{ ...NUM, k: 'weight', name: 'Weight', min: 0, max: 100, home: 35, get, set, pic }],
+  options: () => [{ ...NUM, k: 'weight', name: 'Weight', min: 0, max: 100, home: 35, get, set }],
   acts: () => [{ name: 'Undo', act }, { name: 'Shuffle', main: true, act }],
   sections: [{ name: 'Strokes', tabs: [{ name: 'Strokes', fill(box) {} }] }],
   placeOf: option => ({ section, tab }), optionOf: (section, tab, now) => key,
@@ -108,8 +113,8 @@ f.setMode('advanced'); f.setSide('auto', true); f.setTheme('light'); f.strip.fol
 - **Values.** The strip has whole numbers. An app with 0 to 1 shows 0 to 100.
 - **rdr, Speed:** the number rises when it gets faster. It is laps a minute, 1.5 to 30 in steps of 0.5; the loop in seconds is 60 divided by it. The start, 8 s, is 7.5.
 - **rdr, views:** Rings, Pad and Bloom are three steps of View. Each view has its own words. On a tablet on its side the picture stands a second time, small, above the words, while View, Points or Notes is chosen; Points are the eight trigger points, Notes makes the strip a playing surface (along it the note, across it the brightness).
-- **rstr:** Mood, Colour, Layout, Energy and Look show small real designs of the present poster. Colour and Layout are seven designs near the present one, which is the fourth. When a neighbour looks nearly the same (under 8 % of the picture differs), another seed is tried, at most four. While the strip moves the poster is the small picture, enlarged; at rest it is drawn sharp. A tap on the poster opens the line for its title or subtitle.
-- **fnt:** the letters on the strip are made with the present setting. Square has five steps. A tap on the word opens the line for the text. Shuffle is new.
+- **rstr:** Mood, Colour, Layout, Type, Energy and Look change the whole poster, so its designs beside the present one are made ahead. Colour and Layout are seven designs near the present one, which is the fourth. When a neighbour looks nearly the same (under 8 % of the picture differs), another seed is tried, at most four. While the strip moves the poster is the small picture, enlarged; at rest it is drawn sharp. A tap on the poster opens the line for its title or subtitle.
+- **fnt:** Square has five steps. A tap on the word opens the line for the text. Shuffle is new.
 - **grv:** a tap on a lane switches it, a hold opens it in Advanced. Its Lead, Arp, Pad and Drone groups show only in their own mode, as today.
 - **esc:** Sounds is any mix. No Undo and no Keep.
 - **Lock** (rstr) works on the option that stands on the strip: Colour, Layout or Type. Graphic is locked in Advanced.
@@ -128,21 +133,16 @@ Not taken: the screens, styles, service workers and storage of the apps. The wra
 `engines.ts` joins all of this. **The wrapper imports the engines only there**, so a change in an app meets one file.
 
 ### 9.2 How a later version comes over
-Each app is a git dependency, fixed to one commit. Nothing is copied by hand.
-```json
-"dependencies": {
-  "rdr": "github:OWNER/rdr#2ae1bba01405a18ec2129b8b440f4c4cd433e595",
-  "rstr": "github:OWNER/rstr#c8692a91d806f9b1909ad4c7931cc44b1ed3e8d7",
-  "fnt": "github:OWNER/fnt#84d7c263b282d055f036730dc98223e16304f8ab",
-  "paper": "0.17.0"
-}
-```
-- Install with `npm install --ignore-scripts`. `paper` is needed by the clean font file of fnt, which has it only as a development dependency.
-- Copy `node_modules/rstr/public/fonts` to `public/fonts` in the build step, with its `LICENSES.txt`. Do not commit the copy.
-- To take a later version: change the commit, install, run the checks of 9.6, look at the pictures. One app at a time, so that a fault has one cause.
-- An app does not promise that its inner files stay. When one moves, repair `engines.ts`, never the app.
+The engines are in `apps/`, as they came, each pinned to a commit in `apps/lock.json`.
+- `node tools/apps.mjs take rstr` takes the newest commit of main; with a commit after it, that one. It makes a plain clone, reads it and removes it.
+- `node tools/apps.mjs check` (in `npm test`) finds a file that was edited by hand.
+- What the suite uses of an engine stands in `doors/<app>.ts`. An app does not promise that its inner files stay: when one moves, repair the door, never the app.
+- One app at a time, then `npm run check`: the poster of the suite is compared with the one of the real app, byte for byte.
+- After a new rstr with new fonts: `tools/fonts.py` packs them again.
 
 ### 9.3 The mirrors must not touch the real apps
+In the suite this is solved at the door: rstr runs in a worker where each database gets a name with `suite.` before it (`src/mirrors/rstr/doors.ts`), and a test looks at the names. rdr is still to do.
+
 Pages on one address share their storage. When the new app stands beside the real ones on one host, these functions would change the work of a real app; do not call them:
 - rstr: `src/ownfonts.ts` (`addFonts` writes to the database `rstr-fonts`), and any reading or writing of `rstr.app.v1`.
 - rdr: `main.js` (it writes `rdr.mine`).
@@ -163,7 +163,7 @@ Work passes as data, in memory; the wrapper keeps it. In Export the strip has a 
 - **One sound at a time.** Leaving rdr does not stop it by itself. The wrapper decides: stop it, except when the video app uses it.
 
 ### 9.5 The doors
-The change of app has six steps. Three open a mirror. grv and esc open a quiet page in the look of the suite: name, one line, and one act that opens the real app. The video app has the page and the words "Not yet", no act. A door shows no controls that do nothing.
+The change of app has six steps. Three open a mirror. grv, esc and the video app show a quiet page in the look of the suite: the sign, the name, one line, and that it comes later. An act that opens the real grv or esc is not there yet: it needs their addresses. A door shows no controls that do nothing.
 
 ### 9.6 Checks
 - **Seen working** in a desktop Chromium, from the three git dependencies above, built with Vite 8.4.5: the build; a font made in fnt on a poster of rstr, in about 0.4 s; the sound of rdr taken by `tapSound`; no storage written.
