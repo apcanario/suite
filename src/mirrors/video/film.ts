@@ -25,12 +25,12 @@ export function frame(g: G, w: number, h: number, c: Cast, work: Work, t: Moment
   const k = w / c.of.w, l = t ? poses(c, work, t) : []; g.save(); g.imageSmoothingQuality = 'high'; g.fillStyle = c.of.ground; g.fillRect(0, 0, w, h); g.scale(k, h / c.of.h); let held: Trim[] | null = null;
   const same = (a: Trim[], b: Trim[]) => a === b || (a.length === b.length && a.every((x, i) => x.d.length === b[i].d.length && x.d.every((y, j) => y === b[i].d[j])));
   c.l.forEach((a, i) => {
-    const p = a.p, o = l[i], want = p.hold ?? null;
+    const p = a.p, o = l[i], want = o?.whole ? null : p.hold ?? null;
     // parts with the same window are drawn behind it together: a cut costs more than a shape
     if (held && !(want && same(want, held))) { g.restore(); held = null; } if (want && !held) { g.save(); for (const q of want) g.clip(path(q), q.odd ? 'evenodd' : 'nonzero'); held = want; }
     if (!o) { body(g, p); return; } if (Math.abs(o.sx) < .004 || Math.abs(o.sy) < .004) return; g.save();
     if (o.frame) { g.translate(p.mid[0], p.mid[1]); g.rotate(p.turn); box(g, -o.frame[0], -o.frame[1], 2 * o.frame[0], 2 * o.frame[1]); g.rotate(-p.turn); g.translate(-p.mid[0], -p.mid[1]); }
-    if (o.bands) bands(g, p, o.bands, c.of, k); else { place(g, p, o); body(g, p); } g.restore();
+    if (o.whole) { place(g, p, o); for (const q of p.hold!) g.clip(path(q), q.odd ? 'evenodd' : 'nonzero'); body(g, p); } else if (o.bands) bands(g, p, o.bands, c.of, k); else { place(g, p, o); body(g, p); } g.restore();
   });
   if (held) g.restore(); g.restore();
 }

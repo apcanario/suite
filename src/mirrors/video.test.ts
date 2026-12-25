@@ -44,5 +44,5 @@ test('a film file has its index first, and the places of its data are right', as
   const names: string[] = [], text = new TextDecoder('latin1').decode(b); for (let i = 0; i < b.length; i += v.getUint32(i)) names.push(text.slice(i + 4, i + 8)); expect(names).toEqual(['ftyp', 'moov', 'mdat']); const co = text.indexOf('stco'); expect([b[v.getUint32(co + 12)], b[v.getUint32(co + 16)]]).toEqual([7, 8]); expect(b[v.getUint32(text.indexOf('stco', co + 4) + 12)]).toBe(9);
 });
 test('what is stored comes back, and what is broken takes its start', () => {
-  const s = start(); s.work.way = 'slice'; s.work.parts.title.way = 'still'; s.desk.frames = 60; expect(read(JSON.parse(JSON.stringify(s)))).toEqual(s); const t = read({ work: { way: 'x', amount: 400, seconds: 9, parts: { title: 5 }, poster: 'no' } }); expect(t.work).toEqual(start().work); expect(video.hears!({ ...s, work: { ...s.work, source: 'none' } })).toBeNull(); expect(video.hears!(s)).toBe('rdr');
+  const s = start(); s.work.way = 'slice'; s.work.parts.title.way = 'still'; s.desk.frames = 60; expect(read(JSON.parse(JSON.stringify(s)))).toEqual(s); const t = read({ work: { way: 'x', amount: 400, seconds: 9, parts: { title: 5 }, poster: 'no' } }); expect(t.work).toEqual(start().work); expect(video.hears!({ ...s, work: { ...s.work, source: 'none' } })).toBeNull(); expect(video.hears!(s)).toBe('grv');
 });

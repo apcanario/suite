@@ -2,7 +2,7 @@
 import { migrate, state as poster, type Spec } from '#rstr';
 import type { State } from '../../contract.ts';
 
-export const WAYS = ['drift', 'swell', 'wave', 'stretch', 'turn', 'build', 'step', 'slice'] as const, ROLES = ['title', 'small', 'shape', 'plane'] as const;
+export const WAYS = ['drift', 'swell', 'wave', 'stretch', 'build', 'step', 'turn', 'slice'] as const, ROLES = ['title', 'small', 'shape', 'plane'] as const;
 export const EARS = ['beat', 'bass', 'middle', 'high', 'all', 'none'] as const, ORDERS = ['across', 'down', 'out', 'mixed'] as const, SOURCES = ['none', 'rdr', 'grv', 'esc'] as const, LENGTHS = [4, 6, 8, 12, 16, 24, 30] as const, WHO = ['every', ...ROLES] as const;
 export type Way = typeof WAYS[number]; export type Role = typeof ROLES[number]; export type Ear = typeof EARS[number]; export type Order = typeof ORDERS[number]; export type Source = typeof SOURCES[number];
 /** One kind of parts. way null: as the whole poster. */
@@ -22,7 +22,7 @@ const own = (ear: Ear, amount = 100): Own => ({ way: null, ear, amount });
 /** The first film: a poster that was looked for, not drawn by chance. */
 export const FIRST = { layout: 78, colour: 33, graphic: 134, type: 21 };
 export const start = (): St => ({
-  work: { poster: { ...poster.withStyle(poster.newDesign(FIRST), 'swiss'), format: '3:4', finish: 'clean' }, seed: 7, way: 'stretch', amount: 60, pace: 5, pull: 60, who: 'every', source: 'rdr', seconds: 8, parts: { title: own('middle'), small: own('none'), shape: own('beat'), plane: own('bass') }, order: 'across', spread: 50, snap: 60, hold: 35 },
+  work: { poster: { ...poster.withStyle(poster.newDesign(FIRST), 'swiss'), format: '3:4', finish: 'clean' }, seed: 7, way: 'stretch', amount: 60, pace: 5, pull: 60, who: 'every', source: 'grv', seconds: 8, parts: { title: own('middle'), small: own('none'), shape: own('beat'), plane: own('bass') }, order: 'across', spread: 50, snap: 60, hold: 35 },
   desk: { follow: true, mark: '', frames: 30, sound: true },
 });
 const thing = (v: unknown) => (v && typeof v === 'object' ? v : {}) as Record<string, unknown>, one = <T>(v: unknown, l: readonly T[], d: T): T => l.includes(v as T) ? v as T : d, num = (v: unknown, a: number, b: number, d: number) => typeof v === 'number' && v >= a && v <= b ? Math.round(v) : d;

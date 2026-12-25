@@ -22,6 +22,7 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 - rdr with all its controls, its three views and its sound: docs/rdr.md. The same settings give the same notes as the real app.
 - The engines work in a worker, so the strip moves in the frame of the finger. A test measures it with forty drawings waiting.
 - A font that the engine of fnt makes goes into rstr and is there after a new start. It follows when the letters change in fnt and the person comes back.
+- Video, the first version: `docs/video.md`. A poster of rstr as parts, eight ways to move, the live sound of rdr, grv or esc, an MP4 with its sound.
 - grv with its sound and all its controls (`docs/grv.md`): the same notes and the same values as the real app of the same commit.
 - A strip that goes away under a finger lets go of it (`letGo`); a hold opens nothing while a finger is on the strip.
 - `tests/toy/mirrors.ts`: an app that sounds, has views and is played with a finger. It proves the parts of the wrapper that rdr needs.
@@ -30,7 +31,7 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 
 ## What does not work, or was not seen
 - A fresh reviewer tried fnt by touch. Open, all in the wrapper or in rstr: Shuffle in rstr drops a font that has just come, unless Type is locked, and nothing says so; a kept piece that was changed cannot be opened again by a tap on its own number; the text of a page is written in a line that shows about ten letters; a panel that goes on below does not show it.
-- rdr is a door. grv, esc and the video app are doors that say "later"; an act that opens the real grv or esc needs their addresses.
+- Video: finishes of a poster are not in the film; a hit of the sound adds to a move and does not start one; no phone, no Safari, no AAC was seen; see "Known" and "Open" in `docs/video.md`. Next for it: a real phone with an export, then the finishes as one layer over the film.
 - No real phone, no Safari, no Firefox, no real thumb. All was seen in Chromium on a desktop, with real touch events.
 - The Japanese fonts of rstr (21 MB) are not in the suite: the phone draws those letters, and a line says so.
 - The one-file build has fewer weights for the title of Swiss posters: the second font pack is not in it. A line says which font stands in.

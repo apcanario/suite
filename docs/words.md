@@ -38,6 +38,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Save … files | saveAll |  |
 | Use in … | openIn |  |
 | Making | making |  |
+| Cancel | cancel |  |
 | Making … %, … s to go | toGo |  |
 | On | on | yes |
 | Off | off | yes |
@@ -1076,7 +1077,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Length | tab of Loop | yes |
 | Poster | tab of Loop | yes |
 | Motion | way | yes |
-| Drift, Swell, Wave, Stretch, Turn, Build, Step, Slice | way: steps |  |
+| Drift, Swell, Wave, Stretch, Build, Step, Turn, Slice | way: steps |  |
 | Amount | amount | yes |
 | Pace | pace | yes |
 | Never more than two moves in a second | pace: line under it |  |
@@ -1098,25 +1099,25 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Afterglow | hold | yes |
 | How long a sound is seen | hold: line under it |  |
 | Moves | title-way | yes |
-| As Motion, Still, Drift, Swell, Wave, Stretch, Turn, Build, Step, Slice | title-way: steps |  |
+| As Motion, Still, Drift, Swell, Wave, Stretch, Build, Step, Turn, Slice | title-way: steps |  |
 | Hears | title-ear | yes |
 | Beat, Bass, Middle, High, All of it, Nothing | title-ear: steps |  |
 | How much | title-amount | yes |
 | A share of Amount | title-amount: line under it |  |
 | Moves | small-way | yes |
-| As Motion, Still, Drift, Swell, Wave, Stretch, Turn, Build, Step, Slice | small-way: steps |  |
+| As Motion, Still, Drift, Swell, Wave, Stretch, Build, Step, Turn, Slice | small-way: steps |  |
 | Hears | small-ear | yes |
 | Beat, Bass, Middle, High, All of it, Nothing | small-ear: steps |  |
 | How much | small-amount | yes |
 | A share of Amount | small-amount: line under it |  |
 | Moves | shape-way | yes |
-| As Motion, Still, Drift, Swell, Wave, Stretch, Turn, Build, Step, Slice | shape-way: steps |  |
+| As Motion, Still, Drift, Swell, Wave, Stretch, Build, Step, Turn, Slice | shape-way: steps |  |
 | Hears | shape-ear | yes |
 | Beat, Bass, Middle, High, All of it, Nothing | shape-ear: steps |  |
 | How much | shape-amount | yes |
 | A share of Amount | shape-amount: line under it |  |
 | Moves | plane-way | yes |
-| As Motion, Still, Drift, Swell, Wave, Stretch, Turn, Build, Step, Slice | plane-way: steps |  |
+| As Motion, Still, Drift, Swell, Wave, Stretch, Build, Step, Turn, Slice | plane-way: steps |  |
 | Hears | plane-ear | yes |
 | Beat, Bass, Middle, High, All of it, Nothing | plane-ear: steps |  |
 | How much | plane-amount | yes |
