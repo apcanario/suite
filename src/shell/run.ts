@@ -44,9 +44,11 @@ export class Run {
     this.s = s; const work = s.work !== was.work;
     if (work && !this.moving && !(as && as === this.as)) this.step(was.work);
     if (work && !this.moving) this.as = as ?? null;
-    this.m.sound?.follow(s); if (work || this.m.work.at === 'page') this.draw();
+    this.m.sound?.follow(s); if (work || this.m.work.at === 'page' || this.look(was) !== this.look(s)) this.draw();
     this.house.changed(work ? 'work' : 'desk'); this.house.save();
   }
+  /** What tells one picture from another: the work, and how it is looked at. A view is no work, but its picture is another one, and has other words. */
+  private look(s: State) { return JSON.stringify([s.work, this.m.work.words(s), this.m.work.shape(s)]); }
   private step(work: unknown) { this.undo.push(work); if (this.undo.length > STEPS) this.undo.shift(); }
   begin() { if (this.moving) return; this.moving = true; this.as = null; this.held = this.s.work; }
   end() { if (!this.moving) return; this.moving = false; if (this.held !== this.s.work && JSON.stringify(this.held) !== JSON.stringify(this.s.work)) this.step(this.held); this.held = undefined; this.draw(); this.house.changed('work'); this.house.save(); }
@@ -94,7 +96,7 @@ export class Run {
     const f = this.fit(), at = this.made; if (!f) return; this.stage.setAttribute('aria-label', this.m.work.words(this.s)); this.stage.style.width = `${f.w}px`; this.stage.style.height = `${f.h}px`;
     if (this.m.work.at === 'page') { this.onPage(f.W, f.H); return; }
     // the small picture of this very thing is there: it stands at once, large, until the sharp one comes
-    const s = this.small.get(JSON.stringify(this.s.work)); if (s) this.show(s, f.W, f.H); if (s && this.moving) return;
+    const s = this.small.get(this.look(this.s) + (this.m.work.shape(this.s) ? '' : `${f.W}x${f.H}`)); if (s) this.show(s, f.W, f.H); if (s && this.moving) return;
     const why: For = this.moving ? 'moving' : 'work'; this.asked = at;
     try { const a = await this.bench.ask({ do: 'draw', s: this.s, w: f.W, h: f.H, for: why, ink: this.house.ink() }, 0, 'work'); if (at === this.asked) { this.show(a.picture, f.W, f.H); if (why === 'work') this.sharp = at; } if (a.n) { this.n = a.n; this.m.work.heard?.(a.n); this.house.changed('heard'); } this.house.changed('picture'); }
     catch (e) { if (!(e instanceof Gone)) this.house.say(e instanceof Error && e.message ? `${W.noPicture}: ${e.message}` : W.noPicture); }
@@ -109,7 +111,8 @@ export class Run {
 
   /** A picture of another state: there, or asked for. It stands on the screen at once when that state comes, until the sharp one is made. */
   thumb(s: State, why: 'ahead' | 'kept'): ImageBitmap | HTMLCanvasElement | null {
-    const shape = this.m.work.shape(s); if (!shape || this.m.work.at === 'page') return null; const key = JSON.stringify(s.work), p = this.small.get(key); if (p !== undefined) return p;
+    if (this.m.work.at === 'page') return null; // a work that fills its place has the shape of the place; among the kept ones it stands upright
+    const own = this.m.work.shape(s), f = own ? null : this.fit(), shape = own ?? (why === 'kept' || !f ? [900, 1200] : [f.W, f.H]), key = this.look(s) + (own ? '' : `${shape[0]}x${shape[1]}`), p = this.small.get(key); if (p !== undefined) return p;
     if (this.small.size > SMALL) this.small.delete(this.small.keys().next().value!); this.small.set(key, null); const h = Math.min(shape[1], Math.round(this.house.small())), w = Math.round(h * shape[0] / shape[1]);
     this.bench.ask({ do: 'draw', s, w, h, for: why, ink: this.house.ink() }, why === 'kept' ? 6 : 5, `small ${key}`).then(r => { this.small.set(key, r.picture); this.house.changed('picture'); }, () => { this.small.delete(key); });
     return null;
