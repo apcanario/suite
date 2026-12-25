@@ -5,4 +5,7 @@ export const DIFFER: Record<string, Record<string, string>> = {
     'Which layer': 'It is a list of the layers of now, in Text, Layers.',
     'Photo: add, remove, new crop': 'Two controls: the photo, and for Tiles which one of the four.',
   },
+  grv: {
+    'Lane on or off': 'A tap on the lane, and Lanes on the strip of a tablet on its side; the switch On of each part is the same in Advanced.',
+  },
 };

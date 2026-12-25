@@ -403,7 +403,7 @@ Sections in Advanced: Drums, Bass, Synth, Layer 1, Layer 2, Chords, Song, Mix.
 |---|---|---|---|
 | Play | Main act | Main act | act |
 | Drop | Second act | Second act | act |
-| Record | Last act | Last act | act |
+| Record | Export, on the strip | Export: Record | switch; while it runs the Export button has the point, says Stop, and ends it |
 | New jam | - | Menu of the app name: Songs | act |
 | Songs: open, rename, new, delete | - | Menu of the app name: Songs | act |
 | Vibe and all vibes | Strip: Vibe | Song, Vibe: Vibe | steps |

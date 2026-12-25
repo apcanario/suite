@@ -15,6 +15,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The way of a font from fnt into rstr: rstr takes the file of the engine of fnt, goes to Type and draws with it.
 - A toy app in the tests: the wrapper is tried for sound, views, a picture that is played, and the second picture under the thumb.
 
+- grv as a mirror, with its real engine and its sound: eight options on the strip, the groove in motion in three views that are played with a finger, every control in Advanced, takes as WAV files. No MP3: its encoder has another licence.
+- In the contract: `busy` on the export, for a recording that the Export button shows and stops, and `when`, a tab that is there only in one mode.
+- For every app that sounds: the Play button follows a stop by itself, a kept thing has a picture, and Full goes on moving.
+
 ### Changed
 - The look, after a person played with the trial: a flat scale with large white figures or short words and one small coloured point over the chosen one, in the place of the needle, the pictures and the separate value. Every corner is square. It starts in dark grey on every device.
 - On a phone the frame gives 54 px more height to the work.

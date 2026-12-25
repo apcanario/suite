@@ -21,11 +21,12 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 - rstr with all its controls, in Simple and in Advanced. The same settings give the same bytes as the real app of the same commit: 24 designs and 3 files.
 - The engines work in a worker, so the strip moves in the frame of the finger. A test measures it with forty drawings waiting.
 - A font that the engine of fnt makes goes into rstr and is there after a new start. rstr has its half (`takes.font`); the mirror of fnt has to give it (`gives.font`).
+- grv with its sound and all its controls (`docs/grv.md`): the same notes and the same values as the real app of the same commit.
 - `tests/toy/mirrors.ts`: an app that sounds, has views and is played with a finger. It proves the parts of the wrapper that rdr needs.
 - The engines of rdr and fnt are in `apps/` already, pinned.
 
 ## What does not work, or was not seen
-- rdr and fnt are doors. grv, esc and the video app are doors that say "later"; an act that opens the real grv or esc needs their addresses.
+- rdr and fnt are doors. esc and the video app are doors that say "later"; an act that opens the real grv or esc needs their addresses.
 - No real phone, no Safari, no Firefox, no real thumb. All was seen in Chromium on a desktop, with real touch events.
 - The Japanese fonts of rstr (21 MB) are not in the suite: the phone draws those letters, and a line says so.
 - The one-file build has fewer weights for the title of Swiss posters: the second font pack is not in it. A line says which font stands in.
