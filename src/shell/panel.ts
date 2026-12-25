@@ -47,7 +47,7 @@ export function panel(run: Run, box: HTMLElement, list: string[]): Panel {
       const s = new Strip({ before: () => run.begin(), after: () => run.end() }), o = optionOf(run, c); strips.add(s); s.set([o], c.id); row.append(s.box); label.classList.add('sr'); end = () => { strips.delete(s); s.destroy(); }; more.push(() => { s.kick(); s.aria(); });
       s.line.inert = true;
     } else if (c.kind === 'steps' || c.kind === 'mix') {
-      const g = el('div', 'chips'), steps = c.steps(run.s, run.n); g.setAttribute('role', c.kind === 'steps' ? 'radiogroup' : 'group'); g.setAttribute('aria-labelledby', id);
+      const steps = c.steps(run.s, run.n), g = el('div', c.kind === 'mix' && steps.length === 8 && steps.every(q => q.name.length < 3) ? 'chips cells' : 'chips'); g.setAttribute('role', c.kind === 'steps' ? 'radiogroup' : 'group'); g.setAttribute('aria-labelledby', id);
       const bs = steps.map((q, i) => { const b = el('button', '', q.name); b.dataset.at = String(i); b.disabled = !!q.off; if (q.colours) { b.textContent = ''; b.setAttribute('aria-label', q.name); for (const h of q.colours) { const d = el('i', 'dot'); d.style.background = h; b.append(d); } }
         b.addEventListener('click', () => run.put(s => c.kind === 'steps' ? c.set(s, i, run.n) : c.flip(s, i, run.n))); g.append(b); return b; });
       const free = few && c.kind === 'steps' && c.free && c.held ? el('button', '', W.auto) : null; if (free) { free.dataset.at = 'auto'; free.addEventListener('click', () => run.put(s => c.free!(s, run.n))); g.prepend(free); }
