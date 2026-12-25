@@ -43,15 +43,17 @@ test.describe('esc', () => { test.describe.configure({ mode: 'parallel' });
   test('when a person leaves, nothing leads to the echo any more: it holds 30 MB as long as something does', async ({ browser }) => {
     // the ways between the parts of the sound, as the app makes and cuts them. A note that rang holds its own way for up to 15 s: so the cut has to be before the echo
     const { page, h, main, end } = await open(browser, SIZES.phone, {}, p => p.addInitScript(() => {
-      const ways = new Map(), { connect, disconnect } = AudioNode.prototype, Real = AudioContext; globalThis.made = []; globalThis.AudioContext = class extends Real { constructor(o) { super(o); made.push(this); } };
+      const ways = new Map(), { connect, disconnect } = AudioNode.prototype, Real = AudioContext; globalThis.made = []; globalThis.AudioContext = class extends Real { constructor(o) { super(o); made.push(this); } }; const Off = OfflineAudioContext; globalThis.OfflineAudioContext = class extends Off { constructor(...a) { super(...a); made.push(this); } };
       AudioNode.prototype.connect = function (to, ...a) { if (to instanceof AudioNode) (ways.get(this) ?? ways.set(this, new Set()).get(this)).add(to); return connect.call(this, to, ...a); };
       AudioNode.prototype.disconnect = function (...a) { if (a.length) ways.get(this)?.delete(a[0]); else ways.delete(this); return disconnect.apply(this, a); };
       globalThis.echoes = i => [...ways].filter(([from, to]) => from.context === made[i] && [...to].some(n => n instanceof ConvolverNode)).length;
     }));
     await main.tap(); await page.waitForFunction(() => made[0]?.state === 'running'); await h.wait(500); expect(await page.evaluate(() => echoes(0)), 'the echo is there while it plays').toBe(1);
     // a touch while the sound fades out gives it a bus of its own; the one before it is cut off too
-    await main.tap(); await page.evaluate(() => escHost.touch(0, .8)); expect(await page.evaluate(() => echoes(0))).toBe(2); await page.waitForFunction(() => echoes(0) === 1, null, { timeout: 5000 });
-    await page.evaluate(() => suite.go('rstr')); await page.waitForFunction(() => made[0].state === 'closed'); expect(await page.evaluate(() => echoes(0))).toBe(0); await end();
+    expect(await page.evaluate(() => { escHost.stop(); void escHost.touch(0, .8); return echoes(0); })).toBe(2); await page.waitForFunction(() => echoes(0) === 1, null, { timeout: 5000 });
+    await page.evaluate(() => suite.go('rstr')); await page.waitForFunction(() => made[0].state === 'closed'); expect(await page.evaluate(() => echoes(0))).toBe(0);
+    // the sound file for another app has an echo too
+    expect(await page.evaluate(async () => { const esc = suite.runs.get('esc'); await esc.m.gives.sound(esc.s, null, 3); return [made.length, made[1] instanceof OfflineAudioContext, echoes(1)]; })).toEqual([2, true, 0]); await end();
   });
 
   test('the pan: a tap, a slide over the fields, two fingers, keys; with no sound before it', async ({ browser }) => {

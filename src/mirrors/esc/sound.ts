@@ -18,7 +18,7 @@ const REST = 220, IDLE = 14000, NAP = 1500;
 interface Session { id: string; from: number; held: number; done: boolean; fade: boolean }
 export interface Now { t: number; on: boolean; notes: (Note & { own?: boolean })[]; size: number; /** In a session: the word of now. */ word: string; left: number; session: 'none' | 'runs' | 'held' | 'done'; /** Each touch on the pan, in ms of the page. */ hits: Map<number, number>; /** Seconds to the end of "Stop after", 0: none. */ ends: number; /** In the view Play nobody has touched the pan yet. */ fresh: boolean }
 
-/** The echo of a bus holds 30 MB as long as anything leads to it, also when its context is closed; and each note that rang holds the way there for up to 15 s. Cut off, the echo is free at once. */
+/** The echo of a bus holds 30 MB as long as anything leads to it, also when its context is closed; and each note that rang holds the way there for up to 15 s. Cut off, it goes with the next clean-up of the browser. */
 const hush = (b: Bus) => b.tone.disconnect();
 
 class Host {
