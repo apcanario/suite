@@ -25,19 +25,20 @@ if (what === 'take') {
     const files = git('ls-files', '--', ...one.take).split('\n').filter(f => f && !skip.test(f));
     rmSync(to, { recursive: true, force: true });
     for (const f of files) { mkdirSync(dirname(join(to, f)), { recursive: true }); cpSync(join(tmp, f), join(to, f)); }
-    lock.apps[app] = { ...one, commit, files: Object.fromEntries(files.sort().map(f => [f, sum(join(to, f))])) };
+    lock.apps[app] = { ...one, commit, files: files.sort().map(f => `${sum(join(to, f))} ${f}`) };
     writeFileSync(LOCK, JSON.stringify(lock, null, 1) + '\n');
     console.log(`${app}: ${files.length} files of ${one.repo} at ${commit}`);
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 } else {
   const bad = [];
-  for (const [name, { commit, files }] of Object.entries(lock.apps)) {
+  for (const [name, { commit, files: sums }] of Object.entries(lock.apps)) {
+    const files = Object.fromEntries((sums ?? []).map(l => [l.slice(65), l.slice(0, 64)]));
     if (!/^[0-9a-f]{40}$/.test(commit ?? '')) { bad.push(`${name}: the lock names no whole commit`); continue; }
     const there = walk(join(APPS, name));
     for (const f of Object.keys(files)) if (!there.includes(f)) bad.push(`apps/${name}/${f}: missing`); else if (sum(join(APPS, name, f)) !== files[f]) bad.push(`apps/${name}/${f}: edited by hand. Change it in the repo of ${name}, then: node tools/apps.mjs take ${name}`);
     for (const f of there) if (!(f in files)) bad.push(`apps/${name}/${f}: not in the lock`);
   }
   for (const d of readdirSync(APPS)) if (d !== 'lock.json' && d !== 'README.md' && !lock.apps[d]) bad.push(`apps/${d}: not in the lock`);
-  console.log(bad.join('\n') || `apps: ${Object.entries(lock.apps).map(([n, a]) => `${n} ${a.commit.slice(0, 7)}, ${Object.keys(a.files).length} files`).join('; ')}: as they came`);
+  console.log(bad.join('\n') || `apps: ${Object.entries(lock.apps).map(([n, a]) => `${n} ${a.commit.slice(0, 7)}, ${a.files.length} files`).join('; ')}: as they came`);
   process.exitCode = bad.length ? 1 : 0;
 }
