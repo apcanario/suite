@@ -1,7 +1,7 @@
 // The wrapper: one frame round every app. The strip and the words in Simple, sections and panels in Advanced, the change of app, undo, Keep,
 // export, the look. It knows only the contract; no word about an app stands here.
 import { canShare, save as saveFile } from '../../engines/file-out.js';
-import type { Control, Gift, Hand, Ink, Mirror, Section, State, Text } from '../contract.ts';
+import type { Control, Gift, Hand, Ink, Mirror, Other, Section, State, Text } from '../contract.ts';
 import { DOORS, MIRRORS, ORDER } from '../mirrors/index.ts';
 import { COLOURS, FONT, STEP, frame, type Frame, type FrameAct, type Mode, type Option } from '../strip/strip.js';
 import { W } from '../words.ts';
@@ -33,7 +33,7 @@ export class Shell {
     // a browser sends no click for a second finger: while one hand plays the picture, the other can still press a button
     const down = new Map<number, Element>(); root.addEventListener('pointerdown', e => { const b = (e.target as Element).closest('button'); if (b && !e.isPrimary && e.pointerType === 'touch') down.set(e.pointerId, b); }, true);
     root.addEventListener('pointerup', e => { const b = down.get(e.pointerId) as HTMLButtonElement | undefined; down.delete(e.pointerId); if (b && !b.closest('.strip') && b.contains(document.elementFromPoint(e.clientX, e.clientY))) b.click(); }, true); root.addEventListener('pointercancel', e => { down.delete(e.pointerId); }, true);
-    addEventListener('pagehide', () => store.now()); document.addEventListener('visibilitychange', () => { if (document.hidden) { store.now(); if (this.m.sound) { this.m.sound.leave(); this.repaintActs(); } } });
+    addEventListener('pagehide', () => store.now()); document.addEventListener('visibilitychange', () => { if (document.hidden) { store.now(); if (this.m.sound) { this.m.sound.leave(); const l = this.lent; this.lend(null); this.lent = l; this.repaintActs(); } } });
   }
   get m(): Mirror { return this.run.m; }
   get simple() { return this.f?.mode !== 'advanced'; }
@@ -44,12 +44,21 @@ export class Shell {
     r = new Run(m, { changed: why => { if (this.run === r) this.changed(why); }, say: w => this.say(w), files: (a, many) => this.pick(a, many), go: id => this.goControl(id), ink: () => this.ink(), save: () => store.app(m.id, () => r!.stored()), small: why => why === 'kept' ? 240 : Math.max(480, Math.min(1000, r!.fit()?.H ?? 480)) }, store.read(m.id) as Partial<Stored> | undefined);
     this.runs.set(m.id, r); this.fingers(r, r.stage); return r;
   }
+  /** The app whose sound the one in front uses: it plays on in the back until nobody hears it. */
+  private lent: string | null = null;
+  private lend(id: string | null) { const was = this.lent; this.lent = id; if (was && was !== id) this.runs.get(was)?.m.sound?.leave(); }
+  /** What the wrapper lends of the other apps to the one in front. */
+  private others(to: Mirror): Other[] {
+    return MIRRORS.filter(m => m !== to).map((m): Other => { const q = m.sound, listen = q?.listen; return {
+      id: m.id, name: m.name, used: this.runs.has(m.id) || store.read(m.id) !== undefined, mark: () => sum(this.runOf(m).s.work), give: (kind, work) => m.gives?.[kind] ? this.runOf(m).give(kind, work) as never : Promise.reject(new Error(`${m.name} gives no ${kind}`)),
+      ...(q && listen ? { sound: { playing: () => q.playing(), play: () => q.play(this.runOf(m).s), stop: () => q.stop(), listen, beat: () => q.beat?.() ?? null } } : {}) }; });
+  }
   /** Where the person was in each app: Simple or Advanced, the panel, and how far it was moved. */
   private was = new Map<string, { mode: Mode; at: { section: string; tab?: string } | null; y: number }>();
   go(id: string, word?: string) {
     const m = MIRRORS.find(x => x.id === id); if (!m) return; const old = this.run as Run | undefined, mode = this.f?.mode ?? 'simple';
     if (old && this.f) this.was.set(old.m.id, { mode, at: mode === 'advanced' && this.panel ? this.at : null, y: this.root.querySelector('.sf-body')?.scrollTop ?? 0 });
-    if (old && old.m !== m) { old.m.sound?.leave(); old.rest(); }
+    if (old && old.m !== m) { const s = this.runOf(m).s, hears = m.hears?.(s) ?? null; if (hears === old.m.id) this.lent = hears; else old.m.sound?.leave(); if (this.lent === m.id) this.lent = null; this.lend(hears); old.rest(); }
     this.shut(); this.extra = null; this.view = 'work'; this.panel?.destroy(); this.panel = null; this.at = null; this.f?.destroy(); this.f = undefined as unknown as Frame; this.run = this.runOf(m); this.alone = !!m.work.full?.(this.run.s); this.prefs.app = id; store.prefs(this.prefs);
     this.place.replaceChildren(this.run.stage); this.over.hidden = true; this.views.hidden = true; const first = word ?? this.word.get(id) ?? m.first;
     const tabs = (s: Section) => s.tabs.filter(t => t.when?.(this.run.s) ?? true).map(t => ({ name: t.name, fill: (box: HTMLElement) => { this.at = { section: s.name, tab: t.name }; this.fill([{ box, list: t.controls }]); } }));
@@ -63,7 +72,7 @@ export class Shell {
       sections: m.sections.map(s => ({ name: s.name, get tabs() { return tabs(s); }, all: (box: HTMLElement) => all(s, box) })),
       placeOf: w => this.placeOf(w.k), optionOf: (section, tab, now) => this.optionOf(section, tab, now), onMode: mode => this.onMode(mode),
     }, { mode: 'simple', left: this.prefs.left, words: { simple: W.simple, advanced: W.advanced, close: W.close, mode: W.mode, sections: W.sections, tabs: W.tabs } });
-    this.root.append(this.toast); this.f.strip.locked = new Set(m.locked?.(this.run.s) ?? []); this.f.strip.paint(); this.f.refresh(); this.run.draw(); this.prepare(first); this.beside(); m.sound?.follow(this.run.s); void this.renew(this.run);
+    this.root.append(this.toast); this.f.strip.locked = new Set(m.locked?.(this.run.s) ?? []); this.f.strip.paint(); this.f.refresh(); this.run.draw(); this.prepare(first); this.beside(); m.sound?.follow(this.run.s); this.lend(m.hears?.(this.run.s) ?? null); m.meet?.(this.others(m), this.run.hand); void this.renew(this.run);
     // an app that was open stands as it was left; a new one opens as the one before it
     const w = this.was.get(id); if ((w?.mode ?? mode) === 'advanced') { this.f.setMode('advanced'); if (w && !w.at) this.f.close(); else if (w?.at) { this.f.open(w.at.section, w.at.tab); const b = this.root.querySelector('.sf-body'); if (b) b.scrollTop = w.y; } }
   }
@@ -83,7 +92,7 @@ export class Shell {
     // what a screen reader hears follows a change that no finger on the strip made
     if (why !== 'picture' && !s.busy) s.aria();
     if (why === 'work' || why === 'desk' || why === 'heard') { this.panel?.sync(); this.sheetPanel?.sync(); if (!s.busy) this.repaintActs(); if (this.view === 'kept' && why === 'work') this.toWork(); }
-    if (why === 'work' || why === 'desk') this.byItself();
+    if (why === 'work' || why === 'desk') { this.byItself(); this.lend(this.m.hears?.(this.run.s) ?? null); }
     if (why === 'heard') { const t = (this.run.n as { note?: string } | null)?.note ?? ''; this.note.textContent = t; this.note.hidden = !t; if (this.simple && !s.busy && s.word) this.refill(s.word); }
     if (why === 'work' || why === 'desk') this.retab();
     if (why === 'picture') { if (this.m.sound && !s.busy) this.repaintActs(); if (!s.busy) this.busyOut(); this.panel?.sync(); if (this.view === 'kept') this.keptPictures(); this.tiny(); }
@@ -250,13 +259,13 @@ export class Shell {
     const many = r.m.out ? r.m.out.line(r.s).split(', ').length : 1; return [{ name: W.file, act: many > 1 ? W.saveAll(many) : W.save, go: () => this.save() }, { name: W.share, act: W.share, go: () => this.shareIt() }, ...others.map(m => ({ name: m.name, act: W.openIn(m.name), app: m.id, go: () => this.send(m, kinds.find(k => m.takes?.[k])!) }))];
   }
   private async files(): Promise<File[] | null> {
-    if (this.busy) return null; const r = this.run; this.busy = true; this.f.refresh(); this.sheetPanel?.sync();
-    try { return (await r.make((d, n) => { if (n > 1 || d < n) this.say(`${W.making} ${Math.round(d / n * 100)} %`, true); })).map(m => new File([m.bytes], m.name, { type: m.type })); }
+    if (this.busy) return null; const r = this.run; this.busy = true; this.f.refresh(); this.sheetPanel?.sync(); const since = performance.now(); let told = 0;
+    try { return (await r.make((d, n) => { const now = performance.now(), gone = now - since; if ((n > 1 || d < n) && now - told > 200) { told = now; this.say(gone > 1500 && d > 0 ? W.toGo(Math.round(d / n * 100), Math.ceil(gone * (n - d) / d / 1000)) : `${W.making} ${Math.round(d / n * 100)} %`, true); } })).map(m => new File([m.bytes], m.name, { type: m.type })); }
     catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); return null; } finally { this.busy = false; this.f.refresh(); this.sheetPanel?.sync(); }
   }
   private async save() { const l = await this.files(); if (!l) return; for (const f of l) { saveFile(f, 60000); if (l.length > 1) await new Promise(r => setTimeout(r, 150)); } this.say(W.saved(l.map(f => f.name).join(', '))); if (this.extra === 'export') this.setExtra(null); if (document.getElementById('suite-code')) this.show(l); }
   /** A page that may not save a file shows it: the person holds the picture. */
-  private show(l: File[]) { const p = l.filter(f => f.type.startsWith('image/')); if (!p.length) return; const b = this.makeSheet('made', W.saved(''), this.outEl); b.append(el('p', '', W.hold)); for (const f of p) { const i = el('img'), u = URL.createObjectURL(f); i.src = u; i.alt = f.name; b.append(i); } }
+  private show(l: File[]) { const p = l.filter(f => /^(image|video)\//.test(f.type)); if (!p.length) return; const b = this.makeSheet('made', W.saved(''), this.outEl); b.append(el('p', '', W.hold)); for (const f of p) { const film = f.type.startsWith('video/'), i = film ? el('video') : el('img'), u = URL.createObjectURL(f); i.src = u; if (i instanceof HTMLVideoElement) { i.controls = i.loop = i.playsInline = true; i.setAttribute('aria-label', f.name); } else i.alt = f.name; b.append(i); } }
   private async shareIt() {
     const of = JSON.stringify([this.m.id, this.run.s.work, this.m.out!.line(this.run.s)]), was = this.late?.of === of ? this.late.files : null, l = was ?? await this.files(); this.late = null; if (!l) return; if (!canShare(l)) { this.say(W.noShare); return; }
     try { await navigator.share({ files: l }); if (this.extra === 'export') this.setExtra(null); } catch (e) { if ((e as Error).name === 'NotAllowedError' && !was) { this.late = { of, files: l }; this.say(W.ready); } }
