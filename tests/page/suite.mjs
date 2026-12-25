@@ -73,6 +73,17 @@ test.describe('one app', () => { test.describe.configure({ mode: 'parallel' });
     await page.evaluate(() => dispatchEvent(new Event('pagehide'))); const names = await page.evaluate(async () => [...Object.keys(localStorage), ...Object.keys(sessionStorage), ...(await indexedDB.databases()).map(d => d.name)]); expect(names.filter(n => !n.startsWith('suite.'))).toEqual([]); expect(names.length).toBeGreaterThan(4); await end();
   });
 
+  for (const size of [SIZES.small, SIZES.phone]) test(`${size.join(' x ')}: at rest no word or figure of the strip is cut, and none stands on another`, async ({ browser }) => {
+    const { page, h, go, end } = await open(browser, size, () => { const f = CanvasRenderingContext2D.prototype.fillText; globalThis.drawn = []; CanvasRenderingContext2D.prototype.fillText = function (t, x, y, ...r) { if (this.canvas.closest?.('.sf-low .strip')) drawn.push([t, x, y, this.measureText(t).width, this.textAlign, this.globalAlpha]); return f.call(this, t, x, y, ...r); }; }), bad = [];
+    for (const id of await apps(page)) { await go(id); for (const k of await page.evaluate(() => suite.f.strip.words.filter(w => !w.pad && !w.block).map(w => w.k))) { await h.choose(k); for (const at of [0, .27, .5, 1]) { bad.push(...await page.evaluate(([id, at]) => { const s = suite.f.strip, w = s.word, v = Math.round(w.min + (w.max - w.min) * at), real = w.get; w.get = () => v; drawn = []; s.draw(); w.get = real; const l = drawn.filter(d => d[4] === 'center' && d[5] > .95).map(([t, x, y, z]) => [t, x - z / 2, x + z / 2, y]), out = []; for (const [t, a, b, y] of l) { if (a < -1 || b > s.L + 1) out.push(`${id} ${w.name} ${v}: ${t} is cut`); for (const [t2, a2, b2, y2] of l) if (a2 > a && Math.abs(y - y2) < 10 && a2 - b < 10) out.push(`${id} ${w.name} ${v}: ${t} and ${t2} are ${Math.round(a2 - b)} px apart`); } return out; }, [id, at])); } } } expect([...new Set(bad)]).toEqual([]); await end();
+  });
+
+  test('a section opens at its top, also when a group of it has nothing for now', async ({ browser }) => {
+    const { page, h, go, end } = await open(browser, SIZES.wide), bad = []; for (const id of await apps(page)) { await go(id); await page.evaluate(() => suite.f.setMode('advanced')); for (const s of await page.evaluate(() => suite.m.sections.map(s => s.name))) { await page.evaluate(s => suite.f.open(s), s); await page.waitForTimeout(120); const y = await page.evaluate(() => document.querySelector('.sf-body').scrollTop); if (y) bad.push(`${id} ${s}: ${y} px down`); }
+      // from each option of the strip: the panel may go to a group, the frame round it never moves
+      for (const k of await page.evaluate(() => { suite.f.setMode('simple'); return suite.f.strip.words.map(w => w.k); })) { await h.choose(k); await page.evaluate(() => suite.f.setMode('advanced')); await page.waitForTimeout(60); const at = await page.evaluate(() => [document.querySelector('.sf-top').getBoundingClientRect().top, document.querySelector('.sf-acts').getBoundingClientRect().bottom - innerHeight]); if (at.some(Boolean)) bad.push(`${id}, from ${k}: the frame moved ${at}`); await page.evaluate(() => suite.f.setMode('simple')); } } expect(bad).toEqual([]); await end();
+  });
+
   test('in every app: one word for Full, in one place, and one way back to where it was', async ({ browser }) => {
     const { page, go, end } = await open(browser);
     for (const id of await apps(page)) {

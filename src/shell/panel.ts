@@ -18,7 +18,8 @@ export function panel(run: Run, box: HTMLElement, list: string[]): Panel {
   const said = (c: Control) => typeof c.why === 'function' ? c.why(run.s, run.n) : c.why;
   const flat = (cs: Control[]): Control[] => cs.flatMap(c => c.kind === 'group' ? (run.there(c) ? flat((c as Group<any, any>).of(run.s, run.n)) : []) : [c]);
   // what the thing of now does not have stands closed at the end: nothing is lost, and nothing is in the way
-  const rest = el('details', 'rest'), sum = el('summary'); rest.append(sum); rest.addEventListener('toggle', () => { if (rest.open && !gone) rest.scrollIntoView({ block: 'nearest' }); });
+  const rest = el('details', 'rest'), sum = el('summary'); rest.append(sum); // only what a person opens comes into sight: a group with nothing for now opens by itself, and the panel stays where it is
+  let asked = false; sum.addEventListener('click', () => { asked = true; }); rest.addEventListener('toggle', () => { const b = rest.closest('.sf-body'); if (rest.open && asked && !gone && b) b.scrollTop += Math.max(0, Math.min(rest.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom, rest.getBoundingClientRect().top - b.getBoundingClientRect().top)); asked = false; });
   function sync() {
     if (gone) return;
     const all = flat(list.map(id => run.control(id)).filter(c => !!c)), here = all.filter(c => run.there(c)), not = all.filter(c => !run.there(c) && said(c)), keep = new Set([...here, ...not].map(c => c.id));

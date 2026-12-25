@@ -37,12 +37,13 @@ A word that is too long goes into two lines or gets smaller, it is never cut. A 
 | Kind | 1 is | On it |
 |---|---|---|
 | Numbers (`NUM`) | 8 px | a figure at each 10, a fine tick at each 5 |
-| Steps (`STEP`) | 78 px; up to 160 when words need it | a figure or a word at each step, no ticks |
+| Steps (`STEP`) | 78 px; up to 160 when words need it, and at most a third of a level strip, so that the words beside the chosen one stand whole | a figure or a word at each step, no ticks |
 
 - The chosen value stands in the middle, white, with **one small point in the accent over it**. The others are grey, by colour and not by size. The strip moves under the point.
 - Between two figures the value itself stands in the middle (37 between 30 and 40); a figure that comes near fades and makes room.
 - **No pictures on the strip**, no needle, no frames. What a value does is seen on the work: it follows in the same frame. Where a drawing takes longer, the work with the values beside the chosen one is made ahead, one by one, while no finger moves (`ahead`), and stands there a little coarse until the finger rests.
 - The strip has one ground from side to side; at an end the figures stop, and it gives way under the finger.
+- A figure or word that goes over an edge fades; none is cut. Between the value and the figure beside it there are at least 12 px.
 - The tick of the start value is longer, once the value has left it.
 - Any mix (`toggle`): a full block is on, a frame is off, so it is read without colour. A swipe only looks; a tap on a block switches it.
 

@@ -22,6 +22,25 @@ From a fresh review by touch of all five, in the order of how much it hurts.
 9. One word for several things: Pad in grv is a kind of layer, in esc and rdr a view; Jam, Song, Rings and Bloom are each a view and something else.
 10. Small: on a tablet the words of the strip go on below with no sign; a phone on its side cuts the values at the edges; the kept pictures of rdr and grv are hard to tell apart; a black poster has no edge on dark grey.
 
+### 08-memory · The process grows round all apps, and one hang (M)
+
+`node tests/round.mjs 10` fails: the lowest points of the last four looks against those of looks 3 to 6.
+
+| | Grown | Limit |
+|---|---|---|
+| Process | 186 MB (828 to 1014) | 40 |
+| Listeners | 75 | 60 |
+| Heap | 1.0 MB | 3 |
+| Sound nodes | -303 | 60 |
+| Elements | 0 | 60 |
+
+The process: 707 MB after 1 minute, 1005 after 5, then between 1011 and 1116 until minute 10. If it goes on after that is not known.
+
+- Repaired: in grv each song held the one before it (`calls` in `src/mirrors/grv/groove.ts`), 8 KB for each change, without end. The script now fills Undo before it measures.
+- Looked at, five minutes with one app and fnt, before that repair: rstr, esc and rdr passed (process +12, +5, +27 MB); grv failed (process +53 MB). With grv alone, 45 short visits, sound nodes and listeners did not rise. So the growth shows with all five together; four such runs side by side grew more, also in sound nodes (400 to 1300).
+- Not looked at: the memory of the workers, of the decoded recordings, and of the browser's own drawing. None of it is in the heap that the script reads.
+- **One hang.** One run of the script wrote nothing for 18 minutes while the page used the processor. It did not come again in 82 fillings, 106 rounds and more than 50 starts. Whether the page or the script stood is not known.
+
 ## Done
 
 ### 06-rstr-complete · rstr complete (M · blocked by 01-idea)

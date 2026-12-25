@@ -64,9 +64,10 @@ class Groove {
 
   /** The engine that sounds goes where the state is. */
   follow(s: St) {
-    if (!this.live) { this.make(s); return; } const e = this.live, was = this.work!, desk = this.desk!; this.work = s.work; this.desk = s.desk; this.rev++;
+    if (!this.live) { calls.delete(s.work.song); this.make(s); return; } const e = this.live, was = this.work!, desk = this.desk!; this.work = s.work; this.desk = s.desk; this.rev++;
     if (s.work.song !== was.song) {
-      const c = calls.get(s.work.song);
+      // used once: it holds the song before it, and with all of them in a row no song would ever be free
+      const c = calls.get(s.work.song); calls.delete(s.work.song);
       if (c?.from === was.song && !e.pendingLoad()) { c.call(e, c.section); if (!e.pendingLoad() && !this.want) this.settle(s); } else if (e.pendingLoad()) this.whole(e, s.work.song, c?.from === was.song && s.desk.tap !== desk.tap ? s.desk.section : Math.min(this.queued, s.work.song.sections.length - 1)); else this.lead(s);
     } else if (s.desk.tap !== desk.tap) { if (e.pendingLoad()) this.whole(e, s.work.song, s.desk.section); else if (this.asked(s) !== s.desk.section) e.switchSection(s.desk.section); }
     if (s.desk.asks !== desk.asks) this.record(s.desk.rec); if (text(s.desk.follow) !== text(desk.follow)) e.harmony(this.finger, { follow: s.desk.follow }); if (s.desk.audio !== desk.audio) this.again(s);

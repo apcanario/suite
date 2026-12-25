@@ -93,17 +93,22 @@ export class Strip {
     this.V ? this.column() : this.row();
   }
   /** The lines of a text in a room, and the largest size at which it fits: one line, or two at a space. */
-  lay(t, size, room) {
-    const g = this.g, w = (s, z) => { g.font = `${WEIGHT} ${z}px ${FONT}`; return g.measureText(s).width; }, fit = (l, z) => Math.min(z, ...l.map(s => z * room / Math.max(1, w(s, z)))), one = [t], a = fit(one, size), words = t.split(' '); if (a >= size * 0.8 || words.length < 2) return { l: one, z: a };
+  lay(t, size, room, near = 0.8) {
+    const g = this.g, w = (s, z) => { g.font = `${WEIGHT} ${z}px ${FONT}`; return g.measureText(s).width; }, fit = (l, z) => Math.min(z, ...l.map(s => z * room / Math.max(1, w(s, z)))), one = [t], a = fit(one, size), words = t.split(' '); if (a >= size * near || words.length < 2) return { l: one, z: a };
     let two = one, best = 1e9; for (let i = 1; i < words.length; i++) { const l = [words.slice(0, i).join(' '), words.slice(i).join(' ')], m = Math.max(...l.map(s => s.length)); if (m < best) { best = m; two = l; } }
     const b = fit(two, Math.min(size, 24)); return b > a ? { l: two, z: b } : { l: one, z: a };
   }
   /** One size for all steps of an option, so that no word is louder than the next. */
   sizeOf(w) { const r = this.rng(w), key = [r.lo, r.hi, w.unit, this.R, this.V, this.dpr, r.hi - r.lo < 60 ? w.say?.(r.lo) + w.say?.(r.hi) : ''].join(), had = w.lay; if (had?.key === key) return had.z; const room = this.V ? this.R - 34 : w.unit - 14; let z = w.step ? (w.fig ? BIG : WORD) : BIG; for (let v = r.lo; v <= r.hi && v < r.lo + 60; v += w.step ? 1 : w.every) z = Math.min(z, Math.max(19, this.lay(this.said(w, v), z, w.step ? room : 1e4).z)); w.lay = { key, z }; return z; }
+  wide(t, z) { this.g.font = `${WEIGHT} ${z}px ${FONT}`; return this.g.measureText(t).width; }
+  /** 1 for a word that stands whole on the strip at x; it fades as it goes over an edge, so no word is cut. */
+  whole(w, v, z, x, room) { const q = this.lay(this.said(w, v), z, this.V ? this.R - 34 : room, 0.97), half = this.V ? q.l.length * q.z * 0.5 : Math.max(...q.l.map(t => this.wide(t, q.z))) / 2; return clamp(1 - Math.max(0, half - x, x + half - this.L) / 24, 0, 1); }
+  /** The words beside the chosen one stand whole: a step is at most a third of the strip, and never less than its longest word needs. */
+  fitted(w) { if (!w.step || w.fig || w.pad || w.block || this.V) return; const r = this.rng(w), key = `${this.L} ${r.lo} ${r.hi}`; if (w.fit === key) return; w.fit = key; w.full ??= w.unit; let need = 78; for (let v = r.lo; v <= r.hi && v < r.lo + 60; v++) for (const t of this.said(w, v).split(' ')) need = Math.max(need, this.wide(t, 19) + 14); w.unit = Math.round(Math.min(w.full, Math.max(this.L / 3, need))); }
   said(w, v) { return w.say ? w.say(v) : String(v); }
-  text(t, x, y, z, room) { const g = this.g, q = this.lay(t, z, room); g.font = `${WEIGHT} ${q.z}px ${FONT}`; g.textAlign = 'center'; q.l.forEach((s, i) => g.fillText(s, x, y + q.z * 0.355 + (i - (q.l.length - 1) / 2) * q.z * 1.16)); }
+  text(t, x, y, z, room) { const g = this.g, q = this.lay(t, z, room, 0.97); g.font = `${WEIGHT} ${q.z}px ${FONT}`; g.textAlign = 'center'; q.l.forEach((s, i) => g.fillText(s, x, y + q.z * 0.355 + (i - (q.l.length - 1) / 2) * q.z * 1.16)); }
   ruler(w, off) {
-    if (!w) return; const g = this.g, C = this.col, r = this.rng(w), p = w.p ?? w.get(), u = w.unit, X = v => this.at(v, p, u, off);
+    if (!w) return; this.fitted(w); const g = this.g, C = this.col, r = this.rng(w), p = w.p ?? w.get(), u = w.unit, X = v => this.at(v, p, u, off);
     if (w.pad) { g.fillStyle = C.plane; this.bar(off || 0, 0, this.L, this.R); g.fillStyle = g.strokeStyle = C.mark; w.pad.draw(g, this, off || 0); return; }
     const a = Math.max(0, off || 0), b = Math.min(this.L, this.L + (off || 0)); if (b <= a) return;
     g.save(); g.beginPath(); if (this.V) g.rect(this.o.left ? 0 : this.W - this.R, a, this.R, b - a); else g.rect(a, this.O, b - a, this.R); g.clip();
@@ -112,12 +117,12 @@ export class Strip {
     if (!w.step) for (let v = Math.ceil(Math.max(r.lo, p - v1) / (w.every / 2)) * w.every / 2; v <= Math.min(r.hi, p + v1); v += w.every / 2) { g.fillStyle = C.soft; this.bar(X(v) - 0.5, this.R - (v % w.every ? 7 : 12), 1, v % w.every ? 7 : 12); }
     if (w.home !== undefined && now !== w.home && w.home >= r.lo && w.home <= r.hi) { g.fillStyle = C.mark; this.bar(X(w.home) - 1, this.R - 16, 2, 16); }
     if (w.step) for (let v = Math.ceil(Math.max(r.lo, p - v1)); v <= Math.min(r.hi, p + v1); v++) {
-      w.seen && w.seen(v); const x = X(v), on = now === v, px = this.V ? cc : x, py = this.V ? x : cc; g.fillStyle = g.strokeStyle = on ? C.mark : C.soft;
+      w.seen && w.seen(v); const x = X(v), on = now === v, px = this.V ? cc : x, py = this.V ? x : cc; if (!w.block) { const k = this.whole(w, v, z, x, u - 14); if (!k) continue; g.globalAlpha = k; } g.fillStyle = g.strokeStyle = on ? C.mark : C.soft;
       if (w.block) { const [t, is] = w.block(v), W = Math.min(u - 10, this.V ? this.R - 34 : 1e3), H = Math.min(44, u - 10); if (is) { g.fillRect(px - W / 2, py - H / 2, W, H); g.fillStyle = C.plane; } else { g.lineWidth = on ? 2 : 1; g.strokeRect(px - W / 2 + 1, py - H / 2 + 1, W - 2, H - 2); } this.text(t, px, py, 18, W - 10); }
-      else this.text(this.said(w, v), px, py, z, this.V ? this.R - 34 : u - 14);
+      else { this.text(this.said(w, v), px, py, z, this.V ? this.R - 34 : u - 14); g.globalAlpha = 1; }
     } else {
       // between two figures of the scale the value itself stands in the middle; a figure that comes near makes room for it
-      for (let v = Math.ceil(Math.max(r.lo, p - v1) / w.every) * w.every; v <= Math.min(r.hi, p + v1); v += w.every) { const x = X(v), d = Math.abs(x - mid), near = this.V ? z * 1.05 : z * 1.3; if (v === now && d < 1) continue; const k = clamp((d - near) / 14, 0, 1); if (!k) continue; g.globalAlpha = k; g.fillStyle = C.soft; this.text(this.said(w, v), this.V ? cc : x, this.V ? x : cc, z, 1e4); g.globalAlpha = 1; }
+      for (let v = Math.ceil(Math.max(r.lo, p - v1) / w.every) * w.every; v <= Math.min(r.hi, p + v1); v += w.every) { const x = X(v), d = Math.abs(x - mid), near = this.V ? z * 1.26 : (this.wide(this.said(w, now), z) + this.wide(this.said(w, v), z)) / 2 + 12; if (v === now && d < 1) continue; const k = Math.min(clamp((d - near) / 14, 0, 1), this.whole(w, v, z, x, 1e4)); if (!k) continue; g.globalAlpha = k; g.fillStyle = C.soft; this.text(this.said(w, v), this.V ? cc : x, this.V ? x : cc, z, 1e4); g.globalAlpha = 1; }
       g.fillStyle = C.mark; this.text(this.said(w, now), this.V ? cc : mid, this.V ? mid : cc, z, 1e4);
     }
     g.restore();
@@ -255,7 +260,7 @@ export function frame(root, app, set = {}) {
     const to = open?.tab;
     root.dataset.mode = mode; root.dataset.side = isSide() ? (left ? 'left' : 'right') : 'no';
     if (mode === 'simple') { if (strip.box.parentNode !== low || low.children.length > 1) low.replaceChildren(strip.box); const L = app.options(); strip.set(L, L.some(w => w.k === chosen) ? chosen : L[0].k); chosen = strip.word.k; strip.size(); }
-    else { const bar = el('div', 'sf-sections'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', words.sections); app.sections.forEach(s => { const on = open?.section === s.name, b = el('button', '', s.name); b.dataset.name = s.name; b.setAttribute('aria-expanded', on); b.addEventListener('click', () => { on ? close(true) : openAt(s.name); [...low.querySelectorAll('.sf-sections button')].find(q => q.dataset.name === s.name)?.focus({ preventScroll: true }); }); bar.append(b); }); low.replaceChildren(...(open ? [panel()] : []), bar); if (open) last = open.section; if (to && open && !open.tab) low.querySelector(`[data-tab="${CSS.escape(to)}"]`)?.scrollIntoView({ block: 'start' }); }
+    else { const bar = el('div', 'sf-sections'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', words.sections); app.sections.forEach(s => { const on = open?.section === s.name, b = el('button', '', s.name); b.dataset.name = s.name; b.setAttribute('aria-expanded', on); b.addEventListener('click', () => { on ? close(true) : openAt(s.name); [...low.querySelectorAll('.sf-sections button')].find(q => q.dataset.name === s.name)?.focus({ preventScroll: true }); }); bar.append(b); }); low.replaceChildren(...(open ? [panel()] : []), bar); if (open) last = open.section; if (to && open && !open.tab) { const h = low.querySelector(`[data-tab="${CSS.escape(to)}"]`), b = low.querySelector('.sf-body'); /* scrollIntoView would move the frame too */ if (h && b) b.scrollTop = [...b.children].indexOf(h) ? h.getBoundingClientRect().top - b.getBoundingClientRect().top : 0; } }
     drawActs();
   }
   function openAt(section, tab) { open = { section, tab }; drawLow(); app.opened && app.opened(open); }

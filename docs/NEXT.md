@@ -1,6 +1,6 @@
 # Next
 
-NEXT: the owner plays the suite on a phone and a tablet, and says what stays (the pull request of this branch). Then backlog/07, what the reviewer left open.
+NEXT: the owner plays the suite on a phone and a tablet, and says what stays (the pull request of this branch). Then backlog/08, the memory, and backlog/07, what the reviewer left open.
 Where: the page of the pull request, or `dist/suite.html` on the phone; the repairs in a session on suite
 Notes: written for a reader who knows nothing of what came before.
 
@@ -31,7 +31,7 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 - The Japanese fonts of rstr (21 MB) are not in the suite: the phone draws those letters, and a line says so.
 - In a closed frame a page may not save a file. The one-file build then shows the picture to hold.
 - The recordings of esc are not in the offline shell: with no network the engine makes those sounds.
-- Memory: ten minutes round all five apps (94 rounds, `node tests/round.mjs`): the heap stays at 20 to 23 MB; the whole process climbs from 750 to 1000 MB in five minutes and stays between 1000 and 1070 after that. That is a desktop with pictures at twice the size. A phone with little memory was not tried.
+- Memory, open (`backlog/08-memory.md`): `node tests/round.mjs 10` fails its limits. The process climbs from 707 to 1005 MB in five minutes and stays between 1011 and 1116 until minute 10; the heap stays near 20 MB. One run of that script hung once, and it was not found why.
 - `backlog/02-nightly.md` is open.
 
 ## What the reviewers found by touch, and is open
