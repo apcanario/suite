@@ -2,7 +2,7 @@
 id: 04-the-mirror-of-rdr
 type: code
 size: M
-state: ready
+state: done
 blocked_by: [01-idea]
 touches: src/mirrors/rdr.ts
 needs_pedro:

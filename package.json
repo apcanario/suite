@@ -34,6 +34,10 @@
     "#esc": {
       "types": "./doors/esc.d.ts",
       "default": "./doors/esc.ts"
+    },
+    "#rdr": {
+      "types": "./doors/rdr.d.ts",
+      "default": "./doors/rdr.ts"
     }
   }
 }

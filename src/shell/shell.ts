@@ -30,7 +30,10 @@ export class Shell {
     this.theme(); this.go(MIRRORS.some(m => m.id === this.prefs.app) ? this.prefs.app! : MIRRORS[0].id);
     new ResizeObserver(() => { this.run.draw(); this.beside(); }).observe(this.place);
     addEventListener('keydown', e => { if (e.key === 'Escape') { if (this.sheet?.classList.contains('bare')) this.back(true); else if (this.sheet || this.line) this.shut(true); else if (this.extra) this.setExtra(null); else if (!this.simple && this.panel) { this.panel.destroy(); this.panel = null; this.f.close(); } } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
-    addEventListener('pagehide', () => store.now()); document.addEventListener('visibilitychange', () => { if (document.hidden) store.now(); });
+    // a browser sends no click for a second finger: while one hand plays the picture, the other can still press a button
+    const down = new Map<number, Element>(); root.addEventListener('pointerdown', e => { const b = (e.target as Element).closest('button'); if (b && !e.isPrimary && e.pointerType === 'touch') down.set(e.pointerId, b); }, true);
+    root.addEventListener('pointerup', e => { const b = down.get(e.pointerId) as HTMLButtonElement | undefined; down.delete(e.pointerId); if (b && !b.closest('.strip') && b.contains(document.elementFromPoint(e.clientX, e.clientY))) b.click(); }, true); root.addEventListener('pointercancel', e => { down.delete(e.pointerId); }, true);
+    addEventListener('pagehide', () => store.now()); document.addEventListener('visibilitychange', () => { if (document.hidden) { store.now(); if (this.m.sound) { this.m.sound.leave(); this.repaintActs(); } } });
   }
   get m(): Mirror { return this.run.m; }
   get simple() { return this.f?.mode !== 'advanced'; }
@@ -41,8 +44,11 @@ export class Shell {
     r = new Run(m, { changed: why => { if (this.run === r) this.changed(why); }, say: w => this.say(w), files: (a, many) => this.pick(a, many), go: id => this.goControl(id), ink: () => this.ink(), save: () => store.app(m.id, () => r!.stored()), small: why => why === 'kept' ? 240 : Math.max(480, Math.min(1000, r!.fit()?.H ?? 480)) }, store.read(m.id) as Partial<Stored> | undefined);
     this.runs.set(m.id, r); this.fingers(r, r.stage); return r;
   }
+  /** Where the person was in each app: Simple or Advanced, the panel, and how far it was moved. */
+  private was = new Map<string, { mode: Mode; at: { section: string; tab?: string } | null; y: number }>();
   go(id: string, word?: string) {
-    const m = MIRRORS.find(x => x.id === id); if (!m) return; const old = this.run as Run | undefined;
+    const m = MIRRORS.find(x => x.id === id); if (!m) return; const old = this.run as Run | undefined, mode = this.f?.mode ?? 'simple';
+    if (old && this.f) this.was.set(old.m.id, { mode, at: mode === 'advanced' && this.panel ? this.at : null, y: this.root.querySelector('.sf-body')?.scrollTop ?? 0 });
     if (old && old.m !== m) { old.m.sound?.leave(); old.calm(); }
     this.shut(); this.extra = null; this.view = 'work'; this.panel?.destroy(); this.panel = null; this.at = null; this.f?.destroy(); this.f = undefined as unknown as Frame; this.run = this.runOf(m); this.alone = !!m.work.full?.(this.run.s); this.prefs.app = id; store.prefs(this.prefs);
     this.place.replaceChildren(this.run.stage); this.over.hidden = true; this.views.hidden = true; const first = word ?? this.word.get(id) ?? m.first;
@@ -56,6 +62,8 @@ export class Shell {
       placeOf: w => this.placeOf(w.k), optionOf: (section, tab, now) => this.optionOf(section, tab, now), onMode: mode => this.onMode(mode),
     }, { mode: 'simple', left: this.prefs.left, words: { simple: W.simple, advanced: W.advanced, close: W.close, mode: W.mode, sections: W.sections, tabs: W.tabs } });
     this.root.append(this.toast); this.f.strip.locked = new Set(m.locked?.(this.run.s) ?? []); this.f.strip.paint(); this.f.refresh(); this.run.draw(); this.prepare(first); this.beside(); m.sound?.follow(this.run.s); void this.renew(this.run);
+    // an app that was open stands as it was left; a new one opens as the one before it
+    const w = this.was.get(id); if ((w?.mode ?? mode) === 'advanced') { this.f.setMode('advanced'); if (w && !w.at) this.f.close(); else if (w?.at) { this.f.open(w.at.section, w.at.tab); const b = this.root.querySelector('.sf-body'); if (b) b.scrollTop = w.y; } }
   }
   private lead() { const b = el('button', 'sf-name'); b.append(el('span', '', this.run.m.name)); b.dataset.name = 'app'; b.setAttribute('aria-label', `${this.run.m.name}: ${W.menu}`); b.addEventListener('click', () => this.simple ? this.setExtra(this.extra === 'apps' ? null : 'apps') : this.sheet?.dataset.is === 'menu' ? this.shut(true) : this.menu()); return this.leadEl = b; }
   private out() { const b = el('button', 'sf-out', W.export); b.dataset.name = 'out'; b.hidden = !this.run.m.out; b.addEventListener('click', () => this.simple ? this.setExtra(this.extra === 'export' ? null : 'export') : this.sheet?.dataset.is === 'export' ? this.shut(true) : this.exports()); return this.outEl = b; }
@@ -87,7 +95,7 @@ export class Shell {
     if (this.extra === 'apps') return this.appOptions(); if (this.extra === 'export') return this.exportOptions();
     const r = this.run, l = r.m.strip(r.s, this.f?.strip.V ?? false).map(id => r.control(id)).filter((c): c is Control => !!c && r.there(c)).map(c => optionOf(r, c, this.f?.strip.V)); return r.m.keep && r.kept.length ? [...l, this.keptOption()] : l;
   }
-  private words(k?: string) { if (this.simple) this.f.options(k ?? this.f.strip.word?.k); }
+  private words(k?: string) { if (this.simple) { this.f.options(k ?? this.f.strip.word?.k); this.beside(); } }
   /** A control has come or gone with the value that has just come to rest: the row of words follows. */
   private refill(w: Option) {
     if (!this.simple || this.extra === 'apps') return; const next = this.options().map(x => x.k), want = this.extra ? w.k : this.word.get(this.m.id) ?? w.k;
@@ -120,7 +128,7 @@ export class Shell {
     const r = this.run, m = r.m;
     if (this.extra === 'apps') { const t = TILES[this.goto], here = t.id === m.id; return [{ name: W.back, act: () => this.setExtra(null) }, { name: here ? W.here : t.later ? W.later : W.open(t.name), key: 'main', main: true, off: !!t.later, act: () => here ? this.setExtra(null) : this.go(t.id) }, { name: this.prefs.theme === 'light' ? W.dark : W.light, key: 'theme', act: () => this.setTheme(this.prefs.theme === 'light' ? 'dark' : 'light') }]; }
     if (this.extra === 'export') { const t = this.targets()[this.to]; return [{ name: W.back, act: () => this.setExtra(null) }, { name: this.busy ? W.making : t.act, key: 'main', main: true, off: this.busy, act: () => void t.go() }]; }
-    const main: FrameAct = m.sound ? { name: m.sound.playing() ? W.stop : W.play, key: 'main', main: true, act: () => { m.sound!.playing() ? m.sound!.stop() : m.sound!.play(r.s, r.hand); r.draw(); this.f.refresh(); } } : { name: m.main!.name, key: 'main', main: true, act: () => void this.main() };
+    const main: FrameAct = m.sound ? { name: m.sound.playing() ? W.stop : W.play, key: 'main', main: true, act: () => { try { m.sound!.playing() ? m.sound!.stop() : m.sound!.play(r.s, r.hand); } catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); } r.draw(); this.repaintActs(); } } : { name: m.main!.name, key: 'main', main: true, act: () => void this.main() };
     const out: FrameAct[] = m.undo ? [{ name: W.undo, off: !r.undo.length, act: () => this.undo() }, main] : [main];
     if (m.second === 'lock') { const id = this.lockNow(), on = !!id && !!m.locked?.(r.s).includes(id); out.push({ name: on ? W.locked : W.lock, key: 'lock', on, off: !id, act: () => { r.put(s => m.lock!(s, id!, !on)); if (!on) this.say(W.sets(m.locks!.find(l => l.id === id)!.name)); } }); }
     else if (m.second && this.ownFull) { if (this.simple) out.push({ name: m.second.name, key: 'second', act: () => this.full(document.activeElement as HTMLElement) }); }
@@ -182,7 +190,7 @@ export class Shell {
     const r = this.run, o = el('div', close ? 'full alive' : 'full alive bare'), x = el('button', '', W.close), name = back?.dataset.name; this.shut(); o.dataset.is = 'full'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', r.m.work.words(r.s)); o.append(r.stage); if (close) o.append(x); this.root.append(o); this.sheet = o;
     // the button that opened it can be a new one by then: it has the same name
     this.after = () => (back?.isConnected ? back : name ? this.root.querySelector<HTMLElement>(`.sf-acts [data-name="${CSS.escape(name)}"], .sf-top [data-name="${CSS.escape(name)}"]`) : null)?.focus({ preventScroll: true });
-    if (close) { x.addEventListener('click', () => this.shut(true)); x.focus(); } else { r.stage.tabIndex = 0; r.stage.focus({ preventScroll: true }); this.say(W.alone); o.addEventListener('click', () => this.back(false, o)); o.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') this.back(false, o); else if (e.key === 'Tab') e.preventDefault(); }); } r.settle();
+    if (close) { x.addEventListener('click', () => this.shut(true)); x.focus(); o.addEventListener('keydown', e => { if (e.key === 'Tab') { e.preventDefault(); (document.activeElement === x ? r.stage : x).focus(); } }); } else { r.stage.tabIndex = 0; r.stage.focus({ preventScroll: true }); this.say(W.alone); o.addEventListener('click', () => this.back(false, o)); o.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') this.back(false, o); else if (e.key === 'Tab') e.preventDefault(); }); } r.settle();
   }
   /** `Work.full` has turned: the picture alone on the screen, or the wrapper again. */
   private byItself() { const on = !!this.m.work.full?.(this.run.s); if (on === this.alone) return; this.alone = on; if (on) this.alive(document.activeElement as HTMLElement | null, false); else if (this.sheet?.classList.contains('bare')) this.shut(true); }
@@ -211,7 +219,7 @@ export class Shell {
   private shut(focus = false) { this.sheetPanel?.destroy(); this.sheetPanel = null; const s = this.sheet, f = this.after; this.sheet = null; this.after = null; if (s?.contains(this.run.stage)) { this.place.replaceChildren(this.run.stage); this.run.settle(); } s?.remove(); if (s?.dataset.is === 'full') this.toast.classList.remove('on'); if (s) { this.leadEl?.setAttribute('aria-pressed', 'false'); this.outEl?.setAttribute('aria-pressed', 'false'); } if (this.line) this.unwrite(); if (s && focus) f?.(); }
   private menu() {
     const r = this.run, b = this.makeSheet('menu', W.menu, this.leadEl), apps = el('div', 'apps');
-    for (const t of TILES) { const q = el('button'), cv = el('canvas'); cv.dataset.sign = t.id; q.append(cv, el('b', '', t.name), el('small', '', t.later ? W.later : t.does)); q.setAttribute('aria-pressed', String(t.id === r.m.id)); q.addEventListener('click', () => t.later ? this.say(t.later) : t.id === r.m.id ? this.shut(true) : (this.go(t.id), this.f.setMode('advanced'))); apps.append(q); }
+    for (const t of TILES) { const q = el('button'), cv = el('canvas'); cv.dataset.sign = t.id; q.append(cv, el('b', '', t.name), el('small', '', t.later ? W.later : t.does)); q.setAttribute('aria-pressed', String(t.id === r.m.id)); q.addEventListener('click', () => t.later ? this.say(t.later) : t.id === r.m.id ? this.shut(true) : this.go(t.id)); apps.append(q); }
     b.append(apps); this.signs(); const own = el('div'); b.append(el('h3', '', W.only(r.m.name)), own); this.sheetPanel = panel(r, own, r.m.menu);
     const acts = el('div', 'chips acts'); if (r.m.keep) { const k = el('button', '', `${r.m.keep.name}: ${r.kept.length}`); k.disabled = !r.kept.length; k.addEventListener('click', () => { this.shut(); this.view = 'kept'; this.keptView(); this.viewRow(); }); acts.append(k); }
     const f = el('button', '', W.fresh); f.addEventListener('click', () => { r.fresh(); this.shut(true); this.say(W.freshDone); }); acts.append(f); b.append(acts);
@@ -262,8 +270,20 @@ export class Shell {
     c.addEventListener('pointerdown', e => { if (t?.on(r.s)) { on.add(e.pointerId); c.setPointerCapture(e.pointerId); t.down(e.pointerId, ...at(e), hand); } else down = [e.clientX, e.clientY]; });
     c.addEventListener('pointermove', e => { if (on.has(e.pointerId)) t!.move(e.pointerId, ...at(e), hand); }); for (const n of ['pointerup', 'pointercancel'] as const) c.addEventListener(n, e => { if (on.delete(e.pointerId)) t!.up(e.pointerId, hand); });
     c.addEventListener('click', e => { if (!tap || t?.on(r.s) || (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10)) return; const id = tap(...at(e as PointerEvent), hand); if (id) this.write(id); });
-    if (tap && c === r.stage) { c.tabIndex = 0; c.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const id = tap(.5, .4, hand); if (id) this.write(id); } }); }
+    if (tap && c === r.stage) { c.tabIndex = 0; c.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !t?.on(r.s)) { e.preventDefault(); const id = tap(.5, .4, hand); if (id) this.write(id); } }); }
+    if (t && c === r.stage) this.playKeys(r, c);
     c.style.touchAction = t ? 'none' : 'manipulation';
+  }
+  /** The keys are one more finger of a picture that is played: the arrows move a mark, Enter or Space holds it down. */
+  private playKeys(r: Run, c: HTMLCanvasElement) {
+    const t = r.m.work.touch!, hand = r.hand as Hand<State, unknown>, KEY = -1, mark = el('i', 'mark'); let x = .5, y = .5, held = false; c.tabIndex = 0;
+    const show = () => { const p = c.parentElement!; if (mark.parentNode !== p) p.append(mark); const a = c.getBoundingClientRect(), b = p.getBoundingClientRect(); mark.style.transform = `translate(${a.x - b.x + x * a.width}px,${a.y - b.y + y * a.height}px)`; }, lift = () => { if (held) { held = false; t.up(KEY, hand); } };
+    c.addEventListener('keydown', e => {
+      if (!t.on(r.s) || e.ctrlKey || e.metaKey || e.altKey) return; const z = e.shiftKey ? .1 : .02, d = ({ ArrowLeft: [-z, 0], ArrowRight: [z, 0], ArrowUp: [0, -z], ArrowDown: [0, z] } as Record<string, number[]>)[e.key];
+      if (d) { e.preventDefault(); x = Math.max(0, Math.min(1, x + d[0])); y = Math.max(0, Math.min(1, y + d[1])); show(); if (held) t.move(KEY, x, y, hand); }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat && !held) { held = true; show(); t.down(KEY, x, y, hand); } }
+    });
+    c.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') lift(); }); c.addEventListener('blur', () => { lift(); mark.remove(); }); c.addEventListener('pointerdown', () => mark.remove());
   }
   /** Own words go into one line at the top, and the work follows each letter. */
   write(id: string) {

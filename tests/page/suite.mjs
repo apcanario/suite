@@ -45,6 +45,29 @@ test.describe('one app', () => { test.describe.configure({ mode: 'parallel' });
     } expect(bad).toEqual([]); await end();
   });
 
+  test('one sound at a time: another app stops the one before it, soon and without a click, and only what was started sounds', async ({ browser }) => {
+    // an ear on every audio context that the page opens
+    const { page, go, end } = await open(browser, SIZES.phone, () => { globalThis.ears = []; const A = AudioContext, on = AudioNode.prototype.connect; globalThis.AudioContext = class extends A { constructor(o) { super(o); const e = this.createAnalyser(); e.fftSize = 2048; ears.push({ ctx: this, e }); on.call(e, super.destination); this.ear = e; } }; AudioNode.prototype.connect = function (to, ...r) { const e = this.context.ear; return on.call(this, e && to === this.context.destination && this !== e ? e : to, ...r); };
+      globalThis.level = i => { const { ctx, e } = ears[i], d = new Float32Array(e.fftSize); if (ctx.state !== 'running') return 0; e.getFloatTimeDomainData(d); return Math.max(...d.map(Math.abs)); }; });
+    const main = page.locator('.sf-acts .main'), loud = () => page.evaluate(() => ears.map((_, i) => level(i))), sounds = (await apps(page)).filter(id => ['rdr', 'esc', 'grv'].includes(id)); expect(sounds.length).toBeGreaterThan(1);
+    for (const [k, id] of [...sounds, sounds[0]].entries()) {
+      const n = await page.evaluate(() => ears.length); await go(id); await expect(main, `${id} is silent until Play`).toHaveText('Play'); await main.tap(); await expect(main).toHaveText('Stop'); await expect.poll(async () => Math.max(...await loud()), { message: `${id} sounds`, timeout: 6000 }).toBeGreaterThan(.004); if (!k) expect(n).toBe(0);
+      const steps = await page.evaluate(async next => { suite.go(next); const jumps = [], t = performance.now(); while (performance.now() - t < 500) { for (const { ctx, e } of ears) if (ctx.state === 'running') { const d = new Float32Array(e.fftSize); e.getFloatTimeDomainData(d); for (let i = 1; i < d.length; i++) jumps.push(Math.abs(d[i] - d[i - 1])); } await new Promise(r => setTimeout(r, 30)); } return jumps.reduce((a, b) => Math.max(a, b), 0); }, k % 2 ? 'rstr' : 'fnt'); expect(steps, `${id}: no click`).toBeLessThan(.2);
+      await expect.poll(async () => Math.max(...await loud()), { message: `${id} is silent`, timeout: 3000 }).toBeLessThan(.0005); expect(await page.evaluate(() => suite.runs.get(suite.m.id) && [...suite.runs.values()].filter(r => r.m.sound?.playing()).length)).toBe(0);
+    } expect(await page.evaluate(() => ears.filter(q => q.ctx.state === 'running').length), 'contexts that work for nobody').toBeLessThanOrEqual(1); await end();
+  });
+
+  test('each app stands where it was left: its value, its place on the strip, its panel; also when it was Advanced here and Simple there', async ({ browser }) => {
+    const { page, h, go, end } = await open(browser), l = await apps(page), at = () => page.evaluate(() => [suite.f.mode, suite.f.mode === 'simple' ? suite.f.strip.word.k : document.querySelector('.sf-sections [aria-expanded=true]')?.textContent + ' ' + document.querySelector('.sf-tabs [aria-selected=true]')?.textContent, JSON.stringify(suite.run.s)]), left = {};
+    for (const [i, id] of l.entries()) { await go(id); if (i % 2) { await page.evaluate(() => { const s = suite.m.sections.findLast(s => s.tabs.length > 1); suite.f.setMode('advanced'); suite.f.open(s.name, s.tabs[1].name); }); } else { await page.evaluate(() => suite.f.setMode('simple')); await h.choose(await page.evaluate(() => suite.f.strip.words[2].k)); } await page.waitForFunction(() => suite.run.settled); left[id] = await at(); }
+    for (const id of [...l].reverse()) { await go(id); expect(await at(), id).toEqual(left[id]); } await end();
+  });
+
+  test('one storage with names of the suite, and nothing under the name of a real app', async ({ browser }) => {
+    const { page, go, end } = await open(browser); for (const id of await apps(page)) { await go(id); await page.evaluate(() => { const c = suite.run.control(suite.m.first); suite.run.put(s => c.set(s, c.get(s, suite.run.n) + 1, suite.run.n)); }); }
+    await page.evaluate(() => dispatchEvent(new Event('pagehide'))); const names = await page.evaluate(async () => [...Object.keys(localStorage), ...Object.keys(sessionStorage), ...(await indexedDB.databases()).map(d => d.name)]); expect(names.filter(n => !n.startsWith('suite.'))).toEqual([]); expect(names.length).toBeGreaterThan(4); await end();
+  });
+
   test('in every app: one word for Full, in one place, and one way back to where it was', async ({ browser }) => {
     const { page, go, end } = await open(browser);
     for (const id of await apps(page)) {

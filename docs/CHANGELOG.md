@@ -13,6 +13,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - rstr as the first mirror, with all its controls. Doors for the other apps.
 - `dist/suite.html`: the whole suite in one file that asks no host for anything.
 - The way of a font from fnt into rstr: rstr takes the file of the engine of fnt, goes to Type and draws with it.
+- rdr as the second mirror: Rings, Pad and Bloom with sound, all controls of the table, and a way for another app to read its sound.
+- The wrapper stops the sound when the page is left; the keys play a picture; Full is live for an app that draws in the page; a second finger can press a button.
 - A toy app in the tests: the wrapper is tried for sound, views, a picture that is played, and the second picture under the thumb.
 - fnt as a mirror: a letter, a word or a page, all sliders and decorative letters, Shuffle, eight colours of the sheet, and the same font file as the real app.
 - A font that went from fnt into rstr follows: when the letters change in fnt, the poster has the new ones when the person comes back.

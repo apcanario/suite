@@ -4,6 +4,7 @@ import { RULE_NAMES, serve, verifySite } from 'toolkit/verify';
 import { hand, same } from './page/hand.mjs';
 import './page/fnt.mjs';
 import './page/esc.mjs';
+import './page/rdr.mjs';
 import './page/rstr.mjs';
 import './page/toy.mjs';
 import './page/suite.mjs';
