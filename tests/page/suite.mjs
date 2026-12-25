@@ -45,7 +45,7 @@ test.describe('one app', () => { test.describe.configure({ mode: 'parallel' });
     } expect(bad).toEqual([]); await end();
   });
 
-  test('one sound at a time: another app stops the one before it, soon and without a click, and only what was started sounds', async ({ browser }) => {
+  test('one sound at a time: another app stops the one before it, soon and without a click, and only what was started sounds', { tag: '@alone' }, async ({ browser }) => {
     // an ear on every audio context that the page opens
     const { page, go, end } = await open(browser, SIZES.phone, () => { globalThis.ears = []; const A = AudioContext, on = AudioNode.prototype.connect; globalThis.AudioContext = class extends A { constructor(o) { super(o); const e = this.createAnalyser(); e.fftSize = 2048; ears.push({ ctx: this, e }); on.call(e, super.destination); this.ear = e; } }; AudioNode.prototype.connect = function (to, ...r) { const e = this.context.ear; return on.call(this, e && to === this.context.destination && this !== e ? e : to, ...r); };
       globalThis.level = i => { const { ctx, e } = ears[i], d = new Float32Array(e.fftSize); if (ctx.state !== 'running') return 0; e.getFloatTimeDomainData(d); return Math.max(...d.map(Math.abs)); }; });
@@ -53,8 +53,13 @@ test.describe('one app', () => { test.describe.configure({ mode: 'parallel' });
     for (const [k, id] of [...sounds, sounds[0]].entries()) {
       const n = await page.evaluate(() => ears.length); await go(id); await expect(main, `${id} is silent until Play`).toHaveText('Play'); await main.tap(); await expect(main).toHaveText('Stop'); await expect.poll(async () => Math.max(...await loud()), { message: `${id} sounds`, timeout: 6000 }).toBeGreaterThan(.004); if (!k) expect(n).toBe(0);
       const steps = await page.evaluate(async next => { suite.go(next); const jumps = [], t = performance.now(); while (performance.now() - t < 500) { for (const { ctx, e } of ears) if (ctx.state === 'running') { const d = new Float32Array(e.fftSize); e.getFloatTimeDomainData(d); for (let i = 1; i < d.length; i++) jumps.push(Math.abs(d[i] - d[i - 1])); } await new Promise(r => setTimeout(r, 30)); } return jumps.reduce((a, b) => Math.max(a, b), 0); }, k % 2 ? 'rstr' : 'fnt'); expect(steps, `${id}: no click`).toBeLessThan(.2);
-      await expect.poll(async () => Math.max(...await loud()), { message: `${id} is silent`, timeout: 3000 }).toBeLessThan(.0005); expect(await page.evaluate(() => suite.runs.get(suite.m.id) && [...suite.runs.values()].filter(r => r.m.sound?.playing()).length)).toBe(0);
+      await expect.poll(async () => Math.max(...await loud()), { message: `${id} is silent`, timeout: 3000 }).toBeLessThan(.0005); await expect(page.locator('.toast'), 'and it is said').toHaveText(`${id} has stopped`); expect(await page.evaluate(() => suite.runs.get(suite.m.id) && [...suite.runs.values()].filter(r => r.m.sound?.playing()).length)).toBe(0);
     } expect(await page.evaluate(() => ears.filter(q => q.ctx.state === 'running').length), 'contexts that work for nobody').toBeLessThanOrEqual(1); await end();
+  });
+
+  for (const pause of [60, 150, 300, 700]) test(`quick taps on the strip: five taps are five steps, ${pause} ms apart`, async ({ browser }) => {
+    const { page, h, go, end } = await open(browser); await go('grv'); await h.choose('jam'); await page.evaluate(() => suite.run.put(s => suite.run.control('jam').set(s, 10, null))); await h.still(); const r = await page.locator('.strip-ruler').boundingBox();
+    for (let i = 0; i < 5; i++) { await page.touchscreen.tap(r.x + r.width / 2 + 78, r.y + r.height / 2); await h.wait(pause); } await h.still(); expect((await h.word()).v).toBe(15); await end();
   });
 
   test('each app stands where it was left: its value, its place on the strip, its panel; also when it was Advanced here and Simple there', async ({ browser }) => {

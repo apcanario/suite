@@ -40,6 +40,9 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - In the contract, `ahead` is in the place of `pic`: the strip has no pictures, the work beside the chosen value is made ahead.
 
 ### Fixed
+- Quick taps on the strip were lost: five taps are five steps now.
+- In Full, Close covered a part of a picture that is played. In esc one tap ends Full; Auto-hide is a choice.
+- An app that stops because another one opens says so.
 - Shuffle dropped a font that had just come from fnt. A font of the person stays until the person takes another type.
 - A kept one that was changed did not open again by a tap on its own number.
 - The sound of grv opened an audio context when the page was loaded, before any touch and also in the other apps.

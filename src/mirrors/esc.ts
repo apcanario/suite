@@ -56,7 +56,7 @@ export default mirror<Work, Desk, Seen>({
     words: ({ work: q, desk: k }) => { const m = MOODS[q.mood]; return k.view === 'breathe' ? `A ring that grows and shrinks with the breath ${NAMED[q.breath]}. Press Enter to start or to stop it` : `A handpan in the mood ${m.name}, over the scene ${q.scene in SCENES ? q.scene : m.scene}. The keys 1 to 9 play it`; },
     // a tap where nothing is played: the ring, or a picture in Full
     tap(x, y, q) {
-      hand = q; const s = q.s; const up = panels() ? 0 : 2; if (s.desk.see === 1 && s.desk.view !== 'breathe') { see(q, up); return; }
+      hand = q; const s = q.s; const up = panels() || !s.desk.autohide ? 0 : 2; if (s.desk.see === 1 && s.desk.view !== 'breathe') { see(q, up); return; }
       if (s.desk.view === 'breathe') { if (s.desk.see === 1) see(q, up); else if (onRing(x * w, y * h, w, h)) { host.ring(s, q); q.draw(); wait(); } else if (s.desk.see === 2) see(q, 1); return; }
       strike(q, -1, HARD);
     },

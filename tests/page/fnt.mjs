@@ -58,7 +58,7 @@ test.describe('fnt', () => { test.describe.configure({ mode: 'parallel' });
     await h.t('touchStart', 300, y); for (let i = 1; i <= 12; i++) { await h.t('touchMove', 300 - i * 16, y); await h.wait(16); } await h.wait(120); const b = await n(); expect(b[1]).toBeGreaterThan(a[1]); expect(b[2], 'the finger is still down').toBe(true); expect(b[0] - a[0], 'pictures while it moves').toBeGreaterThan(4); await h.t('touchEnd'); await h.drawn(); expect((await n())[3]).toBe(true); expect(await page.evaluate(() => suite.run.undo.length), 'one touch is one step').toBe(1); await end();
   });
 
-  test('the finger never waits: the strip moves in its frame while pages of letters are drawn', async ({ browser }) => {
+  test('the finger never waits: the strip moves in its frame while pages of letters are drawn', { tag: '@alone' }, async ({ browser }) => {
     const { page, h, view, end } = await open(browser); await view('page'); await h.drawn(); await h.choose('weight'); expect(await page.evaluate(() => suite.run.bench.at)).toBe('worker');
     await page.evaluate(() => { const s = suite.run; globalThis.late = []; globalThis.sets = []; globalThis.busy = 0; const p = suite.f.strip, draw = p.draw.bind(p); let t = 0; p.rule.addEventListener('pointermove', () => { t ||= performance.now(); if (s.bench.now) busy++; }); p.draw = () => { draw(); if (t) { late.push(performance.now() - t); t = 0; } }; const put = s.put.bind(s); s.put = (...a) => { const q = performance.now(); put(...a); sets.push(performance.now() - q); };
       for (let i = 0; i < 80; i++) void s.bench.ask({ do: 'draw', s: { ...s.s, work: { ...s.s.work, s: { ...s.s.work.s, corners: 60, print: 60, trap: 60, weight: i } } }, w: 1170, h: 1600, for: 'work', ink: {} }, 1).catch(() => {}); });

@@ -22,6 +22,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Locked | locked | yes |
 | Play | play | yes |
 | Stop | stop | yes |
+| … has stopped | stopped |  |
 | Back | back | yes |
 | Close | close | yes |
 | Done | done |  |

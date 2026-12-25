@@ -174,7 +174,7 @@ export class Strip {
     R.addEventListener('pointerdown', e => {
       if (d) return; R.setPointerCapture(e.pointerId); if (this.slide) { this.pos = this.slide.to; this.slide = this.jump = null; this.arrive(); } const w = this.word;
       if (w.pad) { this.held = true; d = { id: e.pointerId, w, pad: true }; w.pad.down(...part(e)); return this.kick(); }
-      const run = this.spin && this.spin.w === w, at = w.p; if (run) { this.spin = null; this.settle(w); w.p = at; } else this.end(); w.p ??= w.get(); d = { run, id: e.pointerId, x: m(e), x0: m(e), w, p: w.p, v: 0, t: e.timeStamp, far: 0 }; this.held = true; this.kick();
+      const run = this.spin && this.spin.w === w, at = w.p, goal = run && this.spin.tap ? this.spin.to : undefined; if (run) { this.spin = null; this.settle(w); w.p = at; } else this.end(); w.p ??= w.get(); d = { run, goal, id: e.pointerId, x: m(e), x0: m(e), w, p: w.p, v: 0, t: e.timeStamp, far: 0 }; this.held = true; this.kick();
     });
     R.addEventListener('pointermove', e => {
       if (!d || e.pointerId !== d.id) return; if (d.pad) { d.w.pad.move(...part(e)); return this.kick(); }
@@ -183,10 +183,12 @@ export class Strip {
     });
     const up = e => {
       if (!d || e.pointerId !== d.id) return; const k = d; d = null; this.held = false; this.push = 0; if (k.pad) { k.w.pad.up(); this.say('play ' + k.w.name); return this.kick(); }
-      const { w, far, v, run } = k, stale = e.timeStamp - k.t > STALE, cancel = e.type === 'pointercancel', r = this.rng(w);
+      const { w, far, v, run, goal } = k, stale = e.timeStamp - k.t > STALE, cancel = e.type === 'pointercancel', r = this.rng(w);
+      // a tap that comes while the one before it still moves counts from where that one goes: five quick taps are five steps
+      if (far < TAP && goal !== undefined && !cancel && !w.toggle) { const a = rel(e)[0] - this.L / 2; this.begin(w); this.glide(w, goal + Math.round((this.V ? -a : a) / w.unit), GO.tap); if (this.spin) this.spin.tap = true; return; }
       if (far < TAP && (run || cancel)) { this.begin(w); return this.glide(w, w.p, GO.key); }
       if (far < TAP) { // a tap goes to that place; between numbers it takes a long tick that is near
-        const a = rel(e)[0] - this.L / 2; this.begin(w); let to = Math.round(w.get() + (this.V ? -a : a) / w.unit); if (!w.step && Math.abs(to - Math.round(to / w.every) * w.every) * w.unit < NEAR) to = Math.round(to / w.every) * w.every; to = clamp(to, r.lo, r.hi); this.say('tap strip ' + w.name); if (w.toggle) { w.toggle(to); this.say('toggle ' + w.name + ' ' + to); } return this.glide(w, to, GO.tap);
+        const a = rel(e)[0] - this.L / 2; this.begin(w); let to = Math.round(w.get() + (this.V ? -a : a) / w.unit); if (!w.step && Math.abs(to - Math.round(to / w.every) * w.every) * w.unit < NEAR) to = Math.round(to / w.every) * w.every; to = clamp(to, r.lo, r.hi); this.say('tap strip ' + w.name); if (w.toggle) { w.toggle(to); this.say('toggle ' + w.name + ' ' + to); } this.glide(w, to, GO.tap); if (this.spin) this.spin.tap = true; return;
       }
       this.begin(w); const tau = w.step ? RUN.step : RUN.num, to = clamp(w.p + (stale || cancel ? 0 : v * tau / w.unit), r.lo, r.hi); this.glide(w, to, stale ? 80 : tau * (Math.abs(to - w.p) * w.unit < 20 ? 0.45 : 1));
     };
