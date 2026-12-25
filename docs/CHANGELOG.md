@@ -47,6 +47,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - No word or figure of the strip is cut at an edge of a phone, all words of one strip have one size, and a figure keeps its distance from the value.
 - grv held every song that a change had made, for ever.
 - The page could stand for ever when a song of grv was loaded while its own tempo still glided: the clock of the sound library went on in steps of 0 seconds (`doors/tempo.ts`).
+- esc loaded its recordings again on each visit, and the browser kept the bytes of every load.
 - The echo of esc stayed in memory after each visit, 30 MB each time, for up to 15 seconds and longer.
 - Quick taps on the strip were lost: five taps are five steps now.
 - In Full, Close covered a part of a picture that is played. In esc one tap ends Full; Auto-hide is a choice.
