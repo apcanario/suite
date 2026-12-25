@@ -104,7 +104,7 @@ export function parts(sc: R.Scene, words: string[]): Omit<Parts, 'from' | 'name'
           if (!s.trim()) return; const from = title ? pen.measureText(chars.slice(0, i + 1).join('')).width - pen.measureText(s).width : 0, mt = pen.measureText(s), pad = 3 + (it.stroke?.width ?? 0) * 1.6, e = [{ dx: 0, dy: 0 }, ...(it.echoes ?? [])] as { dx: number; dy: number }[];
           const x = r.x + from * sx, near = around(e.map(q => ({ x: x - mt.actualBoundingBoxLeft * sx - pad + q.dx, y: r.y - mt.actualBoundingBoxAscent * sy - pad + q.dy, w: (mt.actualBoundingBoxLeft + mt.actualBoundingBoxRight) * sx + 2 * pad, h: (mt.actualBoundingBoxAscent + mt.actualBoundingBoxDescent) * sy + 2 * pad })));
           const c = Math.cos(turn), q = Math.sin(turn), at = (px: number, py: number): Box => ({ x: (it.xf?.x ?? 0) + px * c - py * q, y: (it.xf?.y ?? 0) + px * q + py * c, w: 0, h: 0 }), world = cut(around([at(near.x, near.y), at(near.x + near.w, near.y), at(near.x, near.y + near.h), at(near.x + near.w, near.y + near.h)]));
-          const one = engine({ ...it, runs: [{ ...r, s, x }] }, world), mid = at(near.x + near.w / 2, near.y + near.h / 2);
+          const one = engine({ ...it, ...(it.lineFill === 'split' && it.clip ? { clip: { ...it.clip, y: it.clip.y - 1, h: it.clip.h + 2 } } : {}), runs: [{ ...r, s, x }] }, world), mid = at(near.x + near.w / 2, near.y + near.h / 2);
           add({ kind: title ? 'title' : 'small', item, n: n++, box: one.b, mid: [mid.x, mid.y], turn, own: [near.w, near.h], picture: one.p, line: around([b]) });
         });
       }

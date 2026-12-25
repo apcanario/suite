@@ -61,7 +61,7 @@ export class Host {
     const q = this.source(s), t = this.tap, live = !!t && t.ctx.state === 'running' && !!q?.playing(), b = this.on && live ? q!.beat() : null; this.known = !!b; this.tempo = b ?? OWN; const { long, at } = this.tempo, beats = loopOf(s.work.seconds, this.tempo);
     this.pos += dt / long; if (b) { const want = (t!.ctx.currentTime - (t!.ctx.outputLatency || t!.ctx.baseLatency || 0) - at) / long, off = want - this.pos, near = off - Math.round(off / b.bar) * b.bar; this.pos += Math.abs(near) > .5 && this.last ? Math.sign(near) * dt * .9 : near * Math.min(1, dt * 9); }
     if (live) { t.node.getFloatTimeDomainData(this.buf); this.ear.step(dt, listenTo(this.buf, 0, t.ctx.sampleRate), b ? mod(this.pos, b.bar * 64) : null, long, s.work.hold / 100); } else this.ear.step(dt, null, mod(this.pos, beats), long, s.work.hold / 100);
-    return { beat: mod(this.pos, beats), beats, long, ears: this.ear.ears };
+    return { beat: mod(this.pos, beats), beats, long, ears: this.ear.ears, slow: this.ear.slow };
   }
 
   // ---- the picture ----

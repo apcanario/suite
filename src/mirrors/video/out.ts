@@ -49,10 +49,10 @@ async function soundOf(s: St, tell: (s: number, of: number) => void): Promise<{ 
   return { l: close(l, n), r: close(r, n), rate: g.ctx.sampleRate, beat, known: !!b, seconds };
 }
 
-/** What is heard at each picture. It goes round two times: the second round begins as the first has ended. */
+/** What is heard at each picture. It goes round three times: the last round begins as the one before it has ended. */
 export function score(mono: Float32Array | null, rate: number, n: number, seconds: number, beat: Beat, known: boolean, hold: number): Moment[] {
   const f = new Follower(), beats = Math.round(seconds / beat.long), out: Moment[] = [], dt = seconds / n, buf = new Float32Array(SIZE), len = mono?.length ?? 1;
-  for (let k = 0; k < 2 * n; k++) { const i = k % n, pos = i / n * beats; let b = null; if (mono) { const at = Math.round(i / n * len) - SIZE / 2; for (let j = 0; j < SIZE; j++) buf[j] = mono[((at + j) % len + len) % len]; b = listenTo(buf, 0, rate); } f.step(dt, b, known || !mono ? pos : null, beat.long, hold); if (k >= n) out.push({ beat: pos, beats, long: beat.long, ears: { ...f.ears } }); }
+  for (let k = 0; k < 3 * n; k++) { const i = k % n, pos = i / n * beats; let b = null; if (mono) { const at = Math.round(i / n * len) - SIZE / 2; for (let j = 0; j < SIZE; j++) buf[j] = mono[((at + j) % len + len) % len]; b = listenTo(buf, 0, rate); } f.step(dt, b, known || !mono ? pos : null, beat.long, hold); if (k >= 2 * n) out.push({ beat: pos, beats, long: beat.long, ears: { ...f.ears }, slow: { ...f.slow } }); }
   return out;
 }
 
