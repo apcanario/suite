@@ -28,6 +28,9 @@ export class Shell {
     this.theme(); this.go(MIRRORS.some(m => m.id === this.prefs.app) ? this.prefs.app! : MIRRORS[0].id);
     new ResizeObserver(() => { this.run.draw(); this.beside(); }).observe(this.place);
     addEventListener('keydown', e => { if (e.key === 'Escape') this.shut(true); else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
+    // a browser sends no click for a second finger: while one hand plays the picture, the other can still press a button
+    const down = new Map<number, Element>(); root.addEventListener('pointerdown', e => { const b = (e.target as Element).closest('button'); if (b && !e.isPrimary && e.pointerType === 'touch') down.set(e.pointerId, b); }, true);
+    root.addEventListener('pointerup', e => { const b = down.get(e.pointerId) as HTMLButtonElement | undefined; down.delete(e.pointerId); if (b && !b.closest('.strip') && b.contains(document.elementFromPoint(e.clientX, e.clientY))) b.click(); }, true); root.addEventListener('pointercancel', e => { down.delete(e.pointerId); }, true);
     addEventListener('pagehide', () => store.now()); document.addEventListener('visibilitychange', () => { if (document.hidden) { store.now(); if (this.m.sound) { this.m.sound.leave(); this.repaintActs(); } } });
   }
   get m(): Mirror { return this.run.m; }
@@ -80,7 +83,7 @@ export class Shell {
     if (this.extra === 'apps') return this.appOptions(); if (this.extra === 'export') return this.exportOptions();
     const r = this.run, l = r.m.strip(r.s, this.f?.strip.V ?? false).map(id => r.control(id)).filter((c): c is Control => !!c && r.there(c)).map(c => optionOf(r, c, this.f?.strip.V)); return r.m.keep && r.kept.length ? [...l, this.keptOption()] : l;
   }
-  private words(k?: string) { if (this.simple) this.f.options(k ?? this.f.strip.word?.k); }
+  private words(k?: string) { if (this.simple) { this.f.options(k ?? this.f.strip.word?.k); this.beside(); } }
   /** A control has come or gone with the value that has just come to rest: the row of words follows. */
   private refill(w: Option) { if (!this.simple || this.extra) return; const now = this.f.strip.words.map(x => x.k).join(), next = this.options().map(x => x.k).join(); if (now !== next) this.words(w.k); this.prepare(w.k); }
   /** The list of a control is worked out while no finger moves. */
