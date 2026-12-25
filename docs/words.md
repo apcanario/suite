@@ -368,6 +368,8 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Works when Serifs is 0 | boxes: when it is not there |  |
 | Set serifs to 0 | no-serifs | yes |
 | Set serifs to 0 | no-serifs: steps | yes |
+| Set serifs to 0 | no-serifs-here | yes |
+| Set serifs to 0 | no-serifs-here: steps | yes |
 | Letter to change | which |  |
 | A, B, C, D, E, F, H, I, J, K, M, N, O, P, Q, R, S, T, U, V, W, X, Y, 0, a, b, d, h, m, n, o, p, q, r, u | which: steps |  |
 | Works when Serifs is 0 | which: when it is not there |  |

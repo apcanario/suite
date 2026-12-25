@@ -83,7 +83,7 @@ function outOf(s: Setting): string[] {
 }
 export const textOf = ({ work: w, desk: d }: St) => clean(d.view === 'letter' ? d.letter : d.view === 'word' ? w.text : `${w.title} ${w.para}`);
 function noteOf(st: St, text: string): string {
-  const { s } = st.work, no = missing(text), forms = Object.keys(decoOf(s).forms), base = text.normalize('NFD'); if (no.length) return `Not drawn yet: ${no.join(' ')}`;
+  const { s } = st.work, no = missing(text), forms = Object.keys(decoOf(s).forms), base = text.normalize('NFD'); if (!text.trim()) return 'Tap the sheet to write'; if (no.length) return `Not drawn yet: ${no.join(' ')}`;
   if (st.desk.view === 'letter' || s.serifs > 0 || !forms.length || forms.some(c => base.includes(c))) return '';
   return `No changed letter is in your text. Type ${FAMILIES.some(f => [...f.of].some(c => forms.includes(c))) ? 'a capital ' : ''}${forms.slice(0, 6).join(' ')}`;
 }

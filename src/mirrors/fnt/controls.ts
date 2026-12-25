@@ -78,7 +78,7 @@ export const controls: C[] = [
   storeys('a', ['Two storeys', 'One storey'], s => s.deco?.two ? 'Rests while plain and changed letters stand in one word' : aOf({ ...s, a: 100 }) !== 100 ? `Has two storeys at ${FIVE[Math.round(s.bends / 25)]}` : ''),
   { ...storeys('g', ['One storey', 'Two storeys'], s => s.deco?.two ? 'Rests while plain and changed letters stand in one word' : ''), held: s => s.work.s.g !== null, free: s => put(s, { g: null }), hint: s => s.work.s.g === null ? 'Auto: two storeys when there are serifs' : '' },
   boxes,
-  act('no-serifs', 'Set serifs to 0', 'Set serifs to 0', (_, h) => h.put(s => put(s, { serifs: 0 })), { there: s => s.work.s.serifs > 0 }),
+  ...['no-serifs', 'no-serifs-here'].map(id => act(id, 'Set serifs to 0', 'Set serifs to 0', (_, h) => h.put(s => put(s, { serifs: 0 })), { there: s => s.work.s.serifs > 0 })),
   which, form,
   act('all-plain', 'All plain', 'All plain', (_, h) => h.put(s => desk(work(s, { s: withDeco(s.work.s, { forms: {}, two: false }) }), { was: {} })), { acts: s => [{ id: 'all-plain', name: 'All plain', off: !s.work.s.deco }] }),
 

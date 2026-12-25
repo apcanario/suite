@@ -1,6 +1,6 @@
 # Next
 
-NEXT: put rdr and fnt on the contract (docs/CONTRACT.md, "Add an app"), each on its own branch that stands on this one, then finish rstr (backlog/06)
+NEXT: put rdr on the contract (docs/CONTRACT.md, "Add an app"), join its branch with the one of fnt, then finish rstr (backlog/06)
 Where: a session for each, on suite
 Notes: written for a reader who knows nothing of what came before.
 
@@ -20,12 +20,14 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 - The wrapper: Simple with one strip, Advanced with sections and panels, the change of app with doors, undo, Keep, export, dark and light, the tablet on its side with the strip at the right or the left. It has no word about any app.
 - rstr with all its controls, in Simple and in Advanced. The same settings give the same bytes as the real app of the same commit: 24 designs and 3 files.
 - The engines work in a worker, so the strip moves in the frame of the finger. A test measures it with forty drawings waiting.
-- A font that the engine of fnt makes goes into rstr and is there after a new start. rstr has its half (`takes.font`); the mirror of fnt has to give it (`gives.font`).
+- A font that the engine of fnt makes goes into rstr and is there after a new start. It follows when the letters change in fnt and the person comes back.
 - `tests/toy/mirrors.ts`: an app that sounds, has views and is played with a finger. It proves the parts of the wrapper that rdr needs.
-- The engines of rdr and fnt are in `apps/` already, pinned.
+- fnt with all its controls: `docs/fnt.md`. 24 settings give the same font file as the real app, byte for byte.
+- The engine of rdr is in `apps/` already, pinned.
 
 ## What does not work, or was not seen
-- rdr and fnt are doors. grv, esc and the video app are doors that say "later"; an act that opens the real grv or esc needs their addresses.
+- A fresh reviewer tried fnt by touch. Open, all in the wrapper or in rstr: Shuffle in rstr drops a font that has just come, unless Type is locked, and nothing says so; a kept piece that was changed cannot be opened again by a tap on its own number; the text of a page is written in a line that shows about ten letters; a panel that goes on below does not show it.
+- rdr is a door. grv, esc and the video app are doors that say "later"; an act that opens the real grv or esc needs their addresses.
 - No real phone, no Safari, no Firefox, no real thumb. All was seen in Chromium on a desktop, with real touch events.
 - The Japanese fonts of rstr (21 MB) are not in the suite: the phone draws those letters, and a line says so.
 - The one-file build has fewer weights for the title of Swiss posters: the second font pack is not in it. A line says which font stands in.

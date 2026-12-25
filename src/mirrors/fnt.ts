@@ -31,7 +31,7 @@ export default mirror<Work, Desk, Seen>({
     { name: 'Curves', tabs: [{ name: 'Curves', controls: ['shape', 'bends', 'corners', 'ap', 'cut'] }] },
     { name: 'Heights', tabs: [{ name: 'Heights', controls: ['xh', 'asc', 'desc', 'cap', 'capw'] }] },
     { name: 'Spacing', tabs: [{ name: 'Spacing', controls: ['spacing', 'print'] }] },
-    { name: 'Letters', tabs: [{ name: 'a and g', controls: ['a', 'g'] }, { name: 'Decorative', controls: ['no-serifs', 'boxes'] }, { name: 'One letter', controls: ['which', 'form', 'all-plain'] }] },
+    { name: 'Letters', tabs: [{ name: 'a and g', controls: ['a', 'g'] }, { name: 'Decorative', controls: ['no-serifs', 'boxes'] }, { name: 'One letter', controls: ['no-serifs-here', 'which', 'form', 'all-plain'] }] },
   ],
   menu: ['from', 'sheet', 'text', 'title', 'para', 'letter', 'wrong', 'copy', 'drop'],
   views: 'view',

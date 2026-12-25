@@ -11,15 +11,15 @@ A product with its own slices has no item that carries this. In the repo: `pytho
 
 The mirror of rdr on the contract: docs/CONTRACT.md, Add an app.
 
-### 05-the-mirror-of-fnt · The mirror of fnt (M · blocked by 01-idea)
-
-The mirror of fnt on the contract: docs/CONTRACT.md, Add an app. It gives a font to rstr.
-
 ### 06-rstr-complete · rstr complete (M · blocked by 01-idea)
 
 rstr in Simple and Advanced by the table of SPEC.md, export, the way of a font from fnt, the tablet on its side.
 
 ## Done
+
+### 05-the-mirror-of-fnt · The mirror of fnt (M · blocked by 01-idea)
+
+The mirror of fnt on the contract: docs/CONTRACT.md, Add an app. It gives a font to rstr.
 
 ### 03-design · Choose the look (M · blocked by 01-idea)
 

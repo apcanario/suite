@@ -2,7 +2,7 @@
 id: 05-the-mirror-of-fnt
 type: code
 size: M
-state: ready
+state: done
 blocked_by: [01-idea]
 touches: src/mirrors/fnt.ts
 needs_pedro:
