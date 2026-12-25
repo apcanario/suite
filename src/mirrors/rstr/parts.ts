@@ -91,7 +91,7 @@ export function parts(sc: R.Scene, words: string[]): Omit<Parts, 'from' | 'name'
   const cut = (b: Box): Box => { const x = Math.max(-W * .25, Math.floor(b.x)), y = Math.max(-H * .25, Math.floor(b.y)); return { x, y, w: Math.max(1, Math.min(W * 1.25, Math.ceil(b.x + b.w)) - x), h: Math.max(1, Math.min(H * 1.25, Math.ceil(b.y + b.h)) - y) }; };
   const picture = (b: Box, draw: (g: OffscreenCanvasRenderingContext2D) => void) => { const { c, g } = canvas(b.w, b.h); g.translate(-b.x, -b.y); draw(g); room -= b.w * b.h; return shot(c); };
   /** The engine sets the transform by itself, so its item is drawn whole and the piece is cut out. */
-  const engine = (it: R.Item, b: Box) => { const { c, g } = canvas(W, H); R.paint(g, whole(it), null, { noGround: true }); const q: Box = { x: Math.max(0, b.x), y: Math.max(0, b.y), w: 0, h: 0 }; q.w = Math.max(1, Math.min(W, b.x + b.w) - q.x); q.h = Math.max(1, Math.min(H, b.y + b.h) - q.y); return { b: q, p: picture(q, g2 => g2.drawImage(c, 0, 0)) }; };
+  const sheet = canvas(W, H), engine = (it: R.Item, b: Box) => { const { c, g } = sheet; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); R.paint(g, whole(it), null, { noGround: true }); const q: Box = { x: Math.max(0, b.x), y: Math.max(0, b.y), w: 0, h: 0 }; q.w = Math.max(1, Math.min(W, b.x + b.w) - q.x); q.h = Math.max(1, Math.min(H, b.y + b.h) - q.y); return { b: q, p: picture(q, g2 => g2.drawImage(c, 0, 0)) }; };
   const add = (p: Omit<Part, 'id'>) => { if (p.box.w > 0 && p.box.h > 0 && p.box.x < W && p.box.y < H && p.box.x + p.box.w > 0 && p.box.y + p.box.h > 0) out.push({ id: out.length, ...p }); };
   const pen = canvas(8, 8).g as OffscreenCanvasRenderingContext2D & { letterSpacing: string };
   sc.items.forEach((it, item) => {
@@ -130,5 +130,6 @@ export function parts(sc: R.Scene, words: string[]): Omit<Parts, 'from' | 'name'
       if (draw) b = z; add({ kind: kind(hold.length ? seen : b, plain), item, n, box: b, mid: [b.x + b.w / 2, b.y + b.h / 2], turn: 0, ...(draw ? { picture: picture(z, g => lay(g, s)) } : { shapes: s }), ...(window ? { window, hold } : {}) });
     });
   });
+  sheet.c.width = sheet.c.height = 0;
   return { kind: 'parts', w: W, h: H, ground: sc.ground as string, words, parts: out };
 }

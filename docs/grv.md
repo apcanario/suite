@@ -38,7 +38,7 @@ groove.context();            // its audio context, or null before the first Play
 const stop = groove.listen(node);   // all that is heard goes into `node` too, a node of that context; stop() ends it
 groove.now();                // { playing, bpm, section, bar, at, notes, on }: the bar as notes for each part, `at` in sixteenths
 ```
-`gives.sound` gives the last take as a WAV file. The wrapper stops grv when another app opens: an app that wants its live sound has to change that first (SPEC.md, 9.4, "One sound at a time").
+`gives.sound` gives the last take as a WAV file. For an app of the suite there is `sound.listen` and `sound.beat` of the contract: the sound crosses as a stream into a context of the browser, because the library of the engine wraps its own.
 
 ## Not as in the table of SPEC.md, or not in it
 - Eight sections, as the table says. The test allowed seven; now it allows eight, and at 360 px each has 44 px.

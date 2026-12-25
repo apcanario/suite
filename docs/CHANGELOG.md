@@ -5,6 +5,9 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Video, the first version: a poster of rstr moves in eight ways with the live sound of rdr, grv or esc, and a loop of it goes out as an MP4 with its sound.
+- The contract: an app can be listened to while another one is in front (`listen`, `beat`, `hears`, `meet`), and a poster can go to another app as its parts.
+- An export says how many seconds it still takes.
 - The repo from the project template, and the start: the strip as code, its specification and the source of the trial page.
 - The engines of rstr, rdr and fnt in `apps/`, each pinned to a commit, with one command that takes a newer one and a check that nobody edited the copy.
 - The contract of a mirror (`src/contract.ts`, `docs/CONTRACT.md`) and a test that reads the table of SPEC.md and names each control that is missing.
