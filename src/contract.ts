@@ -149,7 +149,7 @@ export interface Out<S> {
   make(s: S, tell: (done: number, of: number) => void): Promise<Made[]>;
   /** Something runs that makes a file, such as a recording. While `on`, the Export button has the point and says Stop, one tap ends it, and the picture is drawn on. `name`: what a screen reader says. */
   busy?: { on(s: S): boolean; stop(s: S): void; name: string };
-  /** What the files will be, in one line. */
+  /** The names of the files, with ', ' between them. */
   line(s: S): string;
 }
 /** What one app gives to another. */

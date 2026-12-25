@@ -34,6 +34,20 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 - Safari has the worker, but this code was never run there. Where no worker starts, the page does the work itself and the poster comes later.
 - `backlog/02-nightly.md` is open.
 
+## What two fresh reviewers found by touch
+The second one saw the look of now. It found it fun without pictures on the strip in Mood, Colour, Layout and Look, because the poster changes under the finger.
+Repaired: the wrong typeface after Shuffle (a worker keeps the face that stood in for a font that was not loaded yet), Type that lost its place, a deleted kept poster that Undo did not bring back, Kept that showed another poster than the one on the screen, files that Simple saved without saying how many, Bleed missing in Simple, Undo empty after a new start, Escape, what a screen reader hears, the strip that went to the left only after a new start, a phone on its side that gave the poster no room, a poster that was blurred under the finger, a strip that looked cut off at its ends, and too many points of colour.
+
+Open, in this order:
+1. The lock of Graphic keeps its seed, as the real app does; under a mood Shuffle draws another style, so another graphic comes. The word promises more than that.
+2. Mood and Energy change the palette while Colour is locked: the lock is about Shuffle, as in the real app. It reads as a fault.
+3. The poster is small in Advanced on a phone, most of all at 360 x 640.
+4. A tab with nothing for this design is not marked before the tap. The panel then says why.
+5. The doors have no way to the real apps: their addresses are not known here.
+6. On a tablet in Advanced the hand column has much empty space.
+7. In some Raw posters the name at Type is not the face of the largest word: the style sets it in a plain face of its own. The real rstr does the same (compared).
+Not judged: a real thumb, the speed of a real phone, vibration, Share.
+
 ## Tried and dropped
 - A coloured strip: coloured things on it did not stand out.
 - Pictures of the posters on the strip, a needle, a large value beside the name: too much noise. The strip has figures and words, and the poster itself moves.
@@ -42,6 +56,7 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 - `.gitleaksignore` holds two false alarms: sums of public files in the first shape of the lock.
 
 ## Traps
+- In a worker never name a font before it is loaded, not even to measure: it draws with the stand-in from then on. `form` in `src/mirrors/rstr/bench.ts` shows the way, and a test draws after each of fourteen shuffles beside the real app.
 - Every file of `src/` is loaded in the worker too. A `document` or `window` at the top of a file kills the worker, and the page does all the work itself without a word. Two tests look at it (`bench.at`).
 - One bundle: the worker runs the same file as the page. A dynamic import of an engine breaks the build; name that module in `doors/<app>.ts`.
 - A change of an engine that writes to a database goes through a door (`src/mirrors/rstr/doors.ts`), else it would write into the real app on the same address. rdr's `main.js` must never run here.

@@ -51,6 +51,6 @@ export default mirror<Work, Desk, null>({
   },
   // `groove` is here for the tests; another mirror imports it (docs/grv.md)
   sound: Object.assign({ playing: () => groove.playing(), play: (s: State<Work, Desk>) => groove.play(s), stop: () => groove.stop(), follow: (s: State<Work, Desk>) => groove.follow(s), leave: () => groove.leave() }, { groove }),
-  out: { controls: ['record'], simple: ['record'], busy: { on: () => groove.recording() !== 'off', stop: () => groove.record(false), name: 'Stop recording' }, line: () => groove.take ? `${groove.take.name}, ${clock(groove.take.seconds)}` : 'No take yet. Switch Record on, then Play. A take is a WAV file', make: async () => { const t = await groove.taken(); return [{ name: t.name, type: 'audio/wav', bytes: t.file }]; } },
+  out: { controls: ['record'], simple: ['record'], busy: { on: () => groove.recording() !== 'off', stop: () => groove.record(false), name: 'Stop recording' }, line: () => groove.take ? `${groove.take.name} · ${clock(groove.take.seconds)}` : 'No take yet. Switch Record on and press Play. A take is a WAV file', make: async () => { const t = await groove.taken(); return [{ name: t.name, type: 'audio/wav', bytes: t.file }]; } },
   gives: { sound: async () => { const t = await groove.taken(); return { kind: 'sound', from: 'grv', name: t.name.replace(/\.wav$/, ''), bytes: t.file, seconds: t.seconds }; } },
 });

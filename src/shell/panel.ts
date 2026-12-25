@@ -18,7 +18,7 @@ export function panel(run: Run, box: HTMLElement, list: string[]): Panel {
   const said = (c: Control) => typeof c.why === 'function' ? c.why(run.s, run.n) : c.why;
   const flat = (cs: Control[]): Control[] => cs.flatMap(c => c.kind === 'group' ? (run.there(c) ? flat((c as Group<any, any>).of(run.s, run.n)) : []) : [c]);
   // what the thing of now does not have stands closed at the end: nothing is lost, and nothing is in the way
-  const rest = el('details', 'rest'), sum = el('summary'); rest.append(sum);
+  const rest = el('details', 'rest'), sum = el('summary'); rest.append(sum); rest.addEventListener('toggle', () => { if (rest.open && !gone) rest.scrollIntoView({ block: 'nearest' }); });
   function sync() {
     if (gone) return;
     const all = flat(list.map(id => run.control(id)).filter(c => !!c)), here = all.filter(c => run.there(c)), not = all.filter(c => !run.there(c) && said(c)), keep = new Set([...here, ...not].map(c => c.id));
@@ -29,6 +29,8 @@ export function panel(run: Run, box: HTMLElement, list: string[]): Panel {
       const want: Element | null = before ? before.nextElementSibling : into.firstElementChild; if (want !== r.box) into.insertBefore(r.box, want); before = r.box; r.sync();
     } };
     lay(here, box, null); lay(not, rest, sum); if (not.length) { const t = W.notNow(not.length); if (sum.textContent !== t) sum.textContent = t; if (box.lastElementChild !== rest) box.append(rest); } else rest.remove();
+    // an empty panel says at once why
+    if (!here.length && not.length && !box.querySelector(':scope > .none')) rest.open = true;
     let no = box.querySelector(':scope > .none'); if (!here.length && !no) { no = el('p', 'none', W.nothing); box.prepend(no); } else if (here.length) no?.remove();
   }
   function make(c: Control, sig: string): Row {

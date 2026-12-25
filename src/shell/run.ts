@@ -12,19 +12,22 @@ export interface House {
   go(id: string): void;
   ink(): Ink;
   save(): void;
-  /** Height in device px of a picture that is made ahead. */ small(): number;
+  /** Height in device px of a picture that is made ahead, or of a kept one. */ small(why: 'ahead' | 'kept'): number;
 }
-export interface Stored { s: State; kept: unknown[]; at?: string; mode?: string }
-const STEPS = 60, KEPT = 500, SMALL = 90;
+/** One step back: the work before it, or the kept list before a deletion. */
+export type Back = { work: unknown } | { kept: unknown[]; at: number };
+export interface Stored { s: State; kept: unknown[]; undo?: Back[] }
+const STEPS = 60, STORED = 20, KEPT = 500, AHEAD = 28, SMALL = 200;
 
 export class Run {
-  m: Mirror; house: House; bench: Bench; s: State; n: unknown = null; undo: unknown[] = []; kept: unknown[]; keptAt = 0;
+  m: Mirror; house: House; bench: Bench; s: State; n: unknown = null; undo: Back[] = []; kept: unknown[]; keptAt = 0;
   stage = document.createElement('canvas');
-  private held: unknown; private moving = false; private as: string | null = null; private made = 0; private sharp = -1; private asked = 0; private small = new Map<string, ImageBitmap | HTMLCanvasElement | null>(); private jobs: Promise<unknown> = Promise.resolve(); private frame = 0;
+  private held: unknown; private moving = false; private as: string | null = null; private made = 0; private sharp = -1; private asked = 0; private pictures = { ahead: new Map<string, ImageBitmap | HTMLCanvasElement | null>(), kept: new Map<string, ImageBitmap | HTMLCanvasElement | null>() }; private jobs: Promise<unknown> = Promise.resolve(); private frame = 0;
   readonly by = new Map<string, Control>();
   readonly hand: Hand<State, unknown>;
   constructor(m: Mirror, house: House, was?: Partial<Stored>) {
     this.m = m; this.house = house; this.bench = new Bench(m); this.s = was?.s ? m.read(was.s) : m.start(); this.kept = (was?.kept ?? []).map(k => m.read({ work: k, desk: this.s.desk }).work); this.keptAt = Math.max(0, this.kept.length - 1);
+    const whole = (w: unknown) => m.read({ work: w, desk: this.s.desk }).work; this.undo = (Array.isArray(was?.undo) ? was.undo : []).flatMap((u): Back[] => u && 'work' in u ? [{ work: whole(u.work) }] : u && Array.isArray(u.kept) ? [{ kept: u.kept.map(whole), at: Number(u.at) || 0 }] : []);
     for (const c of m.controls) { if (this.by.has(c.id)) throw new Error(`${m.id}: two controls ${c.id}`); this.by.set(c.id, c); }
     this.stage.setAttribute('role', 'img');
     const run = this;
@@ -47,10 +50,12 @@ export class Run {
     this.m.sound?.follow(s); if (work || this.m.work.at === 'page') this.draw();
     this.house.changed(work ? 'work' : 'desk'); this.house.save();
   }
-  private step(work: unknown) { this.undo.push(work); if (this.undo.length > STEPS) this.undo.shift(); }
+  private step(work: unknown) { this.undo.push({ work }); if (this.undo.length > STEPS) this.undo.shift(); }
   begin() { if (this.moving) return; this.moving = true; this.as = null; this.held = this.s.work; }
   end() { if (!this.moving) return; this.moving = false; if (this.held !== this.s.work && JSON.stringify(this.held) !== JSON.stringify(this.s.work)) this.step(this.held); this.held = undefined; this.draw(); this.house.changed('work'); this.house.save(); }
-  back(): boolean { const w = this.undo.pop(); if (w === undefined) return false; this.as = null; this.s = { ...this.s, work: w }; this.m.sound?.follow(this.s); this.draw(); this.house.changed('work'); this.house.save(); return true; }
+  back(): boolean {
+    const b = this.undo.pop(); if (!b) return false; this.as = null; if ('kept' in b) { this.kept = b.kept; this.keptAt = b.at; this.house.changed('kept'); this.house.save(); return true; }
+    this.s = { ...this.s, work: b.work }; this.m.sound?.follow(this.s); this.draw(); this.house.changed('work'); this.house.save(); return true; }
   /** Undo can take it back. */
   fresh() { this.put(() => this.m.start()); }
 
@@ -60,8 +65,10 @@ export class Run {
     if (at >= 0) { this.keptAt = at; return 'already'; } if (this.kept.length >= KEPT) return 'full';
     this.kept.push(this.s.work); this.keptAt = this.kept.length - 1; this.house.changed('kept'); this.house.save(); return 'kept';
   }
+  /** The kept one at the point is the one on the screen. */
+  get shows() { return JSON.stringify(this.kept[this.keptAt]) === JSON.stringify(this.s.work); }
   openKept(i: number) { const w = this.kept[i]; if (w === undefined) return; this.keptAt = i; this.put(s => ({ ...s, work: w })); }
-  dropKept(i: number) { this.kept.splice(i, 1); this.keptAt = Math.max(0, Math.min(this.keptAt, this.kept.length - 1)); this.house.changed('kept'); this.house.save(); }
+  dropKept(i: number) { this.undo.push({ kept: [...this.kept], at: this.keptAt }); this.kept.splice(i, 1); this.keptAt = Math.max(0, Math.min(this.keptAt, this.kept.length - 1)); this.house.changed('kept'); this.house.save(); }
 
   // ---- the bench ----
   /** Jobs run one after the other, each on the state of that moment. */
@@ -94,7 +101,7 @@ export class Run {
     const f = this.fit(), at = this.made; if (!f) return; this.stage.setAttribute('aria-label', this.m.work.words(this.s)); this.stage.style.width = `${f.w}px`; this.stage.style.height = `${f.h}px`;
     if (this.m.work.at === 'page') { this.onPage(f.W, f.H); return; }
     // the small picture of this very thing is there: it stands at once, large, until the sharp one comes
-    const s = this.small.get(JSON.stringify(this.s.work)); if (s) this.show(s, f.W, f.H); if (s && this.moving) return;
+    const key = JSON.stringify(this.s.work), s = this.pictures.ahead.get(key) ?? this.pictures.kept.get(key); if (s) this.show(s, f.W, f.H); if (s && this.moving) return;
     const why: For = this.moving ? 'moving' : 'work'; this.asked = at;
     try { const a = await this.bench.ask({ do: 'draw', s: this.s, w: f.W, h: f.H, for: why, ink: this.house.ink() }, 0, 'work'); if (at === this.asked) { this.show(a.picture, f.W, f.H); if (why === 'work') this.sharp = at; } if (a.n) { this.n = a.n; this.m.work.heard?.(a.n); this.house.changed('heard'); } this.house.changed('picture'); }
     catch (e) { if (!(e instanceof Gone)) this.house.say(e instanceof Error && e.message ? `${W.noPicture}: ${e.message}` : W.noPicture); }
@@ -109,16 +116,17 @@ export class Run {
 
   /** A picture of another state: there, or asked for. It stands on the screen at once when that state comes, until the sharp one is made. */
   thumb(s: State, why: 'ahead' | 'kept'): ImageBitmap | HTMLCanvasElement | null {
-    const shape = this.m.work.shape(s) ?? (why === 'kept' ? [4, 3] : null), here = this.m.work.at === 'page'; if (!shape || (here && why !== 'kept')) return null; const key = JSON.stringify(s.work), p = this.small.get(key); if (p !== undefined) return p;
-    if (here) { const c = document.createElement('canvas'); c.height = Math.round(this.house.small()); c.width = Math.round(c.height * shape[0] / shape[1]); void this.m.work.draw({ g: c.getContext('2d')!, w: c.width, h: c.height, s, for: why, ink: this.house.ink(), t: 0 }); this.small.set(key, c); return c; }
-    if (this.small.size > SMALL) this.small.delete(this.small.keys().next().value!); this.small.set(key, null); const h = Math.min(shape[1], Math.round(this.house.small())), w = Math.round(h * shape[0] / shape[1]);
-    this.bench.ask({ do: 'draw', s, w, h, for: why, ink: this.house.ink() }, why === 'kept' ? 6 : 5, `small ${key}`).then(r => { this.small.set(key, r.picture); this.house.changed('picture'); }, () => { this.small.delete(key); });
+    const shape = this.m.work.shape(s) ?? (why === 'kept' ? [4, 3] : null), here = this.m.work.at === 'page'; if (!shape || (here && why !== 'kept')) return null; const key = JSON.stringify(s.work), had = this.pictures[why], p = had.get(key); if (p !== undefined) return p;
+    if (had.size > (why === 'kept' ? SMALL : AHEAD)) had.delete(had.keys().next().value!);
+    if (here) { const c = document.createElement('canvas'); c.height = Math.round(this.house.small(why)); c.width = Math.round(c.height * shape[0] / shape[1]); void this.m.work.draw({ g: c.getContext('2d')!, w: c.width, h: c.height, s, for: why, ink: this.house.ink(), t: 0 }); had.set(key, c); return c; }
+    had.set(key, null); const h = Math.min(shape[1], Math.round(this.house.small(why))), w = Math.round(h * shape[0] / shape[1]);
+    this.bench.ask({ do: 'draw', s, w, h, for: why, ink: this.house.ink() }, why === 'kept' ? 6 : 5, `small ${why} ${key}`).then(r => { had.set(key, r.picture); this.house.changed('picture'); }, () => { had.delete(key); });
     return null;
   }
   /** Makes a state ready that the finger can reach next. */
   ahead(s: State) { this.thumb(s, 'ahead'); }
   /** Pictures that nobody waits for any more. */
   calm() { this.bench.drop('small'); }
-  forget() { this.small.clear(); this.calm(); }
-  stored(): Stored { return { s: this.s, kept: this.kept }; }
+  forget() { this.pictures.ahead.clear(); this.pictures.kept.clear(); this.calm(); }
+  stored(): Stored { return { s: this.s, kept: this.kept, undo: this.undo.slice(-STORED) }; }
 }

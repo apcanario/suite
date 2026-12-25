@@ -5,7 +5,7 @@ export { exportName, makeExport, workingSizes, KIND_LABEL } from '../apps/rstr/s
 export { defaultSpec, migrate, seedCode, leadsOf, FACETS, LEVELS, LEVEL_SLOT, MAX_LAYERS, STYLE_ORDER, DIALECTS_OF, newSeed, newSeeds } from '../apps/rstr/src/engine/spec';
 export { chipsFor, offersFor, moodLayout } from '../apps/rstr/src/engine/mood';
 export { advancedOf, changes, designSig, TRIED } from '../apps/rstr/src/engine/advanced';
-export { apply, read, human, setColour, editedForm, treatControls, treatmentControl, withOwnFont } from '../apps/rstr/src/engine/controls';
+export { apply, read, human, pairingPicker, setColour, editedForm, treatControls, treatmentControl, withOwnFont } from '../apps/rstr/src/engine/controls';
 export { choosePalette } from '../apps/rstr/src/engine/layout';
 export { treatmentsFor, treatOffered, TREATMENT_LABEL } from '../apps/rstr/src/engine/treat';
 export { STYLES } from '../apps/rstr/src/engine/styles';
