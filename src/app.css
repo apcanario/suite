@@ -65,7 +65,7 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; background: var(--strip-plane); }
 .switch[aria-checked=true] i { background: var(--strip-main); } .switch[aria-checked=true] i::after { left: 21px; }
 .ctl .strip { flex: 1 0 calc(100% + 28px); height: 120px; margin: 0 -14px; }
-.ctl .surface { flex: 1 0 100%; height: 150px; touch-action: none; }
+.ctl .surface { flex: 1 0 100%; min-width: 0; max-width: 100%; height: 150px; touch-action: none; }
 .rest summary { min-height: 44px; display: flex; align-items: center; font-size: 14px; color: var(--strip-soft); cursor: pointer; } .rest summary::before { content: "+"; width: 18px; } .rest[open] summary::before { content: "–"; } .rest summary:focus-visible { outline: 3px solid var(--strip-ink); outline-offset: -3px; }
 .sf-body .none { padding: 14px 0; color: var(--strip-soft); }
 .sf-panel { min-height: 236px; }
@@ -73,7 +73,7 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .strip-frame[data-side=no][data-mode=advanced] .sf-hand { max-height: 60%; }
 
 /* what lies over the frame */
-.toast { position: absolute; left: 50%; top: 60px; z-index: 6; max-width: calc(100% - 32px); box-sizing: border-box; transform: translate(-50%, -12px); padding: 10px 16px; background: var(--strip-main); color: var(--strip-on-main); font-weight: 600; text-align: center; opacity: 0; visibility: hidden; transition: opacity .15s, transform .15s, visibility .15s; pointer-events: none; overflow-wrap: anywhere; }
+.toast { position: absolute; left: 50%; top: 60px; z-index: 9; max-width: calc(100% - 32px); box-sizing: border-box; transform: translate(-50%, -12px); padding: 10px 16px; background: var(--strip-main); color: var(--strip-on-main); font-weight: 600; text-align: center; opacity: 0; visibility: hidden; transition: opacity .15s, transform .15s, visibility .15s; pointer-events: none; overflow-wrap: anywhere; }
 .toast.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 .line { position: absolute; left: 0; right: 0; top: 0; z-index: 7; display: flex; gap: 6px; padding: calc(5px + env(safe-area-inset-top)) 8px 5px; background: var(--strip-main); }
 .line input { flex: 1; min-width: 0; height: 44px; box-sizing: border-box; border: 0; padding: 0 10px; background: var(--strip-on-main); color: var(--strip-main); font: 20px var(--font); user-select: text; -webkit-user-select: text; }
@@ -84,7 +84,6 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .sheet img { display: block; max-width: 100%; margin: 10px auto; -webkit-touch-callout: default; }
 .sheet .go { display: flex; flex-wrap: wrap; gap: 6px; } #app .sheet .go button { flex: 1; min-height: 52px; background: var(--strip-key); font-weight: 600; } #app .sheet .go .main { flex: 1.6; background: var(--strip-main); color: var(--strip-on-main); }
 .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } #app .apps button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; background: var(--strip-key); } .apps canvas { width: 44px; height: 44px; } .apps small { font-size: 12px; } #app .apps [aria-pressed=true] { position: relative; outline: 1px solid var(--strip-soft); outline-offset: -1px; } .apps [aria-pressed=true]::before { content: ""; position: absolute; left: 50%; top: 4px; width: 6px; height: 6px; margin-left: -3px; background: var(--strip-accent); clip-path: circle(50%); }
-.full.bare ~ .toast { z-index: 9; }
 .full.alive canvas { cursor: auto; }
 .full { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; overflow: hidden; background: var(--strip-page); touch-action: none; } .full canvas { max-width: 100%; max-height: 100%; touch-action: none; cursor: grab; }
 #app .full button { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 0 24px; background: var(--strip-main); color: var(--strip-on-main); font-weight: 600; }
