@@ -1,6 +1,6 @@
 # Next
 
-NEXT: the owner plays the suite on a phone and a tablet, and says what stays (the pull request of this branch). Then backlog/08, the memory, and backlog/07, what the reviewer left open.
+NEXT: the owner plays the suite on a phone and a tablet, and says what stays (the pull request of this branch). Then backlog/07, what the reviewer left open. The split of the check on GitHub is proposed in backlog/08 and needs a yes.
 Where: the page of the pull request, or `dist/suite.html` on the phone; the repairs in a session on suite
 Notes: written for a reader who knows nothing of what came before.
 
@@ -31,7 +31,7 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 - The Japanese fonts of rstr (21 MB) are not in the suite: the phone draws those letters, and a line says so.
 - In a closed frame a page may not save a file. The one-file build then shows the picture to hold.
 - The recordings of esc are not in the offline shell: with no network the engine makes those sounds.
-- Memory, open (`backlog/08-memory.md`): `node tests/round.mjs 10` fails its limits. The process climbs from 707 to 1005 MB in five minutes and stays between 1011 and 1116 until minute 10; the heap stays near 20 MB. One run of that script hung once, and it was not found why.
+- Memory: repaired, and the hang too (`backlog/08-memory.md`). The process stays under about 1 GB in 20 minutes; what else it holds at that level is not traced.
 - `backlog/02-nightly.md` is open.
 
 ## What the reviewers found by touch, and is open
@@ -46,6 +46,8 @@ Where it still feels like five apps, and what else is open: `backlog/07-one-app.
 - `.gitleaksignore` holds two false alarms: sums of public files in the first shape of the lock.
 
 ## Traps
+- The echo of a sound (a ConvolverNode) holds 30 MB as long as anything leads to it, also in a closed context: cut the way to it.
+- Tone's clock can stand for ever on a glide between two tempos that differ only in the last digits: `doors/tempo.ts`. Keep it with a newer Tone until its own formula is right.
 - In a worker never name a font before it is loaded, not even to measure: it draws with the stand-in from then on. `form` in `src/mirrors/rstr/bench.ts` shows the way, and a test draws after each of fourteen shuffles beside the real app.
 - An engine that needs a thing of the browser at its start gets it at the door: Tone, under grv, opened an audio context when the page was loaded (`doors/still.ts`).
 - A picture from the bench is an ImageBitmap: `spend` it in `src/shell/run.ts` when nobody needs it, else the process grows by hundreds of MB.
