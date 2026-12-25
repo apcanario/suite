@@ -63,7 +63,7 @@ export class Shell {
   private changed(why: 'work' | 'desk' | 'heard' | 'picture' | 'kept') {
     const s = this.f?.strip; if (!s) return;
     if (why === 'kept') { this.words(); if (this.view === 'kept') this.keptView(); }
-    if (why === 'desk') { s.locked = new Set(this.m.locked?.(this.run.s) ?? []); s.aria(); }
+    if (why === 'desk') { s.locked = new Set(this.m.locked?.(this.run.s) ?? []); s.aria(); if (!s.busy && s.word) this.refill(s.word); }
     if (why === 'work' || why === 'desk' || why === 'heard') { this.panel?.sync(); this.sheetPanel?.sync(); if (!s.busy) this.repaintActs(); if (this.view === 'kept' && why === 'work') this.toWork(); }
     if (why === 'work' || why === 'desk') this.byItself();
     if (why === 'heard') { const t = (this.run.n as { note?: string } | null)?.note ?? ''; this.note.textContent = t; this.note.hidden = !t; if (this.simple && !s.busy && s.word) this.refill(s.word); }
