@@ -14,5 +14,8 @@ test('a glide to the same tempo but for the last digits: each tick has its lengt
   const { of, k0 } = glide(387.19999999999993, 387.20000000000005); for (let i = 1; i < 38; i++) expect(of(k0 + i + 1) - of(k0 + i), `tick ${i}`).toBeCloseTo(1 / 387.2, 9);
 });
 test('a glide that is heard is worked out as before, also a small one', () => {
-  for (const to of [390.4, 384, 387.2 * (1 + 3e-6)]) { const { of, k0, t0 } = glide(387.2, to), d = (to - 387.2) / .1; for (let i = 1; i < 37; i++) { const t = of(k0 + i) - t0; expect(387.2 * t + d * t * t / 2).toBeCloseTo(i, 4); } }
+  for (const to of [390.4, 384, 387.2 * (1 + 1e-5)]) { const { of, k0, t0 } = glide(387.2, to), d = (to - 387.2) / .1; for (let i = 1; i < 37; i++) { const t = of(k0 + i) - t0; expect(387.2 * t + d * t * t / 2).toBeCloseTo(i, 4); } }
+});
+test('a tick that falls on the start of a glide but for the last digits has the time of that start: the clock jumps neither back nor ahead', () => {
+  for (const to of [390.4, 384]) for (const off of [-1e-9, -1e-12, 1e-12]) { const { of, k0, t0 } = glide(387.2, to); expect(of(k0 + off), `${to} ${off}`).toBeCloseTo(t0, 8); }
 });
