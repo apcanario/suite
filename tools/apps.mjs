@@ -3,6 +3,7 @@
 //   node tools/apps.mjs take rstr             the newest commit of main
 //   node tools/apps.mjs take rstr <commit>    that commit, by its whole name
 //   node tools/apps.mjs make rstr             what is made out of a clone of the app: the script of `make` in the lock, which gives the files of `made`
+//   node tools/apps.mjs versions              writes apps/versions.json again, after a merge by hand
 // `take` makes a plain clone in a temporary folder, reads it, and removes it. It never writes to the repo of the app, and runs none of its code;
 // `make` does run it.
 // It also writes apps/versions.json, which the menu shows. Once an hour tools/sync.mjs takes what is new (docs/sync.md).
@@ -14,6 +15,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), APPS = join(ROOT, 'apps'), LOCK = join(APPS, 'lock.json'), VERSIONS = join(APPS, 'versions.json');
+/** The app itself does not fit any more (exit 3): no accident of the network, so it is not tried again each hour. */
+const lost = t => { console.error(t); throw Object.assign(new Error(t), { lost: true }); };
 const FROM = process.env.SUITE_APPS_FROM ?? 'https://github.com/'; // another place only in tests/sync.test.mjs
 const sum = f => createHash('sha256').update(readFileSync(f)).digest('hex');
 const walk = (d, at = '') => existsSync(d) ? readdirSync(d).sort().flatMap(f => statSync(join(d, f)).isDirectory() ? walk(join(d, f), `${at}${f}/`) : [`${at}${f}`]) : [];
@@ -29,18 +32,19 @@ if (what === 'take' || what === 'make') {
     git('init', '-q'); git('remote', 'add', 'origin', `${FROM}${one.repo}.git`); git('fetch', '-q', '--depth', '1', 'origin', from); git('checkout', '-q', 'FETCH_HEAD');
     if (what === 'make') { if (one.make) execFileSync(one.make.endsWith('.sh') ? 'sh' : process.execPath, [join(ROOT, one.make), tmp], { cwd: ROOT, stdio: 'inherit' }); } else {
     const commit = git('rev-parse', 'HEAD'), skip = new RegExp(one.leave ?? '^$'), to = join(APPS, app);
-    const files = git('ls-files', '--', ...one.take).split('\n').filter(f => f && !skip.test(f));
+    const files = git('ls-files', '-z', '--', ...one.take).split('\0').filter(f => f && !skip.test(f));
     // a folder that moved in the repo of the app must not go silently, and a link could show to a file outside of it
-    for (const t of one.take) if (!git('ls-files', '--', t)) throw new Error(`${app} has no ${t} any more: change "take" in apps/lock.json`);
-    const odd = git('ls-files', '-s', '--', ...files).split('\n').filter(l => !/^100(644|755) /.test(l)); if (odd.length) throw new Error(`${app} has something that is no plain file: ${odd[0].split('\t')[1]}`);
+    for (const t of one.take) if (!git('ls-files', '--', t)) lost(`${app} has no ${t} any more: change "take" in apps/lock.json`);
+    const odd = git('ls-files', '-s', '-z', '--', ...files).split('\0').filter(Boolean).filter(l => !/^100(644|755) /.test(l)); if (odd.length) lost(`${app} has something that is no plain file: ${odd[0].split('\t')[1]}`);
     rmSync(to, { recursive: true, force: true });
     for (const f of files) { mkdirSync(dirname(join(to, f)), { recursive: true }); cpSync(join(tmp, f), join(to, f)); }
     lock.apps[app] = { ...one, commit, files: files.sort().map(f => `${sum(join(to, f))} ${f}`) };
     writeFileSync(LOCK, JSON.stringify(lock, null, 1) + '\n'); writeFileSync(VERSIONS, versions());
     console.log(`${app}: ${files.length} files of ${one.repo} at ${commit}`);
     }
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
-} else {
+  } catch (e) { if (!e.lost) throw e; process.exitCode = 3; } finally { rmSync(tmp, { recursive: true, force: true }); }
+} else if (what === 'versions') writeFileSync(VERSIONS, versions());
+else {
   const bad = [];
   for (const [name, { commit, files: sums }] of Object.entries(lock.apps)) {
     const files = Object.fromEntries((sums ?? []).map(l => [l.slice(65), l.slice(0, 64)]));
@@ -50,7 +54,7 @@ if (what === 'take' || what === 'make') {
     for (const f of there) if (!(f in files)) bad.push(`apps/${name}/${f}: not in the lock`);
   }
   for (const d of readdirSync(APPS)) if (d !== 'lock.json' && d !== 'versions.json' && d !== 'README.md' && !lock.apps[d]) bad.push(`apps/${d}: not in the lock`);
-  if ((existsSync(VERSIONS) ? readFileSync(VERSIONS, 'utf8') : '') !== versions()) bad.push('apps/versions.json is not that of the lock: `take` writes it');
+  if ((existsSync(VERSIONS) ? readFileSync(VERSIONS, 'utf8') : '') !== versions()) bad.push('apps/versions.json is not that of the lock: node tools/apps.mjs versions');
   console.log(bad.join('\n') || `apps: ${Object.entries(lock.apps).map(([n, a]) => `${n} ${a.commit.slice(0, 7)}, ${a.files.length} files`).join('; ')}: as they came`);
   process.exitCode = bad.length ? 1 : 0;
 }

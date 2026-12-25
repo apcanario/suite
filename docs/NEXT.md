@@ -1,6 +1,6 @@
 # Next
 
-NEXT: the owner plays the suite on a phone and a tablet, and says what stays (the pull request of this branch). Then backlog/08, the memory, and backlog/07, what the reviewer left open.
+NEXT: after the merge of the sync, start it once by hand (Actions, sync, Run workflow) and read its summary: only that run proves the rights of its token. Then the owner plays the suite on a phone and a tablet, and says what stays (the pull request of this branch). Then backlog/08, the memory, and backlog/07, what the reviewer left open.
 Where: the page of the pull request, or `dist/suite.html` on the phone; the repairs in a session on suite
 Notes: written for a reader who knows nothing of what came before.
 
@@ -17,6 +17,7 @@ npm run build                                   # dist/, and dist/suite.html: al
 Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the mirrors, 10 every control), then `docs/CONTRACT.md`. The example of a mirror is `src/mirrors/rstr.ts`.
 
 ## What works
+- The sync (`docs/sync.md`): once an hour the newest green version of an app comes into main by itself, or one pull request says what broke. Proved on local repos, at full size for a red and a green take. Not seen yet: a run on GitHub.
 - Five apps in one wrapper: rstr, fnt, esc, rdr, grv, each on its real engine with all its controls (`docs/<app>.md`; rstr is the example in `docs/CONTRACT.md`). The video app is a door that says "later".
 - The wrapper has no word about any app: Simple with one strip, Advanced with sections and panels, the change of app, Undo, Keep, Full, Export, dark and light, the tablet on its side with the strip at the right or the left.
 - One app, not five: an app stands where it was left; one sounds at a time; the same words for the same thing; more stands to the right. `tests/page/suite.mjs` asks this of every app that is in the list, a new one too.
@@ -54,6 +55,7 @@ Where it still feels like five apps, and what else is open: `backlog/07-one-app.
 - Every file of `src/` is loaded in the worker too. A `document` or `window` at the top of a file kills the worker, and the page does all the work itself without a word. Two tests look at it (`bench.at`).
 - One bundle: the worker runs the same file as the page. A dynamic import of an engine breaks the build; name that module in `doors/<app>.ts`.
 - A change of an engine that writes to a database goes through a door (`src/mirrors/rstr/doors.ts`), else it would write into the real app on the same address. rdr's `main.js` must never run here.
+- What a page of a real app does by itself, outside its engine, no test can name: De Stijl brought a rule for Shuffle into the page of rstr, and the mirror got it by hand. After a large change in an app, read the diff of its `src/app/` too.
 - `docs/words.md` is made by a tool: after a merge of two mirrors run `node tools/words.mjs`, do not join it by hand.
 - `src/contract.ts` does not change without a yes of the person who conducts the run.
 - All words are drafts (`docs/words.md`), and so is the name.
