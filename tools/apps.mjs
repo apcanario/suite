@@ -27,7 +27,7 @@ if (what === 'take' || what === 'make') {
   const tmp = mkdtempSync(join(tmpdir(), 'suite-')), git = (...a) => execFileSync('git', ['-C', tmp, ...a], { encoding: 'utf8', env: { ...process.env, GIT_TERMINAL_PROMPT: '0' }, maxBuffer: 1e8 }).trim();
   try {
     git('init', '-q'); git('remote', 'add', 'origin', `${FROM}${one.repo}.git`); git('fetch', '-q', '--depth', '1', 'origin', from); git('checkout', '-q', 'FETCH_HEAD');
-    if (what === 'make') { if (one.make) execFileSync('sh', [join(ROOT, one.make), tmp], { cwd: ROOT, stdio: 'inherit' }); } else {
+    if (what === 'make') { if (one.make) execFileSync(one.make.endsWith('.sh') ? 'sh' : process.execPath, [join(ROOT, one.make), tmp], { cwd: ROOT, stdio: 'inherit' }); } else {
     const commit = git('rev-parse', 'HEAD'), skip = new RegExp(one.leave ?? '^$'), to = join(APPS, app);
     const files = git('ls-files', '--', ...one.take).split('\n').filter(f => f && !skip.test(f));
     // a folder that moved in the repo of the app must not go silently, and a link could show to a file outside of it

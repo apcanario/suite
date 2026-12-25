@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'vitest';
-import { AGAIN, body, broken, choose, memory, message, round, verdict } from '../tools/sync.mjs';
+import { AGAIN, body, broken, choose, logged, memory, message, round, verdict } from '../tools/sync.mjs';
 
 const A = 'a'.repeat(40), B = 'b'.repeat(40), M = 'c'.repeat(40);
 describe('what is decided', () => {
@@ -29,6 +29,10 @@ describe('what is decided', () => {
   test('the memory is read back, also from under the work of a person', () => {
     const c = (sha, message) => ({ sha, parents: [{ sha: M }], commit: { message, committer: { date: '2026-01-01T00:00:00Z' } } }), mine = c('1', message({ app: 'rstr', commit: A, was: B, round: 2 }).trim());
     expect(memory('rstr', [mine])).toMatchObject({ commit: A, was: B, round: 2, main: M, own: true }); expect(memory('rstr', [c('2', 'a repair'), mine]).own).toBe(false); expect(memory('fnt', [mine])).toBe(null); expect(memory('rstr', [c('3', `sync: rstr ${A} and more`)])).toBe(null);
+  });
+  test('the changelog has one line for each app, in the part that is not released', () => {
+    const t = '# Log\n\n## [Unreleased]\n\n## [1.0.0]\n\n### Changed\n- old\n', a = logged(t, 'rstr', A), b = logged(logged(a, 'fnt', A), 'rstr', B);
+    expect(a).toBe(`# Log\n\n## [Unreleased]\n\n### Changed\n- rstr is the one of ${A.slice(0, 7)}, taken by the sync.\n\n## [1.0.0]\n\n### Changed\n- old\n`); expect(b.match(/rstr is/g)).toHaveLength(1); expect(b).toContain(`rstr is the one of ${B.slice(0, 7)}`); expect(b).toContain('fnt is'); expect(b.endsWith('\n- old\n')).toBe(true);
   });
   test('the note: what failed, once, and nothing in it calls a person or leaves its block', () => {
     const log = ['fine', '\x1b[31m  ✘  4 tests/page/rstr.mjs:45:3 › rstr › the poster (17.0s)\x1b[0m', '  1) tests/page/rstr.mjs:45:3 › rstr › the poster ───', ' FAIL  tests/known.test.mjs > rstr', "src/a.ts(1,2): error TS2305: no 'x'", ' FAIL  tests/known.test.mjs > rstr', '✓ good'].join('\n'), l = broken(log);
@@ -58,7 +62,7 @@ describe('the whole way', () => {
     api = createServer((q, s) => { let t = ''; q.on('data', x => t += x).on('end', () => { calls.push(`${q.method} ${q.url}`); const [code, o] = answer(q, new URL(q.url, 'http://x'), t && JSON.parse(t)); s.writeHead(code).end(JSON.stringify(o)); }); }); await new Promise(r => api.listen(0, '127.0.0.1', r)); url = `http://127.0.0.1:${api.address().port}`;
     let c1, c2; [one, c1] = repo('o/one', { 'src/a.js': '1', 'package.json': '{"version":"1.0.0"}', 'own/tool.sh': 'echo made 1' }); [two, c2] = repo('o/two', { 'src/b.js': '1', 'notes.md': 'n' });
     const app = (r, commit) => ({ repo: r, ...(r === 'o/one' ? { take: ['src', 'package.json'], make: 'tools/make.sh', made: ['public/made.bin'] } : { take: ['src'] }), commit, files: [] });
-    repo('o/suite', { 'apps/lock.json': JSON.stringify({ apps: { one: app('o/one', c1), two: app('o/two', c2) } }), 'docs/words.md': 'none', 'public/made.bin': 'made 0\n', 'tools/make.sh': 'sh "$1/own/tool.sh" > public/made.bin', 'tools/words.mjs': "import{readFileSync as r,writeFileSync as w}from'node:fs';w('docs/words.md','words '+r('apps/one/src/a.js')+(process.env.GITHUB_OUTPUT??''))" });
+    repo('o/suite', { 'apps/lock.json': JSON.stringify({ apps: { one: app('o/one', c1), two: app('o/two', c2) } }), 'docs/words.md': 'none', 'docs/CHANGELOG.md': '## [Unreleased]\n', 'public/made.bin': 'made 0\n', 'tools/make.sh': 'sh "$1/own/tool.sh" > public/made.bin', 'tools/words.mjs': "import{readFileSync as r,writeFileSync as w}from'node:fs';w('docs/words.md','words '+r('apps/one/src/a.js')+(process.env.GITHUB_OUTPUT??''))" });
     cpSync('tools/apps.mjs', join(suite, 'tools/apps.mjs')); for (const [n, c] of [['one', c1], ['two', c2]]) execFileSync(process.execPath, ['tools/apps.mjs', 'take', n, c], { cwd: suite, env: { ...process.env, SUITE_APPS_FROM: `file://${at('repos')}/` } }); start = commit(suite, {}, 'start');
   }, 60000);
   afterAll(() => { api.close(); rmSync(TOP, { recursive: true, force: true }); });
@@ -98,7 +102,7 @@ describe('the whole way', () => {
 
   test('a commit with more than the take in it never comes to main', async () => {
     const l = { app: 'one', commit: git(one, 'rev-parse', 'HEAD'), round: '1' }, was = main();
-    for (const f of ['tools/apps.mjs', 'apps/one/src/a.js', 'apps/two/src/b.js', '.github/workflows/x.yml', 'apps/lock.json']) {
+    for (const f of ['tools/apps.mjs', 'docs/CHANGELOG.md', 'apps/one/src/a.js', 'apps/two/src/b.js', '.github/workflows/x.yml', 'apps/lock.json']) {
       const t = await take(l); mkdirSync(join(t.dir, f, '..'), { recursive: true }); appendFileSync(join(t.dir, f), '\n'); git(t.dir, 'add', '-A'); git(t.dir, 'commit', '-q', '--amend', '--no-edit'); git(t.dir, 'update-ref', 'refs/sync/take', 'HEAD'); rmSync(join(t.env.SYNC_DIR, 'take.bundle')); git(t.dir, 'bundle', 'create', '-q', join(t.env.SYNC_DIR, 'take.bundle'), 'refs/sync/take', '^HEAD^');
       const other = await sync('merge', t.env); expect(other.text).toMatch(/not the one that was tested/); const m = await sync('merge', { ...t.env, SHA: git(t.dir, 'rev-parse', 'HEAD') }); expect(m.ok, f).toBe(false); expect(m.text, f).toMatch(/more than the take/); expect(main()).toBe(was);
     }

@@ -468,6 +468,10 @@
     "audio"
    ],
    "leave": "^(engine/(main|visual|capture)\\.js|audio/pan/)",
+   "make": "tests/real/esc-record.mjs",
+   "made": [
+    "tests/real/esc-notes.json"
+   ],
    "commit": "8df9f8bf3728133a8c70d3cf85b0900ada08880b",
    "files": [
     "eba4921183b8deb1cd2d71b365e51177365a911da927d7c4f9d6f89a631673f8 audio/README.md",

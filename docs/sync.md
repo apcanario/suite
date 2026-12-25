@@ -5,7 +5,7 @@
 ## From an app to the suite
 1. A change goes into `main` of the app, as always.
 2. Once an hour the suite looks (`.github/workflows/sync.yml`). It takes the newest commit whose own checks are green. A commit that is red, still runs or has no check waits.
-3. It puts the new files into `apps/`, makes again what is made from it (`docs/words.md`, the fonts of rstr), and runs the whole check: the same one as for a pull request. With the same settings the app and the suite must give the same picture and the same notes.
+3. It puts the new files into `apps/`, makes again what is made from it (`docs/words.md`, the fonts of rstr, the notes that the real esc plays), writes a line in the changelog, and runs the whole check: the same one as for a pull request. With the same settings the app and the suite must give the same picture and the same notes.
 4. **Green:** that very commit goes into `main` of the suite. Nobody is asked.
 5. **Red:** the suite keeps the old version and works on. One pull request, "The suite cannot take ... yet", says what broke.
 
@@ -17,7 +17,7 @@ A wish that comes up in the suite ("the grain is too strong") is a change in the
 ## When it is red
 - **The app is wrong:** repair it in its repo. The next hour takes the repair, and the pull request closes by itself.
 - **The mirror must change** (a control is new, another name): the branch `sync/<app>` has the new version. Repair `src/mirrors/<app>/` there, push, and merge the pull request when its check is green. While your commits are on that branch, the sync leaves this app alone.
-- **"The packs are old"** (rstr): the fonts could not be made. On the branch: `node tools/apps.mjs make rstr`, about two minutes.
+- **"The packs are old"** (rstr) or **"the notes are those of another commit"** (esc): these files could not be made. On the branch: `node tools/apps.mjs make rstr`, or `esc`.
 - **Do nothing:** nothing breaks. The sync tries the same version once more after six hours, then only when the app or the suite has something new.
 - **The run itself is red, with no pull request:** the machine failed, or the app lost a folder that `apps/lock.json` names under `take`. The run says which.
 

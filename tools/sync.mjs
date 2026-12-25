@@ -48,6 +48,13 @@ export function choose(found, hour) {
   return turn.find(f => f.round === 1) ?? turn[0] ?? null;
 }
 const plain = t => t.replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, '');
+/** The changelog with one line for what the sync took: an app has one place in it, with its newest commit. */
+export function logged(text, app, commit) {
+  const at = text.indexOf('## [Unreleased]'), to = text.indexOf('\n## ', at + 1), end = to < 0 ? text.length : to; if (at < 0) throw new Error('docs/CHANGELOG.md has no [Unreleased]');
+  let part = text.slice(at, end); const line = `- ${app} is the one of ${commit.slice(0, 7)}, taken by the sync.`, old = new RegExp(`^- ${app} is the one of [0-9a-f]{7}, taken by the sync\\.$`, 'm');
+  if (old.test(part)) part = part.replace(old, line); else if (part.includes('\n### Changed\n')) part = part.replace('\n### Changed\n', `\n### Changed\n${line}\n`); else part = `${part.trimEnd()}\n\n### Changed\n${line}\n`;
+  return text.slice(0, at) + part + text.slice(end);
+}
 const clean = t => plain(t).replace(/[^\x20-\x7e\u00a0-\u024f\u2010-\u2027]/g, ' ').replace(/`/g, "'").trimEnd().slice(0, 220);
 /** The lines of the output that say what failed. */
 export function broken(log) {
@@ -116,13 +123,14 @@ async function look() {
 const node = (...a) => execFileSync(process.execPath, a, { cwd: ROOT, stdio: 'inherit', env: Object.fromEntries(Object.entries(env()).filter(([k]) => !/^(GITHUB|ACTIONS|RUNNER)_|TOKEN/.test(k))) });
 /** The files that are made after a take: the words, and what the lock names for this app. Only these may come out of the job that runs code of an app. */
 const madeOf = app => ['docs/words.md', ...lockAt('HEAD')[app].made ?? []];
+const LOG = 'docs/CHANGELOG.md', chronicle = j => { const f = join(ROOT, LOG); writeFileSync(f, logged(readFileSync(f, 'utf8'), j.app, j.commit)); };
 function take() {
   const j = job(); if (git('status', '--porcelain')) throw new Error('the tree is not clean');
   const made = madeOf(j.app); node('tools/apps.mjs', 'take', j.app, j.commit);
   if (lockAt('HEAD')[j.app].make) try { node('tools/apps.mjs', 'make', j.app); } catch { git('checkout', '-q', '--', ...made); console.log(`what is made for ${j.app} could not be made: the check says whether the old files still fit`); }
   // the words come out of the mirrors. When a mirror does not fit any more this fails, and the check after it says so with its reason
   try { node('tools/words.mjs'); } catch { console.log('docs/words.md could not be made: the check says why'); }
-  git('add', '-A', '--', 'apps', ...made.filter(f => existsSync(join(ROOT, f))));
+  chronicle(j); git('add', '-A', '--', 'apps', LOG, ...made.filter(f => existsSync(join(ROOT, f))));
   git('-c', `user.name=${BOT[0]}`, '-c', `user.email=${BOT[1]}`, 'commit', '-q', '-m', message(j)); mkdirSync(j.dir, { recursive: true });
   git('update-ref', 'refs/sync/take', 'HEAD'); git('bundle', 'create', '-q', join(j.dir, 'take.bundle'), 'refs/sync/take', '^HEAD^');
   put('GITHUB_OUTPUT', { sha: git('rev-parse', 'HEAD') }); console.log(`one commit on ${git('rev-parse', 'HEAD^')}`);
@@ -137,7 +145,7 @@ function proved(j) {
   if (process.env.SHA !== sha) no('it is not the one that was tested');
   if (git('rev-list', '--parents', '-n', '1', sha) !== `${sha} ${main}`) no('it does not stand on this main');
   if (git('log', '-1', '--format=%B', sha) !== message(j).trim()) no('its message');
-  node('tools/apps.mjs', 'take', j.app, j.commit); git('add', '-A', '--', 'apps');
+  node('tools/apps.mjs', 'take', j.app, j.commit); chronicle(j); git('add', '-A', '--', 'apps', LOG);
   const other = git('diff', '--cached', '--no-renames', '--raw', '-z', sha).split('\0').filter(Boolean), names = other.filter((_, i) => i % 2), kinds = other.filter((_, i) => !(i % 2));
   if (names.some(n => !made.includes(n)) || kinds.some(k => !/^:100644 100644 .* M$/.test(k))) no(`it has more than the take: ${names.map(clean).slice(0, 5).join(', ')}`);
   git('reset', '-q', '--hard', main); return { sha, main };
