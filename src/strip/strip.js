@@ -229,7 +229,7 @@ function choice(cls, label, names, now, pick, role = 'radio') {
 }
 /**
  * The frame of an app: top line, the work, and below it (or at one side) the strip or the panel, and the acts.
- * app: { name, work: Element, options() -> [option], first: key, acts() -> [{ name, main, on, off, act() }], top: [Element],
+ * app: { name, foot: Element (stands first among the acts, and stays), work: Element, options() -> [option], first: key, acts() -> [{ name, main, on, off, act() }], top: [Element],
  *        sections: [{ name, tabs: [{ name, fill(element) }] }], placeOf(option) -> { section, tab }, optionOf(section, tab) -> key,
  *        before, after, chosen, onMode(mode) }
  * Gives { strip, mode, setMode, setSide, setTheme, refresh, open, close }.
@@ -241,7 +241,7 @@ export function frame(root, app, set = {}) {
   const strip = new Strip({ get upright() { return isSide(); }, get left() { return left; }, before: app.before, after: app.after, zoom: set.zoom, chosen: w => { chosen = w.k; app.chosen && app.chosen(w); drawActs(); } });
   hand.append(low, acts); root.append(top, work, hand);
   const isSide = () => side === 'auto' ? root.clientWidth > root.clientHeight && (root.clientWidth >= 900 || (root.clientHeight < 500 && root.clientWidth >= 640)) : !!side;
-  function drawActs() { const f = document.activeElement?.closest?.('.sf-acts') && document.activeElement.dataset.name; acts.replaceChildren(...app.acts().map(a => { const b = el('button', a.main ? 'main' : '', a.name); b.dataset.name = a.key ?? a.name; if (a.on !== undefined) b.setAttribute('aria-pressed', !!a.on); b.disabled = !!a.off; b.addEventListener('click', () => { a.act(); drawActs(); }); return b; })); if (f) [...acts.children].find(b => b.dataset.name === f)?.focus(); }
+  function drawActs() { const f = document.activeElement?.closest?.('.sf-acts') && document.activeElement !== app.foot && document.activeElement.dataset.name; for (const e of [...acts.children]) if (e !== app.foot) e.remove(); if (app.foot && !app.foot.isConnected) acts.append(app.foot); acts.append(...app.acts().map(a => { const b = el('button', a.main ? 'main' : '', a.name); b.dataset.name = a.key ?? a.name; if (a.on !== undefined) b.setAttribute('aria-pressed', !!a.on); b.disabled = !!a.off; b.addEventListener('click', () => { a.act(); drawActs(); }); return b; })); if (f) [...acts.children].find(b => b.dataset.name === f)?.focus(); }
   function drawTop() { const f = top.contains(document.activeElement) && document.activeElement.dataset.name; const n = el('strong', 'sf-name', app.name), sw = choice('sf-switch', words.mode, [words.simple, words.advanced], words[mode], v => setMode(v === words.simple ? 'simple' : 'advanced')); top.replaceChildren(...(app.lead ? [app.lead] : [n]), sw, ...(app.top ?? [])); if (f) [...sw.children].find(b => b.dataset.name === f)?.focus(); }
   function panel() {
     const sec = app.sections.find(s => s.name === open.section) ?? app.sections[0], tab = sec.tabs.find(t => t.name === open.tab) ?? sec.tabs[0]; open = { section: sec.name, tab: tab.name };

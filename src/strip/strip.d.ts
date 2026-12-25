@@ -23,7 +23,7 @@ export class Strip {
 }
 export interface FrameAct { name: string; key?: string; main?: boolean; on?: boolean; off?: boolean; act(): void }
 export interface FrameApp {
-  name: string; work: HTMLElement; first: string; options(): Option[]; acts(): FrameAct[]; lead?: HTMLElement; top?: HTMLElement[];
+  name: string; work: HTMLElement; first: string; options(): Option[]; acts(): FrameAct[]; lead?: HTMLElement; /** Stands first among the acts. It is never made again. */ foot?: HTMLElement; top?: HTMLElement[];
   sections: { name: string; tabs: { name: string; fill(box: HTMLElement): void }[]; /** All groups under each other, each with a heading that has `data-tab`: for a tablet on its side. */ all?(box: HTMLElement): void }[];
   placeOf?(w: Option): { section: string; tab?: string } | undefined; optionOf?(section: string, tab: string | undefined, now: string): string | undefined;
   before?(w: Option): void; after?(w: Option, moved: boolean): void; chosen?(w: Option): void; onMode?(m: Mode): void; opened?(at: { section: string; tab?: string }): void;

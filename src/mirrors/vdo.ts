@@ -1,5 +1,5 @@
-// vdo in the suite: the film of the real app on its own engine, and one theme more that only the suite has, Poster: a poster of rstr that moves.
-// Every theme can hear rdr, grv or esc. docs/vdo.md tells the rest.
+// vdo in the suite: the film of the real app on its own engine, and the poster of rstr, in motion. Show chooses between them.
+// Both can hear rdr, grv or esc. docs/vdo.md tells the rest.
 import { drawWith, film, hearWith, host, rest, type Desk as FilmDesk, type Seen as FilmSeen, type Work as FilmWork } from '#vdo';
 import { address } from '../bench/page.ts';
 import { mirror, type Control, type Hand, type Other, type Parts, type Section, type State, type Steps } from '../contract.ts';
@@ -27,10 +27,10 @@ const lend = (s: St, id: Lender | null): St => s.work.show === 'poster' ? { ...s
 const turn = (s: St, show: Work['show']): St => { if (s.work.show === show) return s; const id = lender(s), t = { ...s, work: { ...s.work, show } }; return id || (show === 'film' && t.work.lent) ? lend(t, id) : t; };
 
 // ---- the controls that both halves share ----
-const of = (id: string) => film.controls.find(c => c.id === id) as Steps<F, FilmSeen>, themes = of('theme'), sounds = of('source');
-const theme: Steps<St, N> = {
-  id: 'theme', name: 'Theme', rows: ['Theme'], kind: 'steps', steps: s => [{ id: 'poster', name: 'Poster' }, ...themes.steps(FILM.of(s), null)], get: s => s.work.show === 'poster' ? 0 : themes.get(FILM.of(s), null) + 1,
-  set: (s, i) => { if (!i) return turn(s, 'poster'); const t = turn(s, 'film'); return FILM.put(t, themes.set(FILM.of(t), i - 1, null)); }, hint: s => s.work.show === 'poster' ? 'The poster of rstr, in motion' : themes.hint?.(FILM.of(s), null) ?? '',
+const of = (id: string) => film.controls.find(c => c.id === id) as Steps<F, FilmSeen>, sounds = of('source');
+const show: Steps<St, N> = {
+  id: 'show', name: 'Show', rows: ['Show'], kind: 'steps', steps: () => [{ id: 'film', name: 'Own scenes' }, { id: 'poster', name: 'Poster of rstr', short: 'Poster' }], get: s => +(s.work.show === 'poster'),
+  set: (s, i) => turn(s, i ? 'poster' : 'film'), hint: s => s.work.show === 'poster' ? 'The poster that stands in rstr now, in motion' : 'Pictures that vdo makes itself',
 };
 const names = (s: St) => [...sounds.steps(FILM.of(s), null), ...LENDERS.map(id => ({ id, name: id }))];
 const source: Steps<St, N> = {
@@ -43,8 +43,8 @@ const why = (f: string) => (s: St, n: N | null) => FILM.on(s) ? of(f).why && typ
 /** What a control says when it is not there: only in its own half, else it would stand among the ones of the other. */
 const quiet = (c: Control<any, any>, h: Half<St, any>) => c.why ? { why: (s: St, n: N | null) => h.on(s) ? typeof c.why === 'function' ? c.why(h.of(s), n) : c.why! : '' } : {};
 const controls: Control<St, any>[] = [
-  theme, source,
-  ...film.controls.filter(c => c.id !== 'theme' && c.id !== 'source').map(c => whole<St, F>(c, FILM, c.id in WHY ? { why: why(c.id) } : quiet(c, FILM))),
+  show, source,
+  ...film.controls.filter(c => c.id !== 'source').map(c => whole<St, F>(c, FILM, c.id in WHY ? { why: why(c.id) } : quiet(c, FILM))),
   ...poster.controls.map(c => whole<St, P>(c, POSTER, { ...quiet(c, POSTER), rows: c.rows.map(r => `Poster: ${r}`) })),
 ];
 
@@ -79,9 +79,9 @@ export default mirror<Work, Desk, N>({
     return { work: { show: w.show === 'poster' ? 'poster' : 'film', film: lent && f.work.source !== 'mic' ? { ...f.work, source: 'mic' } : f.work, poster: p.work, lent }, desk: { film: f.desk, poster: p.desk } };
   },
   controls,
-  strip: (s, upright) => s.work.show === 'film' ? film.strip(FILM.of(s), upright) : ['theme', ...poster.strip(POSTER.of(s), upright).map(POSTER.id)], first: 'theme',
+  strip: (s, upright) => s.work.show === 'film' ? ['show', ...film.strip(FILM.of(s), upright)] : ['show', ...poster.strip(POSTER.of(s), upright).map(POSTER.id)], first: 'show',
   sections: [
-    { name: 'Film', tabs: [...own(0, 1), ...tabs('Motion'), ...tabs('Loop')] },
+    { name: 'Film', tabs: [{ name: 'Show', controls: ['show'] }, ...own(0), ...tabs('Motion'), ...tabs('Loop')] },
     { name: 'Form', tabs: [...own(1), ...tabs('Parts')] },
     // of these the poster has nothing yet: one line says so
     { name: 'Colour', tabs: own(2, 1) }, { name: 'Effects', tabs: own(3, 1) },

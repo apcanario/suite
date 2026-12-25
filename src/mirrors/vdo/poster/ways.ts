@@ -72,6 +72,8 @@ function fit(a: Actor, o: Pose): Pose {
   const one = (from: number, size: number, about: number, s: number, by: number, lo: number, hi: number): [number, number] => { if (lo > 1e3 && hi > 1e3) return [s, by]; const k = Math.min(s, (size + lo + hi) / size), p = about + by + (from - about) * k, q = p + size * k; return [k, by + Math.max(0, from - lo - p) - Math.max(0, q - from - size - hi)]; };
   [o.sx, o.x] = one(b.x, b.w, o.ax, o.sx, o.x, l, r); [o.sy, o.y] = one(b.y, b.h, o.ay, o.sy, o.y, u, d); return o;
 }
+/** The letters of a line that is stretched share the width that the line has, so none leaves it. Held one by one at the margin they would pile up. */
+const inLine = (_: Actor, o: Pose): Pose => o;
 /** A picture that is cut at the side of the page stays at that side. */
 const hung = (a: Actor, o: Pose, W: number, H: number): Pose => { if (a.b.x <= 3 || a.b.x + a.b.w >= W - 3) o.x = 0; if (a.b.y <= 3 || a.b.y + a.b.h >= H - 3) o.y = 0; return o; };
 
@@ -167,7 +169,7 @@ export function poses(c: Cast, w: Work, t: Moment): (Pose | null)[] {
   const l = c.l.map((a): Pose | null => {
     if (!a.role || a.on) return null; const own = w.parts[a.role], way = own.way ?? w.way; if (way === 'still') return null; if (a.card && CARRIED.includes(way)) return ON_CARD; const amt = w.amount / 100 * own.amount / 100; if (!amt) return null;
     const m = moves(w, t, way), ph = t.beat / t.beats * m, one = a.unit && (UNITS.includes(way) || a.p.hold!.some(h => h.d.length !== 13 || h.odd)) && way !== 'build' ? a.unit : a, pull = w.who === 'every' || w.who === a.role ? w.pull / 100 : 0; if (one === a && a.base) return null;
-    const o = fit(one, MOVES[way]({ w, a: one, c, amt, e: own.ear === 'none' ? 0 : t.ears[own.ear] * pull, s: own.ear === 'none' ? 0 : t.slow[own.ear] * pull, m, ph, snap: w.snap / 100, W: c.of.w, H: c.of.h }));
+    const o = (way === 'stretch' && a.role === 'title' ? inLine : fit)(one, MOVES[way]({ w, a: one, c, amt, e: own.ear === 'none' ? 0 : t.ears[own.ear] * pull, s: own.ear === 'none' ? 0 : t.slow[own.ear] * pull, m, ph, snap: w.snap / 100, W: c.of.w, H: c.of.h }));
     if (one !== a) { hung(one, o, c.of.w, c.of.h); if (way === 'turn' && Math.abs(one.b.w - one.b.h) > W_SQ * one.b.w) o.r = 0; o.whole = !o.bands; } return o;
   });
   c.l.forEach((a, i) => { if (a.on) l[i] = l[c.l.indexOf(a.on)]; }); c.l.forEach((a, i) => { if (l[i] === ON_CARD) l[i] = l[c.l.indexOf(a.card!)]; }); return l;

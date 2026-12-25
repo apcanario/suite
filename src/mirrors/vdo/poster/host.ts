@@ -37,7 +37,7 @@ export class Host {
 
   // ---- the wrapper ----
   meet(others: Other[], hand: H) {
-    this.others = others; this.hand = hand; const o = this.from(), s = hand.s; this.s = s; if (o?.used && s.desk.follow && o.mark() !== s.desk.mark) void this.take(); else this.fetch(s.work).then(() => hand.draw(), () => {});
+    this.others = others; this.hand = hand; const o = this.from(), s = hand.s; this.s = s; if (o && s.desk.follow && o.mark() !== s.desk.mark) void this.take(); else this.fetch(s.work).then(() => hand.draw(), () => {});
     // the sound that was on goes on, and the film with it
     if (this.source(s)?.playing() && !calm()) this.begin(s);
   }

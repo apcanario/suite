@@ -12,7 +12,7 @@ test.describe('one app', () => { test.describe.configure({ mode: 'parallel' });
     return { page, h, c, go: async id => { await page.evaluate(id => suite.go(id), id); await page.waitForFunction(() => suite.run.settled); }, end: async () => { expect(bad).toEqual([]); await c.close(); } };
   };
   /** Every app that is there: by a tap on it in the menu of Advanced. */
-  const apps = page => page.evaluate(() => { suite.f.setMode('advanced'); suite.leadEl.click(); const l = [...document.querySelectorAll('.apps button')].filter(b => !/Later/.test(b.textContent)).map(b => b.querySelector('canvas').dataset.sign); suite.shut(); suite.f.setMode('simple'); return l; });
+  const apps = page => page.evaluate(() => { suite.f.setMode('advanced'); suite.gridEl.click(); const l = [...document.querySelectorAll('.apps button:not(:disabled)')].map(b => b.dataset.app); suite.shut(); suite.f.setMode('simple'); return l; });
 
   test('a font from fnt stays in the poster through Shuffle, until the person takes another one; then Shuffle never puts it back', async ({ browser }) => {
     const { page, h, go, end } = await open(browser), main = page.locator('.sf-acts .main'), type = () => page.evaluate(() => suite.run.s.work.pick.pairing), shuffle = async () => { const n = await page.evaluate(() => JSON.stringify(suite.run.s.work.seeds)); await main.tap(); await page.waitForFunction(n => JSON.stringify(suite.run.s.work.seeds) !== n, n); };

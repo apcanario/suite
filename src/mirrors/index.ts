@@ -10,5 +10,5 @@ import vdo from './vdo.ts';
 export const MIRRORS: Mirror[] = [rstr, fnt, esc, rdr, grv, vdo];
 /** Doors to apps that are not here yet. A mirror takes the place of its door. */
 export const DOORS: Door[] = [];
-/** The order on the strip. */
-export const ORDER = ['rdr', 'grv', 'rstr', 'esc', 'fnt', 'vdo'];
+/** The order in the switch of apps: the music together, then what is seen. */
+export const ORDER = ['rdr', 'grv', 'esc', 'rstr', 'fnt', 'vdo'];

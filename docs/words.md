@@ -28,9 +28,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Done | done |  |
 | Auto | auto | yes |
 | Full | full | yes |
-| App | app | yes |
 | Open … | open |  |
-| Stay here | here |  |
 | Later | later | yes |
 | Send to | sendTo | yes |
 | File | file | yes |
@@ -59,7 +57,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Ready. Tap Share again | ready |  |
 | This browser does not share files. Use Save | noShare |  |
 | No file came? Hold the picture to save it | hold |  |
-| Apps and settings | menu |  |
 | Apps | apps | yes |
 | Mode | look | yes |
 | For all apps | suite |  |
@@ -1068,6 +1065,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Film | the work | yes |
 | Next | second act | yes |
 | Film | section | yes |
+| Show | tab of Film | yes |
 | Theme | tab of Film | yes |
 | Scene | tab of Film | yes |
 | Evolve | tab of Film | yes |
@@ -1092,12 +1090,15 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Source | tab of Sound | yes |
 | React | tab of Sound | yes |
 | Sound | tab of Sound | yes |
-| Theme | theme | yes |
-| Poster, Swiss, Phosphor, Brutalist, Liquid | theme: steps |  |
-| Flat forms on a grid | theme: line under it |  |
+| Show | show | yes |
+| Own scenes, Poster of rstr | show: steps |  |
+| Pictures that vdo makes itself | show: line under it |  |
 | Sound | source | yes |
 | None, Beat, Mic, File, rdr, grv, esc | source: steps |  |
 | The film goes by its own tempo | source: line under it |  |
+| Theme | theme | yes |
+| Swiss, Phosphor, Brutalist, Liquid | theme: steps |  |
+| Flat forms on a grid | theme: line under it |  |
 | Scene | scene | yes |
 | Dots, Triangles, Tiles, Dot waves, Ball, Stripes, Hidden disc, Rings, Fine lines, Half circles, Bulge, Globe, Funnel, Corridor, Cubes, Waves, Swarm | scene: steps |  |
 | It comes with its own colours, pace and form. Ground and effects stay | scene: line under it |  |

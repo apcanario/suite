@@ -1,14 +1,14 @@
 # vdo in the suite
 
 Pictures that move, by themselves or with the sound of rdr, grv or esc, and go out as a film. The sixth app.
-It has two halves, and the control Theme chooses between them:
-- **Swiss, Phosphor, Brutalist, Liquid:** the real app vdo, on its own engine and with its own controls. It came with the same contract as the suite, so its own mirror runs here as it is (`apps/vdo/`, pinned in `apps/lock.json`).
+It has two halves, and Show, the first word on the strip, chooses between them:
+- **Own scenes** (the themes Swiss, Phosphor, Brutalist, Liquid): the real app vdo, on its own engine and with its own controls. It came with the same contract as the suite, so its own mirror runs here as it is (`apps/vdo/`, pinned in `apps/lock.json`).
 - **Poster:** a poster of rstr, taken apart and set in motion. Only the suite has it, for only the suite has rstr. The poster is drawn by the engine of rstr.
 
 ## Where what stands
 | File | What |
 |---|---|
-| `src/mirrors/vdo.ts` | the mirror: it joins the two halves; Theme, Sound, what runs |
+| `src/mirrors/vdo.ts` | the mirror: it joins the two halves; Show, Sound, what runs |
 | `src/mirrors/vdo/half.ts` | turns a control of one half into one of the whole |
 | `src/mirrors/vdo/lent.ts` | the sound of another app, as a live source of vdo |
 | `doors/vdo.ts` | what the suite uses of the real app |
@@ -17,20 +17,20 @@ It has two halves, and the control Theme chooses between them:
 | `src/mirrors/vdo/poster/` | `types.ts` the state, `ways.ts` the eight ways to move, `film.ts` one frame, `ear.ts` what is heard, `host.ts` which poster and which sound, `out.ts` and `mp4.ts` the export |
 
 ## The sound of another app
-vdo has one source that it does not make itself: the microphone. It listens to it live, and an export records it in its own time. The sound of rdr, grv or esc comes in by that way. So its ear, its limit of two flashes in a second and its export are those of the real app, and no microphone is opened. The sound goes along when the person changes the theme.
+vdo has one source that it does not make itself: the microphone. It listens to it live, and an export records it in its own time. The sound of rdr, grv or esc comes in by that way. So its ear, its limit of two flashes in a second and its export are those of the real app, and no microphone is opened. The sound goes along when the person changes what is shown.
 The themes of the real app go by their own tempo, Speed, and not by the one of rdr or grv; a hit is still seen when it is heard. Poster follows the tempo.
 
 ## What is another one here than in the real app
 - **Keep** stores the settings, and not the very moment on the screen: a kept film begins at the start of its scene. The real app has `now` in its contract for it; here that wants a yes (`backlog/10-vdo.md`).
 - The film goes on when the person comes back to the app, when it has no sound. With a sound it waits for Play, unless that sound is on.
 
-# The theme Poster
+# The poster in motion
 
 ## The poster
 - The engine draws the poster on a pen that writes down what it is told. So a circle is a circle, and each letter of the title is a part. A letter becomes a small picture, so the page needs no font.
 - Its parts: planes, shapes, title, small text. A plate goes with the text on it, and a hairline with the small text that it parts.
 - A shape that the design cuts (a photo-like window) moves behind its cut, and the cut stays.
-- The poster that stands in rstr comes in each time the person opens this theme, and by "Use in vdo" in the export of rstr. Undo brings the one before it back. "Follow rstr" off: the film keeps its poster. The design is in the state of the film, so Kept and a new start have it.
+- The poster that stands in rstr comes in each time the person comes to vdo or chooses Poster, and by "Use in vdo" in the export of rstr. Undo brings the one before it back. "Follow rstr" off: the film keeps its poster. The design is in the state of the film, so Kept and a new start have it.
 
 ## The ways, from calm to wild
 ![One row for each way, on the first poster](vdo-ways.png)

@@ -32,6 +32,11 @@ test('a plate goes with its text; a part that is Still stays; who does not react
   const w = film({ way: 'drift' }), p = poses(cast(P, w), w, at(3, .5)); expect(p[16]).toBe(p[15]); const s = film({ parts: { ...w.parts, title: { ...w.parts.title, way: 'still' } } }); expect(poses(cast(P, s), s, at(3))[9]).toBeNull();
   const q = film({ way: 'swell', who: 'title' }), a = round(poses(cast(P, q), q, at(3, 0))), b = round(poses(cast(P, q), q, at(3, 1))); expect(a[3]).toEqual(b[3]); expect(a[10]).not.toEqual(b[10]); void ROLES;
 });
+test('Stretch: the letters of a line keep their order and stand beside each other, also in a title that touches the margin', () => {
+  for (const x of [0, 32, 300]) { const S: Parts = { ...P, parts: P.parts.map(p => p.kind === 'title' ? { ...p, box: { ...p.box, x: p.box.x - 60 + x }, mid: [p.mid[0] - 60 + x, p.mid[1]], line: { ...p.line!, x: p.line!.x - 60 + x } } : p) };
+    for (const seed of [1, 7, 99]) for (const loud of [0, .5, 1]) for (let b = 0; b < 16; b += .5) { const w = film({ way: 'stretch', amount: 100, seed }), c = cast(S, w), l = poses(c, w, at(b, loud)), t = c.l.flatMap((a, i) => a.role === 'title' ? [{ from: a.p.mid[0] + (l[i]?.x ?? 0) - a.p.own![0] / 2 * (l[i]?.sx ?? 1), to: a.p.mid[0] + (l[i]?.x ?? 0) + a.p.own![0] / 2 * (l[i]?.sx ?? 1), w: a.p.own![0], sx: l[i]?.sx ?? 1, x: a.p.mid[0] }] : []);
+      t.slice(1).forEach((q, i) => { const rest = q.x - q.w / 2 - (t[i].x + t[i].w / 2); expect(q.from - t[i].to, `letter ${i + 1} at ${x}, beat ${b}`).toBeGreaterThan(Math.min(0, rest) * 3 - 1); expect(q.sx).toBeGreaterThan(.3); }); } }
+});
 test('the length is whole bars; a very long bar gives whole beats', () => { expect(loopOf(8, { long: .5, at: 0, bar: 4 })).toBe(16); expect(loopOf(8, { long: .46, at: 0, bar: 4 }) % 4).toBe(0); expect(loopOf(8, { long: .5, at: 0, bar: 80 })).toBe(16); expect(loopOf(4, { long: .5, at: 0, bar: 16 })).toBe(8); });
 test('the ear: silence is nothing, a kick is a beat, and the score of a loop is the same each time', () => {
   const f = new Follower(); for (let i = 0; i < 60; i++) f.step(1 / 60, [-90, -90, -90, -90], null, .5, .3); expect(f.ears.all).toBeLessThan(.05); expect(f.ears.beat).toBeLessThan(.05);

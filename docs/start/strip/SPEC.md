@@ -10,7 +10,7 @@ One huge slider under the thumb. Words slide above it and choose what it sets. S
 The part is `src/strip/strip.js` with `strip.css` in this repo; `tests/page.spec.mjs` tests the rules below. `engines.ts` in this folder is a sketch of how the engines are called; the code of the suite is `doors/` and `src/mirrors/` (section 9). No dependency at run time.
 
 ## 1. The two modes
-- **Simple:** top line, the work, the words, the strip, the acts. Nothing opens over the work: a choice from a list is steps on the strip, export and the change of app also use the strip, own text goes into one line at the top and the work follows each letter.
+- **Simple:** top line, the work, the words, the strip, the acts. Nothing opens over the work: a choice from a list is steps on the strip, export also uses the strip, the switch of apps opens above the acts, own text goes into one line at the top and the work follows each letter.
 - **Advanced:** a row of sections in the place of the strip. A tap on a section opens its panel above the row; tabs in the panel hold groups of at most about seven controls. A second tap, Close or Escape closes it. On a phone the groups and Close share one row (six groups and more take the whole row), and the panel has at most 48 % of the height: the rest is for the work. On a tablet on its side a panel is always open, and the groups of a section stand under each other, each with its heading.
 - **One switch.** The chosen option and its value stay. Advanced opens the panel in which that option is; Simple comes back to an option of the open panel, else to the last one.
 - An app opens in Simple. When a person comes back to it, it stands as it was left: the mode, the option or the panel, the place in the panel.
@@ -82,7 +82,7 @@ Flat, matte and calm, as on the front of a good device: greys near each other, f
 | Accent | #ff6b6b | #c9342f |
 | Main act | #f2f2f0, words #161618 | #1a1a1d, words #f6f5f1 |
 
-- **It starts in dark grey, on every device.** Light is a choice by a button: beside the change of app, and in the menu.
+- **It starts in dark grey, on every device.** Light is a choice by a button: in the switch of apps.
 - The accent is only the point over a chosen value. A section, tab or view that is open is white, with a fine white line. **Colour belongs to the work.**
 - The rule: 4.5 to 1 for words, 3 for marks. A test measures both modes.
 - The colours are custom properties (`--strip-plane` and so on); call `strip.paint()` after a change. The mode is `data-theme` on `:root`.
@@ -164,7 +164,8 @@ Work passes as data, in memory; the wrapper keeps it. In Export the strip has a 
 - **One sound at a time.** Leaving rdr does not stop it by itself. The wrapper decides: stop it, except when vdo uses it.
 
 ### 9.5 The doors
-The change of app has six steps, and each opens a mirror. An app that is not there yet has a door: a quiet page in the look of the suite with the sign, the name, one line, and that it comes later. A door shows no controls that do nothing.
+The switch of apps is a grid of nine points at the left end of the acts (on a tablet: at the foot of the hand). It opens a field for each app, two in a row, right above it: the sign in its colour, the name, what it is for. One touch opens the app; the one that is open has the point. A second touch on the grid, Close, Back or a touch on the picture closes it. Under the fields stand the settings: these tables call that place "Menu of the app name". At the top left stand only the sign and the name. An app that is not there yet has a field that says Later and cannot be touched.
+Colour stands on these signs, on the work, and nowhere else.
 
 ### 9.6 Checks
 - **Seen working** in a desktop Chromium, from the three git dependencies above, built with Vite 8.4.5: the build; a font made in fnt on a poster of rstr, in about 0.4 s; the sound of rdr taken by `tapSound`; no storage written.
@@ -182,7 +183,7 @@ The change of app has six steps, and each opens a mirror. An app that is not the
 | fnt | 33 | 11 | 33 |
 | grv | 239 | 14 | 239 |
 | esc | 19 | 12 | 19 |
-| vdo | 67 | 27 | 67 |
+| vdo | 68 | 28 | 68 |
 
 ### rdr
 
@@ -672,8 +673,8 @@ Sections in Advanced: Melody, Sounds, Look, Touch, Timer.
 
 ### vdo
 
-The mirror of the real app, and one theme more that only the suite has: Poster, a poster of rstr that moves. Its rows begin with "Poster:".
-On the strip, in this order: Theme, Scene, Evolve, Effect, Strength (only with an effect), Speed, Density, Size, Echo (only in a theme of light), Colour, Ground, Sound. With the theme Poster: Theme, Motion, Amount, Pace, React, Who reacts, Sound, Length.
+The mirror of the real app, and beside it the poster of rstr, in motion. Show chooses between them. The rows of the poster begin with "Poster:".
+On the strip, in this order: Show, Theme, Scene, Evolve, Effect, Strength (only with an effect), Speed, Density, Size, Echo (only in a theme of light), Colour, Ground, Sound. With the poster: Show, Motion, Amount, Pace, React, Who reacts, Sound, Length.
 Sections in Advanced: Film, Form, Colour, Effects, Sound. Sound has the ones of the real app, and rdr, grv and esc.
 
 | Today | Simple | Advanced | Kind |
@@ -681,6 +682,7 @@ Sections in Advanced: Film, Form, Colour, Effects, Sound. Sound has the ones of 
 | Play | Main act | Main act | act |
 | Next | Second act | Second act | act |
 | Keep | Last act | Last act | act |
+| Show | Strip: Show | Film, Show: Show | steps |
 | Theme | Strip: Theme | Film, Theme: Theme | steps |
 | Scene | Strip: Scene | Film, Scene: Scene | steps |
 | Next scenes | - | Film, Scene: Next scenes | any mix |

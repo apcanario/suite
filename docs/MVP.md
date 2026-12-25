@@ -3,12 +3,12 @@
 One wrapper, one look, one strip under the thumb. Inside it are mirrors of six real apps on their own engines, and what is made in one can be used in the next. The real apps go on living in their own repos.
 
 ## Try it in 5 minutes
-Open `dist/suite.html` (`npm run build` makes it), or the page that was sent. A phone, held upright, sound on.
-1. **A font.** Tap the app name, top left, swipe to **fnt**, Open. Swipe the big number: Weight. Slide the words above it for Width and the others.
-2. **Into a poster.** Export, swipe Send to until **rstr**, "Use in rstr". The poster has your letters. **Shuffle** gives another poster and leaves the letters.
-3. **Into a film.** Export, swipe to **vdo**, "Use in vdo", then **Play**. The poster moves to the beat of grv. Swipe Motion: Wave, Build, Slice. **Next** gives another way.
+Open https://apcanario.github.io/suite/ on a phone, held upright, sound on. (Or make `dist/suite.html` with `npm run build`.)
+1. **A font.** The nine points, bottom left, open the six apps: **fnt**. Swipe the big number: Weight. Slide the words above it for Width and the others.
+2. **Into a poster.** Touch **Use in rstr**, under the picture. The poster has your letters. **Shuffle** gives another poster and leaves the letters.
+3. **Into a film.** Touch **Use in vdo**, then **Play**. The poster moves to the beat of grv. Slide to Motion: Wave, Build, Slice. **Next** gives another way.
 4. **Another sound.** Slide the words to **Sound**: rdr, grv or esc. Go to that app, change something, come back: the film hears it.
-5. **The other films.** Slide to **Theme**: Swiss, Phosphor, Brutalist, Liquid. The sound goes along.
+5. **The other films.** Slide to **Show**: Own scenes, then to **Theme**: Swiss, Phosphor, Brutalist, Liquid. The sound goes along.
 6. **Keep, and take it out.** Keep, close the page, open it again: all is there. Export, Save: an MP4 with its sound.
 
 **Advanced**, at the top, has every option of each app.

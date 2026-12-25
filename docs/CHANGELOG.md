@@ -7,6 +7,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 - vdo, the sixth app: the mirror of the real one with its four themes, effects, scenes and export, pinned to a commit that never flashes more than twice a second. A poster of rstr is one theme more, and the live sound of rdr, grv or esc drives every theme.
 - `docs/MVP.md`: what the suite does, what it does not do yet, and how to try it in 5 minutes.
+- The switch of apps stands at the bottom: a grid of nine points opens a field for each app, with a sign in its own colour, the name and what it is for (`docs/chooser.png`).
+- One touch under the picture sends a font to rstr and a poster to vdo. In vdo the first word of the strip, Show, chooses between its own scenes and the poster of rstr.
+- Each poster goes into a film, also one with a giant letter; in Stretch the letters of a title stand beside each other; a film that is shown fits its sheet.
+- A test for the shared public address: what the real apps have stored there is neither read nor changed.
 - "Use in vdo" in the export of rstr: the poster goes into the film. One test walks the whole chain by touch: font, poster, film, sound, reload.
 - A poster that moves: a poster of rstr moves in eight ways with the live sound of rdr, grv or esc, and a loop of it goes out as an MP4 with its sound.
 - The contract: an app can be listened to while another one is in front (`listen`, `beat`, `hears`, `meet`), and a poster can go to another app as its parts.

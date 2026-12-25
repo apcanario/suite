@@ -64,6 +64,10 @@ class Pen {
   drawImage() { throw new NoShape('picture'); } getImageData() { throw new NoShape('pixels'); } putImageData() { throw new NoShape('pixels'); } createPattern() { throw new NoShape('pattern'); } clearRect() { throw new NoShape('clear'); }
 }
 
+// All that a real pen can do and this one cannot write down makes the item a picture too, as a letter does: a graphic of the engine may call anything.
+const REAL = typeof OffscreenCanvasRenderingContext2D !== 'undefined' ? OffscreenCanvasRenderingContext2D : typeof CanvasRenderingContext2D !== 'undefined' ? CanvasRenderingContext2D : null;
+for (const k of ['measureText', ...(REAL ? Object.getOwnPropertyNames(REAL.prototype).filter(k => typeof Object.getOwnPropertyDescriptor(REAL.prototype, k)!.value === 'function') : [])]) if (!(k in Pen.prototype)) Object.defineProperty(Pen.prototype, k, { value() { throw new NoShape(k); } });
+
 /** One stroke of the pen that made many separate shapes (a field of dots) is those shapes; where one lies in another (a hole) it stays whole. */
 function apart(s: Shape): Shape[] {
   const l: number[][] = []; for (let i = 0; i < s.d.length; i += LEN[s.d[i]]) { if (s.d[i] === 0 || !l.length) l.push([]); l.at(-1)!.push(...s.d.slice(i, i + LEN[s.d[i]])); }
