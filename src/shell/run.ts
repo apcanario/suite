@@ -104,12 +104,13 @@ export class Run {
   private onPage(w: number, h: number) {
     const c = this.stage; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } const g = c.getContext('2d')!; g.clearRect(0, 0, w, h);
     const n = this.m.work.draw({ g, w, h, s: this.s, for: this.moving ? 'moving' : 'work', ink: this.house.ink(), t: performance.now() / 1000 }); if (n && !(n instanceof Promise)) { this.n = n; this.m.work.heard?.(n); }
-    c.dataset.drawn = String(+(c.dataset.drawn ?? 0) + 1); this.sharp = this.made; this.house.changed('picture'); if (this.m.sound?.playing() && c.isConnected && !this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; void this.now(); });
+    c.dataset.drawn = String(+(c.dataset.drawn ?? 0) + 1); this.sharp = this.made; this.house.changed('picture'); if ((this.m.sound?.playing() || this.m.out?.busy?.on(this.s)) && c.isConnected && !this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; void this.now(); });
   }
 
   /** A picture of another state: there, or asked for. It stands on the screen at once when that state comes, until the sharp one is made. */
   thumb(s: State, why: 'ahead' | 'kept'): ImageBitmap | HTMLCanvasElement | null {
-    const shape = this.m.work.shape(s); if (!shape || this.m.work.at === 'page') return null; const key = JSON.stringify(s.work), p = this.small.get(key); if (p !== undefined) return p;
+    const shape = this.m.work.shape(s) ?? (why === 'kept' ? [4, 3] : null), here = this.m.work.at === 'page'; if (!shape || (here && why !== 'kept')) return null; const key = JSON.stringify(s.work), p = this.small.get(key); if (p !== undefined) return p;
+    if (here) { const c = document.createElement('canvas'); c.height = Math.round(this.house.small()); c.width = Math.round(c.height * shape[0] / shape[1]); void this.m.work.draw({ g: c.getContext('2d')!, w: c.width, h: c.height, s, for: why, ink: this.house.ink(), t: 0 }); this.small.set(key, c); return c; }
     if (this.small.size > SMALL) this.small.delete(this.small.keys().next().value!); this.small.set(key, null); const h = Math.min(shape[1], Math.round(this.house.small())), w = Math.round(h * shape[0] / shape[1]);
     this.bench.ask({ do: 'draw', s, w, h, for: why, ink: this.house.ink() }, why === 'kept' ? 6 : 5, `small ${key}`).then(r => { this.small.set(key, r.picture); this.house.changed('picture'); }, () => { this.small.delete(key); });
     return null;

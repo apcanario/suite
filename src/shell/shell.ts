@@ -1,7 +1,7 @@
 // The wrapper: one frame round every app. The strip and the words in Simple, sections and panels in Advanced, the change of app, undo, Keep,
 // export, the look. It knows only the contract; no word about an app stands here.
 import { canShare, save as saveFile } from '../../engines/file-out.js';
-import type { Control, Gift, Hand, Ink, Mirror, State, Text } from '../contract.ts';
+import type { Control, Gift, Hand, Ink, Mirror, Section, State, Text } from '../contract.ts';
 import { DOORS, MIRRORS, ORDER } from '../mirrors/index.ts';
 import { COLOURS, FONT, STEP, frame, type Frame, type FrameAct, type Mode, type Option } from '../strip/strip.js';
 import { W } from '../words.ts';
@@ -44,19 +44,22 @@ export class Shell {
     if (old && old.m !== m) { old.m.sound?.leave(); old.calm(); }
     this.shut(); this.extra = null; this.view = 'work'; this.panel?.destroy(); this.panel = null; this.at = null; this.f?.destroy(); this.f = undefined as unknown as Frame; this.run = this.runOf(m); this.prefs.app = id; store.prefs(this.prefs);
     this.place.replaceChildren(this.run.stage); this.over.hidden = true; this.views.hidden = true; const first = word ?? this.word.get(id) ?? m.first;
+    const tabs = (s: Section) => s.tabs.filter(t => t.when?.(this.run.s) ?? true).map(t => ({ name: t.name, fill: (box: HTMLElement) => { this.at = { section: s.name, tab: t.name }; this.fill(box, t.controls); } }));
     this.f = frame(this.root, {
       name: m.name, work: this.body, first, lead: this.lead(), top: [this.out()],
       options: () => this.options(), acts: () => this.acts(),
       before: w => { if (!w.k.startsWith('suite:') || w.k === KEPT) this.run.begin(); this.run.bench.hold = true; },
       after: w => { this.run.bench.hold = false; if (!w.k.startsWith('suite:') || w.k === KEPT) this.run.end(); this.run.bench.go(); this.refill(w); },
       chosen: w => { if (!this.extra) { this.word.set(this.m.id, w.k); this.prepare(w.k); } this.beside(); },
-      sections: m.sections.map(s => ({ name: s.name, tabs: s.tabs.map(t => ({ name: t.name, fill: (box: HTMLElement) => { this.at = { section: s.name, tab: t.name }; this.fill(box, t.controls); } })) })),
+      sections: m.sections.map(s => ({ name: s.name, get tabs() { return tabs(s); } })),
       placeOf: w => this.placeOf(w.k), optionOf: (section, tab, now) => this.optionOf(section, tab, now), onMode: mode => this.onMode(mode),
     }, { mode: 'simple', left: this.prefs.left, words: { simple: W.simple, advanced: W.advanced, close: W.close, mode: W.mode, sections: W.sections, tabs: W.tabs } });
     this.root.append(this.toast); this.f.strip.locked = new Set(m.locked?.(this.run.s) ?? []); this.f.strip.paint(); this.f.refresh(); this.run.draw(); this.prepare(first); this.beside(); m.sound?.follow(this.run.s);
   }
   private lead() { const b = el('button', 'sf-name'); b.append(el('span', '', this.run.m.name)); b.dataset.name = 'app'; b.setAttribute('aria-label', `${this.run.m.name}: ${W.menu}`); b.addEventListener('click', () => this.simple ? this.setExtra(this.extra === 'apps' ? null : 'apps') : this.sheet?.dataset.is === 'menu' ? this.shut(true) : this.menu()); return this.leadEl = b; }
-  private out() { const b = el('button', 'sf-out', W.export); b.dataset.name = 'out'; b.hidden = !this.run.m.out; b.addEventListener('click', () => this.simple ? this.setExtra(this.extra === 'export' ? null : 'export') : this.sheet?.dataset.is === 'export' ? this.shut(true) : this.exports()); return this.outEl = b; }
+  private out() { const b = el('button', 'sf-out', W.export); b.dataset.name = 'out'; b.hidden = !this.run.m.out; b.addEventListener('click', () => this.run.m.out?.busy?.on(this.run.s) ? (this.run.m.out.busy.stop(this.run.s), this.run.draw()) : this.simple ? this.setExtra(this.extra === 'export' ? null : 'export') : this.sheet?.dataset.is === 'export' ? this.shut(true) : this.exports()); return this.outEl = b; }
+  /** While something is recorded the Export button shows it and stops it. What started it closes, so Play is in reach. */
+  private busyOut() { const q = this.m.out?.busy, on = !!q?.on(this.run.s), b = this.outEl; if (!b || b.classList.contains('busy') === on) return; b.classList.toggle('busy', on); b.textContent = on ? W.stop : W.export; if (on) b.setAttribute('aria-label', q!.name); else b.removeAttribute('aria-label'); if (on && !this.f.strip.busy) { if (this.extra === 'export') this.setExtra(null); else if (this.sheet?.dataset.is === 'export') this.shut(true); } }
   private leadEl!: HTMLElement; private outEl!: HTMLElement;
 
   // ---- what changed ----
@@ -66,9 +69,13 @@ export class Shell {
     if (why === 'desk') { s.locked = new Set(this.m.locked?.(this.run.s) ?? []); s.aria(); }
     if (why === 'work' || why === 'desk' || why === 'heard') { this.panel?.sync(); this.sheetPanel?.sync(); if (!s.busy) this.repaintActs(); if (this.view === 'kept' && why === 'work') this.toWork(); }
     if (why === 'heard') { const t = (this.run.n as { note?: string } | null)?.note ?? ''; this.note.textContent = t; this.note.hidden = !t; if (this.simple && !s.busy && s.word) this.refill(s.word); }
-    if (why === 'picture') { this.panel?.sync(); if (this.view === 'kept') this.keptPictures(); this.tiny(); }
+    if (why === 'work' || why === 'desk') this.retab();
+    if (why === 'picture') { if (this.m.sound && !s.busy) this.repaintActs(); if (!s.busy) this.busyOut(); this.panel?.sync(); if (this.view === 'kept') this.keptPictures(); this.tiny(); }
     s.kick();
   }
+  private tabsKey = '';
+  /** The tabs of the open section are other ones: another mode of the app. */
+  private retab() { const q = !this.simple && this.panel && this.at && this.m.sections.find(s => s.name === this.at!.section), k = q ? q.name + q.tabs.map(t => t.when?.(this.run.s) ?? true) : ''; if (k !== this.tabsKey && q && this.tabsKey.startsWith(q.name)) { this.tabsKey = k; this.f.refresh(); } this.tabsKey = k; }
   private actsKey = '';
   /** The acts are drawn again only when a word or a state of them is another one. */
   private repaintActs() { const k = JSON.stringify(this.acts().map(a => [a.name, a.on, a.off])); if (k !== this.actsKey) { this.actsKey = k; if (this.simple) this.f.refresh(); else this.actsIn(); } }
@@ -161,7 +168,9 @@ export class Shell {
   /** The whole screen: two fingers, the wheel or two taps come nearer. */
   private full(back: HTMLElement) {
     const r = this.run, o = el('div', 'full'), c = el('canvas'), x = el('button', '', W.close), shape = r.m.work.shape(r.s) ?? [this.root.clientWidth, this.root.clientHeight]; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', r.m.work.words(r.s)); c.width = shape[0]; c.height = shape[1]; c.getContext('2d')!.drawImage(r.stage, 0, 0, shape[0], shape[1]); o.append(c, x); this.root.append(o); this.sheet = o; o.dataset.is = 'full'; this.after = () => back.isConnected && back.focus(); x.addEventListener('click', () => this.shut(true)); x.focus();
-    r.bench.ask({ do: 'draw', s: r.s, w: shape[0], h: shape[1], for: 'work', ink: this.ink() }, 0).then(a => { const g = c.getContext('2d')!; g.clearRect(0, 0, c.width, c.height); g.drawImage(a.picture, 0, 0); c.dataset.sharp = '1'; }, () => {});
+    // an app that draws in the page goes on moving here
+    const own = r.m.work.at === 'page', d = Math.min(3, devicePixelRatio || 1); if (own && !r.m.work.shape(r.s)) { c.width = shape[0] * d; c.height = shape[1] * d; c.style.width = `${shape[0]}px`; const go = () => { if (!c.isConnected) return; const g = c.getContext('2d')!; g.clearRect(0, 0, c.width, c.height); void r.m.work.draw({ g, w: c.width, h: c.height, s: r.s, for: 'work', ink: this.ink(), t: performance.now() / 1000 }); c.dataset.sharp = '1'; if (r.m.sound?.playing()) requestAnimationFrame(go); }; go(); }
+    else r.bench.ask({ do: 'draw', s: r.s, w: shape[0], h: shape[1], for: 'work', ink: this.ink() }, 0).then(a => { const g = c.getContext('2d')!; g.clearRect(0, 0, c.width, c.height); g.drawImage(a.picture, 0, 0); c.dataset.sharp = '1'; }, () => {});
     let z = 1, X = 0, Y = 0; const at = new Map<number, [number, number]>(), set = () => { const w = c.offsetWidth * (z - 1) / 2, h = c.offsetHeight * (z - 1) / 2; X = Math.max(-w, Math.min(w, X)); Y = Math.max(-h, Math.min(h, Y)); c.style.transform = `translate(${X}px,${Y}px) scale(${z})`; }, to = (n: number, px: number, py: number) => { const b = o.getBoundingClientRect(), cx = px - b.x - b.width / 2, cy = py - b.y - b.height / 2, k = Math.max(1, Math.min(6, n)); X = cx - (cx - X) * k / z; Y = cy - (cy - Y) * k / z; z = k; set(); }; let last = 0;
     c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); at.set(e.pointerId, [e.clientX, e.clientY]); if (at.size === 1) { if (e.timeStamp - last < 320) { to(z > 1.2 ? 1 : 2.6, e.clientX, e.clientY); last = 0; } else last = e.timeStamp; } });
     c.addEventListener('pointermove', e => { const p = at.get(e.pointerId); if (!p) return; const o2 = [...at].find(q => q[0] !== e.pointerId)?.[1]; if (o2) { const was = Math.hypot(p[0] - o2[0], p[1] - o2[1]), now = Math.hypot(e.clientX - o2[0], e.clientY - o2[1]); if (was > 4) to(z * now / was, (e.clientX + o2[0]) / 2, (e.clientY + o2[1]) / 2); } else { X += e.clientX - p[0]; Y += e.clientY - p[1]; set(); } at.set(e.pointerId, [e.clientX, e.clientY]); });

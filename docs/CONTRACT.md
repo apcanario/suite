@@ -30,12 +30,12 @@ The types are the contract: `src/contract.ts`. This page says how to use them. I
 | `start`, `read` | a new state; a stored one made whole. `read` never throws |
 | `controls` | every control: `range`, `steps`, `mix` (any mix), `switch`, `text`, `colour`, `act`, `surface` (played with a finger), `group` (controls that depend on the thing of now) |
 | `strip`, `first` | Simple: the ids on the strip, in their order. It can depend on the state, for example on the view |
-| `sections`, `menu`, `views` | Advanced: sections with tabs, the menu of the app name, the row of views |
+| `sections`, `menu`, `views` | Advanced: sections with tabs, the menu of the app name, the row of views. A tab with `when` is there only then: the Lead tab of a layer in grv |
 | `main` or `sound` | the big button: Shuffle as a function or a job, or Play and Stop |
 | `second`, `keep`, `undo`, `locks` | the other buttons |
 | `work` | how it draws. `at: 'bench'`: in the worker, the picture comes later. `at: 'page'`: in the page, in each frame while it sounds. Also what a tap on the picture does, and `small`: for which controls the picture stands a second time under the thumb |
 | `jobs` | what takes time and gives a new state |
-| `out` | the files, and the controls of their options |
+| `out` | the files, and the controls of their options. `busy`: a recording runs; the Export button then shows it and stops it |
 | `gives`, `takes` | what goes to another app: a font, a picture, a sound |
 
 A control names in `rows` the rows of section 10 of `docs/start/strip/SPEC.md` that it stands for. `npm test` reads that table and names each row that has no control, or stands in another place. Two controls can stand for one row: in rstr, Layout is seven near ones on the strip and a list by name in Advanced. The switch between Simple and Advanced goes from one to the other by the row.
@@ -66,4 +66,4 @@ The build has one bundle: the worker runs the same file as the page. A dynamic i
 
 The look: every corner square, no shadow, one point in the accent on what is on, dark grey as the start. `SPEC.md`, sections 2, 3 and 5. A mirror draws no component of its own.
 
-An app with sound: `sound.play` is called only from a touch. `sound.leave` stops everything when another app comes to the front. A worker cannot sound, so its `work.at` is `'page'`.
+An app with sound: `sound.play` is called only from a touch. `sound.leave` stops everything when another app comes to the front. A worker cannot sound, so its `work.at` is `'page'`. `src/mirrors/grv/groove.ts` shows an engine that has its own state: a control makes its change on a silent copy, and the same call goes to the engine that sounds. When the page is hidden the app stops its sound by itself.
