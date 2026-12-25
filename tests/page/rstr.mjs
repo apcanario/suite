@@ -44,7 +44,7 @@ test.describe('rstr', () => { test.describe.configure({ mode: 'parallel' });
     real.close(); await c.close();
   });
 
-  test('the finger never waits: the strip moves in the same frame while the bench is busy', async ({ browser }) => {
+  test('the finger never waits: the strip moves in the same frame while the bench is busy', { tag: '@alone' }, async ({ browser }) => {
     const { page, h, c } = await open(browser); await h.choose('mood'); expect(await page.evaluate(() => suite.run.bench.at)).toBe('worker');
     await page.evaluate(() => { const s = suite.run; globalThis.late = []; globalThis.busy = 0; const p = suite.f.strip, draw = p.draw.bind(p); let t = 0; p.rule.addEventListener('pointermove', () => { t ||= performance.now(); if (s.bench.now) busy++; }); p.draw = () => { draw(); if (t) { late.push(performance.now() - t); t = 0; } };
       // forty large drawings wait on the bench
@@ -53,7 +53,7 @@ test.describe('rstr', () => { test.describe.configure({ mode: 'parallel' });
     const l = q.late.sort((a, b) => a - b), mid = l[l.length >> 1]; console.log(`finger to strip: half of them under ${mid.toFixed(1)} ms, the slowest ${l.at(-1).toFixed(1)} ms, with ${q.wait} drawings waiting`); expect(mid).toBeLessThan(20); await h.still(); expect((await h.word()).v).not.toBe(at); await c.close();
   });
 
-  test('the poster follows the strip in the frame of the finger: the ones beside it are made ahead', async ({ browser }) => {
+  test('the poster follows the strip in the frame of the finger: the ones beside it are made ahead', { tag: '@alone' }, async ({ browser }) => {
     const { page, h, c } = await open(browser); await h.choose('mood'); await page.waitForFunction(() => suite.run.bench.idle && !suite.f.strip.busy);
     const u = await page.evaluate(() => suite.f.strip.word.unit), r = await page.locator('.strip-ruler').boundingBox(), y = r.y + r.height / 2, drawn = () => page.evaluate(() => [+suite.run.stage.dataset.drawn, suite.run.s.work.pick.mood, suite.f.strip.busy]), a = await drawn();
     await h.t('touchStart', 300, y); for (let i = 1; i <= 6; i++) await h.t('touchMove', 300 - u * i / 8, y); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))); const b = await drawn(); expect(b[1]).not.toBe(a[1]); expect(b[2], 'the finger is still down').toBe(true); expect(b[0], 'and the other poster stands there').toBeGreaterThan(a[0]); await h.t('touchEnd'); await h.drawn(); await c.close();

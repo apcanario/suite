@@ -57,7 +57,7 @@ A word that is too long goes into two lines or gets smaller, it is never cut. A 
 | A flick runs on | speed x 230 ms (numbers) or x 130 ms (steps); no run when the finger rested 80 ms |
 | It runs out | the way left x e^(-t / same time), and always rests on a whole value |
 | Past an end | gives way at most 26 px, comes back when the finger lifts |
-| A touch on a running strip | holds it at once |
+| A touch on a running strip | holds it at once; a tap after a tap counts from where the first one goes |
 | Key | 60 ms; after shuffle or undo the strip turns to the new value, 80 ms |
 | Words: drag | 130 px for one option (phone), 56 px (upright) |
 | Words: flick | at most 2 options further; comes to rest in 75 ms |

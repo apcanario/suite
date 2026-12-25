@@ -9,7 +9,7 @@ export interface Desk { view: View; pad: typeof PADS[number]; haptics: string; /
 export type Seen = null;
 
 export const work = (): Work => ({ mood: 'calm', sounds: ['rain', 'waves'], volume: DEFAULTS.bg, pace: 30, colour: DEFAULTS.colour, scene: DEFAULTS.scene, breath: 'unwind' });
-export const desk = (): Desk => ({ view: 'listen', pad: 'circle', haptics: DEFAULTS.haptics, stop: DEFAULTS.end, starts: DEFAULTS.start, motion: DEFAULTS.motion, autohide: DEFAULTS.autohide, see: 0 });
+export const desk = (): Desk => ({ view: 'listen', pad: 'circle', haptics: DEFAULTS.haptics, stop: DEFAULTS.end, starts: DEFAULTS.start, motion: DEFAULTS.motion, /* in the suite one tap ends Full, as Close does; the real app hides its controls again */ autohide: false, see: 0 });
 
 const one = <T>(v: unknown, list: readonly T[], or: T): T => list.includes(v as T) ? v as T : or, hundred = (v: unknown, or: number) => typeof v === 'number' && v >= 0 && v <= 100 ? Math.round(v) : or;
 const thing = (v: unknown) => (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;

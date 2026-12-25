@@ -2,7 +2,7 @@
 id: 06-rstr-complete
 type: code
 size: M
-state: ready
+state: done
 blocked_by: [01-idea]
 touches: src/mirrors/rstr/, src/shell/
 needs_pedro:

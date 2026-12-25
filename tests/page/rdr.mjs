@@ -15,7 +15,7 @@ test.describe('rdr', () => { test.describe.configure({ mode: 'parallel' });
   const open = async (browser, [width, height] = SIZES.phone, o = {}) => { const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', ...o }), page = await c.newPage(), bad = []; page.setDefaultTimeout(6000); page.on('pageerror', e => bad.push(e.message)); await same(page); await log(page); await page.goto(site.origin); await page.waitForFunction(() => suite.run.settled); await page.evaluate(() => suite.go('rdr')); await page.waitForFunction(() => suite.run.settled); return { page, h: await hand(page), c, main: page.locator('.sf-acts .main'), end: async () => { expect(bad).toEqual([]); await c.close(); } }; };
   const put = (page, l) => page.evaluate(l => { for (const [id, v] of l) { const c = suite.run.control(id); suite.run.put(s => c.set(s, v, null)); } }, l);
 
-  test('the same settings and the same seed give the same notes as the real app', async ({ browser }) => {
+  test('the same settings and the same seed give the same notes as the real app', { tag: '@alone' }, async ({ browser }) => {
     test.setTimeout(90000); const real = await serve(resolve('apps/rdr'));
     // by the hand of each app: the sliders and lists of the real page, the controls of the suite. [id in the real page, its value], [id in the suite, its value]
     const SETS = [
@@ -42,7 +42,7 @@ test.describe('rdr', () => { test.describe.configure({ mode: 'parallel' });
     })); real.close();
   });
 
-  test('the sound: it starts with a touch, has no gap and no click while the strip moves, can be read by another app, and stops when the person leaves', async ({ browser }) => {
+  test('the sound: it starts with a touch, has no gap and no click while the strip moves, can be read by another app, and stops when the person leaves', { tag: '@alone' }, async ({ browser }) => {
     test.setTimeout(45000); const { page, h, main, end } = await open(browser); expect(await page.evaluate(() => played.length)).toBe(0); await put(page, [['probability', 100], ['wobble', 0]]);
     // what another app of the suite does to read it
     await page.evaluate(() => { globalThis.rec = []; suite.m.sound.listen((ctx, out) => { globalThis.ctx = ctx; const code = `registerProcessor('rec', class extends AudioWorkletProcessor { process([i]) { if (i[0]) this.port.postMessage([currentTime, i[0].slice()]); return true; } })`; void ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))).then(() => { const n = new AudioWorkletNode(ctx, 'rec', { numberOfOutputs: 0 }); n.port.onmessage = e => rec.push(e.data); out.connect(n); }); }); });
@@ -60,7 +60,7 @@ test.describe('rdr', () => { test.describe.configure({ mode: 'parallel' });
     await page.evaluate(() => suite.go('rdr')); await expect(main).toHaveText('Play'); await main.tap(); await expect(main).toHaveText('Stop'); await h.wait(800); expect((await heard()).top).toBeGreaterThan(.01); await page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }); await expect(main).toHaveText('Play'); await end();
   });
 
-  test('the strip answers in the same frame while it sounds', async ({ browser }) => {
+  test('the strip answers in the same frame while it sounds', { tag: '@alone' }, async ({ browser }) => {
     const { page, h, main, end } = await open(browser); await put(page, [['rings', 12], ['maxDots', 4], ['speed', 60], ['drum', 80]]); await main.tap(); await h.wait(500);
     await page.evaluate(() => { globalThis.late = []; globalThis.cost = []; const p = suite.f.strip, draw = p.draw.bind(p), put = suite.run.put.bind(suite.run); let t = 0; p.rule.addEventListener('pointermove', () => { t ||= performance.now(); }); p.draw = () => { draw(); if (t) { late.push(performance.now() - t); t = 0; } }; suite.run.put = (f, as) => { const q = performance.now(); put(f, as); cost.push(performance.now() - q); }; });
     for (const k of ['rings', 'speed', 'scale', 'tone']) { await h.choose(k); for (const d of [120, -160]) await h.swipe(d); await h.still(); }

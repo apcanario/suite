@@ -93,9 +93,10 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .sheet img { display: block; max-width: 100%; margin: 10px auto; -webkit-touch-callout: default; }
 .sheet .go { display: flex; flex-wrap: wrap; gap: 6px; } #app .sheet .go button { flex: 1; min-height: 52px; background: var(--strip-key); font-weight: 600; } #app .sheet .go .main { flex: 1.6; background: var(--strip-main); color: var(--strip-on-main); }
 .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } #app .apps button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; background: var(--strip-key); } .apps canvas { width: 44px; height: 44px; } .apps small { font-size: 12px; } #app .apps [aria-pressed=true] { position: relative; outline: 1px solid var(--strip-soft); outline-offset: -1px; }
-.full.alive canvas { cursor: auto; }
+.full.alive canvas { cursor: auto; } .full.alive:not(.bare) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); box-sizing: border-box; }
+.ctl .why[hidden] { display: none; }
 .full { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; overflow: hidden; background: var(--strip-page); touch-action: none; } .full canvas { max-width: 100%; max-height: 100%; touch-action: none; cursor: grab; }
-/* in the corner, where it covers the least of a picture that goes to every edge */
+/* in the corner; a picture that is played ends over it, so nothing of it is covered */
 #app .full button { position: absolute; right: calc(8px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); padding: 0 16px; background: var(--strip-main); color: var(--strip-on-main); font-weight: 600; }
 /* where the keys stand on a picture that is played */
 .stage, .full { position: relative; } .full { position: absolute; } .mark { position: absolute; left: -9px; top: -9px; width: 14px; height: 14px; outline: 2px solid var(--strip-ink); outline-offset: 0; pointer-events: none; }
