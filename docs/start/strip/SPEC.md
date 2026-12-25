@@ -1,7 +1,13 @@
-# The strip: specification
+# The suite: one new app with a mirror of each app
+
+One wrapper, one look, one strip. Inside it are mirrors of the apps, on the engines of the real apps. **The real apps stay exactly as they are, on their own, with their own look: nothing here goes into their repositories.**
+**First version:** rdr, rstr and fnt work. grv, esc and the video app are doors (9.5).
+Start with section 9 for the wrapper; sections 1 to 8 are the strip that all mirrors share.
+
+# The strip
 
 One huge slider under the thumb. Words slide above it and choose what it sets. Simple mode has nothing else; Advanced opens panels.
-`strip.js` and `strip.css` are the part, `demo.html` shows it with a subject of its own, `node check.mjs` plays the demo in a browser and tests the rules below (it needs Playwright). No dependency at run time.
+`strip.js` and `strip.css` are the part, `engines.ts` is the door to the engines (section 9), `demo.html` shows it with a subject of its own, `node check.mjs` plays the demo in a browser and tests the rules below (it needs Playwright). No dependency at run time.
 
 ## 1. The two modes
 - **Simple:** top line, the work, the words, the strip, the acts. Nothing opens over the work: a choice from a list is steps on the strip, export and the change of app also use the strip, own text goes into one line at the top and the work follows each letter.
@@ -108,7 +114,64 @@ f.setMode('advanced'); f.setSide('auto', true); f.setTheme('light'); f.strip.fol
 - **esc:** Sounds is any mix. No Undo and no Keep.
 - **Lock** (rstr) works on the option that stands on the strip: Colour, Layout or Type. Graphic is locked in Advanced.
 
-## 9. Every control of today and its place
+## 9. The wrapper and the mirrors
+### 9.1 What is taken and what is new
+Load the engine of the app as it is. Write new only what the wrapper needs.
+
+| Mirror | Taken as it is, at this commit | New in the wrapper |
+|---|---|---|
+| rdr `2ae1bba` | `engine.js` (rings, scales), `harmony.js`, `clock.js` (time and settings), `sound.js`, `bloom.js`, and what they load | the drawing of rings, pad and Bloom; how a finger aims on the pad |
+| rstr `c8692a9` | `src/engine/` (`render`, `spec`, `formats`), `src/app/state.ts` (shuffle with locks, mood, energy, style), `src/data/own.ts`, `src/own/fontfile.ts`, `src/fonts.ts`, the files of `public/fonts/` | small pictures for the strip; the line for own text |
+| fnt `84d7c26` | `src/engine/sliders.ts` (settings, ends, start), `src/font/build.ts` (`place` for shapes, `build` and `fontFile` for files) | one line of text as a path; Shuffle; Keep |
+
+Not taken: the screens, styles, service workers and storage of the apps. The wrapper has its own frame (`strip.js`), its own undo and its own kept pieces.
+`engines.ts` joins all of this. **The wrapper imports the engines only there**, so a change in an app meets one file.
+
+### 9.2 How a later version comes over
+Each app is a git dependency, fixed to one commit. Nothing is copied by hand.
+```json
+"dependencies": {
+  "rdr": "github:OWNER/rdr#2ae1bba01405a18ec2129b8b440f4c4cd433e595",
+  "rstr": "github:OWNER/rstr#c8692a91d806f9b1909ad4c7931cc44b1ed3e8d7",
+  "fnt": "github:OWNER/fnt#84d7c263b282d055f036730dc98223e16304f8ab",
+  "paper": "0.17.0"
+}
+```
+- Install with `npm install --ignore-scripts`. `paper` is needed by the clean font file of fnt, which has it only as a development dependency.
+- Copy `node_modules/rstr/public/fonts` to `public/fonts` in the build step, with its `LICENSES.txt`. Do not commit the copy.
+- To take a later version: change the commit, install, run the checks of 9.6, look at the pictures. One app at a time, so that a fault has one cause.
+- An app does not promise that its inner files stay. When one moves, repair `engines.ts`, never the app.
+
+### 9.3 The mirrors must not touch the real apps
+Pages on one address share their storage. When the new app stands beside the real ones on one host, these functions would change the work of a real app; do not call them:
+- rstr: `src/ownfonts.ts` (`addFonts` writes to the database `rstr-fonts`), and any reading or writing of `rstr.app.v1`.
+- rdr: `main.js` (it writes `rdr.mine`).
+The files in the table of 9.1 do not write to storage; for rdr this was searched, for the path of 9.4 it was seen in a browser. Give the wrapper names of its own, for example `suite.v1`, and a service worker whose scope is its own folder.
+
+### 9.4 How work passes between the mirrors
+Work passes as data, in memory; the wrapper keeps it. In Export the strip has a step "Send to" for each mirror that can take it.
+
+| From, to | What passes | How |
+|---|---|---|
+| fnt to rstr | the setting and a name | `fontFile(setting, name)` gives the file; `readFont` reads its letters; `setOwnFaces` tells rstr; a `FontFace` with the name `ownFamily(name).css` is loaded; then `pick.pairing = ownId(name)` |
+| rdr to video, later | the settings (made again, exact) or the sound | settings as data; sound with `engines.tapSound()`, called once before the first sound: all sound of rdr then also runs to `out(ctx)` |
+| rstr to video, later | the design, which is data | drawn by the same `render` at each size |
+
+- **Load the font before you draw.** rstr draws with a fallback, without an error, when a face is not there: `loadCoreFonts()` first, and `ensure(pairing)` for a pairing that is not in the bundle. That one comes from the font service, so it needs a network.
+- When the font changes in fnt, rstr takes the new one under the same name. `engines.rstr.own` does this with two weights; the poster keeps its design.
+- A name can be long or odd: `cleanName` of rstr makes it fit.
+- **One sound at a time.** Leaving rdr does not stop it by itself. The wrapper decides: stop it, except when the video app uses it.
+
+### 9.5 The doors
+The change of app has six steps. Three open a mirror. grv and esc open a quiet page in the look of the suite: name, one line, and one act that opens the real app. The video app has the page and the words "Not yet", no act. A door shows no controls that do nothing.
+
+### 9.6 Checks
+- **Seen working** in a desktop Chromium, from the three git dependencies above, built with Vite 8.4.5: the build; a font made in fnt on a poster of rstr, in about 0.4 s; the sound of rdr taken by `tapSound`; no storage written.
+- **Size:** about 800 kB of script (280 kB packed), 316 kB more for the clean font file, loaded only when needed. Load each mirror when it is first opened.
+- **Not seen:** a phone, Safari, the video app, the engines of grv and esc in the wrapper.
+- For each new version of an app: the same poster from the same data as before (compare the pictures), the same letters, rdr starts and stops, no storage written.
+
+## 10. Every control of today and its place
 "-" means: in Advanced only. "Kind" is what it is on the strip or in a panel; ranges are the numbers that a person sees. A place in Advanced is: section, tab: control. The names of tabs and some names of controls are drafts.
 
 | App | Controls today | Also in simple | In advanced |
