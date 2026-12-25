@@ -126,6 +126,9 @@ export interface Work<S, N> {
   touch?: { on(s: S): boolean; down(id: number, x: number, y: number, hand: Hand<S, N>): void; move(id: number, x: number, y: number, hand: Hand<S, N>): void; up(id: number, hand: Hand<S, N>): void };
   /** On a tablet on its side the picture stands a second time, small, above the words, while one of these controls is chosen. */
   small?: string[];
+  /** While true the picture has the whole screen and the parts of the wrapper are away. It opens when this turns from false to true. A tap on the picture, Enter and
+   *  Escape call `tap` and always bring the wrapper back, and so does a change of app: whether `full` is false then or not. */
+  full?(s: S): boolean;
 }
 /** What a job answers: a new state, words for the person, or both. The wrapper drops the state when a finger changed `work` meanwhile, except with `always`. */
 export interface Said<S> { s?: S; say?: string; always?: boolean }
@@ -135,7 +138,7 @@ export type Job<S> = (s: S, arg: any, kit: Kit) => Promise<Said<S>>;
 
 /** An app that sounds. It runs in the page. The wrapper calls `play` only from a touch or a key. */
 export interface Sound<S> {
-  playing(): boolean; play(s: S): void; stop(): void;
+  playing(): boolean; /** The hand is for an app whose Play also changes the state, for example the view. */ play(s: S, hand?: Hand<S, any>): void; stop(): void;
   /** The state changed, also while it is silent: the engine follows. */
   follow(s: S): void;
   /** Another app comes to the front: everything stops. */

@@ -71,6 +71,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Nothing here for this one | nothing |  |
 | Not in this one: … | notNow |  |
 | Pinch or tap twice to come nearer | zoom |  |
+| Tap the picture to come back | alone |  |
 | … from … is in use | from |  |
 
 ## rstr

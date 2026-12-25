@@ -20,14 +20,14 @@ export class Shell {
   root: HTMLElement; prefs: Prefs; runs = new Map<string, Run>(); run!: Run; /** Not there while a new frame is made: the frame asks for its words before it is given back. */ f!: Frame;
   private extra: Extra = null; private to = 0; private goto = 0; private word = new Map<string, string>(); private view: 'work' | 'kept' = 'work';
   private body = el('div', 'body'); private views = el('div', 'views'); private place = el('div', 'stage'); private over = el('div', 'over'); private note = el('p', 'note'); private toast = el('div', 'toast'); private small = el('div', 'small'); private smallCv = el('canvas');
-  private panel: Panel | null = null; private at: { section: string; tab?: string } | null = null; private sheet: HTMLElement | null = null; private line: HTMLElement | null = null; private clock = 0; private busy = false; private sheetPanel: Panel | null = null; private late: { of: string; files: File[] } | null = null; private tick = 0;
+  private panel: Panel | null = null; private at: { section: string; tab?: string } | null = null; private sheet: HTMLElement | null = null; private line: HTMLElement | null = null; private clock = 0; private busy = false; private sheetPanel: Panel | null = null; private alone = false; private late: { of: string; files: File[] } | null = null; private tick = 0;
 
   constructor(root: HTMLElement) {
     this.root = root; this.prefs = store.prefs(); this.toast.setAttribute('role', 'status'); this.note.setAttribute('role', 'status');
     this.body.append(this.views, this.place, this.over, this.note); this.small.append(this.smallCv); this.over.hidden = true; this.note.hidden = true;
     this.theme(); this.go(MIRRORS.some(m => m.id === this.prefs.app) ? this.prefs.app! : MIRRORS[0].id);
     new ResizeObserver(() => { this.run.draw(); this.beside(); }).observe(this.place);
-    addEventListener('keydown', e => { if (e.key === 'Escape') this.shut(true); else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
+    addEventListener('keydown', e => { if (e.key === 'Escape') this.sheet?.classList.contains('bare') ? this.back(true) : this.shut(true); else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
     addEventListener('pagehide', () => store.now()); document.addEventListener('visibilitychange', () => { if (document.hidden) store.now(); });
   }
   get m(): Mirror { return this.run.m; }
@@ -42,7 +42,7 @@ export class Shell {
   go(id: string, word?: string) {
     const m = MIRRORS.find(x => x.id === id); if (!m) return; const old = this.run as Run | undefined;
     if (old && old.m !== m) { old.m.sound?.leave(); old.calm(); }
-    this.shut(); this.extra = null; this.view = 'work'; this.panel?.destroy(); this.panel = null; this.at = null; this.f?.destroy(); this.f = undefined as unknown as Frame; this.run = this.runOf(m); this.prefs.app = id; store.prefs(this.prefs);
+    this.shut(); this.extra = null; this.view = 'work'; this.panel?.destroy(); this.panel = null; this.at = null; this.f?.destroy(); this.f = undefined as unknown as Frame; this.run = this.runOf(m); this.alone = !!m.work.full?.(this.run.s); this.prefs.app = id; store.prefs(this.prefs);
     this.place.replaceChildren(this.run.stage); this.over.hidden = true; this.views.hidden = true; const first = word ?? this.word.get(id) ?? m.first;
     this.f = frame(this.root, {
       name: m.name, work: this.body, first, lead: this.lead(), top: [this.out()],
@@ -65,6 +65,7 @@ export class Shell {
     if (why === 'kept') { this.words(); if (this.view === 'kept') this.keptView(); }
     if (why === 'desk') { s.locked = new Set(this.m.locked?.(this.run.s) ?? []); s.aria(); }
     if (why === 'work' || why === 'desk' || why === 'heard') { this.panel?.sync(); this.sheetPanel?.sync(); if (!s.busy) this.repaintActs(); if (this.view === 'kept' && why === 'work') this.toWork(); }
+    if (why === 'work' || why === 'desk') this.byItself();
     if (why === 'heard') { const t = (this.run.n as { note?: string } | null)?.note ?? ''; this.note.textContent = t; this.note.hidden = !t; if (this.simple && !s.busy && s.word) this.refill(s.word); }
     if (why === 'picture') { this.panel?.sync(); if (this.view === 'kept') this.keptPictures(); this.tiny(); }
     s.kick();
@@ -107,7 +108,7 @@ export class Shell {
     const r = this.run, m = r.m;
     if (this.extra === 'apps') { const t = TILES[this.goto], here = t.id === m.id; return [{ name: W.back, act: () => this.setExtra(null) }, { name: here ? W.here : t.later ? W.later : W.open(t.name), key: 'main', main: true, off: !!t.later, act: () => here ? this.setExtra(null) : this.go(t.id) }, { name: this.prefs.theme === 'light' ? W.dark : W.light, key: 'theme', act: () => this.setTheme(this.prefs.theme === 'light' ? 'dark' : 'light') }]; }
     if (this.extra === 'export') { const t = this.targets()[this.to]; return [{ name: W.back, act: () => this.setExtra(null) }, { name: this.busy ? W.making : t.act, key: 'main', main: true, off: this.busy, act: () => void t.go() }]; }
-    const main: FrameAct = m.sound ? { name: m.sound.playing() ? W.stop : W.play, key: 'main', main: true, act: () => { m.sound!.playing() ? m.sound!.stop() : m.sound!.play(r.s); r.draw(); this.f.refresh(); } } : { name: m.main!.name, key: 'main', main: true, act: () => void this.main() };
+    const main: FrameAct = m.sound ? { name: m.sound.playing() ? W.stop : W.play, key: 'main', main: true, act: () => { m.sound!.playing() ? m.sound!.stop() : m.sound!.play(r.s, r.hand); r.draw(); this.f.refresh(); } } : { name: m.main!.name, key: 'main', main: true, act: () => void this.main() };
     const out: FrameAct[] = m.undo ? [{ name: W.undo, off: !r.undo.length, act: () => this.undo() }, main] : [main];
     if (m.second === 'lock') { const id = this.lockNow(), on = !!id && !!m.locked?.(r.s).includes(id); out.push({ name: on ? W.locked : W.lock, key: 'lock', on, off: !id, act: () => { r.put(s => m.lock!(s, id!, !on)); if (!on) this.say(W.sets(m.locks!.find(l => l.id === id)!.name)); } }); }
     else if (m.second) { const q = m.second; out.push({ name: q.name, key: 'second', act: () => this.follow(() => { let open = ''; r.put(s => { const a = q.run(s, r.hand); if (typeof a === 'string') { open = a; return s; } return a; }); if (open) this.write(open); }) }); }
@@ -158,11 +159,20 @@ export class Shell {
     this.over.replaceChildren(box); this.over.dataset.is = 'kept'; this.over.hidden = false; this.keptPictures();
   }
   private keptPictures() { const r = this.run, l = [...this.over.querySelectorAll<HTMLCanvasElement>('.pic canvas')].reverse(); r.kept.slice(0, l.length).forEach((w, i) => { const c = l[i]; if (c.dataset.on) return; const p = r.thumb({ ...r.s, work: w }, 'kept'); if (!p) return; c.width = p.width; c.height = p.height; c.getContext('2d')!.drawImage(p, 0, 0); c.dataset.on = '1'; }); }
-  /** A picture that is drawn in the page lives and is played: it goes over all with its own canvas, and back when it is closed (`shut`). */
-  private alive(back: HTMLElement) { const r = this.run, o = el('div', 'full alive'), x = el('button', '', W.close); this.shut(); o.dataset.is = 'full'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', r.m.work.words(r.s)); o.append(r.stage, x); this.root.append(o); this.sheet = o; this.after = () => back.isConnected && back.focus(); x.addEventListener('click', () => this.shut(true)); x.focus(); r.draw(); }
+  /** A picture that is drawn in the page lives and is played: it goes over all with its own canvas, and back when it is closed (`shut`). `close`: with a button, or bare. */
+  private alive(back: HTMLElement | null, close: boolean) {
+    const r = this.run, o = el('div', close ? 'full alive' : 'full alive bare'), x = el('button', '', W.close), name = back?.dataset.name; this.shut(); o.dataset.is = 'full'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', r.m.work.words(r.s)); o.append(r.stage); if (close) o.append(x); this.root.append(o); this.sheet = o;
+    // the button that opened it can be a new one by then: it has the same name
+    this.after = () => (back?.isConnected ? back : name ? this.root.querySelector<HTMLElement>(`.sf-acts [data-name="${CSS.escape(name)}"], .sf-top [data-name="${CSS.escape(name)}"]`) : null)?.focus({ preventScroll: true });
+    if (close) { x.addEventListener('click', () => this.shut(true)); x.focus(); } else { r.stage.tabIndex = 0; r.stage.focus({ preventScroll: true }); this.say(W.alone); o.addEventListener('click', () => this.back(false, o)); o.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') this.back(false, o); else if (e.key === 'Tab') e.preventDefault(); }); } r.draw();
+  }
+  /** `Work.full` has turned: the picture alone on the screen, or the wrapper again. */
+  private byItself() { const on = !!this.m.work.full?.(this.run.s); if (on === this.alone) return; this.alone = on; if (on) this.alive(document.activeElement as HTMLElement | null, false); else if (this.sheet?.classList.contains('bare')) this.shut(true); }
+  /** A tap or a key on the picture that stands alone: the wrapper comes back, whatever the app does with it. */
+  private back(ask: boolean, o = this.sheet) { if (ask) this.m.work.tap?.(.5, .4, this.run.hand); if (o && this.sheet === o) this.shut(true); }
   /** The whole screen: two fingers, the wheel or two taps come nearer. */
   private full(back: HTMLElement) {
-    if (this.run.m.work.at === 'page') return this.alive(back);
+    if (this.run.m.work.at === 'page') return this.alive(back, true);
     const r = this.run, o = el('div', 'full'), c = el('canvas'), x = el('button', '', W.close), shape = r.m.work.shape(r.s) ?? [this.root.clientWidth, this.root.clientHeight]; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', r.m.work.words(r.s)); c.width = shape[0]; c.height = shape[1]; c.getContext('2d')!.drawImage(r.stage, 0, 0, shape[0], shape[1]); o.append(c, x); this.root.append(o); this.sheet = o; o.dataset.is = 'full'; this.after = () => back.isConnected && back.focus(); x.addEventListener('click', () => this.shut(true)); x.focus();
     r.bench.ask({ do: 'draw', s: r.s, w: shape[0], h: shape[1], for: 'work', ink: this.ink() }, 0).then(a => { const g = c.getContext('2d')!; g.clearRect(0, 0, c.width, c.height); g.drawImage(a.picture, 0, 0); c.dataset.sharp = '1'; }, () => {});
     let z = 1, X = 0, Y = 0; const at = new Map<number, [number, number]>(), set = () => { const w = c.offsetWidth * (z - 1) / 2, h = c.offsetHeight * (z - 1) / 2; X = Math.max(-w, Math.min(w, X)); Y = Math.max(-h, Math.min(h, Y)); c.style.transform = `translate(${X}px,${Y}px) scale(${z})`; }, to = (n: number, px: number, py: number) => { const b = o.getBoundingClientRect(), cx = px - b.x - b.width / 2, cy = py - b.y - b.height / 2, k = Math.max(1, Math.min(6, n)); X = cx - (cx - X) * k / z; Y = cy - (cy - Y) * k / z; z = k; set(); }; let last = 0;

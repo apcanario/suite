@@ -84,6 +84,7 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .sheet img { display: block; max-width: 100%; margin: 10px auto; -webkit-touch-callout: default; }
 .sheet .go { display: flex; flex-wrap: wrap; gap: 6px; } #app .sheet .go button { flex: 1; min-height: 52px; background: var(--strip-key); font-weight: 600; } #app .sheet .go .main { flex: 1.6; background: var(--strip-main); color: var(--strip-on-main); }
 .apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; } #app .apps button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; background: var(--strip-key); } .apps canvas { width: 44px; height: 44px; } .apps small { font-size: 12px; } #app .apps [aria-pressed=true] { position: relative; outline: 1px solid var(--strip-soft); outline-offset: -1px; } .apps [aria-pressed=true]::before { content: ""; position: absolute; left: 50%; top: 4px; width: 6px; height: 6px; margin-left: -3px; background: var(--strip-accent); clip-path: circle(50%); }
+.full.bare ~ .toast { z-index: 9; }
 .full.alive canvas { cursor: auto; }
 .full { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; overflow: hidden; background: var(--strip-page); touch-action: none; } .full canvas { max-width: 100%; max-height: 100%; touch-action: none; cursor: grab; }
 #app .full button { position: absolute; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 0 24px; background: var(--strip-main); color: var(--strip-on-main); font-weight: 600; }
