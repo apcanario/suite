@@ -41,7 +41,7 @@ const penOf = (c: HTMLCanvasElement | OffscreenCanvas) => c.getContext('2d') as 
 
 export class Picture {
   private ground: HTMLCanvasElement | OffscreenCanvas | null = null; private scene: HTMLCanvasElement | OffscreenCanvas | null = null; private old: HTMLCanvasElement | OffscreenCanvas | null = null;
-  private look: Look | null = null; private from: Look | null = null; private to: Look | null = null; private key = ''; private t0 = -9; private name = ''; private s0 = -9; private drawn = -9; private shown = 1; private last = 0; private painted = '';
+  private look: Look | null = null; private from: Look | null = null; private to: Look | null = null; private key = ''; private t0 = -9; private name = ''; private s0 = -9; private drawn = -9; private shown = 1; private last = 0; private painted = ''; private grounded = -9;
   /** Something still glides: the picture wants more frames, also with no sound. */ moving = false;
   /** ms of the last frame, and of the scene in it. */ ms = 0; sceneMs = 0;
 
@@ -52,21 +52,25 @@ export class Picture {
     const night = s.desk.view === 'breathe' && s.work.breath === 'sleep', key = `${night ? 'night' : s.work.colour} ${s.work.mood}`;
     if (key !== this.key) { this.key = key; this.from = this.look; this.to = lookOf(s.work, night); this.t0 = this.from && glides ? t : -9; }
     const k = smooth((t - this.t0) / COLOUR); this.look = k >= 1 || !this.from ? this.to! : over(this.from, this.to!, k);
-    this.paintGround(W, H); this.paintScene(W, H, s, t, now, slow, glides);
+    this.paintGround(W, H, t, now, slow); this.paintScene(W, H, s, t, now, slow, glides);
     g.imageSmoothingEnabled = true; g.drawImage(this.ground!, 0, 0, w, h); g.drawImage(this.scene!, 0, 0, w, h);
+    // the lines of the engine are fine: their light a second time makes them carry over a bright ground
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7; g.drawImage(this.scene!, 0, 0, w, h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
     const gone = 1 - (t - this.s0) / SCENE; if (this.old && gone > 0) { g.globalAlpha = smooth(gone); g.drawImage(this.old, 0, 0, w, h); g.globalAlpha = 1; } else this.old = null;
     g.save(); g.scale(w / W, h / H); const away = s.desk.see === 1 ? 0 : 1; this.shown += Math.sign(away - this.shown) * Math.min(Math.abs(away - this.shown), glides ? dt / AWAY : 1);
     if (s.desk.view === 'breathe') this.ring(g, W, H, s, now); else if (this.shown > 0) { g.globalAlpha = this.shown; if (s.desk.view === 'play' && s.desk.pad === 'slide') this.bands(g, W, H, s, now, slow); else this.pan(g, W, H, s, now, slow); }
+    if (now.ends && s.desk.see !== 1) { g.globalAlpha = 0.9; word(g, `Stops in ${now.ends > 60 ? `${Math.ceil(now.ends / 60)} min` : `${Math.ceil(now.ends)} s`}`, W - 12, 18, 14, '#fff', 'right'); }
     g.restore(); this.moving = k < 1 || !!this.old || this.shown !== away || [...now.hits.values()].some(q => performance.now() - q < LIT * 1000); this.ms = performance.now() - s0;
   }
 
-  /** The gradient under all: four lights of the palette over its own dark ground, as in the real app. A soft thing: drawn small, shown large. */
-  private paintGround(W: number, H: number) {
-    const w = Math.max(2, W >> 2), h = Math.max(2, H >> 2), L = this.look!, key = `${w} ${h} ${L.c.join()} ${L.b.join()}`; if (key === this.painted) return; this.painted = key;
+  /** The gradient under all: four lights of the palette over its own dark ground, as in the real app. Here they live: they wander, swell with the breath, and one flares at each note. Drawn small, shown large. */
+  private paintGround(W: number, H: number, t: number, now: Now, slow: boolean) {
+    const w = Math.max(2, W >> 2), h = Math.max(2, H >> 2), L = this.look!, key = `${w} ${h} ${L.c.join()} ${L.b.join()}`; if (key === this.painted && (!now.on && !now.hits.size || t - this.grounded < 1 / 31)) return; this.painted = key; this.grounded = t;
     if (!this.ground || this.ground.width !== w || this.ground.height !== h) this.ground = canvas(w, h); const g = penOf(this.ground), base = g.createLinearGradient(0, 0, w * 0.17, h);
     base.addColorStop(0, css(L.b[0], 1)); base.addColorStop(0.55, css(mix(L.b[0], L.b[1], 0.5), 1)); base.addColorStop(1, css(L.b[1], 1)); g.fillStyle = base; g.fillRect(0, 0, w, h);
     for (const [i, x, y, rx, ry, a] of [[3, 0.08, 1, 0.9, 0.4, 0.7], [2, 0.82, 0.8, 1.3, 0.56, 0.85], [1, 0.02, 0.42, 1.2, 0.52, 0.9], [0, 0.88, 0.06, 1.1, 0.48, 0.85]]) {
-      g.save(); g.translate(x * w, y * h); g.scale(rx * w, ry * h); const q = g.createRadialGradient(0, 0, 0, 0, 0, 0.7); q.addColorStop(0, css(L.c[i], a)); q.addColorStop(0.5, css(L.c[i], a * 0.45)); q.addColorStop(1, css(L.c[i], 0)); g.fillStyle = q; g.fillRect(-0.7, -0.7, 1.4, 1.4); g.restore();
+      const q0 = now.t * 0.16 + i * 1.7, go = slow ? 0 : 0.17; let flare = 0; for (let n = i - 1; n < 8; n += 4) flare = Math.max(flare, this.lit(now, n).level); const big = 0.92 + 0.2 * now.size + 0.22 * flare, bright = Math.min(1, a * (0.86 + 0.24 * now.size + 0.4 * flare));
+      g.save(); g.translate((x + go * Math.sin(q0)) * w, (y + go * 0.8 * Math.cos(q0 * 0.77)) * h); g.scale(rx * w * big, ry * h * big); const q = g.createRadialGradient(0, 0, 0, 0, 0, 0.7); q.addColorStop(0, css(L.c[i], bright)); q.addColorStop(0.5, css(L.c[i], bright * 0.45)); q.addColorStop(1, css(L.c[i], 0)); g.fillStyle = q; g.fillRect(-0.7, -0.7, 1.4, 1.4); g.restore();
     }
   }
   /** The scene has half the px of the page and at most 30 frames a second, as in the real app. */
@@ -89,16 +93,18 @@ export class Picture {
     // the breath goes round the pan
     if (now.on) { const z = slow ? 0.5 : now.size; g.globalAlpha = a * (0.15 + 0.6 * now.size); g.strokeStyle = '#fff'; circle(g, p.x, p.y, p.r * (1.015 + 0.075 * z)); g.stroke(); g.globalAlpha = a; }
     g.fillStyle = 'rgba(9,13,18,.38)'; circle(g, p.x, p.y, p.r); g.fill(); g.strokeStyle = 'rgba(255,255,255,.72)'; g.stroke();
+    // a person who comes to play sees where
+    if (now.fresh && now.on && !slow) { const k = now.t / 2 % 1; g.globalAlpha = a * (1 - k); circle(g, p.x, p.y, p.r * (0.3 + 0.3 * k)); g.stroke(); g.globalAlpha = a; }
     for (const q of p.spots) {
       const { level, rings } = this.lit(now, q.n), own = L.c[(q.n + 1) % L.c.length], warm = lift(own, 0.6);
       circle(g, q.x, q.y, q.r); g.fillStyle = q.n < 0 ? 'rgba(255,255,255,.14)' : 'rgba(6,9,13,.5)'; g.fill(); if (level > 0.01) { g.fillStyle = glow(own, level); g.fill(); } g.lineWidth = 1; g.strokeStyle = 'rgba(255,255,255,.5)'; g.stroke();
       for (const k of rings) { g.lineWidth = 1.5; g.strokeStyle = css(warm, 0.9 * (1 - k)); circle(g, q.x, q.y, q.r * (slow ? 1.08 : 1 + 1.3 * k)); g.stroke(); }
-      if (q.r > 13) word(g, noteName(s.work.mood, q.n), q.x, q.y, Math.min(q.n < 0 ? 34 : 22, q.r * (q.n < 0 ? 0.48 : 0.5)), inkOn(own, level));
+      if (q.r > 13) word(g, q.n < 0 && now.fresh ? 'Tap' : noteName(s.work.mood, q.n), q.x, q.y, Math.min(q.n < 0 ? 34 : 22, q.r * (q.n < 0 ? 0.48 : 0.5)), inkOn(own, level));
     }
   }
   private bands(g: Pen, W: number, H: number, s: S, now: Now, slow: boolean) {
     const h = H / 9, L = this.look!; for (let i = 0; i < 9; i++) {
-      const n = 7 - i, y = i * h, { level, rings } = this.lit(now, n), own = L.c[(n + 1) % L.c.length], warm = lift(own, 0.6); g.fillStyle = n < 0 ? 'rgba(9,13,18,.62)' : 'rgba(9,13,18,.4)'; g.fillRect(0, y + 1, W, h - 2);
+      const n = 7 - i, y = i * h, { level, rings } = this.lit(now, n), own = L.c[(n + 1) % L.c.length], warm = lift(own, 0.6); g.fillStyle = n < 0 ? 'rgba(9,13,18,.34)' : 'rgba(9,13,18,.14)'; g.fillRect(0, y, W, h); g.fillStyle = 'rgba(255,255,255,.42)'; if (i) g.fillRect(0, y - 0.5, W, 1);
       if (level > 0.01) { g.fillStyle = glow(own, level); g.fillRect(0, y + 1, W, h - 2); } for (const k of rings) if (!slow) { g.fillStyle = css(warm, 0.5 * (1 - k)); g.fillRect(0, y - h * 0.5 * k, W, h * (1 + k)); }
       if (h > 13) { g.textAlign = 'left'; word(g, noteName(s.work.mood, n), 16, y + h / 2, Math.min(18, h * 0.5), inkOn(own, level), 'left'); }
     }

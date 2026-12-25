@@ -9,19 +9,20 @@ import { host, type H, type S } from './esc/sound.ts';
 import { desk, read, work, type Desk, type Seen, type Work } from './esc/types.ts';
 
 const picture = new Picture(), HIDE = 5000, HARD = 0.8, SLIDE = 0.75;
-let hand: H | null = null, hide = 0, w = 1, h = 1, stage: HTMLCanvasElement | null = null; const fingers = new Map<number, { last: number | null; x: number; y: number }>();
+let hand: H | null = null, hide = 0, w = 1, h = 1, stage: HTMLCanvasElement | null = null; /** Every finger on the page, also beside the picture. */ const down = new Set<number>(), fingers = new Map<number, { last: number | null; x: number; y: number }>();
 const slow = (s: S) => s.desk.motion === 'low' || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const played = (s: S) => s.desk.view !== 'breathe' && s.desk.see !== 1, bands = (s: S) => s.desk.view === 'play' && s.desk.pad === 'slide';
 
-/** See: the scene alone, or with the pan on it again. The pan goes away by itself 5 s after the last touch. */
+/** See: the scene alone, or with the pan on it again. The pan goes away by itself 5 s after the last touch anywhere, and never while a finger is down or in Advanced. */
 function see(q: H, to: Desk['see']) { hand = q; if (q.s.desk.see !== to) q.put(s => ({ ...s, desk: { ...s.desk, see: to } })); wait(); }
-function wait() { clearTimeout(hide); if (hand?.s.desk.see === 2 && hand.s.desk.autohide) hide = window.setTimeout(() => { if (hand!.s.desk.see === 2) fingers.size ? wait() : see(hand!, 1); }, HIDE); }
+function wait() { clearTimeout(hide); if (hand?.s.desk.see === 2 && hand.s.desk.autohide) hide = window.setTimeout(() => { if (hand!.s.desk.see === 2) down.size || stage?.closest('[data-mode=advanced]') ? wait() : see(hand!, 1); }, HIDE); }
 const under = (s: S, x: number, y: number) => bands(s) ? bandAt(y) : fieldAt(x * w, y * h, w, h);
 function strike(q: H, n: number, v: number) { hand = q; void host.touch(n, v); q.draw(); }
 
 /** The pan by keys, while esc is in front: 1 is the low note in the middle, 2 to 9 are the fields from low to high. */
 function keys() {
   if (typeof document === 'undefined' || keysOn) return; keysOn = true;
+  document.addEventListener('pointerdown', e => { down.add(e.pointerId); wait(); }, true); for (const n of ['pointerup', 'pointercancel']) document.addEventListener(n, e => { down.delete((e as PointerEvent).pointerId); wait(); }, true); document.addEventListener('keydown', wait, true);
   document.addEventListener('keydown', e => { const n = +e.key - 2; if (!/^[1-9]$/.test(e.key) || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !stage?.isConnected || (e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) return; const s = last; if (!s || !played(s)) return; void host.touch(n, HARD); if (hand) hand.draw(); });
 }
 let keysOn = false, last: S | null = null;

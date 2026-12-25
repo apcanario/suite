@@ -16,13 +16,13 @@ const REST = 220, IDLE = 14000, NAP = 1500;
 
 /** A session of the ring. from: where it began, in seconds of the audio. held: how much of it was over when the sound stopped. */
 interface Session { id: string; from: number; held: number; done: boolean; fade: boolean }
-export interface Now { t: number; on: boolean; notes: (Note & { own?: boolean })[]; size: number; /** In a session: the word of now. */ word: string; left: number; session: 'none' | 'runs' | 'held' | 'done'; /** Each touch on the pan, in ms of the page. */ hits: Map<number, number> }
+export interface Now { t: number; on: boolean; notes: (Note & { own?: boolean })[]; size: number; /** In a session: the word of now. */ word: string; left: number; session: 'none' | 'runs' | 'held' | 'done'; /** Each touch on the pan, in ms of the page. */ hits: Map<number, number>; /** Seconds to the end of "Stop after", 0: none. */ ends: number; /** In the view Play nobody has touched the pan yet. */ fresh: boolean }
 
 class Host {
   private s: S | null = null; /** The phase of the ring that was seen last. */ private phase = '';
   private box: ReturnType<typeof openSound> = null; private ctx: AudioContext | null = null; private bus!: Bus; private pan!: GainNode; private layers!: Layers; private beat!: Clock; private score!: Score;
   private on = false; private lost = false; private front = false; private rest: 0 | 1 | 2 = 0; private nap = 0; private soon = 0; private asked = 0; private waits = 0; private listens = false;
-  private pattern = breath.DEFAULT; private origin = 0; private begun = 0; private until = 0; private fading = false; private run: Session | null = null; /** A tap on the ring has ended the session. */ private parked = false; private muted = false;
+  private pattern = breath.DEFAULT; private origin = 0; private begun = 0; private until = 0; private fading = false; private run: Session | null = null; /** A tap on the ring has ended the session. */ private parked = false; private muted = false; private fresh = true;
   private notes: Now['notes'] = []; private hits = new Map<number, number>(); private last = 0;
 
   playing() { return this.on && !this.lost; }
@@ -74,7 +74,7 @@ class Host {
     const was = this.s; this.s = s; this.front = true; setLevel(s.desk.haptics); if (!was || was === s) return;
     const w = s.work, o = was.work, turned = s.desk.view !== was.desk.view || w.breath !== o.breath; if (turned) { this.parked = false; if (!this.on || this.run?.done) this.run = null; } if (!this.ctx) return;
     if (w.mood !== o.mood) this.tune(3); if (w.sounds !== o.sounds) this.layers.set(this.on ? w.sounds : [], 1.5); if (w.volume !== o.volume) this.layers.level(w.volume); if (s.desk.stop !== was.desk.stop) this.plan();
-    if (!this.on || !turned) return; if (s.desk.view === 'play') { this.muted = true; this.score.hush(); }
+    if (!this.on || !turned) return; if (s.desk.view === 'play') { this.fresh = true; this.muted = true; this.score.hush(); }
     // the strip passes steps on its way: the breath begins when it rests
     clearTimeout(this.soon); this.soon = window.setTimeout(() => this.turn(), REST);
   }
@@ -113,7 +113,7 @@ class Host {
   // ---- the hand ----
   /** A note of the hand: it is seen at once and heard as soon as the audio is awake. While the music fades out it has a way of its own, so it rings to its end. */
   async touch(n: number, v: number) {
-    this.hits.set(n, performance.now()); buzz(n === -1 ? 'ding' : 'note', v); this.front = true; if (!this.ctx && !this.boot()) return; const ctx = this.ctx!;
+    this.fresh = false; this.hits.set(n, performance.now()); buzz(n === -1 ? 'ding' : 'note', v); this.front = true; if (!this.ctx && !this.boot()) return; const ctx = this.ctx!;
     if (this.rest === 1) { const old = this.bus, m = this.mood(); clearTimeout(this.nap); this.bus = makeBus(ctx, ctx.destination, old.room); this.pan = ctx.createGain(); this.pan.connect(this.bus.input); room(this.bus, this.pan, m, 0, 0); this.rest = 0; setTimeout(() => old.master.disconnect(), 2000); }
     if (ctx.state !== 'running' || this.rest) {
       const t = this.asked = performance.now(); this.waits++; const woke = await this.box!.wake(); this.waits--;
@@ -135,7 +135,7 @@ class Host {
     const t = this.time(), on = this.playing(), r = this.run, a = on ? breath.at(this.pattern, Math.max(0, t - this.origin)) : null, whole = breath.NEEDS[this.s?.work.breath ?? 'unwind'].min * 60;
     // a new phase is felt in the hand, but not the first one of a session
     const phase = on && this.running() ? `${r!.from} ${Math.floor((t - this.origin) / breath.cycle(this.pattern))} ${a!.index}` : ''; if (phase !== this.phase) { if (phase && this.phase.split(' ')[0] === phase.split(' ')[0]) buzz('phase'); this.phase = phase; }
-    return { t, on, notes: this.notes, size: a?.size ?? 0.5, word: on && this.running() ? a!.word : '', left: !r || r.done ? whole : on ? Math.max(0, this.ends() - this.ctx!.currentTime) : whole - r.held, session: !r ? 'none' : r.done ? 'done' : on ? 'runs' : r.held ? 'held' : 'none', hits: this.hits };
+    return { t, on, notes: this.notes, size: a?.size ?? 0.5, word: on && this.running() ? a!.word : '', left: !r || r.done ? whole : on ? Math.max(0, this.ends() - this.ctx!.currentTime) : whole - r.held, session: !r ? 'none' : r.done ? 'done' : on ? 'runs' : r.held ? 'held' : 'none', hits: this.hits, ends: on && this.until ? Math.max(0, this.until - this.ctx!.currentTime) : 0, fresh: this.fresh && this.s?.desk.view === 'play' };
   }
 }
 export const host = new Host();

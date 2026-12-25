@@ -328,10 +328,11 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Small, Double, Even, Night | breath: steps |  |
 | In 4, out 6 seconds. 5 minutes | breath: line under it |  |
 | The ring | ring | yes |
-| Stop, or again | ring: steps |  |
+| Open the ring | ring: steps |  |
 | Sounds | sounds | yes |
 | Rain, Leaves, Birds, River, Waves, Brown | sounds: steps |  |
 | Volume | volume | yes |
+| The sounds round the pan, not the pan | volume: line under it |  |
 | Pace of change | pace | yes |
 | More: faster, and a new pattern sooner | pace: line under it |  |
 | Next pattern | next | yes |
