@@ -40,6 +40,22 @@ test.describe('esc', () => { test.describe.configure({ mode: 'parallel' });
     const n = await page.evaluate(() => +suite.runs.get('esc').stage.dataset.drawn); await h.wait(300); expect(await page.evaluate(() => +suite.runs.get('esc').stage.dataset.drawn), 'nothing of it is drawn behind another app').toBe(n); await end();
   });
 
+  test('when a person leaves, nothing leads to the echo any more: it holds 30 MB as long as something does', async ({ browser }) => {
+    // the ways between the parts of the sound, as the app makes and cuts them. A note that rang holds its own way for up to 15 s: so the cut has to be before the echo
+    const { page, h, main, end } = await open(browser, SIZES.phone, {}, p => p.addInitScript(() => {
+      const ways = new Map(), { connect, disconnect } = AudioNode.prototype, Real = AudioContext; globalThis.made = []; globalThis.AudioContext = class extends Real { constructor(o) { super(o); made.push(this); } }; const Off = OfflineAudioContext; globalThis.OfflineAudioContext = class extends Off { constructor(...a) { super(...a); made.push(this); } };
+      AudioNode.prototype.connect = function (to, ...a) { if (to instanceof AudioNode) (ways.get(this) ?? ways.set(this, new Set()).get(this)).add(to); return connect.call(this, to, ...a); };
+      AudioNode.prototype.disconnect = function (...a) { if (a.length) ways.get(this)?.delete(a[0]); else ways.delete(this); return disconnect.apply(this, a); };
+      globalThis.echoes = i => [...ways].filter(([from, to]) => from.context === made[i] && [...to].some(n => n instanceof ConvolverNode)).length;
+    }));
+    await main.tap(); await page.waitForFunction(() => made[0]?.state === 'running'); await h.wait(500); expect(await page.evaluate(() => echoes(0)), 'the echo is there while it plays').toBe(1);
+    // a touch while the sound fades out gives it a bus of its own; the one before it is cut off too
+    expect(await page.evaluate(() => { escHost.stop(); void escHost.touch(0, .8); return echoes(0); })).toBe(2); await page.waitForFunction(() => echoes(0) === 1, null, { timeout: 5000 });
+    await page.evaluate(() => suite.go('rstr')); await page.waitForFunction(() => made[0].state === 'closed'); expect(await page.evaluate(() => echoes(0))).toBe(0);
+    // the sound file for another app has an echo too
+    expect(await page.evaluate(async () => { const esc = suite.runs.get('esc'); await esc.m.gives.sound(esc.s, null, 3); return [made.length, made[1] instanceof OfflineAudioContext, echoes(1)]; })).toEqual([2, true, 0]); await end();
+  });
+
   test('the pan: a tap, a slide over the fields, two fingers, keys; with no sound before it', async ({ browser }) => {
     const { page, h, at, stage, end, set, c } = await open(browser, SIZES.phone, {}, notes), heard = () => page.evaluate(() => heard.splice(0)), cdp = await c.newCDPSession(page), touch = (type, ...p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p.map(([x, y], id) => ({ x, y, id })) });
     for (const n of [-1, 0, 5]) { await page.touchscreen.tap(...await at(n)); await page.waitForFunction(() => heard.length); await h.wait(60); expect((await heard())[0], `field ${n}`).toBe(HZ[n + 1]); }
@@ -68,7 +84,7 @@ test.describe('esc', () => { test.describe.configure({ mode: 'parallel' });
   test('Full: the scene alone on the screen; a tap brings all back, and it goes again by itself', async ({ browser }) => {
     const { page, h, main, end } = await open(browser), bare = page.locator('.full.bare'), pan = () => page.evaluate(() => suite.run.s.desk.see); await main.tap(); await page.getByRole('button', { name: 'Full' }).tap(); await expect(bare).toBeVisible(); await page.touchscreen.tap(200, 200); await expect(bare).toHaveCount(0); expect(await pan(), 'one tap ends it').toBe(0);
     // with Auto-hide on it comes again by itself
-    await page.evaluate(() => suite.run.put(s => ({ ...s, desk: { ...s.desk, autohide: true } }))); await page.getByRole('button', { name: 'Full' }).tap(); await expect(bare).toBeVisible(); expect(await page.evaluate(() => { const t = document.querySelector('.toast'), r = t.getBoundingClientRect(); t.style.pointerEvents = 'auto'; const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); t.style.pointerEvents = ''; return e === t; }), 'the way back is said, over the picture').toBe(true); const b = await page.locator('.full canvas').boundingBox(); expect([b.width, b.height]).toEqual([390, 844]);
+    await page.evaluate(() => suite.run.put(s => ({ ...s, desk: { ...s.desk, autohide: true } }))); await page.getByRole('button', { name: 'Full' }).tap(); await expect(bare).toBeVisible(); /* it fades in from the frame after Full */ await expect.poll(() => page.evaluate(() => { const t = document.querySelector('.toast'), r = t.getBoundingClientRect(); t.style.pointerEvents = 'auto'; const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); t.style.pointerEvents = ''; return e === t; }), { message: 'the way back is said, over the picture', timeout: 1000 }).toBe(true); const b = await page.locator('.full canvas').boundingBox(); expect([b.width, b.height]).toEqual([390, 844]);
     await page.touchscreen.tap(200, 200); await expect(bare).toHaveCount(0); expect(await pan()).toBe(2); await h.wait(2500); await page.touchscreen.tap(195, 340); await h.wait(2500); await h.swipe(60); await h.wait(3500); await expect(bare, 'a touch on the pan holds it').toHaveCount(0); await expect(bare).toBeVisible({ timeout: 3500 }); await page.keyboard.press('Escape'); await expect(bare).toHaveCount(0); await page.getByRole('button', { name: 'Close' }).tap(); expect(await pan(), 'the button ends it').toBe(0); await end();
   });
 

@@ -9,7 +9,7 @@ export async function piece(s: S, _: unknown, seconds = SECONDS, seed = Date.now
   const ctx = new OfflineAudioContext(2, RATE * seconds, RATE), end = ctx.createGain(), bus = makeBus(ctx, end), pan = ctx.createGain(), amb = new Ambient(ctx, bus.master), pattern = s.desk.view === 'breathe' ? breath.NEEDS[s.work.breath].pattern : breath.DEFAULT, mood = () => playing(s.work, pattern);
   end.connect(ctx.destination); end.gain.setValueAtTime(1, seconds - OUT); end.gain.linearRampToValueAtTime(0, seconds); pan.connect(bus.input); room(bus, pan, mood(), 0, 0); amb.level(s.work.volume, 0); amb.set(s.work.sounds, 2);
   const score = new Score(seed, { mood, pace: () => s.work.pace / 100, quiet: () => false, now: () => 0, cycle: t0 => amb.breathe(t0, pattern), hit: (n, t, v, d) => sound(ctx, pan, mood(), n, t, v, d) }); score.start(0.15); score.fill(seconds - 1);
-  const b = await ctx.startRendering(); amb.stop(); return { kind: 'sound', from: 'esc', name: mood().name, bytes: wav(b), seconds };
+  const b = await ctx.startRendering(); amb.stop(); bus.tone.disconnect(); /* the echo, as in sound.ts: the timers of the notes hold the way to it for more than a minute */ return { kind: 'sound', from: 'esc', name: mood().name, bytes: wav(b), seconds };
 }
 /** 16 bits, two channels. */
 function wav(b: AudioBuffer): Blob {

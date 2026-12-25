@@ -1,6 +1,7 @@
 // What the suite uses of the engine of grv. The files are in apps/grv/, as they are in its repo.
 import './still.ts'; // first: no sound is opened before Play
 import './moving.ts';
+import './tempo.ts';
 export { Engine, chordAt, colourMoods, harmonyLanes, laneBands, laneIndexAt, macroPosition, scalePitchClasses, degreeChords } from '../apps/grv/src/engine/index.ts';
 export { BASS_PRESETS, DRUM_PRESETS, DRUM_VOICES, SYNTH_PRESETS, SEQ_STEPS, eighthOn, BASS_NAMES, BEAT_NAMES, SYNTH_NAMES } from '../apps/grv/src/music/presets.ts';
 export { INSTRUMENTS, LAYER_IDS, WAVES, LIMITS, MAX_SECTION_NAME, MAX_SONG_NAME, MAX_SWING, PATCH_KEYS, MIX_KEYS, MIX_RANGES, P7_PATCH_DEFAULTS, mixValue, sectionDrumGrid, sectionSwing, songFx, validateSong, migrateSong } from '../apps/grv/src/engine/song.ts';
