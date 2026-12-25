@@ -1,7 +1,7 @@
 # The suite: one new app with a mirror of each app
 
 One wrapper, one look, one strip. Inside it are mirrors of the apps, on the engines of the real apps. **The real apps stay exactly as they are, on their own, with their own look: nothing here goes into their repositories.**
-**State:** rstr, fnt, esc, rdr and grv work. The video app is a door (9.5).
+**State:** all six apps work.
 Start with section 9 for the wrapper; sections 1 to 8 are the strip that all mirrors share.
 
 # The strip
@@ -155,21 +155,21 @@ Work passes as data, in memory; the wrapper keeps it. In Export the strip has a 
 | From, to | What passes | How |
 |---|---|---|
 | fnt to rstr | the setting and a name | `fontFile(setting, name)` gives the file; `readFont` reads its letters; `setOwnFaces` tells rstr; a `FontFace` with the name `ownFamily(name).css` is loaded; then `pick.pairing = ownId(name)` |
-| rdr to video, later | the settings (made again, exact) or the sound | settings as data; sound with `engines.tapSound()`, called once before the first sound: all sound of rdr then also runs to `out(ctx)` |
-| rstr to video, later | the design, which is data | drawn by the same `render` at each size |
+| rdr to vdo | the settings (made again, exact) or the sound | settings as data; sound with `engines.tapSound()`, called once before the first sound: all sound of rdr then also runs to `out(ctx)` |
+| rstr to vdo | the design, which is data | drawn by the same `render` at each size |
 
 - **Load the font before you draw.** rstr draws with a fallback, without an error, when a face is not there: `loadCoreFonts()` first, and `ensure(pairing)` for a pairing that is not in the bundle. That one comes from the font service, so it needs a network.
 - When the font changes in fnt, rstr takes the new one under the same name. `engines.rstr.own` does this with two weights; the poster keeps its design.
 - A name can be long or odd: `cleanName` of rstr makes it fit.
-- **One sound at a time.** Leaving rdr does not stop it by itself. The wrapper decides: stop it, except when the video app uses it.
+- **One sound at a time.** Leaving rdr does not stop it by itself. The wrapper decides: stop it, except when vdo uses it.
 
 ### 9.5 The doors
-The change of app has six steps. Five open a mirror. The video app shows a quiet page in the look of the suite: the sign, the name, one line, and that it comes later. A door shows no controls that do nothing.
+The change of app has six steps, and each opens a mirror. An app that is not there yet has a door: a quiet page in the look of the suite with the sign, the name, one line, and that it comes later. A door shows no controls that do nothing.
 
 ### 9.6 Checks
 - **Seen working** in a desktop Chromium, from the three git dependencies above, built with Vite 8.4.5: the build; a font made in fnt on a poster of rstr, in about 0.4 s; the sound of rdr taken by `tapSound`; no storage written.
 - **Size:** about 800 kB of script (280 kB packed), 316 kB more for the clean font file, loaded only when needed. Load each mirror when it is first opened.
-- **Not seen:** a phone, Safari, the video app, the engines of grv and esc in the wrapper.
+- **Not seen:** a phone, Safari, the engines of grv and esc in the wrapper.
 - For each new version of an app: the same poster from the same data as before (compare the pictures), the same letters, rdr starts and stops, no storage written.
 
 ## 10. Every control of today and its place
@@ -182,7 +182,7 @@ The change of app has six steps. Five open a mirror. The video app shows a quiet
 | fnt | 33 | 11 | 33 |
 | grv | 239 | 14 | 239 |
 | esc | 19 | 12 | 19 |
-| video, new | 32 | 14 | 32 |
+| vdo | 67 | 27 | 67 |
 
 ### rdr
 
@@ -670,41 +670,78 @@ Sections in Advanced: Melody, Sounds, Look, Touch, Timer.
 | Motion | - | Look, Scene: Motion | steps |
 | Auto-hide in See | - | Look, Scene: Auto-hide in See | steps |
 
-### video
+### vdo
 
-New, and not a mirror of a real app: the list is of the first version in the suite.
-On the strip, in this order: Motion, Amount, Pace, React, Who reacts, Sound, Length.
-Sections in Advanced: Motion, Sound, Parts, Loop.
+The mirror of the real app, and one theme more that only the suite has: Poster, a poster of rstr that moves. Its rows begin with "Poster:".
+On the strip, in this order: Theme, Scene, Evolve, Effect, Strength (only with an effect), Speed, Density, Size, Echo (only in a theme of light), Colour, Ground, Sound. With the theme Poster: Theme, Motion, Amount, Pace, React, Who reacts, Sound, Length.
+Sections in Advanced: Film, Form, Colour, Effects, Sound. Sound has the ones of the real app, and rdr, grv and esc.
 
 | Today | Simple | Advanced | Kind |
 |---|---|---|---|
 | Play | Main act | Main act | act |
-| Shuffle | Second act | Second act | act |
+| Next | Second act | Second act | act |
 | Keep | Last act | Last act | act |
-| Motion | Strip: Motion | Motion, Motion: Motion | steps |
-| Amount | Strip: Amount | Motion, Motion: Amount | range 0 to 100 |
-| Pace | Strip: Pace | Motion, Motion: Pace | range 1 to 8 |
-| React | Strip: React | Sound, Sound: React | range 0 to 100 |
-| Who reacts | Strip: Who reacts | Sound, Sound: Who reacts | steps |
-| Sound | Strip: Sound | Sound, Sound: Sound | steps |
-| Length | Strip: Length | Loop, Length: Length | steps |
-| Order | - | Motion, Order: Order | steps |
-| Apart | - | Motion, Order: Apart | range 0 to 100 |
-| Snap | - | Motion, Order: Snap | range 0 to 100 |
-| Afterglow | - | Sound, Sound: Afterglow | range 0 to 100 |
-| Title: moves | - | Parts, Title: Moves | steps |
-| Title: hears | - | Parts, Title: Hears | steps |
-| Title: how much | - | Parts, Title: How much | range 0 to 100 |
-| Small text: moves | - | Parts, Small text: Moves | steps |
-| Small text: hears | - | Parts, Small text: Hears | steps |
-| Small text: how much | - | Parts, Small text: How much | range 0 to 100 |
-| Shapes: moves | - | Parts, Shapes: Moves | steps |
-| Shapes: hears | - | Parts, Shapes: Hears | steps |
-| Shapes: how much | - | Parts, Shapes: How much | range 0 to 100 |
-| Planes: moves | - | Parts, Planes: Moves | steps |
-| Planes: hears | - | Parts, Planes: Hears | steps |
-| Planes: how much | - | Parts, Planes: How much | range 0 to 100 |
-| Poster | - | Loop, Poster: Poster | act |
-| Follow rstr | - | Loop, Poster: Follow rstr | switch |
-| Frames | Export | Export: Frames | steps |
+| Theme | Strip: Theme | Film, Theme: Theme | steps |
+| Scene | Strip: Scene | Film, Scene: Scene | steps |
+| Next scenes | - | Film, Scene: Next scenes | any mix |
+| Another film | - | Film, Scene: Another film | act |
+| Evolve | Strip: Evolve | Film, Evolve: Evolve | range 0 to 100 |
+| Hold | The act on the picture | Film, Evolve: Hold | switch |
+| Speed | Strip: Speed | Form, Form: Speed | range 0 to 100 |
+| Density | Strip: Density | Form, Form: Density | range 0 to 100 |
+| Size | Strip: Size | Form, Form: Size | range 0 to 100 |
+| Echo | - | Form, Form: Echo | range 0 to 100 |
+| Format | - | Form, Format: Format | steps |
+| Colour | Strip: Colour | Colour, Colour: Colour | steps |
+| Colour drift | - | Colour, Colour: Colour drift | range 0 to 100 |
+| Inks | - | Colour, Colour: Inks | steps |
+| New colours | - | Colour, Colour: New colours | switch |
+| Ground | Strip: Ground | Colour, Ground: Ground | steps |
+| Effect | Strip: Effect | Effects, Single: Effect | steps |
+| Strength | - | Effects, Single: Strength | range 0 to 100 |
+| Trigger | - | Effects, Single: Trigger | range 0 to 100 |
+| Grain | - | Effects, Mix: Grain | range 0 to 100 |
+| Glitch | - | Effects, Mix: Glitch | range 0 to 100 |
+| Bokeh | - | Effects, Mix: Bokeh | range 0 to 100 |
+| Old film | - | Effects, Mix: Old film | range 0 to 100 |
+| Tape | - | Effects, Mix: Tape | range 0 to 100 |
+| Print | - | Effects, Mix: Print | range 0 to 100 |
+| Glow | - | Effects, Mix: Glow | range 0 to 100 |
+| Sound | Strip: Sound | Sound, Source: Sound | steps |
+| Sound file | The act on the picture | Sound, Source: File | act |
+| React | - | Sound, React: React | range 0 to 100 |
+| Bass | - | Sound, React: Bass | range 0 to 100 |
+| Middle | - | Sound, React: Middle | range 0 to 100 |
+| High | - | Sound, React: High | range 0 to 100 |
+| Afterglow | - | Sound, React: Afterglow | range 0 to 100 |
+| Ending | Export | Export: Ending | switch |
+| Length | Export | Export: Length | steps |
+| Frames | - | Export: Frames | steps |
 | With sound | Export | Export: With sound | switch |
+| Poster: Motion | Strip: Motion | Film, Motion: Motion | steps |
+| Poster: Amount | Strip: Amount | Film, Motion: Amount | range 0 to 100 |
+| Poster: Pace | Strip: Pace | Film, Motion: Pace | range 1 to 8 |
+| Poster: React | Strip: React | Sound, Sound: React | range 0 to 100 |
+| Poster: Who reacts | Strip: Who reacts | Sound, Sound: Who reacts | steps |
+| Poster: Sound | Strip: Sound | Sound, Sound: Sound | steps |
+| Poster: Length | Strip: Length | Film, Length: Length | steps |
+| Poster: Order | - | Film, Order: Order | steps |
+| Poster: Apart | - | Film, Order: Apart | range 0 to 100 |
+| Poster: Snap | - | Film, Order: Snap | range 0 to 100 |
+| Poster: Afterglow | - | Sound, Sound: Afterglow | range 0 to 100 |
+| Poster: Title: moves | - | Form, Title: Moves | steps |
+| Poster: Title: hears | - | Form, Title: Hears | steps |
+| Poster: Title: how much | - | Form, Title: How much | range 0 to 100 |
+| Poster: Small text: moves | - | Form, Small text: Moves | steps |
+| Poster: Small text: hears | - | Form, Small text: Hears | steps |
+| Poster: Small text: how much | - | Form, Small text: How much | range 0 to 100 |
+| Poster: Shapes: moves | - | Form, Shapes: Moves | steps |
+| Poster: Shapes: hears | - | Form, Shapes: Hears | steps |
+| Poster: Shapes: how much | - | Form, Shapes: How much | range 0 to 100 |
+| Poster: Planes: moves | - | Form, Planes: Moves | steps |
+| Poster: Planes: hears | - | Form, Planes: Hears | steps |
+| Poster: Planes: how much | - | Form, Planes: How much | range 0 to 100 |
+| Poster: Poster | - | Film, From rstr: Poster | act |
+| Poster: Follow rstr | - | Film, From rstr: Follow rstr | switch |
+| Poster: Frames | Export | Export: Frames | steps |
+| Poster: With sound | Export | Export: With sound | switch |

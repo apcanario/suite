@@ -11,6 +11,6 @@ const ICONS: Record<string, (g: G, x: number, y: number, h: number, ink: Ink) =>
   rstr(g, x, y, h, ink) { g.fillRect(x - h * .35, y - h * .47, h * .7, h * .94); g.fillStyle = ink.plane; circ(g, x + h * .06, y - h * .13, h * .2, true); g.fillRect(x - h * .26, y + h * .17, h * .42, h * .08); g.fillRect(x - h * .26, y + h * .3, h * .28, h * .06); },
   esc(g, x, y, h) { g.lineWidth = h / 26; circ(g, x, y, h * .47); circ(g, x, y, h * .13); for (let i = 0; i < 8; i++) circ(g, x + Math.cos(i * TAU / 8) * h * .31, y + Math.sin(i * TAU / 8) * h * .31, h * .075); },
   fnt(g, x, y, h) { letter(g, 'a', x, y - h * .06, h * 1.05); },
-  video(g, x, y, h) { g.beginPath(); g.moveTo(x - h * .3, y - h * .4); g.lineTo(x + h * .42, y); g.lineTo(x - h * .3, y + h * .4); g.fill(); },
+  vdo(g, x, y, h) { g.beginPath(); g.moveTo(x - h * .3, y - h * .4); g.lineTo(x + h * .42, y); g.lineTo(x - h * .3, y + h * .4); g.fill(); },
 };
 export function drawIcon(g: G, name: string, x: number, y: number, h: number, ink: Ink) { g.save(); const f = ICONS[name]; if (f) f(g, x, y, h, ink); else letter(g, name, x, y, h * .4); g.restore(); }

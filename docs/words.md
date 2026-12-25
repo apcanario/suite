@@ -760,6 +760,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Lead, Arp, Pad, Drone | layer1-mode: steps |  |
 | New notes | layer1-notes | yes |
 | New notes, Notes before | layer1-notes: steps |  |
+| Only a Lead, or an Arp in random order, has notes of its own | layer1-notes: line under it |  |
 | Lead style | layer1-style | yes |
 | Hook, Phrase, Roll, Drift, Pulse | layer1-style: steps |  |
 | Only in Lead | layer1-style: when it is not there |  |
@@ -964,7 +965,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Effect | layer1-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | layer1-effect: steps |  |
 | Mix | layer1-fx-0 | yes |
-| Shift | layer1-fx-1 |  |
+| Time | layer1-fx-1 | yes |
 | Feedback | layer1-fx-2 |  |
 | Cutoff | layer1-cutoff | yes |
 | Resonance | layer1-resonance | yes |
@@ -1017,6 +1018,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Key | key | yes |
 | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | key: steps |  |
 | Colour | colour | yes |
+| Dark, Sad, Deep | colour: steps |  |
 | From darker to brighter, on the next bar | colour: line under it |  |
 | Follow the pad | follow | yes |
 | Lead, Arp, Synth, Pad | follow: steps |  |
@@ -1055,26 +1057,114 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Drums, Bass, Synth, Layer 1, Layer 2 | lanes: steps | yes |
 | Notes | notes | yes |
 
-## video
+## vdo
 
 | Word | Where | In SPEC.md |
 |---|---|---|
-| Posters that move | what it does |  |
-| Film | the work |  |
-| Shuffle | second act | yes |
-| Motion | section | yes |
-| Motion | tab of Motion | yes |
-| Order | tab of Motion | yes |
+| Pictures that move | what it does |  |
+| Film | the work | yes |
+| Next | second act | yes |
+| Film | section | yes |
+| Theme | tab of Film | yes |
+| Scene | tab of Film | yes |
+| Evolve | tab of Film | yes |
+| Motion | tab of Film | yes |
+| Order | tab of Film | yes |
+| Length | tab of Film | yes |
+| From rstr | tab of Film | yes |
+| Form | section | yes |
+| Form | tab of Form | yes |
+| Format | tab of Form | yes |
+| Title | tab of Form | yes |
+| Small text | tab of Form | yes |
+| Shapes | tab of Form | yes |
+| Planes | tab of Form | yes |
+| Colour | section | yes |
+| Colour | tab of Colour | yes |
+| Ground | tab of Colour | yes |
+| Effects | section | yes |
+| Single | tab of Effects | yes |
+| Mix | tab of Effects | yes |
 | Sound | section | yes |
+| Source | tab of Sound | yes |
+| React | tab of Sound | yes |
 | Sound | tab of Sound | yes |
-| Parts | section | yes |
-| Title | tab of Parts | yes |
-| Small text | tab of Parts | yes |
-| Shapes | tab of Parts | yes |
-| Planes | tab of Parts | yes |
-| Loop | section | yes |
-| Length | tab of Loop | yes |
-| Poster | tab of Loop | yes |
+| Theme | theme | yes |
+| Poster, Swiss, Phosphor, Brutalist, Liquid | theme: steps |  |
+| Flat forms on a grid | theme: line under it |  |
+| Sound | source | yes |
+| None, Beat, Mic, File, rdr, grv, esc | source: steps |  |
+| The film goes by its own tempo | source: line under it |  |
+| Scene | scene | yes |
+| Dots, Triangles, Tiles, Dot waves, Ball, Stripes, Hidden disc, Rings, Fine lines, Half circles, Bulge, Globe, Funnel, Corridor, Cubes, Waves | scene: steps |  |
+| It comes with its own colours, pace and form. Ground and effects stay | scene: line under it |  |
+| Evolve | evolve | yes |
+| A scene stays for about 4½ minutes | evolve: line under it |  |
+| Hold | held | yes |
+| Next scenes | pool | yes |
+| Dots, Triangles, Tiles, Dot waves, Ball, Stripes, Hidden disc, Rings, Fine lines, Half circles, Bulge, Globe, Funnel, Corridor, Cubes, Waves | pool: steps |  |
+| Those that may come | pool: line under it |  |
+| Walk | walk |  |
+| Another film | walk: steps | yes |
+| Number 889: the same number gives the same film | walk: line under it |  |
+| Speed | speed | yes |
+| Density | density | yes |
+| How many forms there are | density: line under it |  |
+| Size | size | yes |
+| Echo | trail | yes |
+| Only a theme of light has an echo | trail: when it is not there |  |
+| How long a picture stays behind the next one | trail: line under it |  |
+| Colour | palette | yes |
+| Red, Black, Blue, Yellow, Green, Rose, Night, Sky, Cobalt, Cinnabar, Bottle, Carbon, Citron, Clay, Riviera, Olive, Plum, Cinema, Petrol, Ultra, Tangerine, Mint, Lilac, Kraft | palette: steps |  |
+| Red | palette: line under it | yes |
+| Ground | ground | yes |
+| Own, White, Paper, Fog, Blush, Butter, Pistachio, Ice, Yellow, Orange, Pink, Red, Green, Blue, Violet, Wine, Forest, Midnight, Slate, Black | ground: steps |  |
+| Own: each set of colours brings its ground | ground: line under it |  |
+| Inks | inks | yes |
+| One, Two | inks: steps |  |
+| New colours | wander | yes |
+| The next scene may have other colours | wander: line under it |  |
+| Colour drift | drift | yes |
+| How far the colours go over the minutes. 0 keeps them | drift: line under it |  |
+| Effect | effect | yes |
+| None, Grain, Glitch, Bokeh, Old film, Tape, Print, Glow | effect: steps |  |
+| The picture as it is | effect: line under it |  |
+| Strength | strength | yes |
+| Choose an effect first | strength: when it is not there |  |
+| Of the effect | strength: line under it |  |
+| Grain | over-grain | yes |
+| Glitch | over-glitch | yes |
+| Bokeh | over-bokeh | yes |
+| Old film | over-film | yes |
+| Tape | over-tape | yes |
+| Print | over-print | yes |
+| Glow | over-glow | yes |
+| Trigger | kick | yes |
+| It needs a sound | kick: when it is not there |  |
+| How much the sound drives them. Grain and Glow do not hear it | kick: line under it |  |
+| File | file | yes |
+| Choose a sound file | file: steps |  |
+| React | react | yes |
+| How much the sound moves the film | react: line under it |  |
+| Bass | bass | yes |
+| Low sounds make the forms larger | bass: line under it |  |
+| Middle | middle | yes |
+| This theme does not hear them | middle: when it is not there |  |
+| Voices and chords bend them | middle: line under it |  |
+| High | high | yes |
+| High sounds make them unlike each other | high: line under it |  |
+| Afterglow | hold | yes |
+| How long a sound is seen | hold: line under it |  |
+| Format | format | yes |
+| Screen, 9:16, 4:5, 1:1, 16:9 | format: steps |  |
+| Length | seconds | yes |
+| 8 s, 15 s, 30 s, 60 s | seconds: steps |  |
+| The film has 16 s: a loop needs whole rounds | seconds: line under it |  |
+| Ending | closed | yes |
+| The end is the beginning | closed: line under it |  |
+| Frames | frames | yes |
+| 30, 60 | frames: steps |  |
+| With sound | with | yes |
 | Motion | way | yes |
 | Drift, Swell, Wave, Stretch, Build, Step, Turn, Slice | way: steps |  |
 | Amount | amount | yes |
@@ -1084,19 +1174,19 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | How much the sound moves it | pull: line under it |  |
 | Who reacts | who | yes |
 | All, Title, Small text, Shapes, Planes | who: steps |  |
-| Sound | source | yes |
-| None, rdr, grv, esc | source: steps |  |
-| Length | seconds | yes |
-| 4 s, 6 s, 8 s, 12 s, 16 s, 24 s, 30 s | seconds: steps |  |
-| Whole bars of the music | seconds: line under it |  |
+| Sound | poster-source | yes |
+| None, rdr, grv, esc | poster-source: steps |  |
+| Length | poster-seconds | yes |
+| 4 s, 6 s, 8 s, 12 s, 16 s, 24 s, 30 s | poster-seconds: steps |  |
+| Whole bars of the music | poster-seconds: line under it |  |
 | Order | order | yes |
 | Along the title, Line by line, From the middle, Mixed | order: steps |  |
 | Apart | spread | yes |
 | How much later each part begins | spread: line under it |  |
 | Snap | snap | yes |
 | From soft to hard | snap: line under it |  |
-| Afterglow | hold | yes |
-| How long a sound is seen | hold: line under it |  |
+| Afterglow | poster-hold | yes |
+| How long a sound is seen | poster-hold: line under it |  |
 | Moves | title-way | yes |
 | As Motion, Still, Drift, Swell, Wave, Stretch, Build, Step, Turn, Slice | title-way: steps |  |
 | Hears | title-ear | yes |
