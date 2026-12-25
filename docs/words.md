@@ -125,7 +125,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | This design has no use for it | pairing: when it is not there |  |
 | Style | style | yes |
 | Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus | style: steps |  |
-| Flat tiles, one thing in each | style: line under it |  |
+| Grid, one accent | style: line under it |  |
 | Dialect | dialect | yes |
 | Only in Swiss, Brutalist, Postmodern and Bauhaus | dialect: when it is not there |  |
 | Graphic tiles | tiles-graphic | yes |
@@ -214,7 +214,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Add a font | fonts: steps |  |
 | TTF, OTF, WOFF or WOFF2. They stay on this phone | fonts: line under it |  |
 | Palette | palette | yes |
-| Sketch, Civic, Orchard, Riviera, Signal, Mineral, Candy, Press | palette: steps |  |
 | Ground | mode | yes |
 | Light, Dark | mode: steps | yes |
 | New | new-palettes | yes |
@@ -245,7 +244,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Which photo | slot |  |
 | 1, empty | slot: steps |  |
 | Photo | photo | yes |
-| Add a photo, Remove | photo: steps |  |
 | It stays on this phone | photo: line under it |  |
 | Role | role | yes |
 | Add a photo first | role: when it is not there |  |
@@ -260,7 +258,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Focus down | focus-y |  |
 | Only in Tiles | focus-y: when it is not there |  |
 | Treatment | treatment | yes |
-| Colour, Mono, Duotone, Halftone, Threshold, Posterise, Dither, Tile | treatment: steps |  |
 | Add a photo first | treatment: when it is not there |  |
 | Two colours | duo | yes |
 | The treatment of now does not have it | duo: when it is not there |  |
@@ -302,12 +299,139 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Seed | seed | yes |
 | Copy the seed … | seed: steps |  |
 
+## rdr
+
+| Word | Where | In SPEC.md |
+|---|---|---|
+| Rings that play | what it does |  |
+| Rings | the work | yes |
+| Dice | second act | yes |
+| Melody | section | yes |
+| Pattern | tab of Melody | yes |
+| Range | tab of Melody | yes |
+| Harmony | section | yes |
+| Key | tab of Harmony | yes |
+| Chords | tab of Harmony | yes |
+| Chord range | tab of Harmony | yes |
+| Bloom | section | yes |
+| Stages | tab of Bloom | yes |
+| Bloom | tab of Bloom | yes |
+| Voices | tab of Bloom | yes |
+| Sound | section | yes |
+| Speed | tab of Sound | yes |
+| Levels | tab of Sound | yes |
+| FX | section | yes |
+| Tone | tab of FX | yes |
+| Movement | tab of FX | yes |
+| Space | tab of FX | yes |
+| Noise | tab of FX | yes |
+| Drum | section | yes |
+| Thump | tab of Drum | yes |
+| Hits | tab of Drum | yes |
+| Drum effects | tab of Drum | yes |
+| View | view | yes |
+| Rings, Pad, Bloom | view: steps |  |
+| Points | points | yes |
+| 1, 2, 3, 4, 5, 6, 7, 8 | points: steps |  |
+| Notes | notes | yes |
+| Rings | rings | yes |
+| Max dots | maxDots | yes |
+| Spread | spread | yes |
+| Grid | grid | yes |
+| Drift | drift | yes |
+| Probability | probability | yes |
+| Centre | centre | yes |
+| Octaves | span | yes |
+| Gap | gap | yes |
+| Root | root | yes |
+| C, C#, D, D#, E, F, F#, G, G#, A, A#, B | root: steps |  |
+| Key | key | yes |
+| C, C#, D, D#, E, F, F#, G, G#, A, A#, B | key: steps |  |
+| Scale | scale | yes |
+| Minor five, Major five, Dorian, Lydian, Minor, Major | scale: steps |  |
+| Progression | progression | yes |
+| i · VI · III · VII, i · iv, i · VII · VI · VII, i only | progression: steps |  |
+| Chords | chords | yes |
+| i · VI · III · VII, i · iv, i · VII · VI · VII, i only | chords: steps |  |
+| Chord length | chordLaps | yes |
+| Glide | glide | yes |
+| Chord centre | hCentre | yes |
+| Chord octaves | hSpan | yes |
+| Chord gap | hGap | yes |
+| Bloom progression | bloom-progression | yes |
+| Line cliché, Modal bloom, Top-note pedal, Planing, ii-V-I, Cluster | bloom-progression: steps |  |
+| Chords | bloom-chords | yes |
+| Line cliché, Modal bloom, Top-note pedal, Planing, ii-V-I, Cluster | bloom-chords: steps |  |
+| Which stage | stage |  |
+| 1, 2, 3, 4, 5, 6 | stage: steps |  |
+| Which voice | voice |  |
+| All, 1, 2, 3, 4, 5, 6, 7, 8 | voice: steps |  |
+| Tap a stage on the picture, or pick one in Which stage | voice: when it is not there |  |
+| Step | step | yes |
+| Half step down, Half step up | step: steps |  |
+| Tap a stage on the picture, or pick one in Which stage | step: when it is not there |  |
+| Stage | stage-do | yes |
+| Copy, Add, Delete | stage-do: steps | yes |
+| Tap a stage on the picture, or pick one in Which stage | stage-do: when it is not there |  |
+| Fine | fine | yes |
+| Pick one voice: tap its line, or use Which voice | fine: when it is not there |  |
+| Stage length | stageLaps | yes |
+| Stage | stage-laps | yes |
+| Bloom glide | bGlide | yes |
+| Stagger | stagger | yes |
+| Stagger | stagger-strip | yes |
+| Order | order | yes |
+| Together, Low to high, High to low, Largest leap first, Largest leap last, Random | order: steps |  |
+| Unison start | unison | yes |
+| Rings over it | rOver | yes |
+| Speed | speed | yes |
+| A lap takes 8 seconds | speed: line under it |  |
+| Note length | len | yes |
+| Bass note | bass | yes |
+| Pad level | pad | yes |
+| Saw on the chords | saw | yes |
+| Tone | tone | yes |
+| Tone sweep | sweep | yes |
+| Drive | drive | yes |
+| Chorus | chorus | yes |
+| Phaser | phaser | yes |
+| Tape wobble | wobble | yes |
+| Echo | echo | yes |
+| Reverb | space | yes |
+| Space | space-strip | yes |
+| Noise | noise | yes |
+| Noise colour | ncol | yes |
+| Waves | waves | yes |
+| Wave length | wlen | yes |
+| Drum level | drum | yes |
+| Punch | dPunch | yes |
+| Duck | duck | yes |
+| Length | dLen | yes |
+| 0.30 s | dLen: line under it |  |
+| Hits | dHits | yes |
+| 30 a minute | dHits: line under it |  |
+| Random | dRand | yes |
+| Drum tempo | dSync | yes |
+| With the rings, Free | dSync: steps |  |
+| Tempo | dBpm | yes |
+| The drum follows the rings. Set Drum tempo to Free | dBpm: when it is not there |  |
+| Effects | dOwn | yes |
+| Song, Own | dOwn: steps |  |
+| Drum drive | dDrive | yes |
+| The drum goes through the effects of the song. Set Effects to Own | dDrive: when it is not there |  |
+| Drum tone | dTone | yes |
+| The drum goes through the effects of the song. Set Effects to Own | dTone: when it is not there |  |
+| Drum reverb | dRev | yes |
+| The drum goes through the effects of the song. Set Effects to Own | dRev: when it is not there |  |
+| My chords | mine | yes |
+| Change a stage in Bloom, and the progression comes here | mine: when it is not there |  |
+| Delete my chords | mine-delete |  |
+| Delete  | mine-delete: steps | yes |
+
 ## Doors to apps that come later
 
 | Word | Where | In SPEC.md |
 |---|---|---|
-| Rings that play | rdr |  |
-| rdr comes later. Its own app plays today. | rdr |  |
 | Your own typeface | fnt |  |
 | fnt comes later. Its own app makes fonts today. | fnt |  |
 | Beats and layers | grv |  |

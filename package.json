@@ -29,6 +29,10 @@
     "#rstr": {
       "types": "./doors/rstr.d.ts",
       "default": "./doors/rstr.ts"
+    },
+    "#rdr": {
+      "types": "./doors/rdr.d.ts",
+      "default": "./doors/rdr.ts"
     }
   }
 }
