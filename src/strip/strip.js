@@ -226,7 +226,7 @@ function choice(cls, label, names, now, pick, role = 'radio') {
  * Gives { strip, mode, setMode, setSide, setTheme, refresh, open, close }.
  */
 export function frame(root, app, set = {}) {
-  let mode = set.mode ?? 'simple', chosen = app.first, open = null, side = set.side ?? 'auto', left = !!set.left; const words = { simple: 'Simple', advanced: 'Advanced', close: 'Close', mode: 'Mode', sections: 'Sections', tabs: 'Groups', ...set.words };
+  let mode = set.mode ?? 'simple', chosen = app.first, open = null, last, side = set.side ?? 'auto', left = !!set.left; const words = { simple: 'Simple', advanced: 'Advanced', close: 'Close', mode: 'Mode', sections: 'Sections', tabs: 'Groups', ...set.words };
   root.classList.add('strip-frame'); root.replaceChildren();
   const top = el('div', 'sf-top'), work = el('div', 'sf-work'), hand = el('div', 'sf-hand'), low = el('div', 'sf-low'), acts = el('div', 'sf-acts'); work.append(app.work);
   const strip = new Strip({ get upright() { return isSide(); }, get left() { return left; }, before: app.before, after: app.after, zoom: set.zoom, chosen: w => { chosen = w.k; app.chosen && app.chosen(w); drawActs(); } });
@@ -236,21 +236,29 @@ export function frame(root, app, set = {}) {
   function drawTop() { const f = top.contains(document.activeElement) && document.activeElement.dataset.name; const n = el('strong', 'sf-name', app.name), sw = choice('sf-switch', words.mode, [words.simple, words.advanced], words[mode], v => setMode(v === words.simple ? 'simple' : 'advanced')); top.replaceChildren(...(app.lead ? [app.lead] : [n]), sw, ...(app.top ?? [])); if (f) [...sw.children].find(b => b.dataset.name === f)?.focus(); }
   function panel() {
     const sec = app.sections.find(s => s.name === open.section) ?? app.sections[0], tab = sec.tabs.find(t => t.name === open.tab) ?? sec.tabs[0]; open = { section: sec.name, tab: tab.name };
-    const p = el('section', 'sf-panel'), h = el('div', 'sf-head'), t = el('h2', '', sec.name), x = el('button', 'sf-close', words.close), body = el('div', 'sf-body'); p.setAttribute('aria-label', sec.name); x.addEventListener('click', () => close(true)); h.append(t, x); p.append(h);
-    if (sec.tabs.length > 1) p.append(choice('sf-tabs', words.tabs, sec.tabs.map(q => q.name), tab.name, n => { open.tab = n; drawLow(); low.querySelector('.sf-tabs [aria-selected=true]')?.focus({ preventScroll: true }); }, 'tab'));
-    body.setAttribute('role', sec.tabs.length > 1 ? 'tabpanel' : 'group'); body.setAttribute('aria-label', tab.name); tab.fill(body); p.append(body); p.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); close(true); } }); return p;
+    const p = el('section', 'sf-panel'), h = el('div', 'sf-head'), side = isSide(), body = el('div', 'sf-body'); p.setAttribute('aria-label', sec.name);
+    // a tablet has the room: the groups of a section stand under each other
+    if (whole(sec)) { open.tab = undefined; body.setAttribute('role', 'group'); body.setAttribute('aria-label', sec.name); sec.all(body); p.append(body); return p; }
+    // the groups and Close share one row: what the panel does not take, the work has
+    if (sec.tabs.length < 2) h.append(el('h2', '', sec.name)); else h.append(choice('sf-tabs', words.tabs, sec.tabs.map(q => q.name), tab.name, n => { open.tab = n; drawLow(); low.querySelector('.sf-tabs [aria-selected=true]')?.focus({ preventScroll: true }); }, 'tab'));
+    if (!side) { const x = el('button', 'sf-close', words.close); x.addEventListener('click', () => close(true)); h.append(x); } p.append(h);
+    body.setAttribute('role', sec.tabs.length > 1 ? 'tabpanel' : 'group'); body.setAttribute('aria-label', tab.name); tab.fill(body); p.append(body); p.addEventListener('keydown', e => { if (e.key === 'Escape' && !side) { e.stopPropagation(); close(true); } }); return p;
   }
+  const whole = sec => isSide() && root.clientHeight >= 700 && !!sec.all && sec.tabs.length > 1;
   function drawLow() {
+    // at the side of the work a closed panel would only leave a hole: one is always open
+    if (mode !== 'simple' && isSide() && !open) open = { section: last ?? app.sections[0].name };
+    const to = open?.tab;
     root.dataset.mode = mode; root.dataset.side = isSide() ? (left ? 'left' : 'right') : 'no';
     if (mode === 'simple') { if (strip.box.parentNode !== low || low.children.length > 1) low.replaceChildren(strip.box); const L = app.options(); strip.set(L, L.some(w => w.k === chosen) ? chosen : L[0].k); chosen = strip.word.k; strip.size(); }
-    else { const bar = el('div', 'sf-sections'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', words.sections); app.sections.forEach(s => { const on = open?.section === s.name, b = el('button', '', s.name); b.dataset.name = s.name; b.setAttribute('aria-expanded', on); b.addEventListener('click', () => { on ? close(true) : openAt(s.name); [...low.querySelectorAll('.sf-sections button')].find(q => q.dataset.name === s.name)?.focus({ preventScroll: true }); }); bar.append(b); }); low.replaceChildren(...(open ? [panel()] : []), bar); }
+    else { const bar = el('div', 'sf-sections'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', words.sections); app.sections.forEach(s => { const on = open?.section === s.name, b = el('button', '', s.name); b.dataset.name = s.name; b.setAttribute('aria-expanded', on); b.addEventListener('click', () => { on ? close(true) : openAt(s.name); [...low.querySelectorAll('.sf-sections button')].find(q => q.dataset.name === s.name)?.focus({ preventScroll: true }); }); bar.append(b); }); low.replaceChildren(...(open ? [panel()] : []), bar); if (open) last = open.section; if (to && open && !open.tab) low.querySelector(`[data-tab="${CSS.escape(to)}"]`)?.scrollIntoView({ block: 'start' }); }
     drawActs();
   }
   function openAt(section, tab) { open = { section, tab }; drawLow(); app.opened && app.opened(open); }
   function close(focus) { const s = open?.section; open = null; drawLow(); if (focus) [...low.querySelectorAll('.sf-sections button')].find(q => q.dataset.name === s)?.focus({ preventScroll: true }); }
   /** The chosen option and its value stay: Advanced opens where that option is, Simple comes back to it. */
   function setMode(m) { if (m === mode) return; if (m === 'advanced') { strip.end(); open = (app.placeOf && app.placeOf(strip.word)) || { section: app.sections[0].name }; } else { const k = open && app.optionOf && app.optionOf(open.section, open.tab, chosen); if (k) chosen = k; } mode = m; drawTop(); drawLow(); app.onMode && app.onMode(m); }
-  let was = null; const ro = new ResizeObserver(() => { const s = isSide(); if (s !== was) { was = s; drawLow(); } }); ro.observe(root);
+  let was = null; const ro = new ResizeObserver(() => { const s = isSide() && (root.clientHeight >= 700 ? 2 : 1); if (s !== was) { was = s; drawLow(); } }); ro.observe(root);
   drawTop(); drawLow();
   return { strip, get mode() { return mode; }, get chosen() { return chosen; }, setMode, open: openAt, close: () => close(false), setSide(s, l) { side = s; if (l !== undefined) left = l; drawLow(); }, setTheme(t) { t ? root.dataset.theme = t : delete root.dataset.theme; strip.paint(); }, refresh() { mode === 'simple' ? (strip.kick(), strip.aria(), drawActs()) : drawLow(); }, options(k) { if (k) chosen = k; drawLow(); }, destroy() { ro.disconnect(); strip.destroy(); root.replaceChildren(); } };
 }

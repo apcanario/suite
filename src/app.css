@@ -68,9 +68,10 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .ctl .surface { flex: 1 0 100%; min-width: 0; max-width: 100%; height: 150px; touch-action: none; }
 .rest summary { min-height: 44px; display: flex; align-items: center; font-size: 14px; color: var(--strip-soft); cursor: pointer; } .rest summary::before { content: "+"; width: 18px; } .rest[open] summary::before { content: "–"; } .rest summary:focus-visible { outline: 3px solid var(--strip-ink); outline-offset: -3px; }
 .sf-body .none { padding: 14px 0; color: var(--strip-soft); }
-.sf-panel { min-height: 236px; }
+.sf-panel { min-height: 176px; }
 /* the work keeps its place over a panel */
-.strip-frame[data-side=no][data-mode=advanced] .sf-hand { max-height: 60%; }
+.strip-frame[data-side=no][data-mode=advanced] .sf-hand { max-height: 48%; }
+.sf-body h3 { font-size: 16px; padding: 10px 0 4px; } .sf-body .group + h3 + .group { border-top: 1px solid var(--strip-line); } .sf-body .group + h3 { margin-top: 12px !important; } .sf-body .group + .sr + .group { margin-top: 12px; padding-top: 6px; }
 
 /* what lies over the frame */
 .toast { position: absolute; left: 50%; top: 60px; z-index: 9; max-width: calc(100% - 32px); box-sizing: border-box; transform: translate(-50%, -12px); padding: 10px 16px; background: var(--strip-main); color: var(--strip-on-main); font-weight: 600; text-align: center; opacity: 0; visibility: hidden; transition: opacity .15s, transform .15s, visibility .15s; pointer-events: none; overflow-wrap: anywhere; }

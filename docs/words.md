@@ -397,7 +397,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 |---|---|---|
 | A place to listen to | what it does |  |
 | Place | the work | yes |
-| See | second act | yes |
+| Full | second act | yes |
 | Melody | section | yes |
 | Mood | tab of Melody | yes |
 | Breath | tab of Melody | yes |
@@ -411,7 +411,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Timer | section | yes |
 | Timer | tab of Timer | yes |
 | View | view | yes |
-| Listen, Play, Breathe | view: steps | yes |
+| Listen, Pad, Breathe | view: steps |  |
 | Mood | mood | yes |
 | Calm, Relax, Happy, Energy, Mystic, Sleep | mood: steps |  |
 | Breath | breath | yes |
@@ -434,15 +434,15 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Timer | stop | yes |
 | Off, 10 min, 20 min, 30 min, 60 min | stop: steps |  |
 | Play starts | starts | yes |
-| Sound, + Breathe, + See | starts: steps |  |
+| Sound, + Breathe, + Full | starts: steps |  |
 | Pad | pad | yes |
 | Tap, Slide | pad: steps | yes |
-| Slide: nine bands, in the view Play | pad: line under it |  |
+| Slide: nine bands, in the view Pad | pad: line under it |  |
 | Haptics | haptics | yes |
 | Off, Light, Full | haptics: steps |  |
 | Motion | motion | yes |
 | Normal, Low | motion: steps |  |
-| Auto-hide in See | autohide | yes |
+| Auto-hide in Full | autohide |  |
 | On, 5 s, Off | autohide: steps |  |
 | Fields | fields | yes |
 

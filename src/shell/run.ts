@@ -124,7 +124,8 @@ export class Run {
 
   /** A picture of another state: there, or asked for. It stands on the screen at once when that state comes, until the sharp one is made. */
   thumb(s: State, why: 'ahead' | 'kept'): ImageBitmap | HTMLCanvasElement | null {
-    if (this.m.work.at === 'page') return null; // a work that fills its place has the shape of the place; among the kept ones it stands upright
+    if (this.m.work.at === 'page') { if (why !== 'kept') return null; const c = document.createElement('canvas'), d = Math.min(3, devicePixelRatio || 1); c.width = c.height = Math.round(104 * d); void this.m.work.draw({ g: c.getContext('2d')!, w: c.width, h: c.height, s, for: 'kept', ink: this.house.ink(), t: 0 }); return c; }
+    // a work that fills its place has the shape of the place; among the kept ones it stands upright
     const own = this.m.work.shape(s), f = own ? null : this.fit(), shape = own ?? (why === 'kept' || !f ? [900, 1200] : [f.W, f.H]), key = this.look(s) + (own ? '' : `${shape[0]}x${shape[1]}`), had = this.pictures[why], p = had.get(key); if (p !== undefined) return p;
     if (had.size > (why === 'kept' ? SMALL : AHEAD)) had.delete(had.keys().next().value!); had.set(key, null); const h = Math.min(shape[1], Math.round(this.house.small(why))), w = Math.round(h * shape[0] / shape[1]);
     this.bench.ask({ do: 'draw', s, w, h, for: why, ink: this.house.ink() }, why === 'kept' ? 6 : 5, `small ${why} ${key}`).then(r => { had.set(key, r.picture); this.house.changed('picture'); }, () => { had.delete(key); });

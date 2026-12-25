@@ -13,7 +13,7 @@ export const desk = (): Desk => ({ view: 'listen', pad: 'circle', haptics: DEFAU
 
 const one = <T>(v: unknown, list: readonly T[], or: T): T => list.includes(v as T) ? v as T : or, hundred = (v: unknown, or: number) => typeof v === 'number' && v >= 0 && v <= 100 ? Math.round(v) : or;
 const thing = (v: unknown) => (v && typeof v === 'object' ? v : {}) as Record<string, unknown>;
-/** What was stored, made whole. What it cannot read takes its start value. See is not kept: nobody wants to come back to a screen with no controls. */
+/** What was stored, made whole. What it cannot read takes its start value. That it is full is not kept: nobody wants to come back to a screen with no controls. */
 export function read(raw: unknown): { work: Work; desk: Desk } {
   const r = thing(raw), w = thing(r.work), d = thing(r.desk), W = work(), D = desk();
   return {

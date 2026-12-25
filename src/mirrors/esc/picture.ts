@@ -32,7 +32,7 @@ const lookOf = (w: Work, night: boolean): Look => { const q = colours(night ? 'n
 const over = (a: Look, b: Look, k: number): Look => ({ c: b.c.map((c, i) => mix(a.c[i], c, k)), b: b.b.map((c, i) => mix(a.b[i], c, k)) });
 const smooth = (k: number) => { const q = Math.max(0, Math.min(1, k)); return q * q * (3 - 2 * q); };
 
-/** Seconds: colours glide, one scene goes over into the next, a field stays lit, a ring leaves it, the pan goes away in See. */
+/** Seconds: colours glide, one scene goes over into the next, a field stays lit, a ring leaves it, the pan goes away in Full. */
 const COLOUR = 1.1, SCENE = 0.9, LIT = 1.4, PULSE = 0.8, AWAY = 0.35;
 /** The clock of the scenes starts here: at 0 some of them are still empty. */
 const T0 = 60;

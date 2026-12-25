@@ -61,8 +61,10 @@ const shuffle: Job<St> = async s => {
   await pictures(spec);
   const held = locks.layout && spec.photo ? R.state.holdPhoto(spec, last?.s === spec ? last.sc : form(spec)) : spec;
   const r = R.state.shuffleFresh(held, locks, recent, key, undefined, x => !!x.logo && !!R.logoOf(x.logo.id) && !form(x).logo?.drawn);
-  recent = r.recent;
-  return { s: set(s, r.spec) };
+  recent = r.recent; if (locks.type) return { s: set(s, r.spec) };
+  // a font of the person stays until the person takes another one, and Shuffle never puts one in by itself
+  const own = R.ownName(spec.pick.pairing), drawn = !!R.ownName(r.spec.pick.pairing);
+  return { s: set(s, own ? R.withOwnFont(r.spec, own) : drawn ? { ...r.spec, pick: { ...r.spec.pick, pairing: null } } : r.spec) };
 };
 
 /** Seven layouts: the one of now in the middle, and for each side one that looks different from its neighbour (8 % of a small picture), out of at most four. */

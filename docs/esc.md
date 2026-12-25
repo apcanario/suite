@@ -29,10 +29,10 @@ Rain, leaves, birds, river and waves are recordings of 0.7 to 2 MB each, 8 MB to
 - Sound starts only with a touch or a key. It stops with a short fade when another app comes to the front or the page goes to the back, and it does not start again by itself.
 - Mood, volume, sounds, tone and room glide. A new mood is heard in the next note; its own melody begins with the next breath, at most 10 seconds later. A new breath begins when the strip rests.
 - The scene moves while something sounds, at most 30 times a second, with half the px of the screen. Silent, it stands still, in full colour. The four lights of the ground wander, swell with the breath and flare at the notes; in the real app they stand still. With less motion they do not wander.
-- See: the scene alone on the whole screen. A tap brings the pan and the strip back; 5 seconds after the last touch anywhere they go again, unless Auto-hide is off or Advanced is open. The button See ends it.
+- Full: the scene alone on the whole screen, in Breathe with the ring. A tap brings the pan and the strip back; 5 seconds after the last touch anywhere they go again, unless Auto-hide is off or Advanced is open. The button says Close while that is so, and ends it. In Pad, Full is the pan itself, large and played.
 - In Breathe a tap on the ring ends the session, and the music goes on; another tap begins it again. The breath Night has ten minutes: in the last one the sound fades, then it stops.
 - Volume is the level of the sounds round the pan, as Background in the real app, with the curve of its engine: the low third is very soft.
-- With a timer the picture says when it stops. In the view Play the melody is silent, and the pan asks for a tap until the first one.
+- With a timer the picture says when it stops. In the view Pad the melody is silent, and the pan asks for a tap until the first one.
 - Keys: 1 is the low note, 2 to 9 are the fields from low to high.
 - The palette Night is nearly black in the real app. Here it keeps its hues and gets more light, so that the scene is seen as a colour.
 
@@ -42,9 +42,11 @@ Rain, leaves, birds, river and waves are recordings of 0.7 to 2 MB each, 8 MB to
 |---|---|---|
 | Small, Double, Even, Night | the four breaths | the real app names them by a need of the person; the suite says how the breath is |
 | Stop, or again | the act of the ring in Advanced | for keys and a screen reader |
-| Tap, Stops in 9 min | on the picture | the first touch in Play; the timer |
+| Tap, Stops in 9 min | on the picture | the first touch in Pad; the timer |
 | Open the ring | the same act, in another view | it goes to Breathe |
 | Start, Again | in the ring | before a session, and after it |
+| Pad | the view in which a finger plays | the real app says Play, which is the button here; rdr has a Pad too |
+| Full | the scene alone | the real app says See; the suite has one word for a picture on the whole screen |
 | As the mood | Colour and Scene | the first step of both; "Mood" on the strip |
 
 ## For another app

@@ -46,7 +46,7 @@ class Host {
     if (!this.listens) { this.listens = true; document.addEventListener('visibilitychange', () => { if (document.hidden) this.leave(); }); addEventListener('pagehide', () => this.leave()); }
     return true;
   }
-  /** Only from a touch. `hand`: Play can open the ring, or See. */
+  /** Only from a touch. `hand`: Play can open the ring, or Full. */
   async play(s: S, hand?: H) {
     this.s = s; this.front = true; const again = this.on;
     if (!this.ctx && !this.boot()) { hand?.say('This browser has no sound'); return; }

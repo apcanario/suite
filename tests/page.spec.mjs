@@ -6,6 +6,7 @@ import './page/fnt.mjs';
 import './page/esc.mjs';
 import './page/rstr.mjs';
 import './page/toy.mjs';
+import './page/suite.mjs';
 
 // The rule pack of the toolkit, in both modes. `allowEmpty`: rules that find nothing to read here. dist/suite.html has a test of its own.
 // Not in it: `motion`. It takes two pictures of the screen right after the start, and then the posters still come from the bench. The test

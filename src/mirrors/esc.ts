@@ -8,14 +8,15 @@ import { bandAt, fieldAt, NAMED, onRing, Picture } from './esc/picture.ts';
 import { host, type H, type S } from './esc/sound.ts';
 import { desk, read, work, type Desk, type Seen, type Work } from './esc/types.ts';
 
-const picture = new Picture(), HIDE = 5000, HARD = 0.8, SLIDE = 0.75;
+const picture = new Picture(), /** For the small ones of Kept: the one on the screen goes on beside it. */ still = new Picture(), HIDE = 5000, HARD = 0.8, SLIDE = 0.75;
 let hand: H | null = null, hide = 0, w = 1, h = 1, stage: HTMLCanvasElement | null = null; /** Every finger on the page, also beside the picture. */ const down = new Set<number>(), fingers = new Map<number, { last: number | null; x: number; y: number }>();
 const slow = (s: S) => s.desk.motion === 'low' || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const played = (s: S) => s.desk.view !== 'breathe' && s.desk.see !== 1, bands = (s: S) => s.desk.view === 'play' && s.desk.pad === 'slide';
 
-/** See: the scene alone, or with the pan on it again. The pan goes away by itself 5 s after the last touch anywhere, and never while a finger is down or in Advanced. */
+/** Full: the scene alone, or with the pan on it again. The pan goes away by itself 5 s after the last touch anywhere, and never while a finger is down or in Advanced. */
 function see(q: H, to: Desk['see']) { hand = q; if (q.s.desk.see !== to) q.put(s => ({ ...s, desk: { ...s.desk, see: to } })); wait(); }
-function wait() { clearTimeout(hide); if (hand?.s.desk.see === 2 && hand.s.desk.autohide) hide = window.setTimeout(() => { if (hand!.s.desk.see === 2) down.size || stage?.closest('[data-mode=advanced]') ? wait() : see(hand!, 1); }, HIDE); }
+const panels = () => !!stage?.closest('[data-mode=advanced]');
+function wait() { clearTimeout(hide); if (hand?.s.desk.see === 2 && hand.s.desk.autohide) hide = window.setTimeout(() => { if (hand!.s.desk.see === 2) down.size || panels() ? wait() : see(hand!, 1); }, HIDE); }
 const under = (s: S, x: number, y: number) => bands(s) ? bandAt(y) : fieldAt(x * w, y * h, w, h);
 function strike(q: H, n: number, v: number) { hand = q; void host.touch(n, v); q.draw(); }
 
@@ -40,21 +41,23 @@ export default mirror<Work, Desk, Seen>({
     { name: 'Touch', tabs: [{ name: 'Touch', controls: ['fields', 'pad', 'haptics'] }] },
     { name: 'Timer', tabs: [{ name: 'Timer', controls: ['stop', 'starts'] }] },
   ],
-  second: { name: 'See', run: (s, q) => { hand = q; clearTimeout(hide); return { ...s, desk: { ...s.desk, see: s.desk.see ? 0 : 1 } }; } },
-  undo: false,
+  // in Pad there is nothing to look at without the pan: the wrapper then shows the picture as it is, large and played
+  second: { get name() { return last?.desk.see === 2 ? 'Close' : 'Full'; }, run: (s, q) => { hand = q; clearTimeout(hide); return s.desk.view === 'play' && !s.desk.see ? s : { ...s, desk: { ...s.desk, see: s.desk.see && !panels() ? 0 : 1 } }; } },
+  keep: { name: 'Kept' }, undo: true,
 
   sound: { playing: () => host.playing(), play: (s, q) => { if (q) hand = q; void host.play(s, q); }, stop: () => host.stop(), follow: s => { keys(); last = s; host.follow(s); }, leave: () => { clearTimeout(hide); host.leave(); } },
   work: {
     at: 'page', name: 'Place', shape: () => null, small: ['fields'], full: s => s.desk.see === 1,
     draw(d) {
+      if (d.for === 'kept') { still.draw(d, host.now(), true, false); return null; }
       last = d.s; const now = host.now(), c = d.g.canvas; if (typeof HTMLCanvasElement !== 'undefined' && c instanceof HTMLCanvasElement && c.isConnected) stage = c; w = d.w; h = d.h; const z = Math.max(1, Math.min(3, globalThis.devicePixelRatio || 1)); w /= z; h /= z;
       picture.draw(d, now, slow(d.s), now.on || !!hand); if (picture.moving && !now.on && hand && stage?.isConnected) hand.draw(); return null;
     },
     words: ({ work: q, desk: k }) => { const m = MOODS[q.mood]; return k.view === 'breathe' ? `A ring that grows and shrinks with the breath ${NAMED[q.breath]}. Press Enter to start or to stop it` : `A handpan in the mood ${m.name}, over the scene ${q.scene in SCENES ? q.scene : m.scene}. The keys 1 to 9 play it`; },
-    // a tap where nothing is played: the ring, or a picture in See
+    // a tap where nothing is played: the ring, or a picture in Full
     tap(x, y, q) {
-      hand = q; const s = q.s; if (s.desk.see === 1 && s.desk.view !== 'breathe') { see(q, 2); return; }
-      if (s.desk.view === 'breathe') { if (s.desk.see === 1) see(q, 2); else if (onRing(x * w, y * h, w, h)) { host.ring(s, q); q.draw(); wait(); } else if (s.desk.see === 2) see(q, 1); return; }
+      hand = q; const s = q.s; const up = panels() ? 0 : 2; if (s.desk.see === 1 && s.desk.view !== 'breathe') { see(q, up); return; }
+      if (s.desk.view === 'breathe') { if (s.desk.see === 1) see(q, up); else if (onRing(x * w, y * h, w, h)) { host.ring(s, q); q.draw(); wait(); } else if (s.desk.see === 2) see(q, 1); return; }
       strike(q, -1, HARD);
     },
     touch: {

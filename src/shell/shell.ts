@@ -29,7 +29,7 @@ export class Shell {
     this.body.append(this.views, this.place, this.over, this.note); this.small.append(this.smallCv); this.over.hidden = true; this.note.hidden = true;
     this.theme(); this.go(MIRRORS.some(m => m.id === this.prefs.app) ? this.prefs.app! : MIRRORS[0].id);
     new ResizeObserver(() => { this.run.draw(); this.beside(); }).observe(this.place);
-    addEventListener('keydown', e => { if (e.key === 'Escape') { if (this.sheet?.classList.contains('bare')) this.back(true); else if (this.sheet || this.line) this.shut(true); else if (this.extra) this.setExtra(null); else if (!this.simple && this.panel) { this.f.close(); this.panel.destroy(); this.panel = null; } } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
+    addEventListener('keydown', e => { if (e.key === 'Escape') { if (this.sheet?.classList.contains('bare')) this.back(true); else if (this.sheet || this.line) this.shut(true); else if (this.extra) this.setExtra(null); else if (!this.simple && this.panel) { this.panel.destroy(); this.panel = null; this.f.close(); } } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
     addEventListener('pagehide', () => store.now()); document.addEventListener('visibilitychange', () => { if (document.hidden) store.now(); });
   }
   get m(): Mirror { return this.run.m; }
@@ -49,10 +49,10 @@ export class Shell {
     this.f = frame(this.root, {
       name: m.name, work: this.body, first, lead: this.lead(), top: [this.out()],
       options: () => this.options(), acts: () => this.acts(),
-      before: w => { if (!w.k.startsWith('suite:') || w.k === KEPT) this.run.begin(); this.run.bench.hold = true; },
-      after: w => { this.run.bench.hold = false; if (w.k === SIDE) { this.f.setSide('auto', this.prefs.left); this.f.options(SIDE); } if (!w.k.startsWith('suite:') || w.k === KEPT) this.run.end(); this.run.bench.go(); this.refill(w); },
-      chosen: w => { if (!this.extra) { this.word.set(this.m.id, w.k); this.prepare(w.k); if (w.k === KEPT && !this.run.shows) { this.run.openKept(this.run.keptAt); this.say(W.opened); } } this.beside(); },
-      sections: m.sections.map(s => ({ name: s.name, tabs: s.tabs.map(t => ({ name: t.name, fill: (box: HTMLElement) => { this.at = { section: s.name, tab: t.name }; this.fill(box, t.controls); } })) })),
+      before: w => { this.byHand = true; if (!w.k.startsWith('suite:') || w.k === KEPT) this.run.begin(); this.run.bench.hold = true; },
+      after: w => { this.run.bench.hold = false; if (w.k === SIDE) { this.f.setSide('auto', this.prefs.left); this.f.options(SIDE); } if (!w.k.startsWith('suite:') || w.k === KEPT) this.run.end(); this.run.bench.go(); this.refill(w); if (this.byHand && w.k === KEPT && !this.run.shows) this.again(); this.byHand = false; },
+      chosen: w => { if (!this.extra) { this.word.set(this.m.id, w.k); this.prepare(w.k); if (w.k === KEPT && !this.run.shows) this.again(); } this.beside(); },
+      sections: m.sections.map(s => ({ name: s.name, tabs: s.tabs.map(t => ({ name: t.name, fill: (box: HTMLElement) => { this.at = { section: s.name, tab: t.name }; this.fill([{ box, list: t.controls }]); } })), all: (box: HTMLElement) => { this.at = { section: s.name }; this.fill(s.tabs.map(t => { const one = this.run.control(t.controls[0]), h = el('h3', one && this.run.name(one) === t.name ? 'sr' : '', t.name), q = el('div', 'group'); h.dataset.tab = t.name; box.append(h, q); return { box: q, list: t.controls }; })); } })),
       placeOf: w => this.placeOf(w.k), optionOf: (section, tab, now) => this.optionOf(section, tab, now), onMode: mode => this.onMode(mode),
     }, { mode: 'simple', left: this.prefs.left, words: { simple: W.simple, advanced: W.advanced, close: W.close, mode: W.mode, sections: W.sections, tabs: W.tabs } });
     this.root.append(this.toast); this.f.strip.locked = new Set(m.locked?.(this.run.s) ?? []); this.f.strip.paint(); this.f.refresh(); this.run.draw(); this.prepare(first); this.beside(); m.sound?.follow(this.run.s); void this.renew(this.run);
@@ -96,6 +96,9 @@ export class Shell {
   /** The list of a control is worked out while no finger moves. */
   private prepare(id: string) { const c = this.run.control(id); if (c?.kind === 'steps' && c.prepare && !c.prepare.ready(this.run.s)) { const r = this.run, p = c.prepare; clearTimeout(this.tick); this.tick = window.setTimeout(() => { if (this.run === r && !this.f.strip.busy && !p.ready(r.s)) void r.job(p.job); }, 350); } }
   private keptOption(): Option { const r = this.run; return { ...STEP, k: KEPT, name: r.m.keep!.name, fig: true, min: 0, get max() { return Math.max(0, r.kept.length - 1); }, get: () => r.keptAt, set: v => r.openKept(v), say: v => String(v + 1), seen: v => { if (r.kept[v] !== undefined) r.ahead({ ...r.s, work: r.kept[v] }); } } as Option; }
+  /** The kept one at the point comes back, as it was when it was kept. */
+  private again() { this.run.openKept(this.run.keptAt); this.say(W.opened); }
+  private byHand = false;
   private setExtra(x: Extra) {
     this.shut(); this.extra = x; this.to = 0; this.goto = Math.max(0, TILES.findIndex(t => t.id === this.m.id)); this.leadEl.setAttribute('aria-pressed', String(x === 'apps')); this.outEl.setAttribute('aria-pressed', String(x === 'export')); this.door();
     this.f.options(x === 'apps' ? APP : x === 'export' ? SEND : this.word.get(this.m.id) ?? this.m.first); this.f.strip.locked = new Set(x ? [] : this.m.locked?.(this.run.s) ?? []); this.f.strip.rule.focus({ preventScroll: true });
@@ -120,13 +123,14 @@ export class Shell {
     const main: FrameAct = m.sound ? { name: m.sound.playing() ? W.stop : W.play, key: 'main', main: true, act: () => { m.sound!.playing() ? m.sound!.stop() : m.sound!.play(r.s, r.hand); r.draw(); this.f.refresh(); } } : { name: m.main!.name, key: 'main', main: true, act: () => void this.main() };
     const out: FrameAct[] = m.undo ? [{ name: W.undo, off: !r.undo.length, act: () => this.undo() }, main] : [main];
     if (m.second === 'lock') { const id = this.lockNow(), on = !!id && !!m.locked?.(r.s).includes(id); out.push({ name: on ? W.locked : W.lock, key: 'lock', on, off: !id, act: () => { r.put(s => m.lock!(s, id!, !on)); if (!on) this.say(W.sets(m.locks!.find(l => l.id === id)!.name)); } }); }
+    else if (m.second && this.ownFull) { if (this.simple) out.push({ name: m.second.name, key: 'second', act: () => this.full(document.activeElement as HTMLElement) }); }
     else if (m.second) { const q = m.second; out.push({ name: q.name, key: 'second', act: () => this.follow(() => { let open = ''; r.put(s => { const a = q.run(s, r.hand); if (typeof a === 'string') { open = a; return s; } return a; }); if (open) this.write(open); }) }); }
     if (m.keep) out.push({ name: r.kept.length ? `${W.keep} ${r.kept.length}` : W.keep, key: 'keep', act: () => this.keep() });
     return out;
   }
   private lockNow(): string | undefined {
-    const r = this.run; if (this.simple) return this.f?.strip.word?.lock; const t = this.at && r.m.sections.find(s => s.name === this.at!.section)?.tabs.find(t => t.name === this.at!.tab); if (!t || !this.panel) return undefined;
-    return t.controls.map(id => r.control(id)?.lock).find(Boolean);
+    const r = this.run; if (this.simple) return this.f?.strip.word?.lock; if (!this.at || !this.panel) return undefined;
+    return this.shown(this.at.section, this.at.tab).map(id => r.control(id)?.lock).find(Boolean);
   }
   /** Something that changes many values at once: the strip turns to the new one. */
   private follow(f: () => void) { const w = this.simple ? this.f.strip.word : null, old = w && !w.pad ? w.get() : undefined; f(); if (w) { this.refill(w); this.f.strip.word?.k === w.k && this.f.strip.follow(old); } }
@@ -142,12 +146,14 @@ export class Shell {
   // ---- Simple and Advanced ----
   private rowOf(id: string) { return this.run.control(id)?.rows ?? []; }
   private placeOf(id: string) { const s = this.m.sections, has = (x: string) => { for (const q of s) for (const t of q.tabs) if (t.controls.includes(x)) return { section: q.name, tab: t.name }; return undefined; }; const own = has(id); if (own) return own; const rows = this.rowOf(id), same = this.m.controls.find(c => c.id !== id && c.rows.some(r => rows.includes(r)) && has(c.id)); return same && has(same.id); }
-  private optionOf(section: string, tab: string, now: string) {
-    const t = this.m.sections.find(s => s.name === section)?.tabs.find(x => x.name === tab), s = this.m.strip(this.run.s, this.f.strip.V), hit = (id: string) => !!t && (t.controls.includes(id) || t.controls.some(c => this.rowOf(c).some(r => this.rowOf(id).includes(r))));
+  /** What stands in the panel: one group, or all of the section. */
+  private shown(section: string, tab?: string): string[] { return (this.m.sections.find(s => s.name === section)?.tabs ?? []).filter(t => !tab || t.name === tab).flatMap(t => t.controls); }
+  private optionOf(section: string, tab: string | undefined, now: string) {
+    const t = this.shown(section, tab), s = this.m.strip(this.run.s, this.f.strip.V), hit = (id: string) => (t.includes(id) || t.some(c => this.rowOf(c).some(r => this.rowOf(id).includes(r))));
     return hit(now) ? now : s.find(hit);
   }
   private onMode(mode: Mode) { this.extra = null; this.shut(); this.door(); this.leadEl.setAttribute('aria-pressed', 'false'); this.outEl.setAttribute('aria-pressed', 'false'); if (mode === 'simple') { this.panel?.destroy(); this.panel = null; this.at = null; this.toWork(); const k = this.f.strip.word.k; if (k.startsWith('suite:') && k !== KEPT) this.f.options(this.word.get(this.m.id) ?? this.m.first); this.word.set(this.m.id, this.f.strip.word.k); this.f.strip.locked = new Set(this.m.locked?.(this.run.s) ?? []); } this.viewRow(); this.run.draw(); this.actsKey = ''; this.beside(); }
-  private fill(box: HTMLElement, list: string[]) { this.panel?.destroy(); const p = this.panel = panel(this.run, box, list); queueMicrotask(() => { p.paint(); this.actsKey = ''; this.repaintActs(); this.run.draw(); }); }
+  private fill(parts: { box: HTMLElement; list: string[] }[]) { this.panel?.destroy(); const l = parts.map(q => panel(this.run, q.box, q.list)), p = this.panel = { sync: () => l.forEach(x => x.sync()), paint: () => l.forEach(x => x.paint()), destroy: () => l.forEach(x => x.destroy()) }; queueMicrotask(() => { p.paint(); this.actsKey = ''; this.repaintActs(); this.run.draw(); }); }
   goControl(id: string) {
     this.shut(); if (this.simple) { const k = this.m.strip(this.run.s, this.f.strip.V).find(x => x === id || this.rowOf(x).some(r => this.rowOf(id).includes(r))); if (k) { this.f.options(k); return; } this.f.setMode('advanced'); }
     const p = this.placeOf(id); if (p) this.f.open(p.section, p.tab);
@@ -182,8 +188,12 @@ export class Shell {
   private byItself() { const on = !!this.m.work.full?.(this.run.s); if (on === this.alone) return; this.alone = on; if (on) this.alive(document.activeElement as HTMLElement | null, false); else if (this.sheet?.classList.contains('bare')) this.shut(true); }
   /** A tap or a key on the picture that stands alone: the wrapper comes back, whatever the app does with it. */
   private back(ask: boolean, o = this.sheet) { if (ask) this.m.work.tap?.(.5, .4, this.run.hand); if (o && this.sheet === o) this.shut(true); }
+  /** The app has a way of its own into the full picture: its second button has the word for it. In Advanced that is the word in the row of views, as in every app. */
+  private get ownFull() { const q = this.m.second; return q && q !== 'lock' && this.m.work.full && (q.name === W.full || q.name === W.close) ? q : null; }
   /** The whole screen: two fingers, the wheel or two taps come nearer. */
   private full(back: HTMLElement) {
+    // an app with a picture that stands alone has its own way into it (`Work.full`, the button beside the big one). Where it has none for now, the picture goes there as it is
+    const was = this.run.s, own = this.ownFull; if (own) { this.run.put(s => { const a = own.run(s, this.run.hand); return typeof a === 'string' ? s : a; }); if (this.run.s !== was) return; }
     if (this.run.m.work.at === 'page') return this.alive(back, true);
     const r = this.run, o = el('div', 'full'), c = el('canvas'), x = el('button', '', W.close), d = Math.min(3, devicePixelRatio || 1), shape = r.m.work.shape(r.s) ?? [Math.round(this.root.clientWidth * d), Math.round(this.root.clientHeight * d)]; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', r.m.work.words(r.s)); c.width = shape[0]; c.height = shape[1]; c.getContext('2d')!.drawImage(r.stage, 0, 0, shape[0], shape[1]); o.append(c, x); this.root.append(o); this.sheet = o; o.dataset.is = 'full'; this.after = () => back.isConnected && back.focus(); x.addEventListener('click', () => this.shut(true)); x.focus();
     r.bench.ask({ do: 'draw', s: r.s, w: shape[0], h: shape[1], for: 'work', ink: this.ink() }, 0).then(a => { const g = c.getContext('2d')!; g.clearRect(0, 0, c.width, c.height); g.drawImage(a.picture, 0, 0); c.dataset.sharp = '1'; }, () => {});

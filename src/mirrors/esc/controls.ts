@@ -21,7 +21,7 @@ const secs = (p: string) => breath.PATTERNS[p].phases.reduce((l, q) => { const a
 const field = (u: number) => Math.max(0, Math.min(8, Math.floor(u * 9))) - 1; let held = -2;
 
 export const controls: C[] = [
-  desk('view', 'View', ['Listen, Play, Breathe'], VIEWS, cap),
+  { ...desk('view', 'View', ['Listen, Play, Breathe'], VIEWS, v => v === 'play' ? 'Pad' : cap(v)), set: (s: S, i: number): S => ({ ...s, desk: { ...s.desk, view: VIEWS[i], ...(VIEWS[i] === 'play' ? { see: 0 } : {}) } }) } as C,
   work('mood', 'Mood', ['Mood'], Object.keys(MOODS), v => MOODS[v].name),
   work('breath', 'Breath', ['Four breaths'], breath.NEED_ORDER, v => ({ name: NAMED[v] }), { hint: s => { const n = breath.NEEDS[s.work.breath]; return `${cap(secs(n.pattern))} seconds. ${n.min} minutes${n.min > 5 ? ', then the sound fades' : ''}`; } }),
   { id: 'ring', name: 'The ring', rows: ['Stop and again'], kind: 'act', acts: s => [{ id: 'ring', name: s.desk.view === 'breathe' ? 'Stop, or again' : 'Open the ring' }], run: (_, hand) => { if (hand.s.desk.view !== 'breathe') hand.put(s => ({ ...s, desk: { ...s.desk, view: 'breathe' } })); else host.ring(hand.s, hand); hand.draw(); } },
@@ -32,11 +32,11 @@ export const controls: C[] = [
   work('colour', 'Colour', ['Colour'], CHOICES.colour, v => v === 'mood' ? { name: 'As the mood', short: 'Mood' } : PALETTES[v].name),
   work('scene', 'Scene', ['Scene'], CHOICES.scene, v => v === 'mood' ? { name: 'As the mood', short: 'Mood' } : cap(v)),
   desk('stop', 'Timer', ['Stop after'], CHOICES.end, v => v ? { name: `${v} min`, short: String(v) } : 'Off'),
-  desk('starts', 'Play starts', ['Play starts'], CHOICES.start, v => ({ sound: 'Sound', breathe: '+ Breathe', see: '+ See' })[v as string]!),
-  desk('pad', 'Pad', ['Pad: tap, slide'], PADS, v => v === 'circle' ? 'Tap' : 'Slide', { hint: () => 'Slide: nine bands, in the view Play' }),
+  desk('starts', 'Play starts', ['Play starts'], CHOICES.start, v => ({ sound: 'Sound', breathe: '+ Breathe', see: '+ Full' })[v as string]!),
+  desk('pad', 'Pad', ['Pad: tap, slide'], PADS, v => v === 'circle' ? 'Tap' : 'Slide', { hint: () => 'Slide: nine bands, in the view Pad' }),
   desk('haptics', 'Haptics', ['Haptics'], CHOICES.haptics, cap),
   desk('motion', 'Motion', ['Motion'], CHOICES.motion, cap),
-  desk('autohide', 'Auto-hide in See', ['Auto-hide in See'], CHOICES.autohide, v => v ? 'On, 5 s' : 'Off'),
+  desk('autohide', 'Auto-hide in Full', ['Auto-hide in See'], CHOICES.autohide, v => v ? 'On, 5 s' : 'Off'),
   { id: 'fields', name: 'Fields', rows: ['The pan, nine fields'], kind: 'surface',
     down: (u, _, hand) => { held = field(u); void host.touch(held, 0.75); hand.draw(); }, move: (u, _, hand) => { const n = field(u); if (n !== held) { held = n; void host.touch(n, 0.75); hand.draw(); } }, up: () => { held = -2; host.lift(); },
     draw({ g, w, h, upright, ink, s }) {
