@@ -14,8 +14,9 @@ It is a test beside the apps, not in their place. The real apps stay as they are
 | App | State |
 |---|---|
 | rstr, posters | the whole app: Simple, Advanced, export |
+| esc, a place to listen to | the whole app: the pan, the ring, the scenes, the sounds |
 | rdr, fnt | a door: the mirror is the next step |
-| grv, esc, video | a door that says that they come later |
+| grv, video | a door that says that they come later |
 
 ## Work on it
 

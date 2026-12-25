@@ -72,6 +72,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Nothing here for this one | nothing |  |
 | … more that this one does not use | notNow |  |
 | Pinch or tap twice to come nearer | zoom |  |
+| Tap the picture to come back | alone |  |
 | … from … is in use | from |  |
 
 ## rstr
@@ -123,7 +124,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Look | finish | yes |
 | None, Grain, Grunge, VHS, Glitch | finish: steps |  |
 | Type | pairing | yes |
-| Anton + Instrument Serif, League Gothic + Newsreader, Bebas Neue + Source Serif 4, Oswald + Lora, Antonio + Literata, Barlow Condensed + Fraunces, Sofia Sans Extra Condensed + EB Garamond, Fjalla One + Libre Caslon Text, Big Shoulders Display + Newsreader, Archivo ExtraCondensed + Source Serif 4 | pairing: steps |  |
 | This design has no use for it | pairing: when it is not there |  |
 | Style | style | yes |
 | Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus | style: steps |  |
@@ -216,7 +216,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Add a font | fonts: steps |  |
 | TTF, OTF, WOFF or WOFF2. They stay on this phone | fonts: line under it |  |
 | Palette | palette | yes |
-| Sketch, Civic, Orchard, Riviera, Signal, Mineral, Candy, Press | palette: steps |  |
 | Ground | mode | yes |
 | Light, Dark | mode: steps | yes |
 | New | new-palettes | yes |
@@ -247,7 +246,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Which photo | slot |  |
 | 1, empty | slot: steps |  |
 | Photo | photo | yes |
-| Add a photo, Remove | photo: steps |  |
 | It stays on this phone | photo: line under it |  |
 | Role | role | yes |
 | Add a photo first | role: when it is not there |  |
@@ -262,7 +260,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Focus down | focus-y |  |
 | Only in Tiles | focus-y: when it is not there |  |
 | Treatment | treatment | yes |
-| Colour, Mono, Duotone, Halftone, Threshold, Posterise, Dither, Tile | treatment: steps |  |
 | Add a photo first | treatment: when it is not there |  |
 | Two colours | duo | yes |
 | Add a photo first | duo: when it is not there |  |
@@ -394,6 +391,61 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Delete my setting | drop | yes |
 | Delete my setting | drop: steps | yes |
 
+## esc
+
+| Word | Where | In SPEC.md |
+|---|---|---|
+| A place to listen to | what it does |  |
+| Place | the work | yes |
+| See | second act | yes |
+| Melody | section | yes |
+| Mood | tab of Melody | yes |
+| Breath | tab of Melody | yes |
+| Sounds | section | yes |
+| Sounds | tab of Sounds | yes |
+| Look | section | yes |
+| Colour | tab of Look | yes |
+| Scene | tab of Look | yes |
+| Touch | section | yes |
+| Touch | tab of Touch | yes |
+| Timer | section | yes |
+| Timer | tab of Timer | yes |
+| View | view | yes |
+| Listen, Play, Breathe | view: steps | yes |
+| Mood | mood | yes |
+| Calm, Relax, Happy, Energy, Mystic, Sleep | mood: steps |  |
+| Breath | breath | yes |
+| Small, Double, Even, Night | breath: steps |  |
+| In 4, out 6 seconds. 5 minutes | breath: line under it |  |
+| The ring | ring | yes |
+| Open the ring | ring: steps |  |
+| Sounds | sounds | yes |
+| Rain, Leaves, Birds, River, Waves, Brown | sounds: steps |  |
+| Volume | volume | yes |
+| The sounds round the pan, not the pan | volume: line under it |  |
+| Pace of change | pace | yes |
+| More: faster, and a new pattern sooner | pace: line under it |  |
+| Next pattern | next | yes |
+| Next pattern | next: steps | yes |
+| Colour | colour | yes |
+| As the mood, Lagoon, Sunset, Reef, Aurora, Dusk, Deep sea, Forest, Sand, Night | colour: steps |  |
+| Scene | scene | yes |
+| As the mood, Tide, Rings, Light, Wind, Ink, Drift | scene: steps |  |
+| Timer | stop | yes |
+| Off, 10 min, 20 min, 30 min, 60 min | stop: steps |  |
+| Play starts | starts | yes |
+| Sound, + Breathe, + See | starts: steps |  |
+| Pad | pad | yes |
+| Tap, Slide | pad: steps | yes |
+| Slide: nine bands, in the view Play | pad: line under it |  |
+| Haptics | haptics | yes |
+| Off, Light, Full | haptics: steps |  |
+| Motion | motion | yes |
+| Normal, Low | motion: steps |  |
+| Auto-hide in See | autohide | yes |
+| On, 5 s, Off | autohide: steps |  |
+| Fields | fields | yes |
+
 ## Doors to apps that come later
 
 | Word | Where | In SPEC.md |
@@ -402,7 +454,5 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | rdr comes later. Its own app plays today. | rdr |  |
 | Beats and layers | grv |  |
 | grv comes later. Its own app plays today. | grv |  |
-| Calm sound | esc |  |
-| esc comes later. Its own app plays today. | esc |  |
 | Posters that move | video |  |
 | The video app is not made yet. It comes later. | video |  |

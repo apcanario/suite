@@ -16,6 +16,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A toy app in the tests: the wrapper is tried for sound, views, a picture that is played, and the second picture under the thumb.
 - fnt as a mirror: a letter, a word or a page, all sliders and decorative letters, Shuffle, eight colours of the sheet, and the same font file as the real app.
 - A font that went from fnt into rstr follows: when the letters change in fnt, the poster has the new ones when the person comes back.
+- esc as a mirror: the handpan, six moods, six sounds, the ring and six scenes on its real engine, with all its controls (`docs/esc.md`). It plays the notes of the real app of the same commit.
+- The recordings of esc are files beside the build, loaded when their sound is on. The one-file build has the made sounds in their place.
+- In the contract, both optional: `Work.full`, a picture alone on the screen, and the hand for `Sound.play`.
+- Full shows a picture that lives, and it is played there.
 
 ### Changed
 - "Open in rstr" is "Use in rstr".

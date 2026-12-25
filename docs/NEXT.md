@@ -58,6 +58,8 @@ Not judged: a real thumb, the speed of a real phone, vibration, Share.
 
 ## Traps
 - In a worker never name a font before it is loaded, not even to measure: it draws with the stand-in from then on. `form` in `src/mirrors/rstr/bench.ts` shows the way, and a test draws after each of fourteen shuffles beside the real app.
+- An app that sounds lives in the page and outlives its picture: `leave` must stop and close all. The frames of a picture stop by themselves when it is not on the page.
+- A file of `apps/` that the page loads by its address: name it in `doors/<app>.ts` inside a function, as esc does with its recordings. At the top of a file such an address breaks the one-file build.
 - Every file of `src/` is loaded in the worker too. A `document` or `window` at the top of a file kills the worker, and the page does all the work itself without a word. Two tests look at it (`bench.at`).
 - One bundle: the worker runs the same file as the page. A dynamic import of an engine breaks the build; name that module in `doors/<app>.ts`.
 - A change of an engine that writes to a database goes through a door (`src/mirrors/rstr/doors.ts`), else it would write into the real app on the same address. rdr's `main.js` must never run here.

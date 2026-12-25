@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import { RULE_NAMES, serve, verifySite } from 'toolkit/verify';
 import { hand, same } from './page/hand.mjs';
 import './page/fnt.mjs';
+import './page/esc.mjs';
 import './page/rstr.mjs';
 import './page/toy.mjs';
 
