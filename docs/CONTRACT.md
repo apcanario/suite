@@ -76,4 +76,4 @@ An app never reaches into another mirror. It says what it needs, and the wrapper
 - `meet(others, hand)`: called each time the app comes to the front. Each of `others` has `used` (the person has made something in it), `mark()` (another word for each other work), `give(kind, work?)` (its work of now, or one that came with an earlier gift) and `sound`, when it can be heard.
 - `hears(s)`: the app whose sound this one uses. The wrapper lets that one play on in the back. It gets its `leave` when the one in front goes away or hears another one, and when the page is hidden.
 - `Sound.listen(ear)`: the context and the node through which all the sound passes. An app that makes its context anew calls for each new one only the ears that wait: who listens asks again at each Play. `Sound.beat()`: the tempo, or null.
-- The gift `parts`: a picture as shapes, planes and letters with their places. rstr gives it, Video uses it (`docs/video.md`).
+- The gift `parts`: a picture as shapes, planes and letters with their places. rstr gives it, vdo uses it (`docs/vdo.md`).

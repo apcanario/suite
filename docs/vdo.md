@@ -1,28 +1,40 @@
-# Video in the suite: the first version
+# vdo in the suite
 
-A poster of rstr moves, and the sound of rdr, grv or esc drives it. A loop of it goes out as a film. "Video" is only a working word: the app has no name.
-It has no engine of its own: the poster is drawn by the engine of rstr, the sound comes from the app that plays. No file in `apps/` is changed.
+Pictures that move, by themselves or with the sound of rdr, grv or esc, and go out as a film. The sixth app.
+It has two halves, and the control Theme chooses between them:
+- **Swiss, Phosphor, Brutalist, Liquid:** the real app vdo, on its own engine and with its own controls. It came with the same contract as the suite, so its own mirror runs here as it is (`apps/vdo/`, pinned in `apps/lock.json`).
+- **Poster:** a poster of rstr, taken apart and set in motion. Only the suite has it, for only the suite has rstr. The poster is drawn by the engine of rstr.
 
 ## Where what stands
 | File | What |
 |---|---|
+| `src/mirrors/vdo.ts` | the mirror: it joins the two halves; Theme, Sound, what runs |
+| `src/mirrors/vdo/half.ts` | turns a control of one half into one of the whole |
+| `src/mirrors/vdo/lent.ts` | the sound of another app, as a live source of vdo |
+| `doors/vdo.ts` | what the suite uses of the real app |
 | `src/mirrors/rstr/parts.ts` | takes a poster apart, on the bench of rstr |
-| `src/mirrors/video.ts` | the mirror: strip, sections, Shuffle, what a tap does |
-| `src/mirrors/video/types.ts` | the state, the first film, how a stored one is read |
-| `src/mirrors/video/ways.ts` | the eight ways to move: pure functions of the time in the loop |
-| `src/mirrors/video/film.ts` | one frame |
-| `src/mirrors/video/ear.ts` | what is heard: four bands, a beat, and the length in whole bars |
-| `src/mirrors/video/host.ts` | which poster, which sound, where in the loop |
-| `src/mirrors/video/out.ts`, `mp4.ts` | the export, and the writer of the file |
+| `src/mirrors/vdo/poster.ts` | the half Poster: strip, sections, Next, what a tap does |
+| `src/mirrors/vdo/poster/` | `types.ts` the state, `ways.ts` the eight ways to move, `film.ts` one frame, `ear.ts` what is heard, `host.ts` which poster and which sound, `out.ts` and `mp4.ts` the export |
+
+## The sound of another app
+vdo has one source that it does not make itself: the microphone. It listens to it live, and an export records it in its own time. The sound of rdr, grv or esc comes in by that way. So its ear, its limit of two flashes in a second and its export are those of the real app, and no microphone is opened. The sound goes along when the person changes the theme.
+The themes of the real app go by their own tempo, Speed, and not by the one of rdr or grv; a hit is still seen when it is heard. Poster follows the tempo.
+
+## What is another one here than in the real app
+- **Keep** stores the settings, and not the very moment on the screen: a kept film begins at the start of its scene. The real app has `now` in its contract for it; here that wants a yes (`backlog/09-vdo.md`).
+- The film goes on when the person comes back to the app, when it has no sound. With a sound it waits for Play, unless that sound is on.
+- The sync does not reach vdo, for its repo is private (`backlog/09-vdo.md`). By hand, with read access: `node tools/apps.mjs take vdo <commit>`.
+
+# The theme Poster
 
 ## The poster
 - The engine draws the poster on a pen that writes down what it is told. So a circle is a circle, and each letter of the title is a part. A letter becomes a small picture, so the page needs no font.
 - Its parts: planes, shapes, title, small text. A plate goes with the text on it, and a hairline with the small text that it parts.
 - A shape that the design cuts (a photo-like window) moves behind its cut, and the cut stays.
-- The poster that stands in rstr comes in each time the person opens Video. Undo brings the one before it back. "Follow rstr" off: the film keeps its poster. The design is in the state of the film, so Kept and a new start have it.
+- The poster that stands in rstr comes in each time the person opens this theme, and by "Use in vdo" in the export of rstr. Undo brings the one before it back. "Follow rstr" off: the film keeps its poster. The design is in the state of the film, so Kept and a new start have it.
 
 ## The ways, from calm to wild
-![One row for each way, on the first poster](video-ways.png)
+![One row for each way, on the first poster](vdo-ways.png)
 
 | Way | What it does |
 |---|---|
@@ -35,12 +47,12 @@ It has no engine of its own: the poster is drawn by the engine of rstr, the soun
 | Turn | forms turn by equal steps; one letter of a line goes round; a circle goes round a point beside it |
 | Slice | the poster is cut into bands along its title, each line of it once through its middle; they slide and close |
 
-Rules for a new one: at time 0 with no sound each part stands where the poster has it; the end is the beginning; small text stays readable; no form comes over a text and no title leaves the margin (`fit`, `free`); what is cut out of the poster goes with its cut (`unit`); a far way follows the slow ear (`slow`) and not each beat. `src/mirrors/video.test.ts` asks for the first two.
+Rules for a new one: at time 0 with no sound each part stands where the poster has it; the end is the beginning; small text stays readable; no form comes over a text and no title leaves the margin (`fit`, `free`); what is cut out of the poster goes with its cut (`unit`); a far way follows the slow ear (`slow`) and not each beat. `src/mirrors/vdo/poster.test.ts` asks for the first two.
 
 ## In time with the music
 - rdr says its lap, grv its tempo: the loop is whole bars and the moves begin on the beat. esc has no tempo: a beat is where the sound jumps up.
 - Never more than two moves in a second, whatever Pace and tempo. Colours never change with the sound.
-- While Video listens, the other app plays on. It stops when the person goes to a third app, takes another sound, or hides the page.
+- While vdo listens, the other app plays on. It stops when the person goes to a third app, takes another sound, or hides the page.
 
 ## The export
 - The sound is recorded while it plays, for one loop and 0.4 s more; the rest fades under the beginning, so the loop closes. Then each picture is drawn for its own moment. So an export needs the length of the loop, and then the time to draw it.
@@ -75,4 +87,4 @@ Open: Length says 8 s and the film can have 7.3 (whole bars; Advanced says it); 
 A real phone or tablet, Safari, Firefox, AAC (the Chromium here has no encoder for it: the file had Opus), the way with MediaRecorder on a phone, Share with a film.
 
 ## New words, all drafts
-Motion, Amount, Pace, React, Who reacts, Sound, Length; the eight ways; Order, Apart, Snap, Afterglow; Moves, Hears, How much; Take the one in rstr, Follow rstr; Frames, With sound. The whole list: `docs/words.md`, under video.
+Motion, Amount, Pace, React, Who reacts, Sound, Length; the eight ways; Order, Apart, Snap, Afterglow; Moves, Hears, How much; Take the one in rstr, Follow rstr; Frames, With sound. The whole list: `docs/words.md`, under vdo.

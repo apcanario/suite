@@ -128,10 +128,11 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Look | finish | yes |
 | None, Grain, Grunge, VHS, Glitch | finish: steps |  |
 | Type | pairing | yes |
+| Silkscreen + Inter Tight, Tiny5 + Work Sans, Jersey 10 + Public Sans, Pixelify Sans + Inter, Tektur, Oxanium, Chakra Petch, Rajdhani, Teko, Squada One + Archivo, Unica One + Work Sans, Big Shoulders Display + Archivo | pairing: steps |  |
 | This design has no use for it | pairing: when it is not there |  |
 | Style | style | yes |
 | Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus, De Stijl | style: steps |  |
-| Grid, one accent | style: line under it |  |
+| Bars and right angles | style: line under it |  |
 | Dialect | dialect | yes |
 | Only in Swiss, Brutalist, Postmodern and Bauhaus | dialect: when it is not there |  |
 | Graphic tiles | tiles-graphic | yes |
@@ -220,13 +221,14 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Add a font | fonts: steps |  |
 | TTF, OTF, WOFF or WOFF2. They stay on this phone | fonts: line under it |  |
 | Palette | palette | yes |
+| Primary, Studio, Bright, Leck, Grey ground, Red and yellow, Blue and yellow, Red and blue | palette: steps |  |
 | Ground | mode | yes |
 | Light, Dark | mode: steps | yes |
 | New | new-palettes | yes |
 | New palettes | new-palettes: steps | yes |
 | Any style | any | yes |
 | Shelf | shelf | yes |
-| All, House | shelf: steps |  |
+| All, Movement | shelf: steps |  |
 | Ground colour | colour-ground | yes |
 | Ink colour | colour-ink | yes |
 | Accent colour | accents | yes |
@@ -250,6 +252,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Which photo | slot |  |
 | 1, empty | slot: steps |  |
 | Photo | photo | yes |
+| Add a photo, Remove, New crop | photo: steps |  |
 | It stays on this phone | photo: line under it |  |
 | Role | role | yes |
 | Add a photo first | role: when it is not there |  |
@@ -264,6 +267,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Focus down | focus-y |  |
 | Only in Tiles | focus-y: when it is not there |  |
 | Treatment | treatment | yes |
+| Colour, Mono, Duotone, Halftone, Threshold, Posterise, Dither | treatment: steps |  |
 | Add a photo first | treatment: when it is not there |  |
 | Two colours | duo | yes |
 | Add a photo first | duo: when it is not there |  |
@@ -909,9 +913,9 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Slot on | drums-slot-on | yes |
 | Effect | drums-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | drums-effect: steps |  |
-| Depth | drums-fx-0 | yes |
-| Rate | drums-fx-1 | yes |
-| Shape | drums-fx-2 | yes |
+| Mix | drums-fx-0 | yes |
+| Time | drums-fx-1 | yes |
+| Feedback | drums-fx-2 |  |
 | Cutoff | drums-cutoff | yes |
 | Resonance | drums-resonance | yes |
 | Delay | drums-delay | yes |
@@ -1018,7 +1022,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Key | key | yes |
 | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | key: steps |  |
 | Colour | colour | yes |
-| Dark, Sad, Deep | colour: steps |  |
 | From darker to brighter, on the next bar | colour: line under it |  |
 | Follow the pad | follow | yes |
 | Lead, Arp, Synth, Pad | follow: steps |  |

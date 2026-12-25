@@ -4,8 +4,8 @@ The long version of `docs/NEXT.md`. Read the traps before a change.
 
 ## What works
 - The sync (`docs/sync.md`): once an hour the newest green version of an app comes into main by itself, or one pull request says what broke. Proved on local repos, at full size for a red and a green take. Not seen yet: a run on GitHub.
-- Five apps in one wrapper: rstr, fnt, esc, rdr, grv, each on its real engine with all its controls (`docs/<app>.md`; rstr is the example in `docs/CONTRACT.md`).
-- Video, the first version (`docs/video.md`): a poster of rstr as parts, eight ways to move, the live sound of rdr, grv or esc, an MP4 with its sound.
+- Six apps in one wrapper: rstr, fnt, esc, rdr, grv, vdo, each on its real engine with all its controls (`docs/<app>.md`; rstr is the example in `docs/CONTRACT.md`).
+- The chain, by touch: a font of fnt, a poster of rstr, a film of vdo, the live sound of rdr, grv or esc, an MP4 with its sound (`tests/page/chain.mjs`, `docs/vdo.md`).
 - The wrapper has no word about any app: Simple with one strip, Advanced with sections and panels, the change of app, Undo, Keep, Full, Export, dark and light, the tablet on its side with the strip at the right or the left.
 - One app, not five: an app stands where it was left; one sounds at a time; the same words for the same thing; more stands to the right. `tests/page/suite.mjs` asks this of every app that is in the list, a new one too.
 - The strip moves in the frame of the finger while the engines work: on the bench (a worker) for rstr and fnt, in the page for the three that sound. Tests measure it.
@@ -14,7 +14,7 @@ The long version of `docs/NEXT.md`. Read the traps before a change.
 - `dist/suite.html`: all of it in one file that asks no host. It has no recordings of esc and no second font pack of rstr.
 
 ## What does not work, or was not seen
-- Video: finishes of a poster are not in the film; a hit of the sound adds to a move and does not start one; no phone, no Safari, no AAC was seen; see "Known" and "Open" in `docs/video.md`. Next for it: a real phone with an export, then the finishes as one layer over the film.
+- vdo, theme Poster: finishes of a poster are not in the film; a hit of the sound adds to a move and does not start one; no phone, no Safari, no AAC was seen; see "Known" and "Open" in `docs/vdo.md`. Next for it: a real phone with an export, then the finishes as one layer over the film.
 - No real phone, no Safari, no Firefox, no real thumb, and nobody has listened: the tests count notes and look for clicks and gaps. All was seen in Chromium on a desktop, with real touch events.
 - The vibes of grv are not equally loud: 11 dB between Drone and Acid house over nine seconds each. It is the engine's, so it is for the repo of grv.
 - The Japanese fonts of rstr (21 MB) are not in the suite: the phone draws those letters, and a line says so.
@@ -35,6 +35,9 @@ Where it still feels like five apps, and what else is open: `backlog/07-one-app.
 - `.gitleaksignore` holds two false alarms: sums of public files in the first shape of the lock.
 
 ## Traps
+- `run.settled` says that the picture of this state stands on the screen. vdo plays by itself, so do not wait for a moment with no next frame.
+- A half of vdo that is not in front must not change the work: a poster of rstr can arrive late (`handOf` in `src/mirrors/vdo/half.ts`).
+- `meet` of vdo adds a listener to the page: it is called once only (`enter` in `src/mirrors/vdo.ts`).
 - Load a file once and keep its bytes: Chromium keeps those of every `fetch(…).arrayBuffer()`, so a load for each visit is a leak.
 - The echo of a sound (a ConvolverNode) holds 30 MB as long as anything leads to it, also in a closed context: cut the way to it.
 - Tone's clock can stand for ever on a glide between two tempos that differ only in the last digits: `doors/tempo.ts`. Keep it with a newer Tone until its own formula is right.

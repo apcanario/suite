@@ -23,6 +23,7 @@ const hands = new WeakMap<object, Map<object, Hand<any, any>>>();
 /** The hand as the half sees it: always the same one. */
 export function handOf<S extends State, P extends State>(hand: Hand<S, any>, h: Half<S, P>): Hand<P, any> {
   let by = hands.get(hand); if (!by) hands.set(hand, by = new Map()); const had = by.get(h); if (had) return had;
-  const one: Hand<P, any> = { get s() { return h.of(hand.s); }, get n() { return hand.n; }, put: (f, as) => hand.put(s => { const was = h.of(s), p = f(was); return p === was ? s : h.put(s, p); }, as), job: (n, a) => hand.job(n, a), files: (a, m) => hand.files(a, m), say: w => hand.say(w), copy: t => hand.copy(t), draw: () => hand.draw(), go: id => hand.go(h.id(id)) };
+  const one: Hand<P, any> = { get s() { return h.of(hand.s); }, get n() { return hand.n; }, // what comes late, such as a poster of rstr, changes nothing when the person is in the other half by then
+    put: (f, as) => hand.put(s => { if (!h.on(s)) return s; const was = h.of(s), p = f(was); return p === was ? s : h.put(s, p); }, as), job: (n, a) => hand.job(n, a), files: (a, m) => hand.files(a, m), say: w => hand.say(w), copy: t => hand.copy(t), draw: () => hand.draw(), go: id => hand.go(h.id(id)) };
   by.set(h, one); return one;
 }

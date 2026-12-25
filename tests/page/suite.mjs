@@ -79,6 +79,7 @@ test.describe('one app', () => { test.describe.configure({ mode: 'parallel' });
   });
 
   test('a section opens at its top, also when a group of it has nothing for now', async ({ browser }) => {
+    test.setTimeout(90000); // it goes through every word of every app: about 5 s for each app
     const { page, h, go, end } = await open(browser, SIZES.wide), bad = []; for (const id of await apps(page)) { await go(id); await page.evaluate(() => suite.f.setMode('advanced')); for (const s of await page.evaluate(() => suite.m.sections.map(s => s.name))) { await page.evaluate(s => suite.f.open(s), s); await page.waitForTimeout(120); const y = await page.evaluate(() => document.querySelector('.sf-body').scrollTop); if (y) bad.push(`${id} ${s}: ${y} px down`); }
       // from each option of the strip: the panel may go to a group, the frame round it never moves
       for (const k of await page.evaluate(() => { suite.f.setMode('simple'); return suite.f.strip.words.map(w => w.k); })) { await h.choose(k); await page.evaluate(() => suite.f.setMode('advanced')); await page.waitForTimeout(60); const at = await page.evaluate(() => [document.querySelector('.sf-top').getBoundingClientRect().top, document.querySelector('.sf-acts').getBoundingClientRect().bottom - innerHeight]); if (at.some(Boolean)) bad.push(`${id}, from ${k}: the frame moved ${at}`); await page.evaluate(() => suite.f.setMode('simple')); } } expect(bad).toEqual([]); await end();

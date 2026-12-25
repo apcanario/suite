@@ -5,8 +5,10 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
-- "Use in video" in the export of rstr: the poster goes into the film. One test walks the whole chain by touch: font, poster, film, sound, reload.
-- Video, the first version: a poster of rstr moves in eight ways with the live sound of rdr, grv or esc, and a loop of it goes out as an MP4 with its sound.
+- vdo, the sixth app: the mirror of the real one with its four themes, effects, scenes and export, pinned to a commit. A poster of rstr is one theme more, and the live sound of rdr, grv or esc drives every theme.
+- `docs/MVP.md`: what the suite does, what it does not do yet, and how to try it in 5 minutes.
+- "Use in vdo" in the export of rstr: the poster goes into the film. One test walks the whole chain by touch: font, poster, film, sound, reload.
+- A poster that moves: a poster of rstr moves in eight ways with the live sound of rdr, grv or esc, and a loop of it goes out as an MP4 with its sound.
 - The contract: an app can be listened to while another one is in front (`listen`, `beat`, `hears`, `meet`), and a poster can go to another app as its parts.
 - An export says how many seconds it still takes.
 - The repo from the project template, and the start: the strip as code, its specification and the source of the trial page.

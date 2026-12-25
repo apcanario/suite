@@ -102,8 +102,8 @@ export class Run {
     if (!shape) return { w: bw, h: bh, W: Math.round(bw * d), H: Math.round(bh * d) };
     const k = Math.min(bw / shape[0], bh / shape[1]), z = Math.min(1, k * d); return { w: shape[0] * k, h: shape[1] * k, W: Math.round(shape[0] * z), H: Math.round(shape[1] * z) };
   }
-  /** The sharp picture of this very state stands on the screen. */
-  get settled() { return this.sharp === this.made && !this.frame; }
+  /** The sharp picture of this very state stands on the screen. While something plays the next frame always waits: that is no reason against it. */
+  get settled() { return this.sharp === this.made && (!this.frame || !!this.m.sound?.playing()); }
   /** The picture of the page has another place: it stands there in the same frame, in its new size. */
   settle() { cancelAnimationFrame(this.frame); this.frame = 0; this.made++; void this.now(); }
   draw() { this.made++; if (!this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; void this.now(); }); }

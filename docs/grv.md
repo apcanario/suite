@@ -31,7 +31,7 @@ The groovebox, on its real engine: `apps/grv/`, commit `43d4649` of `apcanario/g
 - The screen stays on while it plays, as in the real app. Else the phone would go dark, and the sound would stop with the page.
 - The numbers of the strip rise when things get more or faster. LFO rate and FM ratio have places: 1 is the slowest. Drift time is a time, so more is longer.
 
-## For another mirror (the video app)
+## For another mirror (vdo)
 ```ts
 import { groove } from './grv/groove.ts';
 groove.context();            // its audio context, or null before the first Play

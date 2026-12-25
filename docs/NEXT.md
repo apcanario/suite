@@ -1,10 +1,10 @@
 # Next
 
-NEXT: vdo as the sixth app (its own mirror code runs in the suite, pinned in `apps/lock.json`), with the poster film of `docs/video.md` as one of its themes
-Where: branch `restructure/SUITE-MVP`, a session on suite with read access to vdo; any model
-Notes: written for a reader who knows nothing of what came before. The traps stand in `docs/state.md`.
+NEXT: the owner plays the suite on a phone for 5 minutes (`docs/MVP.md`) and says what stays. Then `backlog/09-vdo.md`.
+Where: the pull request of `restructure/SUITE-MVP`, or `dist/suite.html`; repairs in a session on suite, any model
+Notes: written for a reader who knows nothing of what came before. The long version and the traps: `docs/state.md`.
 
-Works: the chain by touch: a font of fnt, "Use in rstr", "Use in video", Play, sound of rdr, grv or esc; all there after a reload (`tests/page/chain.mjs`).
-Does not: vdo itself is not in yet; docs/MVP.md is not written.
+Works: six apps; the chain font, poster, film, live sound, by touch; all there after a reload; films go out as MP4 with sound; phone and tablet.
+Does not: no real phone was seen; vdo is not in the sync (private repo); Keep in vdo stores no moment; `node tests/round.mjs 10` was red on sound nodes (backlog 08).
 Next command: `npm ci`, `export VERIFY_CHROMIUM=<path of a Chromium>` where one is there already, `npm run check`.
-Decided: no sync of vdo (it needs a token or a change of a workflow); no change of the look.
+Decided: a poster that moves is a theme of vdo, not an app of its own; the sound of another app comes in as the live source of vdo; no change of the look.
