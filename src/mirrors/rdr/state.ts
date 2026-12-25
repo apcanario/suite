@@ -23,7 +23,8 @@ export const SET = Object.keys(first) as (keyof Settings)[];
 const ENDS: Partial<Record<keyof Settings, [number, number]>> = { rings: [2, 12], maxDots: [1, 4], grid: [0, 16], drift: [-1, 1], centre: [42, 90], span: [1, 5], root: [0, 11], seed: [0, 1e6], loop: [2, 40], len: [.2, 6], wlen: [3, 24], dHits: [1, 32], dBpm: [40, 160], dLen: [.08, .8], chordLaps: [1, 8], glide: [0, 8], hCentre: [36, 78], hSpan: [1, 5], bProg: [0, B.PROGRESSIONS.length - 1], stageLaps: [1, 8], bGlide: [0, 8] };
 const WHOLE = new Set(['rings', 'maxDots', 'grid', 'centre', 'span', 'root', 'seed', 'dHits', 'chordLaps', 'hCentre', 'hSpan', 'bProg', 'stageLaps', 'dSync', 'dOwn', 'unison', 'rOver', 'saw']);
 
-export const start = (): St => ({ work: { P: settings(), scale: C0.scale, prog: C0.prog, own: null }, desk: { view: 'rings', sel: null, mine: [] } });
+/** The real app takes 16 seconds until Bloom opens. Here it is one of three views, so it starts with shorter stages; all else is as there. */
+export const start = (): St => ({ work: { P: { ...settings(), stageLaps: 2, bGlide: .75 }, scale: C0.scale, prog: C0.prog, own: null }, desk: { view: 'rings', sel: null, mine: [] } });
 const C0 = { scale: C.scaleKey, prog: C.progKey };
 
 const pitches = (x: unknown): x is number[] => Array.isArray(x) && x.length === 8 && x.every(n => Number.isFinite(n) && n >= 0 && n <= 127);

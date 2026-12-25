@@ -7,10 +7,6 @@
 
 A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
 
-### 04-the-mirror-of-rdr · The mirror of rdr (M · blocked by 01-idea)
-
-The mirror of rdr on the contract: docs/CONTRACT.md, Add an app.
-
 ### 05-the-mirror-of-fnt · The mirror of fnt (M · blocked by 01-idea)
 
 The mirror of fnt on the contract: docs/CONTRACT.md, Add an app. It gives a font to rstr.
@@ -20,6 +16,10 @@ The mirror of fnt on the contract: docs/CONTRACT.md, Add an app. It gives a font
 rstr in Simple and Advanced by the table of SPEC.md, export, the way of a font from fnt, the tablet on its side.
 
 ## Done
+
+### 04-the-mirror-of-rdr · The mirror of rdr (M · blocked by 01-idea)
+
+The mirror of rdr on the contract: docs/CONTRACT.md, Add an app.
 
 ### 03-design · Choose the look (M · blocked by 01-idea)
 

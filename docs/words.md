@@ -333,57 +333,83 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Rings, Pad, Bloom | view: steps |  |
 | Points | points | yes |
 | 1, 2, 3, 4, 5, 6, 7, 8 | points: steps |  |
+| The rings are silent in this view. In Bloom, Rings over it brings them in | points: when it is not there |  |
 | Notes | notes | yes |
 | Rings | rings | yes |
+| The rings are silent in this view. In Bloom, Rings over it brings them in | rings: when it is not there |  |
 | Max dots | maxDots | yes |
+| The rings are silent in this view. In Bloom, Rings over it brings them in | maxDots: when it is not there |  |
 | Spread | spread | yes |
+| The rings are silent in this view. In Bloom, Rings over it brings them in | spread: when it is not there |  |
 | Grid | grid | yes |
+| The rings are silent in this view. In Bloom, Rings over it brings them in | grid: when it is not there |  |
 | Drift | drift | yes |
+| The rings are silent in this view. In Bloom, Rings over it brings them in | drift: when it is not there |  |
 | Probability | probability | yes |
+| The rings are silent in this view. In Bloom, Rings over it brings them in | probability: when it is not there |  |
 | Centre | centre | yes |
+| The rings are silent in this view. In Bloom, Rings over it brings them in | centre: when it is not there |  |
 | Octaves | span | yes |
+| The rings are silent in this view. In Bloom, Rings over it brings them in | span: when it is not there |  |
 | Gap | gap | yes |
+| The rings are silent in this view. In Bloom, Rings over it brings them in | gap: when it is not there |  |
 | Root | root | yes |
 | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | root: steps |  |
+| Bloom has chords of its own. This is for Rings and Pad | root: when it is not there |  |
 | Key | key | yes |
 | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | key: steps |  |
 | Scale | scale | yes |
 | Minor five, Major five, Dorian, Lydian, Minor, Major | scale: steps |  |
+| Bloom has chords of its own. This is for Rings and Pad | scale: when it is not there |  |
 | Progression | progression | yes |
 | i · VI · III · VII, i · iv, i · VII · VI · VII, i only | progression: steps |  |
+| Bloom has chords of its own. This is for Rings and Pad | progression: when it is not there |  |
 | Chords | chords | yes |
 | i · VI · III · VII, i · iv, i · VII · VI · VII, i only | chords: steps |  |
 | Chord length | chordLaps | yes |
+| Bloom has chords of its own. This is for Rings and Pad | chordLaps: when it is not there |  |
 | Glide | glide | yes |
+| Bloom has chords of its own. This is for Rings and Pad | glide: when it is not there |  |
 | Chord centre | hCentre | yes |
+| Bloom has chords of its own. This is for Rings and Pad | hCentre: when it is not there |  |
 | Chord octaves | hSpan | yes |
+| Bloom has chords of its own. This is for Rings and Pad | hSpan: when it is not there |  |
 | Chord gap | hGap | yes |
+| Bloom has chords of its own. This is for Rings and Pad | hGap: when it is not there |  |
 | Bloom progression | bloom-progression | yes |
 | Line cliché, Modal bloom, Top-note pedal, Planing, ii-V-I, Cluster | bloom-progression: steps |  |
+| This is heard in the view Bloom | bloom-progression: when it is not there |  |
 | Chords | bloom-chords | yes |
 | Line cliché, Modal bloom, Top-note pedal, Planing, ii-V-I, Cluster | bloom-chords: steps |  |
 | Which stage | stage |  |
 | 1, 2, 3, 4, 5, 6 | stage: steps |  |
+| This is heard in the view Bloom | stage: when it is not there |  |
 | Which voice | voice |  |
 | All, 1, 2, 3, 4, 5, 6, 7, 8 | voice: steps |  |
-| Tap a stage on the picture, or pick one in Which stage | voice: when it is not there |  |
+| This is heard in the view Bloom | voice: when it is not there |  |
 | Step | step | yes |
 | Half step down, Half step up | step: steps |  |
-| Tap a stage on the picture, or pick one in Which stage | step: when it is not there |  |
+| This is heard in the view Bloom | step: when it is not there |  |
 | Stage | stage-do | yes |
 | Copy, Add, Delete | stage-do: steps | yes |
-| Tap a stage on the picture, or pick one in Which stage | stage-do: when it is not there |  |
+| This is heard in the view Bloom | stage-do: when it is not there |  |
 | Fine | fine | yes |
-| Pick one voice: tap its line, or use Which voice | fine: when it is not there |  |
+| This is heard in the view Bloom | fine: when it is not there |  |
 | Stage length | stageLaps | yes |
+| This is heard in the view Bloom | stageLaps: when it is not there |  |
 | Stage | stage-laps | yes |
 | Bloom glide | bGlide | yes |
+| This is heard in the view Bloom | bGlide: when it is not there |  |
 | Stagger | stagger | yes |
+| This is heard in the view Bloom | stagger: when it is not there |  |
 | Stagger | stagger-strip | yes |
 | Order | order | yes |
 | Together, Low to high, High to low, Largest leap first, Largest leap last, Random | order: steps |  |
+| This is heard in the view Bloom | order: when it is not there |  |
 | Unison start | unison | yes |
+| This is heard in the view Bloom | unison: when it is not there |  |
 | Rings over it | rOver | yes |
+| This is heard in the view Bloom | rOver: when it is not there |  |
 | Speed | speed | yes |
 | A lap takes 8 seconds | speed: line under it |  |
 | Note length | len | yes |

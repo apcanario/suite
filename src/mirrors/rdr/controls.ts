@@ -33,7 +33,7 @@ const bloomProg: Steps<St, null> = { kind: 'steps', id: 'bloom-progression', nam
 
 /** Laps a minute, in halves: 15 is 7.5, a lap of 8 seconds. */
 const speed: Range<St, null> = { kind: 'range', id: 'speed', name: 'Speed', rows: ['Loop'], min: 3, max: 60, home: 15, get: s => Math.max(3, Math.min(60, Math.round(120 / s.work.P.loop))), set: (s, v) => put(s, 'loop', 120 / v), say: v => String(v / 2), ruler: { unit: 14, every: 10 }, hint: s => `A lap takes ${Math.round(s.work.P.loop * 10) / 10} seconds` };
-const reverb = share('space', 'Reverb', 'Reverb', { home: 50 }), tone = share('tone', 'Tone', 'Tone', { home: 100 }), stageLaps = range('stageLaps', 'Stage length', 'Stage length', 1, 8, 1, { home: 4, say: laps }), stagger = share('stagger', 'Stagger', 'Stagger', { home: 60, ...percent });
+const reverb = share('space', 'Reverb', 'Reverb', { home: 50 }), tone = share('tone', 'Tone', 'Tone', { home: 100 }), stageLaps = range('stageLaps', 'Stage length', 'Stage length', 1, 8, 1, { home: 2, say: laps }), stagger = share('stagger', 'Stagger', 'Stagger', { home: 60, ...percent });
 
 const points: Mix<St, null> = { kind: 'mix', id: 'points', name: 'Points', rows: ['Eight trigger points'], steps: s => s.work.P.bars.map((_, i) => ({ id: String(i), name: String(i + 1) })), on: (s, i) => !!s.work.P.bars[i], flip: (s, i) => put(s, 'bars', s.work.P.bars.map((b, k) => k === i ? +!b : b)) };
 const notes: Surface<St, null> = { kind: 'surface', id: 'notes', name: 'Notes', rows: ['Touch pad'], down: (u, c, hand) => down('strip', c, 1 - u, hand), move: (u, c) => move('strip', c, 1 - u), up: () => up('strip'), draw: padStrip };
@@ -58,7 +58,15 @@ const mine: Steps<St, null> = { kind: 'steps', id: 'mine', name: 'My chords', ro
 const mineGone: Act<St, null> = { kind: 'act', id: 'mine-delete', name: 'Delete my chords', rows: [], there: s => !!s.work.own, acts: s => [{ id: 'delete', name: `Delete ${s.work.own?.name ?? ''}` }], run: (_, hand) => hand.put(s => { const o = s.work.own; if (!o) return s; const at = B.PROGRESSIONS.findIndex(p => o.name === p.name || o.name.startsWith(`${p.name} `)), t = choose(s, Math.max(0, at)); return { ...t, desk: { ...t.desk, mine: t.desk.mine.filter(m => m.id !== o.id) } }; }) };
 
 const note = { say: noteName }, octaves = { say: (v: number) => `${v} ${v === 1 ? 'octave' : 'octaves'}` };
-export const controls: Control<St, null>[] = [
+const VIEW: [string[], (s: St) => boolean, string][] = [
+  [['root', 'scale', 'progression', 'chordLaps', 'glide', 'hCentre', 'hSpan', 'hGap'], s => s.desk.view !== 'bloom', 'Bloom has chords of its own. This is for Rings and Pad'],
+  [['bloom-progression', 'stage', 'voice', 'step', 'fine', 'stage-do', 'stageLaps', 'bGlide', 'stagger', 'order', 'unison', 'rOver'], s => s.desk.view === 'bloom', 'This is heard in the view Bloom'],
+  [['rings', 'maxDots', 'spread', 'grid', 'drift', 'probability', 'points'], s => s.desk.view === 'rings' || (s.desk.view === 'bloom' && !!s.work.P.rOver), 'The rings are silent in this view. In Bloom, Rings over it brings them in'],
+  [['centre', 'span', 'gap'], s => s.desk.view !== 'bloom' || !!s.work.P.rOver, 'The rings are silent in this view. In Bloom, Rings over it brings them in'],
+];
+/** What the view of now does not play stands closed in its panel, with the reason. */
+const inView = (q: Control<St, null>): Control<St, null> => { const v = VIEW.find(([ids]) => ids.includes(q.id)); if (!v) return q; const { there, why } = q; return { ...q, there: s => v[1](s) && (there?.(s, null) ?? true), why: s => v[1](s) && typeof why === 'string' ? why : v[2] }; };
+export const controls: Control<St, null>[] = ([
   view, points, notes,
   range('rings', 'Rings', 'Rings', 2, 12, 1, { home: 5 }), range('maxDots', 'Max dots', 'Max dots', 1, 4, 1, { home: 2 }), share('spread', 'Spread', 'Spread', { home: 40 }),
   range('grid', 'Grid', 'Grid', 0, 16, 1, { home: 16, say: v => v ? String(v) : 'Off' }), range('drift', 'Drift', 'Drift', -100, 100, 100), share('probability', 'Probability', 'Probability', { home: 100, ...percent }),
@@ -67,7 +75,7 @@ export const controls: Control<St, null>[] = [
   range('chordLaps', 'Chord length', 'Chord length', 1, 8, 1, { home: 4, say: laps }), range('glide', 'Glide', 'Glide', 0, 32, 4, { home: 8, say: v => laps(v / 4) }),
   range('hCentre', 'Chord centre', 'Centre (chords)', 36, 78, 1, { home: 57, ...note }), range('hSpan', 'Chord octaves', 'Octaves (chords)', 1, 5, 1, { home: 3, ...octaves }), share('hGap', 'Chord gap', 'Gap (chords)'),
   bloomProg, again(bloomProg, 'bloom-chords', 'Chords'), stage, voice, half, stageDo, fine,
-  stageLaps, again(stageLaps, 'stage-laps', 'Stage', { say: String, hint: undefined }), range('bGlide', 'Bloom glide', 'Glide (bloom)', 0, 32, 4, { home: 8, say: v => laps(v / 4) }), stagger, again(stagger, 'stagger-strip', 'Stagger', { say: String }),
+  stageLaps, again(stageLaps, 'stage-laps', 'Stage', { say: String, hint: undefined }), range('bGlide', 'Bloom glide', 'Glide (bloom)', 0, 32, 4, { home: 3, say: v => laps(v / 4) }), stagger, again(stagger, 'stagger-strip', 'Stagger', { say: String }),
   list('order', 'Order', 'Order', () => B.ORDERS.map(o => ({ id: o, name: o[0].toUpperCase() + o.slice(1) })), s => B.ORDERS.indexOf(s.work.P.bOrder), (s, i) => put(s, 'bOrder', B.ORDERS[i])),
   flip('unison', 'Unison start', 'Unison start'), flip('rOver', 'Rings over it', 'Rings over it'),
   speed, range('len', 'Note length', 'Note length', 2, 60, 10, { home: 25, say: v => `${v / 10} s` }),
@@ -82,7 +90,7 @@ export const controls: Control<St, null>[] = [
   list('dOwn', 'Effects', 'Effects song or own', () => [{ id: 'song', name: 'Song' }, { id: 'own', name: 'Own' }], s => s.work.P.dOwn ? 1 : 0, (s, i) => put(s, 'dOwn', i ? 1 : 0)),
   share('dDrive', 'Drum drive', 'Drive (drum)', own), share('dTone', 'Drum tone', 'Tone (drum)', { home: 60, ...own }), share('dRev', 'Drum reverb', 'Reverb (drum)', { home: 10, ...own }),
   mine, mineGone,
-];
+] as Control<St, null>[]).map(inView);
 /** The words of a screen reader for the picture. */
 export function words(s: St): string {
   const { P } = s.work, on = P.bars.flatMap((b, i) => b ? [i + 1] : []);

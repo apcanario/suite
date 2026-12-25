@@ -1,6 +1,6 @@
 # Next
 
-NEXT: put rdr and fnt on the contract (docs/CONTRACT.md, "Add an app"), each on its own branch that stands on this one, then finish rstr (backlog/06)
+NEXT: put fnt on the contract (docs/CONTRACT.md, "Add an app"; it has a branch of its own), play rdr on a real phone (docs/rdr.md, "Not seen"), then finish rstr (backlog/06)
 Where: a session for each, on suite
 Notes: written for a reader who knows nothing of what came before.
 
@@ -19,13 +19,14 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 ## What works
 - The wrapper: Simple with one strip, Advanced with sections and panels, the change of app with doors, undo, Keep, export, dark and light, the tablet on its side with the strip at the right or the left. It has no word about any app.
 - rstr with all its controls, in Simple and in Advanced. The same settings give the same bytes as the real app of the same commit: 24 designs and 3 files.
+- rdr with all its controls, its three views and its sound: docs/rdr.md. The same settings give the same notes as the real app.
 - The engines work in a worker, so the strip moves in the frame of the finger. A test measures it with forty drawings waiting.
 - A font that the engine of fnt makes goes into rstr and is there after a new start. rstr has its half (`takes.font`); the mirror of fnt has to give it (`gives.font`).
 - `tests/toy/mirrors.ts`: an app that sounds, has views and is played with a finger. It proves the parts of the wrapper that rdr needs.
 - The engines of rdr and fnt are in `apps/` already, pinned.
 
 ## What does not work, or was not seen
-- rdr and fnt are doors. grv, esc and the video app are doors that say "later"; an act that opens the real grv or esc needs their addresses.
+- fnt is a door. grv, esc and the video app are doors that say "later"; an act that opens the real grv or esc needs their addresses.
 - No real phone, no Safari, no Firefox, no real thumb. All was seen in Chromium on a desktop, with real touch events.
 - The Japanese fonts of rstr (21 MB) are not in the suite: the phone draws those letters, and a line says so.
 - The one-file build has fewer weights for the title of Swiss posters: the second font pack is not in it. A line says which font stands in.
@@ -44,5 +45,6 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 - Every file of `src/` is loaded in the worker too. A `document` or `window` at the top of a file kills the worker, and the page does all the work itself without a word. Two tests look at it (`bench.at`).
 - One bundle: the worker runs the same file as the page. A dynamic import of an engine breaks the build; name that module in `doors/<app>.ts`.
 - A change of an engine that writes to a database goes through a door (`src/mirrors/rstr/doors.ts`), else it would write into the real app on the same address. rdr's `main.js` must never run here.
+- `docs/words.md` is made by a tool: after a merge of two mirrors run `node tools/words.mjs`, do not join it by hand.
 - `src/contract.ts` does not change without a yes of the person who conducts the run.
 - All words are drafts (`docs/words.md`), and so is the name.

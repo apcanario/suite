@@ -65,6 +65,8 @@ export function down(id: number | string, x: number, y: number, hand: Hand<St, n
 /** One note, as long as the finger holds. */
 export function hold(id: number | string, note: number, hand: Hand<St, null>) { begin(id, t => { t.fixed = true; t.p = t.target = note; S.bright(t.v, .5); }, hand); }
 export function move(id: number | string, x: number, y: number) { const t = fingers.get(id); if (t && !t.fixed) aim(t, x, y); }
+/** A finger that holds a line goes on to another one. */
+export function slide(id: number | string, note: number) { const t = fingers.get(id); if (t?.fixed && t.target !== note) { t.p = t.target = note; t.moved = S.now(); } }
 export function up(id: number | string) {
   const t = fingers.get(id); if (!t) return; fingers.delete(id); if (t.trail.length) ghosts.push(t);
   // a phone opens its sound when the first finger lifts, not when it comes down: then the note of that finger is heard now

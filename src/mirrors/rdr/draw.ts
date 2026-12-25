@@ -17,10 +17,10 @@ interface Now { P: Settings; T: number; now: number; still: boolean }
 interface Lay { g: Pen; w: number; h: number; u: number; col: string[]; mark: string; soft: string; page: string }
 const dot = (g: Pen, x: number, y: number, r: number, c: string) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); };
 const write = (l: Lay, t: string, x: number, y: number, z: number, c: string, at: CanvasTextAlign = 'left') => { const { g } = l; g.fillStyle = c; g.font = `400 ${z * l.u}px ${FONT}`; g.textAlign = at; g.textBaseline = 'alphabetic'; g.fillText(t, x, y); };
-/** Room at the foot, for the held voices. */
-const foot = (h: number, u: number) => h > 230 * u ? 46 * u : 0;
+/** Room at the foot: the chords, and over them the held voices. */
+const foot = (h: number, u: number) => h > 230 * u ? 46 * u : 0, two = (h: number, u: number) => h > 230 * u ? 74 * u : 0;
 /** Where the round picture stands: its middle and its side. */
-const round = (w: number, h: number, u: number) => { const H2 = h - foot(h, u); return { x: w / 2, y: H2 / 2, side: Math.min(w, H2) }; };
+const round = (w: number, h: number, u: number) => { const H2 = h - two(h, u); return { x: w / 2, y: H2 / 2, side: Math.min(w, H2) }; };
 /** The name of a chord: its root, and m where the third is minor. */
 const chord = (pcs: number[]) => NAMES[pcs[0]] + (pcs.includes(mod(pcs[0] + 3, 12)) && !pcs.includes(mod(pcs[0] + 4, 12)) ? 'm' : '');
 
@@ -45,9 +45,12 @@ function rings(l: Lay, { P, T, now, still }: Now, life: number, kept: boolean) {
   // the rim: a fine scale, and the eight points. A full one plays
   g.strokeStyle = l.soft; g.lineWidth = u; g.globalAlpha = .45; g.beginPath(); for (let k = 0; k < 64; k++) if (k % 8) { const a = A(k / 64), r = R + side * .03; g.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.lineTo(cx + Math.cos(a) * (r + 5 * u), cy + Math.sin(a) * (r + 5 * u)); } g.stroke(); g.globalAlpha = 1;
   P.bars.forEach((on, k) => { const a = A(k / 8), x = cx + Math.cos(a) * rim, y = cy + Math.sin(a) * rim, z = (on ? 14 : 11) * u; if (on) { g.strokeStyle = l.mark; g.globalAlpha = .35; g.lineWidth = 1.5 * u; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); g.globalAlpha = 1; g.fillStyle = l.mark; g.fillRect(x - z / 2, y - z / 2, z, z); } else { g.strokeStyle = l.soft; g.lineWidth = 1.5 * u; g.strokeRect(x - z / 2, y - z / 2, z, z); } });
+  // a ring breathes while its note sounds, and bends while the chord glides, as in the real app
+  const k = hp(), at = H.progress(k, T), bend = kept || still || at.g >= 1 ? 0 : Math.sin(Math.PI * at.g) * (at.n % 2 ? 1 : -1) * R * .014;
+  const ring = (r: number, i: number, v: number) => { const a = still ? 0 : v * R * .018; if (!a && !bend) { g.arc(cx, cy, r, 0, TAU); return; } for (let q = 0; q < 96; q++) { const th = q / 96 * TAU, z = r + a * Math.sin(6 * th + now * .9 + i * 1.7) + bend * Math.sin(3 * th - now * 1.4 + i); q ? g.lineTo(cx + Math.cos(th) * z, cy + Math.sin(th) * z) : g.moveTo(cx + Math.cos(th) * z, cy + Math.sin(th) * z); } g.closePath(); };
   // the rings: grey at rest, in the colour of their note while it sounds
   const lit = lay.map((ds, i) => ds.map((_, d) => level(i, d))), size = Math.max(3.4, Math.min(7, R / u / n * .2)) * u;
-  lay.forEach((_, i) => { const r = R * (i + 1) / n, v = Math.max(0, ...lit[i]); g.lineWidth = 1.5 * u; g.strokeStyle = l.soft; g.globalAlpha = .4; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.stroke(); if (v > 0) { g.strokeStyle = col[i % 6]; g.globalAlpha = v; g.lineWidth = (1.5 + 2 * v) * u; g.stroke(); } g.globalAlpha = 1; });
+  lay.forEach((_, i) => { const r = R * (i + 1) / n, v = Math.max(0, ...lit[i]); g.lineWidth = 1.5 * u; g.strokeStyle = l.soft; g.globalAlpha = .4; g.beginPath(); ring(r, i, v); g.stroke(); if (v > 0) { g.strokeStyle = col[i % 6]; g.globalAlpha = v; g.lineWidth = (1.5 + 2 * v) * u; g.stroke(); } g.globalAlpha = 1; });
   lay.forEach((ds, i) => ds.forEach((a0, d) => {
     const r = R * (i + 1) / n, v = lit[i][d], e = v * v * (3 - 2 * v), at = angle(P, i, still ? 0 : T, a0), a = A(at), c = col[i % 6];
     if (!still) { g.strokeStyle = c; g.globalAlpha = .45; g.lineWidth = size * (.6 + .5 * e); g.beginPath(); g.arc(cx, cy, r, A(at - .035 - .05 * e), a); g.stroke(); g.globalAlpha = 1; }
@@ -55,14 +58,18 @@ function rings(l: Lay, { P, T, now, still }: Now, life: number, kept: boolean) {
   }));
   // the thump: a disc in the middle that goes out
   if (!kept) for (const t of C.thumps) if (now >= t) { const v = 1 - (now - t) / HIT; g.globalAlpha = v; dot(g, cx, cy, (6 + (still ? 0 : (1 - v) * 12)) * u, l.mark); g.globalAlpha = 1; }
-  if (!kept && foot(h, u)) voices(l, T);
+  if (!kept && foot(h, u)) { voices(l, T); chords(l, T); }
 }
-/** The chord of now, and where its eight voices and the bass stand, low at the left. */
+/** Where the eight voices and the bass stand, low at the left. */
 function voices(l: Lay, T: number) {
-  const { g, w, h, u, col } = l, k = hp(), pcs = H.chordPcs(k, H.progress(k, T).n), y = h - 20 * u, x0 = 78 * u, x1 = w - 12 * u, lo = k.centre - k.span * 6 - 1, hi = k.centre + k.span * 6 + 1, X = (n: number) => x0 + (Math.max(lo, Math.min(hi, n)) - lo) / (hi - lo) * (x1 - x0), v = padNow(T);
-  write(l, chord(pcs), 10 * u, h - 10 * u, 28, l.mark);
+  const { g, w, h, u, col } = l, k = hp(), pcs = H.chordPcs(k, H.progress(k, T).n), y = h - 54 * u, x0 = 12 * u, x1 = w - 12 * u, lo = k.centre - k.span * 6 - 1, hi = k.centre + k.span * 6 + 1, X = (n: number) => x0 + (Math.max(lo, Math.min(hi, n)) - lo) / (hi - lo) * (x1 - x0), v = padNow(T);
   g.fillStyle = l.soft; for (let n = Math.ceil(lo); n <= hi; n++) { const on = pcs.includes(mod(n, 12)); g.globalAlpha = on ? .9 : .35; g.fillRect(Math.round(X(n)), on ? y - 9 * u : y - 4 * u, Math.max(1, u), (on ? 18 : 8) * u); } g.globalAlpha = 1;
   g.fillStyle = l.mark; g.fillRect(X(v[8]) - 1.5 * u, y - 14 * u, 3 * u, 28 * u); for (let i = 0; i < 8; i++) dot(g, X(v[i]), y, 5 * u, col[i % 6]);
+}
+/** The chords of the progression in a row, the one of now white: a change of key, scale or chords is seen at once. */
+function chords(l: Lay, T: number) {
+  const { w, h, u } = l, k = hp(), n = k.degrees.length, now = mod(H.progress(k, T).n, n), W = Math.min(96 * u, w / 4), x = w / 2 - W * (n - 1) / 2;
+  for (let i = 0; i < n; i++) write(l, chord(H.chordPcs(k, i)), x + i * W, h - 10 * u, 24, i === now ? l.mark : l.soft, 'center');
 }
 /** The point of the rim that a tap means, or -1 in the middle. x, y: 0 to 1. */
 export function pointAt(x: number, y: number): number { const { w, h } = box(), q = round(w, h, 1), dx = x * w - q.x, dy = y * h - q.y; return Math.hypot(dx, dy) < q.side * MIDDLE ? -1 : Math.round(mod((Math.atan2(dy, dx) + Math.PI / 2) / TAU, 1) * 8) % 8; }
@@ -76,16 +83,19 @@ function touchOf(l: Lay, t: Finger, X: (x: number) => number, Y: (y: number) => 
   if (!gone) dot(g, X(t.x), Y(t.y), 26 * u, c);
 }
 function pad(l: Lay, { T, now }: Now) {
-  const { g, w, h, u } = l, [lo, hi] = padRange(), Y = (n: number) => h * (hi - n) / (hi - lo), sc = scalePcs(), k = hp(), pcs = H.chordPcs(k, H.progress(k, T).n);
+  const { g, w, u } = l, h = l.h - foot(l.h, u), [lo, hi] = padRange(), Y = (n: number) => h * (hi - n) / (hi - lo), sc = scalePcs(), k = hp(), pcs = H.chordPcs(k, H.progress(k, T).n);
   for (let n = Math.ceil(lo); n <= hi; n++) { const p = mod(n, 12); if (!sc.includes(p)) continue; const on = pcs.includes(p), y = Math.round(Y(n)), name = on && y > 10 * u && y < h - 6 * u; g.fillStyle = on ? l.mark : l.soft; g.globalAlpha = on ? .75 : .3; g.fillRect(name ? 48 * u : 8 * u, y - (on ? u : u / 2), w - (name ? 56 : 16) * u, on ? 2 * u : u); g.globalAlpha = 1; if (name) write(l, noteName(n), 8 * u, y + 5 * u, 14, l.mark); }
-  if (fingers.size) played = true;
+  if (foot(l.h, u)) chords(l, T);
+  if (fingers.size) played = true; const many = fingers.size > 2;
   for (const t of ghosts) touchOf(l, t, x => x * w, y => y * h, now, true);
   for (const t of fingers.values()) if (!t.fixed) {
     touchOf(l, t, x => x * w, y => y * h, now, false); const y = Y(padPitch(t, now)), x = t.x * w, right = x > w / 2; g.fillStyle = l.mark; g.fillRect(x - 40 * u, y - 1.5 * u, 80 * u, 3 * u);
-    write(l, noteName(t.target), x + (right ? -52 : 52) * u, Math.max(44 * u, Math.min(h - 10 * u, y - 14 * u)), 46, l.mark, right ? 'right' : 'left');
+    if (many) write(l, noteName(t.target), x, y > 70 * u ? y - 36 * u : y + 56 * u, 24, l.mark, 'center'); else write(l, noteName(t.target), x + (right ? -52 : 52) * u, Math.max(44 * u, Math.min(h - 10 * u, y - 14 * u)), 46, l.mark, right ? 'right' : 'left');
   }
   if (!played && !fingers.size) { const y = h / 2; g.fillStyle = l.page; g.fillRect(w / 2 - 130 * u, y - 34 * u, 260 * u, 62 * u); write(l, SAY.pad, w / 2, y - 4 * u, 28, l.mark, 'center'); write(l, SAY.padMore, w / 2, y + 18 * u, 14, l.soft, 'center'); }
 }
+/** A place on the picture as a place on the pad: the chords stand under it. */
+export const padY = (y: number) => { const { h } = box(); return Math.min(1, y * h / (h - foot(h, 1))); };
 /** The same pad on the strip: u along it is the note, c across it the brightness. */
 export function padStrip({ g, w, h, upright, ink }: { g: Pen; w: number; h: number; upright: boolean; ink: { mark: string; soft: string; plane: string } }) {
   const l: Lay = { g, w, h, u: 1, col: light(ink.plane) ? COL.light : COL.dark, mark: ink.mark, soft: ink.soft, page: ink.plane }, [lo, hi] = padRange(), long = upright ? h : w, across = upright ? w : h, at = (n: number) => { const v = (n - lo) / (hi - lo); return upright ? long * (1 - v) : long * v; }, sc = scalePcs(), k = hp(), pcs = H.chordPcs(k, H.progress(k, turnNow()).n);

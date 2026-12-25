@@ -23,8 +23,9 @@ Rings that play, a pad and Bloom, on the engine of the real app (`apps/rdr/`, co
 ## Other than in the real app, on purpose
 - Speed is laps a minute (1.5 to 30); the real app has seconds. A loop that is a whole number of seconds there can be between two steps here.
 - Grid has each number from 0 to 16; the real app has 0, 4, 8, 12, 16. Probability starts at 0, there at 10.
-- Dice in the view Pad also throws the chords, and in Bloom also the progression: the rings are silent there, so new dots alone are not heard.
-- In Bloom a line sounds while a finger holds it. A second tap on the same place picks nothing.
+- Dice on the pad throws the scale and the chords, and in Bloom the progression: the rings are silent there, so new dots alone are not heard.
+- Bloom starts with stages of 2 laps and a glide of 0.75, there 4 and 2: it opens in about 10 seconds and not in 25.
+- In Bloom a line sounds while a finger holds it, and a finger that slides goes over the lines. A second tap on the same place picks nothing.
 - Undo, Keep and Kept are there, as in each app of the suite. An own progression can be deleted.
 - The faint clouds, the lattice and the sweep are gone: the look is flat.
 
@@ -32,6 +33,11 @@ Rings that play, a pad and Bloom, on the engine of the real app (`apps/rdr/`, co
 - `src/mirrors/rdr.test.ts`: each setting has a control, storage, own progressions.
 - `tests/page/rdr.mjs`: beside the real page with the same settings, the same notes at the same times; the sound recorded while a hand moves the strip; touch, keys, less motion, four sizes.
 - `node tests/long.mjs 10`: ten minutes with changes, and the memory. By hand; it is in no check.
+
+## Known, and left
+- In Bloom, Space and the upper half of Tone change little: the engine filters the held voices at 900 Hz before them. They stand there by the table of SPEC.md.
+- The pad on the strip of a tablet takes one finger: a surface of the contract has no number for a finger. The picture takes four.
+- A stage that is picked in Simple is only marked; Advanced changes it.
 
 ## Not seen
 A real phone or tablet, Safari, Firefox, a real thumb, a loudspeaker. All was measured in Chromium on a desktop.

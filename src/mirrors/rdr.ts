@@ -2,15 +2,16 @@
 import { B } from '#rdr';
 import { mirror } from '../contract.ts';
 import { controls, words } from './rdr/controls.ts';
-import { draw, lineAt, pointAt } from './rdr/draw.ts';
-import { down, follow, halt, hold, leave, listen, move, play, playing, up } from './rdr/sound.ts';
-import { PROGS, choose, picked, read, start, type Desk, type St, type Work } from './rdr/state.ts';
+import { draw, lineAt, padY, pointAt } from './rdr/draw.ts';
+import { down, follow, halt, hold, leave, listen, move, play, playing, slide, up } from './rdr/sound.ts';
+import { KEYS, PROGS, choose, picked, read, start, type Desk, type St, type Work } from './rdr/state.ts';
 
 const any = (n: number) => Math.floor(Math.random() * n), other = (n: number, not: number) => (Math.max(0, not) + 1 + any(n - 1)) % n;
-/** Dice: other dots, as in the real app. The rings are silent on the pad and in Bloom, so there it also throws the chords: else nobody hears it. */
+/** Dice: other dots, as in the real app. The rings are silent on the pad and in Bloom, so on the pad it throws the scale and the chords, and
+ *  in Bloom the progression: else nobody hears it. */
 function dice(s: St): St {
   const t: St = { ...s, work: { ...s.work, P: { ...s.work.P, seed: 1 + any(9999) } } };
-  if (s.desk.view === 'pad') return { ...t, work: { ...t.work, prog: PROGS[other(PROGS.length, PROGS.indexOf(s.work.prog))] } };
+  if (s.desk.view === 'pad') return { ...t, work: { ...t.work, scale: KEYS[other(KEYS.length, KEYS.indexOf(s.work.scale))], prog: PROGS[other(PROGS.length, PROGS.indexOf(s.work.prog))] } };
   return s.desk.view === 'bloom' ? choose(t, other(B.PROGRESSIONS.length, s.work.own ? -1 : s.work.P.bProg)) : t;
 }
 
@@ -40,13 +41,14 @@ export default mirror<Work, Desk, null>({
     touch: {
       on: () => true,
       down(id, x, y, hand) {
-        const s = hand.s; if (s.desk.view === 'pad') return down(id, x, y, hand);
+        const s = hand.s; if (s.desk.view === 'pad') return down(id, x, padY(y), hand);
         if (s.desk.view === 'rings') { const i = pointAt(x, y); if (i >= 0) hand.put(s => ({ ...s, work: { ...s.work, P: { ...s.work.P, bars: s.work.P.bars.map((b, k) => k === i ? +!b : b) } } })); return; }
         // a line sounds while the finger holds it; the same place again picks nothing
         const q = lineAt(x, y, s), was = picked(s); if (!q) return; const same = was?.stage === q.stage && was.voice === q.voice;
         hand.put(s => ({ ...s, desk: { ...s.desk, sel: same ? null : { stage: q.stage, voice: q.voice } } })); if (q.voice >= 0) hold(id, q.note, hand);
       },
-      move: (id, x, y) => move(id, x, y), up: id => up(id),
+      move(id, x, y, hand) { if (hand.s.desk.view === 'pad') return move(id, x, padY(y)); if (hand.s.desk.view === 'bloom') { const q = lineAt(x, y, hand.s); if (q && q.voice >= 0) slide(id, q.note); } },
+      up: id => up(id),
     },
   },
 });
