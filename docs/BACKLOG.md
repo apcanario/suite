@@ -65,6 +65,14 @@ The page tests take 389 s of it. Measured here with 3 at a time: 204 s for the 1
 - It changes `.github/workflows/gate.yml` and `scripts/release/`, which are guarded: it needs the label and a yes. The required check must then wait for both jobs.
 - The hook at the end of a turn needs `VERIFY_CHROMIUM` in the cloud, else every page test fails for want of a browser.
 
+### 09-vdo · vdo in the suite: what is open (M)
+
+1. **The hourly sync.** The repo of vdo is private, and the token of the workflow reads only the suite. Either vdo becomes public (then nothing has to change), or the workflow gets a token that reads it: the owner of the repos decides that. The suite stands on the branch restructure/VDO-5 of vdo; when that is in its main, the sync can follow.
+2. **Keep stores the settings, not the moment.** The real app gives the state as it is on the screen (`now` in its contract). Here it is one line in `src/contract.ts` and one in `src/shell/run.ts`; the contract wants a yes.
+3. **The themes of the real app do not know the tempo** of rdr and grv. They hear each hit. To go by the bar, the engine must be able to take a tempo from outside: a change in the repo of vdo.
+4. **Effects over a poster.** The effects of vdo lie over any finished picture, so they could lie over a poster too. A change in the repo of vdo first: its pipe has no way in for a picture from outside.
+5. **More themes.** Pixel is in the repo of vdo and not in its list yet. It comes in by itself with a newer take; look then at the panel Theme at 360 px.
+
 ## Done
 
 ### 06-rstr-complete · rstr complete (M · blocked by 01-idea)

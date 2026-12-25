@@ -40,10 +40,11 @@ test.describe('vdo', () => {
   });
 
   test('the export: a film with the live sound of rdr that a player opens', async ({ browser }) => {
-    test.setTimeout(170000); const { page, h, main, end } = await open(browser); await set(page, 'source', 'rdr'); await set(page, 'format', '1:1'); await set(page, 'seconds', '8'); await h.wait(400); if (await main.innerText() === 'Play') await main.tap(); await page.waitForFunction(() => film.sounds.lent); const t0 = Date.now();
+    test.setTimeout(170000); const { page, h, main, end } = await open(browser); await set(page, 'source', 'rdr'); await set(page, 'format', '1:1'); // short and quick: the way is the same for each length, and a machine with no graphics card draws slowly
+    await page.evaluate(() => suite.run.put(s => ({ work: { ...s.work, film: { ...s.work.film, speed: 100 } }, desk: { ...s.desk, film: { ...s.desk.film, seconds: 3, frames: 15 } } }))); await h.wait(400); if (await main.innerText() === 'Play') await main.tap(); await page.waitForFunction(() => film.sounds.lent); const t0 = Date.now();
     await page.locator('.sf-out').tap(); const come = page.waitForEvent('download', { timeout: 150000 }); await main.tap(); const file = await (await come).path(), data = readFileSync(file).toString('base64');
     const got = await page.evaluate(async data => { const u = URL.createObjectURL(new Blob([Uint8Array.from(atob(data), c => c.charCodeAt(0))], { type: 'video/mp4' })), v = document.createElement('video'); v.muted = true; v.src = u; await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error(v.error.message)); }); const s = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await (await fetch(u)).arrayBuffer()); let top = 0; for (const x of s.getChannelData(0)) top = Math.max(top, Math.abs(x)); return { w: v.videoWidth, h: v.videoHeight, long: v.duration, sound: s.duration, top }; }, data);
-    console.log(`vdo: a film of ${got.long.toFixed(1)} s in ${((Date.now() - t0) / 1000).toFixed(0)} s`); expect([got.w, got.h]).toEqual([1080, 1080]); expect(got.long).toBeGreaterThan(4); expect(Math.abs(got.sound - got.long)).toBeLessThan(.25); expect(got.top).toBeGreaterThan(.02); await end();
+    console.log(`vdo: a film of ${got.long.toFixed(1)} s in ${((Date.now() - t0) / 1000).toFixed(0)} s`); expect([got.w, got.h]).toEqual([1080, 1080]); expect(got.long).toBeGreaterThan(2); expect(Math.abs(got.sound - got.long)).toBeLessThan(.25); expect(got.top).toBeGreaterThan(.02); await end();
   });
 
   for (const size of [[360, 640], [412, 915], [1180, 820]]) test(`${size.join(' x ')}: every button of the film is 44 px and on the screen, in all panels`, async ({ browser }) => {
