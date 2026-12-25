@@ -18,6 +18,9 @@ const REST = 220, IDLE = 14000, NAP = 1500;
 interface Session { id: string; from: number; held: number; done: boolean; fade: boolean }
 export interface Now { t: number; on: boolean; notes: (Note & { own?: boolean })[]; size: number; /** In a session: the word of now. */ word: string; left: number; session: 'none' | 'runs' | 'held' | 'done'; /** Each touch on the pan, in ms of the page. */ hits: Map<number, number>; /** Seconds to the end of "Stop after", 0: none. */ ends: number; /** In the view Play nobody has touched the pan yet. */ fresh: boolean }
 
+/** The echo of a bus holds 30 MB as long as anything leads to it, also when its context is closed; and each note that rang holds the way there for up to 15 s. Cut off, the echo is free at once. */
+const hush = (b: Bus) => b.tone.disconnect();
+
 class Host {
   private s: S | null = null; /** The phase of the ring that was seen last. */ private phase = '';
   private box: ReturnType<typeof openSound> = null; private ctx: AudioContext | null = null; private bus!: Bus; private pan!: GainNode; private layers!: Layers; private beat!: Clock; private score!: Score;
@@ -67,7 +70,7 @@ class Host {
   leave() {
     this.front = false; if (!this.ctx) return; this.stop(); if (this.rest !== 2) this.sleep(0.1, () => this.end()); else this.end();
   }
-  private end() { if (this.front || !this.ctx) { if (this.ctx) void this.box!.sleep(); return; } this.layers.end(); void this.ctx.close().catch(() => {}); this.ctx = this.box = null; this.rest = 0; this.notes = []; this.last = 0; }
+  private end() { if (this.front || !this.ctx) { if (this.ctx) void this.box!.sleep(); return; } this.layers.end(); hush(this.bus); void this.ctx.close().catch(() => {}); this.ctx = this.box = null; this.rest = 0; this.notes = []; this.last = 0; }
 
   // ---- the state has changed ----
   follow(s: S) {
@@ -114,7 +117,7 @@ class Host {
   /** A note of the hand: it is seen at once and heard as soon as the audio is awake. While the music fades out it has a way of its own, so it rings to its end. */
   async touch(n: number, v: number) {
     this.fresh = false; this.hits.set(n, performance.now()); buzz(n === -1 ? 'ding' : 'note', v); this.front = true; if (!this.ctx && !this.boot()) return; const ctx = this.ctx!;
-    if (this.rest === 1) { const old = this.bus, m = this.mood(); clearTimeout(this.nap); this.bus = makeBus(ctx, ctx.destination, old.room); this.pan = ctx.createGain(); this.pan.connect(this.bus.input); room(this.bus, this.pan, m, 0, 0); this.rest = 0; setTimeout(() => old.master.disconnect(), 2000); }
+    if (this.rest === 1) { const old = this.bus, m = this.mood(); clearTimeout(this.nap); this.bus = makeBus(ctx, ctx.destination, old.room); this.pan = ctx.createGain(); this.pan.connect(this.bus.input); room(this.bus, this.pan, m, 0, 0); this.rest = 0; setTimeout(() => { old.master.disconnect(); hush(old); }, 2000); }
     if (ctx.state !== 'running' || this.rest) {
       const t = this.asked = performance.now(); this.waits++; const woke = await this.box!.wake(); this.waits--;
       // of a long wait only the last notes sound, a chord or a roll, and not all in one heap
