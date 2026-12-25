@@ -25,7 +25,7 @@ export function frame(g: G, w: number, h: number, c: Cast, work: Work, t: Moment
   const k = w / c.of.w, l = t ? poses(c, work, t) : []; g.save(); g.imageSmoothingQuality = 'high'; g.fillStyle = c.of.ground; g.fillRect(0, 0, w, h); g.scale(k, h / c.of.h); let held: Trim[] | null = null;
   const same = (a: Trim[], b: Trim[]) => a === b || (a.length === b.length && a.every((x, i) => x.d.length === b[i].d.length && x.d.every((y, j) => y === b[i].d[j])));
   c.l.forEach((a, i) => {
-    const p = a.p, o = l[i], want = o?.whole ? null : p.hold ?? null;
+    const p = a.p, o = l[i], want = o?.whole || o?.bands ? null : p.hold ?? null;
     // parts with the same window are drawn behind it together: a cut costs more than a shape
     if (held && !(want && same(want, held))) { g.restore(); held = null; } if (want && !held) { g.save(); for (const q of want) g.clip(path(q), q.odd ? 'evenodd' : 'nonzero'); held = want; }
     if (!o) { body(g, p); return; } if (Math.abs(o.sx) < .004 || Math.abs(o.sy) < .004) return; g.save();
@@ -36,5 +36,5 @@ export function frame(g: G, w: number, h: number, c: Cast, work: Work, t: Moment
 }
 function bands(g: G, p: Part, b: NonNullable<Pose['bands']>, of: Parts, k: number) {
   const X = of.w / 2, Y = of.h / 2, c = Math.cos(b.turn), s = Math.sin(b.turn), far = Math.hypot(of.w, of.h), y = [[p.box.x, p.box.y], [p.box.x + p.box.w, p.box.y], [p.box.x, p.box.y + p.box.h], [p.box.x + p.box.w, p.box.y + p.box.h]].map(([u, v]) => -(u - X) * s + (v - Y) * c), lo = Math.min(...y), hi = Math.max(...y), snap = (v: number) => Math.round((v + Y) * k) / k - Y;
-  for (const [from, to, d] of b.l) { if (to <= lo || from >= hi) continue; g.save(); g.translate(X, Y); g.rotate(b.turn); box(g, -far * 1.5, snap(from), far * 3, snap(to) - snap(from)); g.translate(d, 0); g.rotate(-b.turn); g.translate(-X, -Y); body(g, p); g.restore(); }
+  for (const [from, to, d] of b.l) { if (to <= lo || from >= hi) continue; g.save(); g.translate(X, Y); g.rotate(b.turn); box(g, -far * 1.5, snap(from), far * 3, snap(to) - snap(from)); g.translate(d, 0); g.rotate(-b.turn); g.translate(-X, -Y); for (const q of p.hold ?? []) g.clip(path(q), q.odd ? 'evenodd' : 'nonzero'); body(g, p); g.restore(); }
 }

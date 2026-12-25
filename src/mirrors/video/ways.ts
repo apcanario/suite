@@ -75,29 +75,32 @@ function fit(a: Actor, o: Pose): Pose {
 /** A picture that is cut at the side of the page stays at that side. */
 const hung = (a: Actor, o: Pose, W: number, H: number): Pose => { if (a.b.x <= 3 || a.b.x + a.b.w >= W - 3) o.x = 0; if (a.b.y <= 3 || a.b.y + a.b.h >= H - 3) o.y = 0; return o; };
 
+/** A long bar: cut or pushed across the picture it looks like a fault. */
+const slim = (a: Actor) => a.thin || (a.of < 4 && Math.max(a.b.w, a.b.h) > 7 * Math.min(a.b.w, a.b.h) && Math.max(a.b.w, a.b.h) > 400);
+
 type Move = (q: At) => Pose;
 const MOVES: Record<Way, Move> = {
   /** Layers of paper that slide past each other along one line of the poster. */
   drift(q) {
     const o = still(q.a), { a, W } = q, turn = q.c.turn + [0, Math.PI / 2, Math.PI / 4][Math.floor(dice(q.w.seed, 1) * 3)], n = slow(q.m, 4), t = q.ph / q.m * n, deep = a.role === 'plane' ? -.55 : a.role === 'title' ? .55 : a.role === 'small' ? .16 : .45 + .75 * a.u * (a.p.item % 2 ? 1 : -1);
-    const most = a.role === 'title' ? Math.min(W * .055, roomOf(a, turn) * .85) : W * .13 * Math.abs(deep), far = Math.sign(deep) * most * q.amt * (.65 + .6 * q.s), x = far * wave(t), y = far * .3 * (1 - Math.cos(TAU * t)) * .5 + W * .012 * q.e * q.amt * deep; o.x = x * Math.cos(turn) - y * Math.sin(turn); o.y = x * Math.sin(turn) + y * Math.cos(turn);
+    const most = a.role === 'title' ? Math.min(W * .075, roomOf(a, turn) * .85) : W * .17 * Math.abs(deep), far = Math.sign(deep) * most * q.amt * (.65 + .6 * q.s), x = far * wave(t), y = far * .3 * (1 - Math.cos(TAU * t)) * .5 + W * .012 * q.e * q.amt * deep; o.x = x * Math.cos(turn) - y * Math.sin(turn); o.y = x * Math.sin(turn) + y * Math.cos(turn);
     if (a.role === 'title') { const one = W * .008 * q.amt * (wave(t - a.u * .5) + wave(a.u * .5)); o.x += one * Math.cos(turn); o.y += one * Math.sin(turn); } return pulse(o, q, .6);
   },
   /** The forms breathe out from the heart of the poster; what stands at an edge grows in from it. */
   swell(q) {
-    const o = still(q.a), { a, W, H, c } = q; if (a.role === 'small') return o; const dx = a.p.mid[0] - c.heart[0], dy = a.p.mid[1] - c.heart[1], d = Math.hypot(dx, dy) / Math.hypot(W, H), n = slow(q.m, 2), g = (x: number) => .5 - .5 * Math.cos(TAU * x), t = q.ph / q.m * n;
-    const late = d * .7 + a.u * .35, up = clamp(g(t - late) - g(-late) + .35 * wave(t), -.6, 1), s = q.amt * (.42 * up + .4 * q.e); if (a.role === 'plane' || a.thin) { const b = a.b, e = a.edge; if (e) { o.ax = e[0]; o.ay = e[1]; } if (b.w > b.h === !(e && (e[0] === 0 || e[0] === W))) o.sx = 1 + s * .5; else o.sy = 1 + s * .5; if (a.thin && !e) { b.w > b.h ? o.sx = 1 - Math.abs(s) * .6 : o.sy = 1 - Math.abs(s) * .6; } return o; }
-    const k = a.role === 'title' ? .55 : 1; o.sx = o.sy = Math.max(.25, 1 + s * k); o.x = dx * s * .16; o.y = dy * s * .16; return o;
+    const o = still(q.a), { a, W, H, c } = q; if (a.role === 'small') return o; if (slim(a)) { const late = a.rank * .4, g = (x: number) => .5 - .5 * Math.cos(TAU * x), t = q.ph / q.m * slow(q.m, 2), s = 1 + q.amt * (1.1 * (g(t - late) - g(-late)) + .5 * q.e), k = Math.max(.35, s); if (a.edge) { o.ax = a.edge[0]; o.ay = a.edge[1]; } a.b.w > a.b.h ? o.sy = k : o.sx = k; return o; } const dx = a.p.mid[0] - c.heart[0], dy = a.p.mid[1] - c.heart[1], d = Math.hypot(dx, dy) / Math.hypot(W, H), n = slow(q.m, 2), g = (x: number) => .5 - .5 * Math.cos(TAU * x), t = q.ph / q.m * n;
+    const late = d * .7 + a.u * .35, up = clamp(g(t - late) - g(-late) + .35 * wave(t), -.6, 1), s = q.amt * (.52 * up + .42 * q.e); if (a.role === 'plane' || a.thin) { const b = a.b, e = a.edge; if (e) { o.ax = e[0]; o.ay = e[1]; } if (b.w > b.h === !(e && (e[0] === 0 || e[0] === W))) o.sx = 1 + s * .5; else o.sy = 1 + s * .5; if (a.thin && !e) { b.w > b.h ? o.sx = 1 - Math.abs(s) * .6 : o.sy = 1 - Math.abs(s) * .6; } return o; }
+    const k = a.role === 'title' ? .3 : 1; o.sx = o.sy = Math.max(.25, 1 + s * k); o.x = dx * s * .16; o.y = dy * s * .16; return o;
   },
   /** One wave runs through the poster: letter after letter, shape after shape. */
   wave(q) {
-    const o = still(q.a), { a, W } = q, n = slow(q.m, 2), t = q.ph / q.m * n, late = a.role === 'title' ? (a.p.mid[0] * Math.cos(a.p.turn) + a.p.mid[1] * Math.sin(a.p.turn)) / W * 1.25 : a.role === 'small' ? .3 : a.of > 2 ? a.u * 1.25 : a.rank * .8, y = wave(t - late) + wave(late), turn = a.role === 'title' || a.role === 'small' ? a.p.turn : 0;
+    const o = still(q.a), { a, W } = q, n = slow(q.m, 2), t = q.ph / q.m * n, late = a.role === 'title' ? (a.p.mid[0] * Math.cos(a.p.turn) + a.p.mid[1] * Math.sin(a.p.turn)) / W * 1.25 : a.role === 'small' ? .3 : a.ring ? a.u * .2 : a.of > 2 ? a.u * 1.25 : a.rank * .8, y = wave(t - late) + wave(late), turn = a.role === 'title' || a.role === 'small' ? a.p.turn : 0;
     const b = a.p.box, flat = a.p.window ? b.w > b.h * 1.4 : a.thin ? b.w > b.h : true, tall = a.p.own?.[1] ?? b.h, high = a.role === 'title' ? Math.min(tall * .3, roomOf(a, a.p.turn + Math.PI / 2) * .7 + tall * .09) : a.role === 'small' ? W * .012 : a.role === 'plane' ? W * .03 : Math.min(W * .075, Math.max(W * .02, Math.min(b.w, b.h) * .6)), d = high * q.amt * y * (.62 + .85 * q.s) + (a.role === 'title' ? -high * .3 * q.e * q.amt : 0);
     const r = turn + (a.role === 'small' ? 0 : flat ? Math.PI / 2 : 0); o.x = d * Math.cos(r); o.y = d * Math.sin(r); if (a.role === 'title') o.r = q.amt * .1 * (Math.cos(TAU * (t - late)) - Math.cos(TAU * late)) * .5; return o;
   },
   /** The grid itself is soft: one column gets wide and the others make room. Nothing leaves its place in the order. */
   stretch(q) {
-    const o = still(q.a), { a, W, H, c } = q, /** Beside a title that leans a form has little room. */ lean = a.role !== 'title' && Math.abs(Math.sin(2 * c.turn)) > .3 ? .3 : 1, loud = track({ ...q, a: { ...a, rank: 0 } }, k => k === 0 && q.m > 1 ? 0 : 1) * (q.m > 1 ? 1 : .5 - .5 * Math.cos(TAU * q.ph)), much = lean * q.amt * loud * (1.6 + 2.6 * q.s + (a.role === 'title' ? 1.7 : .5) * q.e);
+    const o = still(q.a), { a, W, H, c } = q, /** Beside a title that leans a form has little room. */ lean = a.role !== 'title' && (slim(a) || Math.abs(Math.sin(2 * c.turn)) > .3) ? .3 : 1, loud = track({ ...q, a: { ...a, rank: 0 } }, k => k === 0 && q.m > 1 ? 0 : 1) * (q.m > 1 ? 1 : .5 - .5 * Math.cos(TAU * q.ph)), much = Math.min(a.role === 'title' ? 2.7 : 9, lean * q.amt * loud * (1.6 + 2.6 * q.s + (a.role === 'title' ? 1.7 : .5) * q.e));
     const focus = (salt: number, n: number) => track({ ...q, a: { ...a, rank: 0 } }, k => (.5 + Math.floor(dice(q.w.seed, salt, k) * n)) / n), warp = (lo: number, hi: number, f: number, from: number, size: number, m = much): [number, number] => { const u = clamp((lo - from) / size, -1, 2), v = clamp((hi - from) / size, -1, 2), g = (t: number) => t < 0 || t > 1 ? t : bent(t, f, m), p = g(u), r = g(v); return [(r - p) / Math.max(1e-6, v - u), ((p + r) / 2 - (u + v) / 2) * size]; };
     const fx = focus(11, 4), fy = focus(12, 5);
     if (a.role === 'title' && a.p.line && a.p.own) {
@@ -128,7 +131,7 @@ const MOVES: Record<Way, Move> = {
   /** Parts change places on the grid, one field at a time and always along it. */
   step(q) {
     const o = still(q.a), { a, W, H, c } = q, type = a.role === 'title' || a.role === 'small', who = type ? a.line * 31 + 7 : a.p.item * 17 + (a.ring ? 0 : a.p.box.w > W * .2 && a.of < 30 ? a.p.n : Math.floor(a.u * 3.99)), field = W / 12, much = a.role === 'plane' ? 1 : 1 + Math.floor(dice(q.w.seed, who, 8) * 1.7);
-    if (a.role === 'small') return o;
+    if (a.role === 'small' || slim(a)) return o;
     const s = track(q, k => { if (!k) return 0; const d = dice(q.w.seed, who, k); return d < .3 ? 0 : d < .65 ? 1 : -1; }), t = type ? a.p.turn : Math.PI / 2 * Math.floor(dice(q.w.seed, who, 9) * 2) + (a.p.turn || 0), b = a.p.line ?? a.b; let d = s * field * much * (.35 + 1.05 * q.amt) * (q.amt ? 1 : 0);
     // a line of the text stays on the page
     if (type) { const R = a.room ?? { x: 0, y: 0, w: W, h: H }, L = R.x, T = R.y, X = L + R.w, Y = T + R.h, x = Math.cos(t), y = Math.sin(t), lo = Math.max(Math.abs(x) > .3 ? (W * .03 - (x > 0 ? b.x - L : X - b.x - b.w)) / Math.abs(x) : -1e9, Math.abs(y) > .3 ? (H * .03 - (y > 0 ? b.y - T : Y - b.y - b.h)) / Math.abs(y) : -1e9), hi = Math.min(Math.abs(x) > .3 ? ((x > 0 ? X - b.x - b.w : b.x - L) - W * .03) / Math.abs(x) : 1e9, Math.abs(y) > .3 ? ((y > 0 ? Y - b.y - b.h : b.y - T) - H * .03) / Math.abs(y) : 1e9); if (hi - lo < field * .8 && a.role === 'title') { const up = track(q, k => k && dice(q.w.seed, a.p.id, k) < .4 ? (dice(q.w.seed, a.p.id, k, 1) < .5 ? -1 : 1) : 0) * (a.p.own?.[1] ?? 0) * .34 * q.amt; o.x = -up * y; o.y = up * x; return o; } d = Math.max(Math.min(0, lo), Math.min(Math.max(0, hi), d)); }
@@ -136,20 +139,20 @@ const MOVES: Record<Way, Move> = {
   },
   /** The poster is cut into bands along its title. They slide, and close again. */
   slice(q) {
-    const o = still(q.a), { a, W, H, c } = q, size = Math.hypot(W, H); if (a.role === 'small') return o; const l = strips(c, q.w.seed).map(([lo, hi, room, side], i, all): [number, number, number] => {
+    const o = still(q.a), { a, W, H, c } = q, size = Math.hypot(W, H); if (a.role === 'small' || slim(a)) return o; const l = strips(c, q.w.seed).map(([lo, hi, room, side], i, all): [number, number, number] => {
       const one = { ...q, snap: q.snap * .8, a: { ...a, rank: q.w.order === 'mixed' ? dice(q.w.seed, 44, i) : q.w.order === 'out' ? Math.abs(i / Math.max(1, all.length - 1) - .5) * 2 : i / Math.max(1, all.length - 1) } }, d = track(one, k => k % 4 ? (side ? side * (k % 2 ? 1 : -1) : dice(q.w.seed, 42, k, i) < .5 ? -1 : 1) * (.45 + .55 * dice(q.w.seed, 43, k, i)) : 0);
-      return [lo, hi, d * (side ? Math.max(W * .05, Math.min(W * .13, room)) : W * .34) * q.amt * (.6 + .7 * q.s + .12 * q.e)]; });
+      return [lo, hi, d * (side ? Math.max(W * .025, Math.min(W * .13, room)) : W * .34) * q.amt * (.6 + .7 * q.s + .12 * q.e)]; });
     l[0][0] = -size; l.at(-1)![1] = size; if (l.some(b => Math.abs(b[2]) > .4)) o.bands = { turn: c.turn, l }; void H; return o;
   },
 };
 /** The bands of Slice, across the direction of the title: each line is cut one time, through its middle, and the two halves go opposite ways. [from, to, room beside the line, side of the half; 0 for a band with no title] */
 const cuts = new WeakMap<Cast, { seed: number; l: [number, number, number, number][] }>();
 function strips(c: Cast, seed: number): [number, number, number, number][] {
-  const had = cuts.get(c); if (had?.seed === seed) return had.l; const { w: W, h: H } = c.of, x = Math.cos(c.turn), y = Math.sin(c.turn), lines: { lo: number; hi: number; room: number }[] = [];
-  for (const a of c.l) if (a.role === 'title' && a.u === 0) { const h = (a.p.own?.[1] ?? a.p.box.h) / 2, all = c.l.filter(b => b.p.item === a.p.item), at = all.reduce((n, b) => n + -(b.p.mid[0] - W / 2) * y + (b.p.mid[1] - H / 2) * x, 0) / all.length, tall = Math.max(h, ...all.map(b => (b.p.own?.[1] ?? 0) / 2)); lines.push({ lo: at - tall, hi: at + tall, room: roomOf(a, c.turn) }); }
+  const had = cuts.get(c); if (had?.seed === seed) return had.l; const { w: W, h: H } = c.of, x = Math.cos(c.turn), y = Math.sin(c.turn), lines: { lo: number; hi: number; /** The middle of most of its letters: a tail or a stem does not move the cut. */ at: number; room: number }[] = [];
+  for (const a of c.l) if (a.role === 'title' && a.u === 0) { const all = c.l.filter(b => b.p.item === a.p.item), q = all.map(b => ({ m: -(b.p.mid[0] - W / 2) * y + (b.p.mid[1] - H / 2) * x, h: (b.p.own?.[1] ?? b.p.box.h) / 2 })), at = q.map(b => b.m).sort((a, b) => a - b)[q.length >> 1]; lines.push({ lo: Math.min(...q.map(b => b.m - b.h)), hi: Math.max(...q.map(b => b.m + b.h)), at, room: roomOf(a, c.turn) }); }
   lines.sort((a, b) => a.lo - b.lo); const rows: typeof lines = []; for (const q of lines) { const p = rows.at(-1); if (p && q.lo < p.hi - (p.hi - p.lo) * .4) { p.hi = Math.max(p.hi, q.hi); p.room = Math.min(p.room, q.room); } else rows.push({ ...q }); }
   const far = (Math.abs(x) * H + Math.abs(y) * W) / 2, l: [number, number, number, number][] = [], fill = (from: number, to: number) => { const n = Math.max(1, Math.round((to - from) / (H / 8))); if (to - from < 2) return; let all = 0; const w = Array.from({ length: n }, (_, i) => { const v = .5 + dice(seed, 41, l.length, i); all += v; return v; }); for (const v of w) { l.push([from, from + (to - from) * v / all, 0, 0]); from = l.at(-1)![1]; to = Math.max(to, from); all -= v; } };
-  let at = -far; rows.forEach((q, i) => { const lo = i ? (rows[i - 1].hi + q.lo) / 2 : q.lo - 4, hi = i < rows.length - 1 ? (q.hi + rows[i + 1].lo) / 2 : q.hi + 4, mid = (q.lo + q.hi) / 2; if (lo > at) fill(at, lo); l.push([Math.max(at, lo), mid, q.room, 1], [mid, hi, q.room, -1]); at = hi; }); if (far > at) fill(at, far);
+  let at = -far; rows.forEach((q, i) => { const lo = i ? (rows[i - 1].hi + q.lo) / 2 : q.lo - 4, hi = i < rows.length - 1 ? (q.hi + rows[i + 1].lo) / 2 : q.hi + 4, mid = q.at; if (lo > at) fill(at, lo); l.push([Math.max(at, lo), mid, q.room, 1], [mid, hi, q.room, -1]); at = hi; }); if (far > at) fill(at, far);
   cuts.set(c, { seed, l }); return l;
 }
 /** The sound is seen in a form that has no other way to show it now. */
