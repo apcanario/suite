@@ -2,7 +2,7 @@
 id: 08-memory
 type: code
 size: M
-state: ready
+state: done
 blocked_by: []
 touches: src/mirrors/esc/, doors/tempo.ts, doors/grv.ts, src/mirrors/grv/
 needs_pedro:
@@ -14,7 +14,7 @@ claim:
 
 # The process grew round all apps, and one hang
 
-The hang and two leaks are found and repaired: the process no longer grows. **Open:** the ten-minute run is still red, on sound nodes and, once, by a little on the heap.
+The hang and two leaks are found and repaired, and the ten-minute run passes with the limits that stood in it. It passed once in this last form; it was not repeated.
 
 | `node tests/round.mjs 10` | Process | Listeners | Heap | Sound nodes |
 |---|---|---|---|---|
@@ -23,12 +23,16 @@ The hang and two leaks are found and repaired: the process no longer grows. **Op
 | The same, new look | +94 MB | 0 | +1.3 MB | +883 |
 | Recordings repaired too, new look | **-1 MB** | **+2** | +1.3 MB | +675 |
 | The same, sound nodes cleaned awake | **+19 MB** | **0** | +3.2 MB | +780 |
+| The same, voices silent before they are taken back | **+2 MB** | **-2** | **+1.2 MB** | **+34** |
 | Limit | 40 | 60 | 3 | 60 |
 
-## Next step
-- **Sound nodes.** They go up and down between looks (1451 to 2824 in the last run, to 10216 in the one before) and end where they were between. Whether that is a leak is not proved. The new look may make part of it itself: it takes back many voices at once, and the browser frees their nodes later. Try: wait in grv until the count stands, then read it.
-- **A load that hangs** in esc (the network drops without a word) is now waited for by each visit until the page is loaded again; before, each visit began a new one. It wants a limit of time.
-- **Heap.** 17.6 to 22.7 MB in the last run, 18.7 to 21.0 in the one before. Take two heap snapshots, at minute 3 and 10, and compare them.
+## The sound nodes and the heap: no leak
+- esc and rdr: after 97 rounds the count is exactly what it was after 28 (93).
+- grv: with the same song, and all voices silent before they are taken back, the count is exactly 1347 after 13, 39 and 65 rounds. Between them it stands higher by some voices (1356, 1498, 1648). So nothing stays behind from a round.
+- Why it jumped before: the look took the voices back 1.5 seconds after Stop, while pads still rang, and a voice that rings stays. It now waits 6 seconds.
+- The heap follows the nodes, about 3 KB for each. What rises beside that are the lists in which Tone writes down each change of a value: 3784 entries at the start, 13457 after 88 rounds. All but 9 of the 1300 lists stop at 1000 entries; the 9 without a ceiling (the tempo is one) grow by about 1 KB a round.
+- **A load that hangs** in esc (the network drops without a word) is waited for by each visit until the page is loaded again; before, each visit began a new one. It wants a limit of time.
+
 ## The memory: two leaks, both in esc
 - **The echo.** Each visit to esc opens a sound context and closes it. Closed it costs 0.2 to 0.9 MB, but its echo (a ConvolverNode with 3.4 seconds) 30 MB, as long as anything leads to it, and the timer of each note that rang leads to it for up to 15 seconds. Repaired by one cut before the echo (`hush` in `src/mirrors/esc/sound.ts`, the same in `piece.ts`).
 - **The recordings.** Chromium keeps the bytes of every `fetch(…).arrayBuffer()`, about 3 MB for a file of 2 MB, also on an empty page and with nothing done with them; it was not given back in the time that was looked at. Each visit to esc loaded two files again. Repaired: each file is loaded once for the page and kept (`src/mirrors/esc/layers.ts`), 8 MB for all five.
@@ -46,7 +50,7 @@ The limits are the ones of before. The listeners and the process also measured t
 - **The same song of grv**, and the voices of its synths taken back. A synth makes voices up to a ceiling (16 or 10) and gives one back for each second that it sounds; away from grv the sound sleeps and they stay.
 - **The workers are cleaned too**, not only the page, and the sound nodes while the sound still runs: asleep, the browser frees none.
 - That this hides no leak: with this look and without the second repair the run failed with the process at +94 MB.
-- The looks take time, so ten minutes have about 80 rounds and not 94. The run needs a quiet machine.
+- The looks take time, so ten minutes have about 70 rounds and not 94. The run needs a quiet machine.
 
 ## The check on GitHub: 7 min 52 s, target 5
 The page tests take 389 s of it. Measured here with 3 at a time: 204 s for the 113 that may run side by side (561 s of work), 86 s for the 10 that must run alone.
