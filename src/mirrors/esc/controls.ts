@@ -7,6 +7,8 @@ import { host, type S } from './sound.ts';
 import { PADS, VIEWS, type Desk, type Work } from './types.ts';
 
 type C = Control<S, null>;
+/** The engine names the more of these first; in the suite more stands to the right. */
+const less = <T>(l: readonly T[]): T[] => [...l].reverse();
 const cap = (t: string) => t[0].toUpperCase() + t.slice(1);
 /** One of a list that stands in a part of the state. */
 function list<P extends 'work' | 'desk', K extends keyof S[P] & string>(part: P, key: K, name: string, rows: string[], values: readonly unknown[], word: (v: any) => string | Omit<Step, 'id'>, more: Partial<Steps<S, null>> = {}): C {
@@ -35,8 +37,8 @@ export const controls: C[] = [
   desk('starts', 'Play starts', ['Play starts'], CHOICES.start, v => ({ sound: 'Sound', breathe: '+ Breathe', see: '+ Full' })[v as string]!),
   desk('pad', 'Pad', ['Pad: tap, slide'], PADS, v => v === 'circle' ? 'Tap' : 'Slide', { hint: () => 'Slide: nine bands, in the view Pad' }),
   desk('haptics', 'Haptics', ['Haptics'], CHOICES.haptics, cap),
-  desk('motion', 'Motion', ['Motion'], CHOICES.motion, cap),
-  desk('autohide', 'Auto-hide in Full', ['Auto-hide in See'], CHOICES.autohide, v => v ? 'On, 5 s' : 'Off'),
+  desk('motion', 'Motion', ['Motion'], less(CHOICES.motion), cap),
+  desk('autohide', 'Auto-hide in Full', ['Auto-hide in See'], less(CHOICES.autohide), v => v ? 'On, 5 s' : 'Off'),
   { id: 'fields', name: 'Fields', rows: ['The pan, nine fields'], kind: 'surface',
     down: (u, _, hand) => { held = field(u); void host.touch(held, 0.75); hand.draw(); }, move: (u, _, hand) => { const n = field(u); if (n !== held) { held = n; void host.touch(n, 0.75); hand.draw(); } }, up: () => { held = -2; host.lift(); },
     draw({ g, w, h, upright, ink, s }) {

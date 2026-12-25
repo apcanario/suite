@@ -362,7 +362,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | From even to old: a narrow E and S, a wide O | capw: line under it |  |
 | Old print | print | yes |
 | Letter a | a | yes |
-| Two storeys, One storey | a: steps |  |
+| One storey, Two storeys | a: steps |  |
 | Letter g | g | yes |
 | One storey, Two storeys | g: steps |  |
 | Auto: two storeys when there are serifs | g: line under it |  |
@@ -445,9 +445,9 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Haptics | haptics | yes |
 | Off, Light, Full | haptics: steps |  |
 | Motion | motion | yes |
-| Normal, Low | motion: steps |  |
+| Low, Normal | motion: steps |  |
 | Auto-hide in Full | autohide |  |
-| On, 5 s, Off | autohide: steps |  |
+| Off, On, 5 s | autohide: steps |  |
 | Fields | fields | yes |
 
 ## rdr
