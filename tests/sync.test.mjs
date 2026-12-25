@@ -1,0 +1,120 @@
+// The sync (tools/sync.mjs), the whole way: small repos on this disk stand for the apps and for the suite, a small server for the API of GitHub.
+import { execFile, execFileSync } from 'node:child_process';
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, test } from 'vitest';
+import { AGAIN, body, broken, choose, memory, message, round, verdict } from '../tools/sync.mjs';
+
+const A = 'a'.repeat(40), B = 'b'.repeat(40), M = 'c'.repeat(40);
+describe('what is decided', () => {
+  const run = (id, name, conclusion, status = 'completed') => ({ id, name, conclusion, status, app: { slug: 'x' } });
+  test('a commit is green only when a check says so, and the newest run of a name counts', () => {
+    expect(verdict([])).toBe('wait'); expect(verdict([run(1, 'gate', 'skipped')])).toBe('wait'); expect(verdict([run(1, 'gate', 'success'), run(2, 'x', null, 'queued')])).toBe('wait');
+    expect(verdict([run(1, 'gate', 'success'), run(2, 'x', 'failure')])).toBe('red'); expect(verdict([run(1, 'gate', 'success'), run(2, 'x', 'cancelled')])).toBe('red');
+    expect(verdict([run(3, 'guard', 'success'), run(1, 'guard', 'failure'), run(2, 'x', 'skipped')])).toBe('green');
+  });
+  const red = { commit: A, main: M, was: B, round: 1, at: 0, own: true };
+  test('a red take is tried once more later, and then only when something is new', () => {
+    expect(round(null, A, M, 1)).toBe(1); expect(round(red, B, M, 1)).toBe(1); expect(round(red, A, B, 1)).toBe(1);
+    expect(round(red, A, M, AGAIN)).toBe(0); expect(round(red, A, M, AGAIN + 1)).toBe(2); expect(round({ ...red, round: 2 }, A, M, 9 * AGAIN)).toBe(0);
+    expect(round({ ...red, own: false }, B, A, 1, B), 'a person works on the branch').toBe(0); expect(round({ ...red, own: false }, B, A, 1, A), 'that work is in main').toBe(1);
+  });
+  test('a red app does not hold up another one, and the apps take turns', () => {
+    const f = (app, round) => ({ app, round });
+    expect(choose([f('p', 0), f('q', 1)], 0).app).toBe('q'); expect(choose([f('p', 2), f('q', 1)], 0).app).toBe('q'); expect(choose([f('p', 0)], 5)).toBe(null); expect(choose([], 5)).toBe(null);
+    expect([0, 1, 2].map(h => choose([f('p', 1), f('q', 1), f('r', 1)], h).app)).toEqual(['p', 'q', 'r']);
+  });
+  test('the memory is read back, also from under the work of a person', () => {
+    const c = (sha, message) => ({ sha, parents: [{ sha: M }], commit: { message, committer: { date: '2026-01-01T00:00:00Z' } } }), mine = c('1', message({ app: 'rstr', commit: A, was: B, round: 2 }).trim());
+    expect(memory('rstr', [mine])).toMatchObject({ commit: A, was: B, round: 2, main: M, own: true }); expect(memory('rstr', [c('2', 'a repair'), mine]).own).toBe(false); expect(memory('fnt', [mine])).toBe(null); expect(memory('rstr', [c('3', `sync: rstr ${A} and more`)])).toBe(null);
+  });
+  test('the note: what failed, once, and nothing in it calls a person or leaves its block', () => {
+    const log = ['fine', '\x1b[31m  ✘  4 tests/page/rstr.mjs:45:3 › rstr › the poster (17.0s)\x1b[0m', '  1) tests/page/rstr.mjs:45:3 › rstr › the poster ───', ' FAIL  tests/known.test.mjs > rstr', "src/a.ts(1,2): error TS2305: no 'x'", ' FAIL  tests/known.test.mjs > rstr', '✓ good'].join('\n'), l = broken(log);
+    expect(l).toHaveLength(4); expect(l.join()).toMatch(/the poster.*known\.test.*TS2305/s); expect(broken('one\n\ntwo')).toEqual(['one', 'two']);
+    const t = body({ app: 'rstr', repo: 'o/rstr', commit: A, was: B, lines: ['``` @someone', 'x'], run: '' }), [out, block] = t.split('```text'); expect(block.split('```')).toHaveLength(2); expect(block.split('```')[0]).toContain("''' @someone"); expect(out).not.toContain('@'); expect(out).toContain(A); expect(out).toContain(B);
+  });
+});
+
+describe('the whole way', () => {
+  const TOP = mkdtempSync(join(tmpdir(), 'sync-')), ME = ['-c', 'user.name=t', '-c', 'user.email=t@t.invalid'], at = (...p) => join(TOP, ...p);
+  const git = (dir, ...a) => execFileSync('git', ['-C', dir, ...ME, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const commit = (dir, files, m = 'x') => { for (const [f, t] of Object.entries(files)) { mkdirSync(join(dir, f, '..'), { recursive: true }); writeFileSync(join(dir, f), t); } git(dir, 'add', '-A'); git(dir, 'commit', '-q', '-m', m); return git(dir, 'rev-parse', 'HEAD'); };
+  const repo = (name, files) => { const d = at('repos', `${name}.git`); mkdirSync(d, { recursive: true }); git(d, 'init', '-q', '-b', 'main'); git(d, 'config', 'uploadpack.allowAnySHA1InWant', 'true'); git(d, 'config', 'receive.denyCurrentBranch', 'ignore'); return [d, commit(d, files)]; };
+  const suite = at('repos', 'o/suite.git'), bad = new Set(), gone = new Set(), pulls = []; let api, url, one, two, start; const calls = [];
+  const log = (d, ref) => { try { return git(d, 'log', '-20', '--format=%H%x00%P%x00%cI%x00%B%x01', ref).split('\x01').filter(x => x.trim()).map(x => { const [sha, p, date, m] = x.trim().split('\0'); return { sha, parents: p.split(' ').filter(Boolean).map(sha => ({ sha })), commit: { message: m.trim(), committer: { date } } }; }); } catch { return null; } };
+  function answer(q, u, b) {
+    const p = u.pathname, r = /^\/repos\/(o\/\w+)\/(.*)$/.exec(p); if (!r || gone.has(r[1])) return [404, {}]; const d = at('repos', `${r[1]}.git`), rest = r[2]; let m;
+    if (rest === 'commits') { const l = log(d, u.searchParams.get('sha')); return l ? [200, l] : [404, {}]; }
+    if (m = /^commits\/(\w+)\/check-runs$/.exec(rest)) return [200, { check_runs: [{ id: 1, name: 'gate', status: 'completed', conclusion: bad.has(m[1]) ? 'failure' : 'success' }] }];
+    if (/^commits\/\w+\/pulls$/.test(rest)) return [200, []];
+    if (rest === 'pulls' && q.method === 'POST') { pulls.push({ number: pulls.length + 1, state: 'open', ...b, head: { ref: b.head, repo: { full_name: 'o/suite' } }, user: { login: 'github-actions[bot]' } }); return [201, {}]; }
+    if (rest === 'pulls') return [200, pulls.filter(x => x.state === 'open' && `o:${x.head.ref}` === u.searchParams.get('head'))];
+    if (m = /^pulls\/(\d+)$/.exec(rest)) { Object.assign(pulls[m[1] - 1], b); return [200, {}]; }
+    return [404, {}];
+  }
+  beforeAll(async () => {
+    api = createServer((q, s) => { let t = ''; q.on('data', x => t += x).on('end', () => { calls.push(`${q.method} ${q.url}`); const [code, o] = answer(q, new URL(q.url, 'http://x'), t && JSON.parse(t)); s.writeHead(code).end(JSON.stringify(o)); }); }); await new Promise(r => api.listen(0, '127.0.0.1', r)); url = `http://127.0.0.1:${api.address().port}`;
+    let c1, c2; [one, c1] = repo('o/one', { 'src/a.js': '1', 'package.json': '{"version":"1.0.0"}' }); [two, c2] = repo('o/two', { 'src/b.js': '1', 'notes.md': 'n' });
+    const app = (r, commit) => ({ repo: r, take: r === 'o/one' ? ['src', 'package.json'] : ['src'], commit, files: [] });
+    repo('o/suite', { 'apps/lock.json': JSON.stringify({ apps: { one: app('o/one', c1), two: app('o/two', c2) } }), 'docs/words.md': 'none', 'tools/words.mjs': "import{readFileSync as r,writeFileSync as w}from'node:fs';w('docs/words.md','words '+r('apps/one/src/a.js')+(process.env.GITHUB_OUTPUT??''))" });
+    cpSync('tools/apps.mjs', join(suite, 'tools/apps.mjs')); for (const [n, c] of [['one', c1], ['two', c2]]) execFileSync(process.execPath, ['tools/apps.mjs', 'take', n, c], { cwd: suite, env: { ...process.env, SUITE_APPS_FROM: `file://${at('repos')}/` } }); start = commit(suite, {}, 'start');
+  }, 60000);
+  afterAll(() => { api.close(); rmSync(TOP, { recursive: true, force: true }); });
+
+  /** One command in a fresh clone of main, as a job of the workflow. */
+  let n = 0; const clone = () => { const d = at(`w${++n}`); git(TOP, 'clone', '-q', `file://${suite}`, d); return d; };
+  const sync = (what, env = {}, dir = clone()) => new Promise(done => { const out = at(`out${++n}`); writeFileSync(out, ''); execFile(process.execPath, ['tools/sync.mjs', what], { env: { ...process.env, GH_TOKEN: '', GITHUB_STEP_SUMMARY: '', GITHUB_RUN_ID: '', SYNC_ROOT: dir, GITHUB_API_URL: url, GITHUB_REPOSITORY: 'o/suite', SUITE_APPS_FROM: `file://${at('repos')}/`, GITHUB_OUTPUT: out, ...env } }, (e, text, err) => done({ ok: !e, text: text + err, dir, ...Object.fromEntries(readFileSync(out, 'utf8').split('\n').filter(Boolean).map(l => { const i = l.indexOf('='); return [l.slice(0, i), l.slice(i + 1)]; })) })); });
+  const take = async l => { const env = { APP: l.app, COMMIT: l.commit, ROUND: l.round, SYNC_DIR: at(`art${++n}`) }, t = await sync('take', env); return { ...t, env: { ...env, SHA: t.sha } }; };
+  const main = () => git(suite, 'rev-parse', 'refs/heads/main'), show = (ref, f) => git(suite, 'show', `${ref}:${f}`), has = ref => git(suite, 'for-each-ref', '--format=%(refname)', ref) !== '';
+
+  test('nothing new: it ends, and writes nothing', async () => { calls.length = 0; const l = await sync('look'); expect(l.ok, l.text).toBe(true); expect([l.app, l.commit, l.stale]).toEqual(['', '', '']); expect(main()).toBe(start); expect(calls.filter(c => !c.startsWith('GET'))).toEqual([]); });
+
+  test('green: exactly the commit that was tested goes into main, with the made files', async () => {
+    const c = commit(one, { 'src/a.js': '2', 'src/new.js': 'n', 'secret/x': 'no', 'package.json': '{"version":"1.1.0"}' }, '$(touch /tmp/no) `x` @someone'), l = await sync('look'); expect([l.app, l.commit, l.round, l.main]).toEqual(['one', c, '1', start]);
+    const t = await take(l); expect(t.ok, t.text).toBe(true); expect(git(t.dir, 'status', '--porcelain')).toBe(''); const m = await sync('merge', t.env); expect(m.ok, m.text).toBe(true); expect(main()).toBe(t.sha);
+    expect(show('main', 'apps/one/src/new.js')).toBe('n'); expect(show('main', 'docs/words.md'), 'the made file, and its tool did not see the files of the workflow').toBe('words 2'); expect(JSON.parse(show('main', 'apps/versions.json')).one).toBe(`1.1.0, ${c.slice(0, 7)}`); expect(git(suite, 'log', '-1', '--format=%B', 'main')).not.toContain('someone'); expect(git(suite, 'ls-tree', '-r', '--name-only', 'main')).not.toContain('secret'); expect((await sync('look')).app).toBe('');
+  });
+
+  test('an app whose newest commit is red: the newest green one; none is green: nothing', async () => {
+    const good = commit(two, { 'src/b.js': '2' }), worse = commit(two, { 'src/b.js': 'broken' }); bad.add(worse); expect((await sync('look')).commit).toBe(good); bad.add(good); const l = await sync('look'); expect(l.app).toBe(''); expect(l.text).toMatch(/two: 2 new, none/); bad.delete(good);
+  });
+
+  test('red: one note, main stays, no second try each hour, and the other app is not held up', async () => {
+    const was = main(), l = await sync('look'); expect(l.app).toBe('two'); const t = await take(l), env = { ...t.env, VERDICT: 'failure', STALE: '' }; writeFileSync(join(t.env.SYNC_DIR, 'check.log'), ' FAIL  tests/two.test.mjs > the sound\n'); expect((await sync('report', env)).ok).toBe(true);
+    const w = await sync('note', env); expect(w.ok, w.text).toBe(true); expect(main()).toBe(was); expect(pulls).toHaveLength(1); expect(pulls[0]).toMatchObject({ base: 'main', state: 'open' }); expect(pulls[0].body).toContain('tests/two.test.mjs > the sound'); expect(pulls[0].body).toContain(l.commit); expect(git(suite, 'rev-parse', 'sync/two')).toBe(t.sha);
+    const again = await sync('look'); expect(again.app).toBe(''); expect(again.text).toMatch(/was red here, and nothing changed/);
+    const c = commit(one, { 'src/a.js': '3' }); expect((await sync('look')).commit).toBe(c);
+    // the app has something newer: the same note is written again
+    bad.clear(); const next = commit(two, { 'src/b.js': '4' }), t2 = await take({ app: 'two', commit: next, round: '1' }), e2 = { ...t2.env, VERDICT: 'failure' }; await sync('report', e2); const w2 = await sync('note', e2); expect(w2.ok, w2.text).toBe(true); expect(pulls).toHaveLength(1); expect(pulls[0].body).toContain(next); expect(git(suite, 'rev-parse', 'sync/two')).toBe(t2.sha);
+  });
+
+  test('main moved: nothing is written, and the run is no error', async () => {
+    const l = { app: 'one', commit: git(one, 'rev-parse', 'HEAD'), round: '1' }, t = await take(l), old = clone(), d = clone(), moved = commit(d, { 'README.md': 'hello' }); git(d, 'push', '-q', 'origin', 'main'); const m = await sync('merge', t.env, old); expect(m.ok, m.text).toBe(true); expect(m.text).toMatch(/main moved/); expect(main()).toBe(moved);
+    const late = await sync('merge', t.env); expect(late.ok, 'a take on another main is no take').toBe(false); expect(late.text).toMatch(/does not stand on this main/); expect(main()).toBe(moved);
+  });
+
+  test('a commit with more than the take in it never comes to main', async () => {
+    const l = { app: 'one', commit: git(one, 'rev-parse', 'HEAD'), round: '1' }, was = main();
+    for (const f of ['tools/apps.mjs', 'apps/one/src/a.js', 'apps/two/src/b.js', '.github/workflows/x.yml', 'apps/lock.json']) {
+      const t = await take(l); mkdirSync(join(t.dir, f, '..'), { recursive: true }); appendFileSync(join(t.dir, f), '\n'); git(t.dir, 'add', '-A'); git(t.dir, 'commit', '-q', '--amend', '--no-edit'); git(t.dir, 'update-ref', 'refs/sync/take', 'HEAD'); rmSync(join(t.env.SYNC_DIR, 'take.bundle')); git(t.dir, 'bundle', 'create', '-q', join(t.env.SYNC_DIR, 'take.bundle'), 'refs/sync/take', '^HEAD^');
+      const other = await sync('merge', t.env); expect(other.text).toMatch(/not the one that was tested/); const m = await sync('merge', { ...t.env, SHA: git(t.dir, 'rev-parse', 'HEAD') }); expect(m.ok, f).toBe(false); expect(m.text, f).toMatch(/more than the take/); expect(main()).toBe(was);
+    }
+  }, 60000);
+
+  test('a person works on the branch: the sync leaves it alone. The work is in main: the note goes', async () => {
+    const d = clone(); git(d, 'checkout', '-q', 'sync/two'); const mine = commit(d, { 'src/mirrors/two.ts': 'repaired' }, 'a repair'); git(d, 'push', '-q', 'origin', 'sync/two');
+    commit(two, { 'src/b.js': '5' }); const l = await sync('look'); expect(l.app).toBe('one'); expect(l.text).toMatch(/a person works on sync\/two/); expect(git(suite, 'rev-parse', 'sync/two')).toBe(mine);
+    const p = clone(); git(p, 'merge', '-q', '--no-edit', 'origin/sync/two'); git(p, 'push', '-q', 'origin', 'main'); const l2 = await sync('look'); expect(l2.stale).toBe('two'); const w = await sync('note', { STALE: l2.stale, VERDICT: '' }); expect(w.ok, w.text).toBe(true); expect(pulls[0].state).toBe('closed'); expect(has('refs/heads/sync/two'), 'the branch of a person stays').toBe(true); expect((await sync('look')).stale).toBe('');
+  });
+
+  test('green after red: the note and its branch go by themselves', async () => {
+    git(suite, 'branch', '-D', 'sync/two'); const c = git(two, 'rev-parse', 'HEAD'), t = await take({ app: 'two', commit: c, round: '1' }), env = { ...t.env, VERDICT: 'failure' }; await sync('report', env); await sync('note', env); expect(pulls).toHaveLength(2); const t2 = await take({ app: 'two', commit: c, round: '2' }), m = await sync('merge', t2.env); expect(m.ok, m.text).toBe(true); expect(pulls[1].state).toBe('closed'); expect(has('refs/heads/sync/two')).toBe(false); expect(main()).toBe(t2.sha);
+  });
+
+  test('a repo that cannot be read, or that lost a folder, changes nothing and says so', async () => {
+    gone.add('o/two'); const c = commit(one, { 'src/a.js': '6' }), l = await sync('look'); expect(l.commit).toBe(c); expect(l.text).toMatch(/o\/two cannot be read/); gone.clear();
+    git(two, 'mv', 'src', 'code'); const t = await take({ app: 'two', commit: commit(two, {}), round: '1' }); expect(t.ok).toBe(false); expect(t.text).toMatch(/two has no src any more/); expect(existsSync(join(t.env.SYNC_DIR, 'take.bundle'))).toBe(false);
+  });
+}, 120000);

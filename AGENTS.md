@@ -32,7 +32,7 @@ TypeScript, Vite, no framework: native elements in `index.html`, code and CSS in
 
 ## Product rules
 - The files that the template owns are named in `toolkit/template/README.md`. Do not edit them here.
-- The engines of the real apps are in `apps/`, as they came (`apps/lock.json`). Never edit one, never write one again. A newer one: `node tools/apps.mjs take <app>`. Nothing goes from here into the repo of an app.
+- The engines of the real apps are in `apps/`, as they came (`apps/lock.json`). Never edit one, never write one again. A newer one comes by itself once an hour (`docs/sync.md`), or by hand: `node tools/apps.mjs take <app>`. Every control of an engine stands in `src/mirrors/<app>/known.ts`. Nothing goes from here into the repo of an app.
 - `src/contract.ts` is the contract of a mirror (`docs/CONTRACT.md`). It does not change without a yes of the person who conducts the run.
 - The wrapper (`src/shell/`, `src/bench/`, `src/strip/`) has no word about any app.
 - The finger never waits: what takes longer than 8 ms runs on the bench. A test measures it.

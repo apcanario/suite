@@ -61,6 +61,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Apps | apps | yes |
 | Mode | look | yes |
 | For all apps | suite |  |
+| Versions | versions |  |
 | Dark | dark | yes |
 | Light | light | yes |
 | Strip on a tablet | hand |  |
