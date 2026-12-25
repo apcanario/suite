@@ -7,7 +7,7 @@
  * The energy's weights over the layout transform are in `./energy.ts`, which the layout parts read.
  */
 import { energyOf, recipeOf, STYLES_OFF, type RecipeLine } from '../data/moods';
-import { HOUSE_LISTS, LIBRARY, libraryPalette, type LibraryPalette } from '../data/palettes/library';
+import { HOUSE_LISTS, LIBRARY, LIBRARY_EDITION, libraryPalette, type LibraryPalette } from '../data/palettes/library';
 import { servesTiles } from '../data/palettes/fields';
 import { keepOwn } from '../data/own';
 import { FAMILIES, filterable } from './elements';
@@ -15,11 +15,35 @@ import { mix, rng } from './rng';
 import { STYLES } from './styles';
 import type { Dialect, Energy, Mood, Spec, StyleId } from './spec';
 import { facetOfParam } from './controls';
+import { DS_NOW, DS_SECOND, secondDraw } from './parts/shared/destijl-lists';
 
 /** The salt of the mood's stream off the layout seed. */
 const MOOD_SALT = 0x6d00d;
 /** The salt of the mood's palette draw off the colour seed. */
 const OFFER_SALT = 0x0ffe5;
+/**
+ * The params key that says which edition of the library a design's colour seed draws from (`LIBRARY_EDITION`). It belongs to
+ * no facet; `newColours` writes it with a new colour seed, and only where the offers of that seed differ between the two, so
+ * a design that is kept has the palette it had, and most new ones say nothing.
+ */
+export const EDITION = 'library';
+export const editionOf = (s: { params: Record<string, unknown> }): number => { const v = s.params[EDITION]; return typeof v === 'number' ? v : 1; };
+export function newColours(s: Spec): Spec {
+  const { [EDITION]: was, ...params } = s.params, ids = (edition: number) => paletteOffers(s.seeds.colour, s.pick.energy, OFFERS, s.style, edition).map((p) => p.id).join();
+  if (s.pick.mood && ids(1) !== ids(LIBRARY_EDITION)) return { ...s, params: { ...params, [EDITION]: LIBRARY_EDITION } };
+  return was === undefined ? s : { ...s, params };
+}
+/**
+ * The keys of De Stijl's second draw (`DS_SECOND`) written into `s`, made from `was`: a facet has its key where the design has
+ * just become De Stijl, or that seed is new, or its first mood gives it a new palette; else it stays as it was. Any other
+ * style carries none.
+ */
+export function markDraws(was: Spec, s: Spec): Spec {
+  const keys = Object.values(DS_SECOND) as string[], rest = Object.fromEntries(Object.entries(s.params).filter(([k]) => !keys.includes(k)));
+  if (s.style !== 'destijl') return Object.keys(rest).length === Object.keys(s.params).length ? s : { ...s, params: rest };
+  const now = (Object.keys(DS_SECOND) as (keyof typeof DS_SECOND)[]).filter((f) => was.style !== 'destijl' || was.seeds[f] !== s.seeds[f] || secondDraw(was, f) || (f === 'colour' && !was.pick.mood && !!s.pick.mood));
+  return { ...s, params: { ...rest, ...Object.fromEntries(now.map((f) => [DS_SECOND[f], DS_NOW[DS_SECOND[f]]])) } };
+}
 /** How many palettes Simple proposes (spec 10.2). */
 export const OFFERS = 5;
 
@@ -78,8 +102,9 @@ export function idServesTiles(id: string | null): boolean {
  */
 export function pinPalette(s: Spec): Spec {
   // only where Tiles is in play (a mood whose recipe draws it, or a Tiles design): elsewhere every style draws the same palette
-  if (!s.pick.mood || s.pick.palette || !(s.style === 'tiles' || linesOf(s.pick.mood).some((l) => l.style === 'tiles'))) return s;
-  const p = paletteOffers(s.seeds.colour, s.pick.energy, 1, s.style)[0];
+  // (or De Stijl, which draws from its own list)
+  if (!s.pick.mood || s.pick.palette || !(s.style === 'tiles' || secondDraw(s, 'colour') || linesOf(s.pick.mood).some((l) => l.style === 'tiles'))) return s;
+  const p = offersAt(s, 1)[0];
   return p ? { ...s, pick: { ...s.pick, palette: p.id } } : s;
 }
 
@@ -88,9 +113,9 @@ export function pinPalette(s: Spec): Spec {
  * Tiles (R39), only those that serve it (spec 8.12: three fields besides the paper in both forms), since a palette with
  * fewer cannot keep two neighbouring tiles apart; every other style draws from the whole pool.
  */
-export function poolOf(e: Energy | null | undefined, style?: StyleId): LibraryPalette[] {
+export function poolOf(e: Energy | null | undefined, style?: StyleId, edition = LIBRARY_EDITION): LibraryPalette[] {
   const tags = energyOf(e).tags;
-  return LIBRARY.filter((p) => p.tags.some((t) => tags.includes(t)) && (style !== 'tiles' || servesTiles(p)));
+  return LIBRARY.filter((p) => (p.edition ?? 1) <= edition && p.tags.some((t) => tags.includes(t)) && (style !== 'tiles' || servesTiles(p)));
 }
 
 /**
@@ -100,16 +125,22 @@ export function poolOf(e: Energy | null | undefined, style?: StyleId): LibraryPa
  * palette the other styles draw does not serve Tiles (R39, spec 9.3, 10.4); a Shuffle or New layout that holds the
  * colour facet pins the palette first (`pinPalette`), so a held palette never moves.
  */
-export function paletteOffers(colourSeed: number, e: Energy | null | undefined, n = OFFERS, style?: StyleId): LibraryPalette[] {
+export function paletteOffers(colourSeed: number, e: Energy | null | undefined, n = OFFERS, style?: StyleId, edition = LIBRARY_EDITION): LibraryPalette[] {
   // review R39 S3: one draw over the whole pool for every style; Tiles keeps, in that order, the palettes that serve it,
   // so a palette that serves Tiles and is drawn first elsewhere is drawn first in Tiles too (each step of the draw is the
   // same whatever n is, so the other styles' offers are those of R30)
-  const pool = poolOf(e).slice(), r = rng(mix(colourSeed, OFFER_SALT)), out: LibraryPalette[] = [];
+  // R34: a palette of a later edition takes a place in the draw of the first by a stream of its own, with the chance that
+  // it has among all that are left; the others keep their order, so most seeds draw the palette that they drew
+  const pool = poolOf(e, undefined, 1), late = poolOf(e, undefined, edition).filter((p) => (p.edition ?? 1) > 1), rl = rng(mix(colourSeed, OFFER_SALT + 1));
+  const r = rng(mix(colourSeed, OFFER_SALT)), out: LibraryPalette[] = [], add = (p: LibraryPalette) => { if (out.length < n && (style !== 'tiles' || servesTiles(p))) out.push(p); };
+  const lates = (left: number) => { while (late.length && out.length < n && rl() < late.length / (late.length + left)) add(late.splice(Math.floor(rl() * late.length), 1)[0]); };
   for (let i = 0; i < pool.length && out.length < n; i++) {
+    lates(pool.length - i);
     const j = i + Math.floor(r() * (pool.length - i));
     [pool[i], pool[j]] = [pool[j], pool[i]];
-    if (style !== 'tiles' || servesTiles(pool[i])) out.push(pool[i]);
+    add(pool[i]);
   }
+  lates(0);
   return out;
 }
 
@@ -142,6 +173,12 @@ export function carryPalette(from: StyleId, id: string | null): string | null {
   return libraryPalette(lib) ? lib : id;
 }
 
+/** The palettes a design with a mood draws, the first the one drawn: the energy's pool, or De Stijl's own list. */
+function offersAt(s: Spec, n: number): LibraryPalette[] {
+  if (!secondDraw(s, 'colour')) return paletteOffers(s.seeds.colour, s.pick.energy, n, s.style, editionOf(s));
+  return offersFor(s, n).map((o) => libraryPalette(o.id)).filter((p): p is LibraryPalette => !!p);
+}
+
 /** One proposed palette as the Colour tab shows it (spec 10.2): its id, which `pick.palette` takes, and its form's colours. */
 export interface Offer { id: string; colours: string[]; }
 
@@ -160,13 +197,13 @@ export function chipsFor(spec: Spec, n = OFFERS): Offer[] {
 /**
  * The five palettes Simple proposes for a design (spec 10.2): with a mood, the colour seed's draw from the energy's
  * pool (`paletteOffers`); with none (a v3 design opened in Simple), the palette the colour seed draws from the style's
- * own list, then the next four of the same stream. Each with the colours of its form in the design's mode.
+ * own list, then the next four of the same stream (De Stijl under a mood too, 8.14). Each with the colours of its form in the design's mode.
  */
 const offerColours = (f: { ground: string; ink: string; accent: string; accent2?: string; accent3?: string }) => [...new Set([f.ground, f.accent, f.accent2, f.ink].filter((c): c is string => !!c).map((c) => c.toLowerCase()))];
 
 export function offersFor(spec: Spec, n = OFFERS): Offer[] {
   const colours = offerColours;
-  if (spec.pick.mood) return paletteOffers(spec.seeds.colour, spec.pick.energy, n, spec.style).map((p) => ({ id: p.id, colours: colours(p[spec.mode]) }));
+  if (spec.pick.mood && !secondDraw(spec, 'colour')) return paletteOffers(spec.seeds.colour, spec.pick.energy, n, spec.style, editionOf(spec)).map((p) => ({ id: p.id, colours: colours(p[spec.mode]) }));
   const list = STYLES[spec.style].parts.palette.list, r = rng(spec.seeds.colour), out: Offer[] = [];
   for (let k = 0; out.length < Math.min(n, list.length) && k < 400; k++) {
     const p = list[Math.floor(r() * list.length)];

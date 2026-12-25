@@ -5,6 +5,9 @@ import { expect, test } from '@playwright/test';
 import { realRstr, serve } from '../real/serve.mjs';
 import { hand, same } from './hand.mjs';
 
+/** The styles of the engine as it is now: a new one is tried by itself. */
+const STYLES = readFileSync('apps/rstr/src/engine/spec.ts', 'utf8').match(/^export const STYLE_ORDER.*= \[(.*)\];$/m)[1].match(/\w+/g);
+
 test.describe('rstr', () => { test.describe.configure({ mode: 'parallel' });
   let site, real; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => { site.close(); real?.close(); });
   const open = async (browser, o = {}) => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', acceptDownloads: true, ...o }), page = await c.newPage(); await same(page); await page.goto(site.origin); await page.waitForFunction(() => suite.run.settled); return { page, h: await hand(page), c }; };
@@ -13,9 +16,9 @@ test.describe('rstr', () => { test.describe.configure({ mode: 'parallel' });
     test.setTimeout(90000); real = await realRstr();
     const { page, c } = await open(browser), other = await c.newPage(); await other.route(u => u.origin !== real.origin, r => r.abort()); await other.goto(real.origin); await other.waitForFunction(() => globalThis.__rstr?.app); await other.evaluate(() => __rstr.ready ?? 0);
     // designs of every mood, style, format, finish and mode, from fixed seeds
-    const specs = await page.evaluate(() => { const start = suite.m.start().work, by = id => suite.run.control(id), out = []; let n = 11; const seed = () => (n = Math.imul(n ^ (n >>> 15), 2246822519) + 40503 >>> 0);
-      for (const [id, len] of [['mood', 6], ['style', 6]]) for (let i = 0; i < len; i++) for (let k = 0; k < 2; k++) { let s = { ...suite.run.s, work: { ...start, seeds: { layout: seed(), colour: seed(), graphic: seed(), type: seed() } } }; s = by('format').set(s, (i + k) % 4, null); s = by('mode').set(s, (i + k) % 2, null); s = by('finish').set(s, (i * 2 + k) % 5, null); s = by('marks').set(s, i % 3, null); s = by(id).set(s, i, null); out.push(s.work); } return out; });
-    expect(specs.length).toBe(24);
+    const specs = await page.evaluate(styles => { const start = suite.m.start().work, by = id => suite.run.control(id), out = []; let n = 11; const seed = () => (n = Math.imul(n ^ (n >>> 15), 2246822519) + 40503 >>> 0);
+      for (const [id, len] of [['mood', 6], ['style', styles]]) for (let i = 0; i < len; i++) for (let k = 0; k < 2; k++) { let s = { ...suite.run.s, work: { ...start, seeds: { layout: seed(), colour: seed(), graphic: seed(), type: seed() } } }; s = by('format').set(s, (i + k) % 4, null); s = by('mode').set(s, (i + k) % 2, null); s = by('finish').set(s, (i * 2 + k) % 5, null); s = by('marks').set(s, i % 3, null); s = by(id).set(s, i, null); out.push(s.work); } return out; }, STYLES.length);
+    expect(new Set(specs.map(s => s.style))).toEqual(new Set(STYLES));
     const hash = `(d => { let h = 2166136261; for (let i = 0; i < d.length; i++) { h ^= d[i]; h = Math.imul(h, 16777619); } return (h >>> 0).toString(16) + ':' + d.length; })`;
     for (const [i, spec] of specs.entries()) {
       const mine = await page.evaluate(async ([spec, hash]) => { const s = { ...suite.run.s, work: spec }, [w, h] = suite.m.work.shape(s), a = await suite.run.bench.ask({ do: 'draw', s, w, h, for: 'work', ink: {} }, 0), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(a.picture, 0, 0); return { hash: eval(hash)(g.getImageData(0, 0, w, h).data), pairing: a.n.scene.pairing, note: a.n.note }; }, [spec, hash]);
@@ -73,7 +76,7 @@ test.describe('rstr', () => { test.describe.configure({ mode: 'parallel' });
     const { page, h, c } = await open(browser); await page.locator('.stage canvas').tap(); const line = page.locator('.line input'); await expect(line).toBeFocused(); await line.press('Control+a'); await page.keyboard.type('Rivers', { delay: 20 }); await h.drawn(); expect((await h.state()).work.text[0].v).toBe('Rivers'); await page.keyboard.press('Enter'); await expect(page.locator('.line')).toHaveCount(0); expect(await page.evaluate(() => suite.run.undo.length), 'typing is one step').toBe(1); await page.getByRole('button', { name: 'Undo' }).tap(); expect((await h.state()).work.text[0].v).toBe('Signal and noise'); await c.close();
   });
 
-  for (const style of [0, 1, 2, 3, 4, 5]) test(`style ${style}: every control of Advanced does something, and nothing breaks`, async ({ browser }) => {
+  for (const [style, id] of STYLES.entries()) test(`style ${id}: every control of Advanced does something, and nothing breaks`, async ({ browser }) => {
     const { page, h, c } = await open(browser), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.getByRole('radio', { name: 'Advanced' }).tap();
     const seen = new Set(), dull = [];
     {
@@ -85,6 +88,17 @@ test.describe('rstr', () => { test.describe.configure({ mode: 'parallel' });
       r.out.forEach(x => seen.add(x)); dull.push(...r.bad.map(x => `style ${style}: ${x}`));
     }
     expect(dull).toEqual([]); expect(errors).toEqual([]); console.log(`${seen.size} controls set and drawn`); expect(seen.size).toBeGreaterThan(40); await c.close();
+  });
+
+  test('De Stijl: chosen in Advanced, whole in Simple, and Shuffle of the mood Geometric finds it', async ({ browser }) => {
+    test.setTimeout(60000); const { page, h, c } = await open(browser), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.getByRole('radio', { name: 'Advanced' }).tap(); await page.evaluate(() => suite.f.open('Style', 'Style'));
+    const strip = page.locator('[data-control=style] .strip-ruler'), buttons = page.locator('[data-control=style] button', { hasText: 'De Stijl' }); if (await buttons.count()) await buttons.tap(); else { await strip.focus(); await page.keyboard.press('End'); } await h.drawn();
+    expect((await h.state()).work.style).toBe('destijl'); expect(await page.evaluate(() => [suite.run.n.scene.style, suite.run.n.note])).toEqual(['destijl', '']); await page.evaluate(() => suite.f.open('Layout', 'Edges')); await expect(page.locator('[data-control=bar] input'), 'the thickness of its bars').toBeVisible();
+    await page.getByRole('radio', { name: 'Simple' }).tap(); await h.still(); const words = await page.evaluate(() => suite.f.strip.words.map(w => w.k).filter(k => !['mood', 'energy', 'suite:kept'].includes(k))); expect(words.length).toBeGreaterThan(4);
+    for (const k of words) { await h.choose(k); await page.waitForFunction(() => suite.run.settled); const v = (await h.word()).v; await page.locator('.strip-ruler').focus(); await page.keyboard.press(v ? 'ArrowLeft' : 'ArrowRight'); await h.drawn(); expect((await h.word()).v, k).not.toBe(v); const s = await h.state(); expect(s.work.style, k).toBe('destijl'); if (k === 'near') expect(s.work.params['destijl.layout'], 'a new layout is drawn as the real app draws one').toBe(2); expect(await h.colours(), k).toBeGreaterThan(1); }
+    await h.choose('mood'); const at = await page.evaluate(() => suite.run.control('mood').steps(suite.run.s).findIndex(q => q.id === 'geometric')); await page.evaluate(i => suite.run.put(s => suite.run.control('mood').set(s, i, suite.run.n)), at); await h.drawn(); const found = new Set();
+    for (let i = 0; i < 40 && !found.has('destijl'); i++) { const n = await page.evaluate(() => suite.run.undo.length); await page.locator('.sf-acts .main').tap(); await page.waitForFunction(n => suite.run.undo.length > n, n); await h.drawn(); found.add((await page.evaluate(() => suite.run.n.scene.style))); }
+    expect([...found]).toContain('destijl'); expect(errors).toEqual([]); await c.close();
   });
 
   test('export: the file of the choice, on the strip and in the sheet', async ({ browser }) => {

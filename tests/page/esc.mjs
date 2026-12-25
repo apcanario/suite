@@ -22,7 +22,7 @@ test.describe('esc', () => { test.describe.configure({ mode: 'parallel' });
   const HZ = [147, 220, 233, 262, 294, 330, 349, 392, 440];
 
   test('the same notes as the real app: every mood, every breath, the whole pace, and a change on the way', async ({ browser }) => {
-    const want = JSON.parse(readFileSync('tests/real/esc-notes.json', 'utf8')); expect(want.commit, 'node tests/real/esc-record.mjs after a new take').toBe(JSON.parse(readFileSync('apps/lock.json', 'utf8')).apps.esc.commit); expect(want.cases.length).toBeGreaterThan(10);
+    const want = JSON.parse(readFileSync('tests/real/esc-notes.json', 'utf8')); expect(want.commit, 'the notes are those of another commit: node tools/apps.mjs make esc').toBe(JSON.parse(readFileSync('apps/lock.json', 'utf8')).apps.esc.commit); expect(want.cases.length).toBeGreaterThan(10);
     await Promise.all(want.cases.map(async w => {
       const { page, set, main, end } = await open(browser, SIZES.phone, {}, ear); await set('work', { mood: w.mood, pace: w.pace, breath: w.breath ?? 'unwind' }); if (w.breath) await set('desk', { view: 'breathe' }); await main.tap(); await page.waitForFunction(() => ear.timers.size);
       const a = await page.evaluate(s => ear.go(s), SECONDS / 2); if (w.then) await set('work', w.then); const all = [...a, ...await page.evaluate(s => ear.go(s), SECONDS / 2)]; expect(sums(all), `${w.mood}, pace ${w.pace}, ${w.breath ?? 'no ring'}`).toEqual(w.notes); await end();

@@ -30,4 +30,4 @@ npm run build                       # dist/, and dist/suite.html: all of it in o
 node tools/apps.mjs take rstr       # a newer engine: the newest commit of main, or name one
 node tools/apps.mjs check           # nobody edited an engine by hand
 ```
-How an app comes in: `docs/CONTRACT.md`. The strip: `docs/start/strip/SPEC.md`. The words, all drafts: `docs/words.md`.
+How an app comes in: `docs/CONTRACT.md`. How a new version of one comes in by itself: `docs/sync.md`. The strip: `docs/start/strip/SPEC.md`. The words, all drafts: `docs/words.md`.

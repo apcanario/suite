@@ -1,6 +1,6 @@
 // What the real esc plays, written down once for each commit that the suite takes:  node tests/real/esc-record.mjs <folder of a clone of esc>
 // It opens the app's own page at the commit of apps/lock.json, presses its own buttons and writes tests/real/esc-notes.json. The test in
-// tests/page/esc.mjs lays the notes of the suite beside it. After `node tools/apps.mjs take esc`: a new clone, and run it again.
+// tests/page/esc.mjs lays the notes of the suite beside it. After a new take `node tools/apps.mjs make esc` does it with a clone of its own.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';

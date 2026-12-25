@@ -1,6 +1,6 @@
 // The types of what doors/rstr.ts gives. Written from apps/rstr/src; only what the suite reads.
 export type Facet = 'layout' | 'colour' | 'graphic' | 'type';
-export type StyleId = 'swiss' | 'pomo' | 'brutal' | 'vapor' | 'tiles' | 'bauhaus';
+export type StyleId = 'swiss' | 'pomo' | 'brutal' | 'vapor' | 'tiles' | 'bauhaus' | 'destijl';
 export type Format = '1:1' | '3:4' | '9:16' | 'A';
 export type Size = '1x' | '2x' | '3x' | 'print';
 export type FileKind = 'jpeg' | 'png' | 'webp';
@@ -64,7 +64,7 @@ export function pairingPicker(s: Spec): Choice; export function setColour(s: Spe
 export function treatControls(g: Item, p: Form): Ctl[]; export function treatmentControl(drawn?: string, form?: Form, style?: string): Choice; export function withOwnFont(s: Spec, name: string): Spec;
 export function treatmentsFor(style: string): string[]; export function treatOffered(t: string, form: Form): boolean; export const TREATMENT_LABEL: Record<string, string>;
 export const STYLES: Record<StyleId, { name: string; blurb: string }>;
-export function varietyKey(sc: Scene): string;
+export function varietyKey(sc: Omit<Scene, 'tiles'> & { tiles?: unknown }): string; export function fieldsSig(sc: Scene): string; export function markDraws(was: Spec, s: Spec): Spec;
 export function photosOf(s: Spec): { id: string; treatment: string | null; focus?: { x: number; y: number } }[]; export function photoOf(id?: string | null): { w: number; h: number } | undefined; export function drawnPhotoIdsOf(s: Spec): string[]; export function releasePhotos(keep: Iterable<string>): void; export const PHOTO_MAX: number;
 export interface LogoData { id: string; kind: 'svg' | 'png'; w: number; h: number; colours: string[]; map?: boolean; undrawn?: string[] }
 export function logoOf(id?: string | null): LogoData | undefined; export function firstMap(d: LogoData): Record<string, LogoTarget>; export function releaseLogos(keep: Iterable<string | undefined>): void;

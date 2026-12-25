@@ -28,6 +28,9 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - All five apps in one: each stands where it was left, one sounds at a time, and one storage has names of the suite alone. `tests/page/suite.mjs` asks it of every app, `node tests/round.mjs` goes round all of them for ten minutes.
 - Jam in grv: Shuffle as a number on the strip, 1 to 99 for each vibe.
 - Undo and Keep in esc.
+- The sync: once an hour the suite takes the newest green version of an app, runs the whole check, and puts it into main, or says in one pull request what broke (`docs/sync.md`).
+- A test that knows every control of every engine, and one that says when the font packs of rstr are old.
+- The menu shows the version of each app.
 
 ### Changed
 - "Open in rstr" is "Use in rstr".
