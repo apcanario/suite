@@ -22,18 +22,28 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The recordings of esc are files beside the build, loaded when their sound is on. The one-file build has the made sounds in their place.
 - In the contract, both optional: `Work.full`, a picture alone on the screen, and the hand for `Sound.play`.
 - Full shows a picture that lives, and it is played there.
-
 - grv as a mirror, with its real engine and its sound: eight options on the strip, the groove in motion in three views that are played with a finger, every control in Advanced, takes as WAV files. No MP3: its encoder has another licence.
 - In the contract: `busy` on the export, for a recording that the Export button shows and stops, and `when`, a tab that is there only in one mode.
 - For every app that sounds: the Play button follows a stop by itself, a kept thing has a picture, and Full goes on moving.
+- All five apps in one: each stands where it was left, one sounds at a time, and one storage has names of the suite alone. `tests/page/suite.mjs` asks it of every app, `node tests/round.mjs` goes round all of them for ten minutes.
+- Jam in grv: Shuffle as a number on the strip, 1 to 99 for each vibe.
+- Undo and Keep in esc.
 
 ### Changed
 - "Open in rstr" is "Use in rstr".
+- One word for one thing: Shuffle in rdr and grv (was Dice), Full in esc (was See), the view Pad in esc (was Play).
+- Advanced on a phone gives the work more room: the groups and Close share one row, and the panel has at most 48 % of the height.
+- Advanced on a tablet has no empty column: a panel is always open, and the groups of a section stand under each other.
+- In every list and slider more stands to the right.
 - The look, after a person played with the trial: a flat scale with large white figures or short words and one small coloured point over the chosen one, in the place of the needle, the pictures and the separate value. Every corner is square. It starts in dark grey on every device.
 - On a phone the frame gives 54 px more height to the work.
 - In the contract, `ahead` is in the place of `pic`: the strip has no pictures, the work beside the chosen value is made ahead.
 
 ### Fixed
+- Shuffle dropped a font that had just come from fnt. A font of the person stays until the person takes another type.
+- A kept one that was changed did not open again by a tap on its own number.
+- The sound of grv opened an audio context when the page was loaded, before any touch and also in the other apps.
+- The pictures of the bench are given back at once, and the recordings of esc when the person leaves it.
 - After a flick on the strip the next tap on any button was lost.
 - Light mode: the signs of the apps and the strips in the menu take the new colours at once.
 - The row of views follows when a control changes the view, and the line for own words closes with its view.
