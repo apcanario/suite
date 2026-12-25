@@ -114,13 +114,15 @@ async function look() {
 
 /** A tool of this repo. It does not get the files that speak to the workflow: words.mjs loads the mirrors, and so code of the apps. */
 const node = (...a) => execFileSync(process.execPath, a, { cwd: ROOT, stdio: 'inherit', env: Object.fromEntries(Object.entries(env()).filter(([k]) => !/^(GITHUB|ACTIONS|RUNNER)_|TOKEN/.test(k))) });
-const MADE = ['docs/words.md'];
+/** The files that are made after a take: the words, and what the lock names for this app. Only these may come out of the job that runs code of an app. */
+const madeOf = app => ['docs/words.md', ...lockAt('HEAD')[app].made ?? []];
 function take() {
   const j = job(); if (git('status', '--porcelain')) throw new Error('the tree is not clean');
-  node('tools/apps.mjs', 'take', j.app, j.commit);
+  const made = madeOf(j.app); node('tools/apps.mjs', 'take', j.app, j.commit);
+  if (lockAt('HEAD')[j.app].make) try { node('tools/apps.mjs', 'make', j.app); } catch { git('checkout', '-q', '--', ...made); console.log(`what is made for ${j.app} could not be made: the check says whether the old files still fit`); }
   // the words come out of the mirrors. When a mirror does not fit any more this fails, and the check after it says so with its reason
   try { node('tools/words.mjs'); } catch { console.log('docs/words.md could not be made: the check says why'); }
-  git('add', '-A', '--', 'apps', ...MADE.filter(f => existsSync(join(ROOT, f))));
+  git('add', '-A', '--', 'apps', ...made.filter(f => existsSync(join(ROOT, f))));
   git('-c', `user.name=${BOT[0]}`, '-c', `user.email=${BOT[1]}`, 'commit', '-q', '-m', message(j)); mkdirSync(j.dir, { recursive: true });
   git('update-ref', 'refs/sync/take', 'HEAD'); git('bundle', 'create', '-q', join(j.dir, 'take.bundle'), 'refs/sync/take', '^HEAD^');
   put('GITHUB_OUTPUT', { sha: git('rev-parse', 'HEAD') }); console.log(`one commit on ${git('rev-parse', 'HEAD^')}`);
@@ -130,14 +132,14 @@ function report() { const j = job(), log = join(j.dir, 'check.log'); writeFileSy
 /** The commit out of the bundle, after it is proved: one commit on the main of this checkout, by its message this take, and all of it but the made
  *  files byte for byte what a second take here gives. The job before ran code of the app, so nothing from it is believed. */
 function proved(j) {
-  const main = git('rev-parse', 'HEAD'), at = 'refs/sync/take', no = t => { throw new Error(`the commit is not what it should be: ${t}`); };
+  const main = git('rev-parse', 'HEAD'), at = 'refs/sync/take', made = madeOf(j.app), no = t => { throw new Error(`the commit is not what it should be: ${t}`); };
   git('fetch', '-q', '--no-tags', join(j.dir, 'take.bundle'), `+${at}:${at}`); const sha = git('rev-parse', at);
   if (process.env.SHA !== sha) no('it is not the one that was tested');
   if (git('rev-list', '--parents', '-n', '1', sha) !== `${sha} ${main}`) no('it does not stand on this main');
   if (git('log', '-1', '--format=%B', sha) !== message(j).trim()) no('its message');
   node('tools/apps.mjs', 'take', j.app, j.commit); git('add', '-A', '--', 'apps');
   const other = git('diff', '--cached', '--no-renames', '--raw', '-z', sha).split('\0').filter(Boolean), names = other.filter((_, i) => i % 2), kinds = other.filter((_, i) => !(i % 2));
-  if (names.some(n => !MADE.includes(n)) || kinds.some(k => !/^:100644 100644 .* M$/.test(k))) no(`it has more than the take: ${names.map(clean).slice(0, 5).join(', ')}`);
+  if (names.some(n => !made.includes(n)) || kinds.some(k => !/^:100644 100644 .* M$/.test(k))) no(`it has more than the take: ${names.map(clean).slice(0, 5).join(', ')}`);
   git('reset', '-q', '--hard', main); return { sha, main };
 }
 const remote = ref => sign('ls-remote', 'origin', ref).split(/\s/)[0];

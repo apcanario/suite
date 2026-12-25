@@ -57,7 +57,7 @@ const form = (x: Spec) => { const want = R.choosePairing(x); return R.scene(x, u
 let recent: string[] = [];
 const set = (s: St, work: Spec): St => ({ ...s, work });
 const shuffle: Job<St> = async s => {
-  const locks = s.desk.locks, spec = s.work, key = (x: Spec) => `${x.style}|${x.format}|${R.varietyKey(form(x))}`;
+  const locks = s.desk.locks, spec = s.work, key = (x: Spec) => { const f = form(x); return `${x.style}|${x.format}|${R.varietyKey(f.fields ? { ...f, tiles: R.fieldsSig(f) } : f)}`; }; // as `shuffleKey` of the real app
   await pictures(spec);
   const held = locks.layout && spec.photo ? R.state.holdPhoto(spec, last?.s === spec ? last.sc : form(spec)) : spec;
   const r = R.state.shuffleFresh(held, locks, recent, key, undefined, x => !!x.logo && !!R.logoOf(x.logo.id) && !form(x).logo?.drawn);
@@ -87,7 +87,7 @@ const near: Job<St> = async s => {
 export const nearSeed = (seed: number, i: number, a = 0) => i === 3 ? seed : (Math.imul(seed ^ ((i + 1 + a * 50) * 0x9e3779b1), 2654435761) ^ (seed >>> 7)) >>> 0;
 /** All that decides how the seven look, but for the layout seed: when it changes, they are looked for again. */
 export const nearKey = (s: Spec): string => JSON.stringify([s.style, s.format, s.mode, s.pick.mood, s.pick.dialect, s.seeds.graphic, s.seeds.type]);
-export const layoutAt = (s: Spec, seed: number): Spec => ({ ...s, seeds: { ...s.seeds, layout: seed }, pick: { ...s.pick, layout: null } });
+export const layoutAt = (s: Spec, seed: number): Spec => R.markDraws(s, { ...s, seeds: { ...s.seeds, layout: seed }, pick: { ...s.pick, layout: null } });
 
 const why: Record<string, string> = { notfont: 'It is not a font that rstr can read', damaged: 'The font file is damaged', large: 'The font file is too large', offline: 'This font needs the network' };
 async function takeFonts(s: St, files: File[]) {

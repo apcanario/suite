@@ -9,6 +9,12 @@
     "vite.config.ts",
     "package.json"
    ],
+   "make": "tools/fonts.sh",
+   "made": [
+    "public/licences/rstr-fonts.txt",
+    "public/packs/rstr-more.bin",
+    "public/packs/rstr.bin"
+   ],
    "commit": "bf0ba92420b86b5ed40c06e582668e591ec1a34e",
    "files": [
     "3c9b79b2b0f32a0fb890942a99bc74d40ea78d373c94cb2ebecaf621e2cbec7e index.html",

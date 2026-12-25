@@ -40,4 +40,4 @@ TypeScript, Vite, no framework: native elements in `index.html`, code and CSS in
 - All words are drafts until Pedro says otherwise. `docs/words.md` is made by `node tools/words.mjs`. The name of the suite stands in `src/words.ts`.
 - `dist/suite.html` is one file under 8 MB that asks no host for anything.
 - The repo can become public: nothing private, no address of a session, no name of a model in any file.
-- `public/packs/` holds the fonts of rstr; `tools/fonts.py` makes them again after a new take of rstr.
+- `public/packs/` holds the fonts of rstr; `node tools/apps.mjs make rstr` makes them again after a new take of rstr.

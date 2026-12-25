@@ -1,8 +1,10 @@
 // The engines of the real apps, as they are, in apps/<name>/, each pinned to one commit in apps/lock.json.
 //   node tools/apps.mjs check                 each file is the one of the lock; no file is missing, none is new
 //   node tools/apps.mjs take rstr             the newest commit of main
-//   node tools/apps.mjs take rstr <commit>    that commit
-// `take` makes a plain clone in a temporary folder, reads it, and removes it. It never writes to the repo of the app, and runs none of its code.
+//   node tools/apps.mjs take rstr <commit>    that commit, by its whole name
+//   node tools/apps.mjs make rstr             what is made out of a clone of the app: the script of `make` in the lock, which gives the files of `made`
+// `take` makes a plain clone in a temporary folder, reads it, and removes it. It never writes to the repo of the app, and runs none of its code;
+// `make` does run it.
 // It also writes apps/versions.json, which the menu shows. Once an hour tools/sync.mjs takes what is new (docs/sync.md).
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -19,12 +21,13 @@ const [what, app, ref = 'main'] = process.argv.slice(2), lock = JSON.parse(readF
 /** What the menu says of each app: its own version, where it has one, and the short commit. */
 const versions = () => JSON.stringify(Object.fromEntries(Object.entries(lock.apps).map(([n, a]) => { const f = join(APPS, n, 'package.json'), v = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')).version : ''; return [n, [v, a.commit?.slice(0, 7)].filter(Boolean).join(', ')]; })), null, 1) + '\n';
 
-if (what === 'take') {
-  const one = lock.apps[app];
+if (what === 'take' || what === 'make') {
+  const one = lock.apps[app], from = what === 'make' ? one?.commit : ref;
   if (!one) throw new Error(`apps/lock.json has no ${app}`);
   const tmp = mkdtempSync(join(tmpdir(), 'suite-')), git = (...a) => execFileSync('git', ['-C', tmp, ...a], { encoding: 'utf8', env: { ...process.env, GIT_TERMINAL_PROMPT: '0' }, maxBuffer: 1e8 }).trim();
   try {
-    git('init', '-q'); git('remote', 'add', 'origin', `${FROM}${one.repo}.git`); git('fetch', '-q', '--depth', '1', 'origin', ref); git('checkout', '-q', 'FETCH_HEAD');
+    git('init', '-q'); git('remote', 'add', 'origin', `${FROM}${one.repo}.git`); git('fetch', '-q', '--depth', '1', 'origin', from); git('checkout', '-q', 'FETCH_HEAD');
+    if (what === 'make') { if (one.make) execFileSync('sh', [join(ROOT, one.make), tmp], { cwd: ROOT, stdio: 'inherit' }); } else {
     const commit = git('rev-parse', 'HEAD'), skip = new RegExp(one.leave ?? '^$'), to = join(APPS, app);
     const files = git('ls-files', '--', ...one.take).split('\n').filter(f => f && !skip.test(f));
     // a folder that moved in the repo of the app must not go silently, and a link could show to a file outside of it
@@ -35,6 +38,7 @@ if (what === 'take') {
     lock.apps[app] = { ...one, commit, files: files.sort().map(f => `${sum(join(to, f))} ${f}`) };
     writeFileSync(LOCK, JSON.stringify(lock, null, 1) + '\n'); writeFileSync(VERSIONS, versions());
     console.log(`${app}: ${files.length} files of ${one.repo} at ${commit}`);
+    }
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 } else {
   const bad = [];

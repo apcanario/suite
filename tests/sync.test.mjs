@@ -56,9 +56,9 @@ describe('the whole way', () => {
   }
   beforeAll(async () => {
     api = createServer((q, s) => { let t = ''; q.on('data', x => t += x).on('end', () => { calls.push(`${q.method} ${q.url}`); const [code, o] = answer(q, new URL(q.url, 'http://x'), t && JSON.parse(t)); s.writeHead(code).end(JSON.stringify(o)); }); }); await new Promise(r => api.listen(0, '127.0.0.1', r)); url = `http://127.0.0.1:${api.address().port}`;
-    let c1, c2; [one, c1] = repo('o/one', { 'src/a.js': '1', 'package.json': '{"version":"1.0.0"}' }); [two, c2] = repo('o/two', { 'src/b.js': '1', 'notes.md': 'n' });
-    const app = (r, commit) => ({ repo: r, take: r === 'o/one' ? ['src', 'package.json'] : ['src'], commit, files: [] });
-    repo('o/suite', { 'apps/lock.json': JSON.stringify({ apps: { one: app('o/one', c1), two: app('o/two', c2) } }), 'docs/words.md': 'none', 'tools/words.mjs': "import{readFileSync as r,writeFileSync as w}from'node:fs';w('docs/words.md','words '+r('apps/one/src/a.js')+(process.env.GITHUB_OUTPUT??''))" });
+    let c1, c2; [one, c1] = repo('o/one', { 'src/a.js': '1', 'package.json': '{"version":"1.0.0"}', 'own/tool.sh': 'echo made 1' }); [two, c2] = repo('o/two', { 'src/b.js': '1', 'notes.md': 'n' });
+    const app = (r, commit) => ({ repo: r, ...(r === 'o/one' ? { take: ['src', 'package.json'], make: 'tools/make.sh', made: ['public/made.bin'] } : { take: ['src'] }), commit, files: [] });
+    repo('o/suite', { 'apps/lock.json': JSON.stringify({ apps: { one: app('o/one', c1), two: app('o/two', c2) } }), 'docs/words.md': 'none', 'public/made.bin': 'made 0\n', 'tools/make.sh': 'sh "$1/own/tool.sh" > public/made.bin', 'tools/words.mjs': "import{readFileSync as r,writeFileSync as w}from'node:fs';w('docs/words.md','words '+r('apps/one/src/a.js')+(process.env.GITHUB_OUTPUT??''))" });
     cpSync('tools/apps.mjs', join(suite, 'tools/apps.mjs')); for (const [n, c] of [['one', c1], ['two', c2]]) execFileSync(process.execPath, ['tools/apps.mjs', 'take', n, c], { cwd: suite, env: { ...process.env, SUITE_APPS_FROM: `file://${at('repos')}/` } }); start = commit(suite, {}, 'start');
   }, 60000);
   afterAll(() => { api.close(); rmSync(TOP, { recursive: true, force: true }); });
@@ -72,9 +72,9 @@ describe('the whole way', () => {
   test('nothing new: it ends, and writes nothing', async () => { calls.length = 0; const l = await sync('look'); expect(l.ok, l.text).toBe(true); expect([l.app, l.commit, l.stale]).toEqual(['', '', '']); expect(main()).toBe(start); expect(calls.filter(c => !c.startsWith('GET'))).toEqual([]); });
 
   test('green: exactly the commit that was tested goes into main, with the made files', async () => {
-    const c = commit(one, { 'src/a.js': '2', 'src/new.js': 'n', 'secret/x': 'no', 'package.json': '{"version":"1.1.0"}' }, '$(touch /tmp/no) `x` @someone'), l = await sync('look'); expect([l.app, l.commit, l.round, l.main]).toEqual(['one', c, '1', start]);
+    const c = commit(one, { 'src/a.js': '2', 'src/new.js': 'n', 'secret/x': 'no', 'own/tool.sh': 'echo made 2', 'package.json': '{"version":"1.1.0"}' }, '$(touch /tmp/no) `x` @someone'), l = await sync('look'); expect([l.app, l.commit, l.round, l.main]).toEqual(['one', c, '1', start]);
     const t = await take(l); expect(t.ok, t.text).toBe(true); expect(git(t.dir, 'status', '--porcelain')).toBe(''); const m = await sync('merge', t.env); expect(m.ok, m.text).toBe(true); expect(main()).toBe(t.sha);
-    expect(show('main', 'apps/one/src/new.js')).toBe('n'); expect(show('main', 'docs/words.md'), 'the made file, and its tool did not see the files of the workflow').toBe('words 2'); expect(JSON.parse(show('main', 'apps/versions.json')).one).toBe(`1.1.0, ${c.slice(0, 7)}`); expect(git(suite, 'log', '-1', '--format=%B', 'main')).not.toContain('someone'); expect(git(suite, 'ls-tree', '-r', '--name-only', 'main')).not.toContain('secret'); expect((await sync('look')).app).toBe('');
+    expect(show('main', 'apps/one/src/new.js')).toBe('n'); expect(show('main', 'docs/words.md'), 'the made file, and its tool did not see the files of the workflow').toBe('words 2'); expect(show('main', 'public/made.bin')).toBe('made 2'); expect(JSON.parse(show('main', 'apps/versions.json')).one).toBe(`1.1.0, ${c.slice(0, 7)}`); expect(git(suite, 'log', '-1', '--format=%B', 'main')).not.toContain('someone'); expect(git(suite, 'ls-tree', '-r', '--name-only', 'main')).not.toContain('secret'); expect((await sync('look')).app).toBe('');
   });
 
   test('an app whose newest commit is red: the newest green one; none is green: nothing', async () => {
@@ -84,6 +84,7 @@ describe('the whole way', () => {
   test('red: one note, main stays, no second try each hour, and the other app is not held up', async () => {
     const was = main(), l = await sync('look'); expect(l.app).toBe('two'); const t = await take(l), env = { ...t.env, VERDICT: 'failure', STALE: '' }; writeFileSync(join(t.env.SYNC_DIR, 'check.log'), ' FAIL  tests/two.test.mjs > the sound\n'); expect((await sync('report', env)).ok).toBe(true);
     const w = await sync('note', env); expect(w.ok, w.text).toBe(true); expect(main()).toBe(was); expect(pulls).toHaveLength(1); expect(pulls[0]).toMatchObject({ base: 'main', state: 'open' }); expect(pulls[0].body).toContain('tests/two.test.mjs > the sound'); expect(pulls[0].body).toContain(l.commit); expect(git(suite, 'rev-parse', 'sync/two')).toBe(t.sha);
+    const broke = commit(one, { 'own/tool.sh': 'echo half; exit 1' }), t0 = await take({ app: 'one', commit: broke, round: '1' }); expect(t0.ok, t0.text).toBe(true); expect(git(t0.dir, 'show', 'HEAD:public/made.bin'), 'what cannot be made stays as it was').toBe('made 2'); commit(one, { 'own/tool.sh': 'echo made 3' }); bad.add(broke); bad.add(git(one, 'rev-parse', 'HEAD'));
     const again = await sync('look'); expect(again.app).toBe(''); expect(again.text).toMatch(/was red here, and nothing changed/);
     const c = commit(one, { 'src/a.js': '3' }); expect((await sync('look')).commit).toBe(c);
     // the app has something newer: the same note is written again

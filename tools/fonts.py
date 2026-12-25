@@ -1,7 +1,7 @@
 """tools/fonts.py <folder>: packs the fonts of rstr for the suite, so that it draws with no network.
 
-<folder> is what the own tool of rstr writes, in a plain clone of it at the commit of apps/lock.json:
-  python3 tools/fetch_fonts.py --from npm --out <folder>          (needs: pip install fonttools brotli)
+<folder> is what the own tool of rstr writes, in a plain clone of it at the commit of apps/lock.json.
+`node tools/apps.mjs make rstr` does all of it: tools/fonts.sh.
 
 It writes  public/packs/rstr.bin       the core fonts, and each Latin face that a pairing draws with
            public/packs/rstr-more.bin  the other weights that a title can take

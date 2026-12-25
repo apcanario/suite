@@ -171,7 +171,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Horizon | horizon | yes |
 | Only in Vaporwave | horizon: when it is not there |  |
 | Bar | bar | yes |
-| Only in Bauhaus | bar: when it is not there |  |
+| Only in Bauhaus and De Stijl | bar: when it is not there |  |
 | More | layout-more | yes |
 | First | motif | yes |
 | This layout draws no graphic of the list | motif: when it is not there |  |

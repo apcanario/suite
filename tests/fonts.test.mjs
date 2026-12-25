@@ -1,8 +1,8 @@
-// The packs of rstr's fonts are made by hand out of a clone of rstr (tools/fonts.py). A take can make them old: this says so, and what to do.
+// The packs of rstr's fonts are made out of a clone of rstr (tools/fonts.sh). A take can make them old: this says so, and what to do.
 import { readFileSync, readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
 
-const HOW = 'the packs are old: make them again as tools/fonts.py says';
+const HOW = 'the packs are old: node tools/apps.mjs make rstr';
 const pack = f => { const b = readFileSync(`public/packs/${f}`), n = b.readUInt32LE(0), out = new Map(); let at = 4 + n; for (const [p, size] of JSON.parse(b.subarray(4, at).toString())) { out.set(p, b.subarray(at, at + size)); at += size; } return out; };
 const first = pack('rstr.bin'), more = pack('rstr-more.bin'), faces = f => JSON.parse(first.get(`fonts/gf/${f}.json`).toString()).faces, key = f => `${f.family} ${f.weight}${f.italic ? ' italic' : ''}`;
 
