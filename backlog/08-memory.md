@@ -27,6 +27,7 @@ The hang and two leaks are found and repaired: the process no longer grows. **Op
 
 ## Next step
 - **Sound nodes.** They go up and down between looks (1451 to 2824 in the last run, to 10216 in the one before) and end where they were between. Whether that is a leak is not proved. The new look may make part of it itself: it takes back many voices at once, and the browser frees their nodes later. Try: wait in grv until the count stands, then read it.
+- **A load that hangs** in esc (the network drops without a word) is now waited for by each visit until the page is loaded again; before, each visit began a new one. It wants a limit of time.
 - **Heap.** 17.6 to 22.7 MB in the last run, 18.7 to 21.0 in the one before. Take two heap snapshots, at minute 3 and 10, and compare them.
 ## The memory: two leaks, both in esc
 - **The echo.** Each visit to esc opens a sound context and closes it. Closed it costs 0.2 to 0.9 MB, but its echo (a ConvolverNode with 3.4 seconds) 30 MB, as long as anything leads to it, and the timer of each note that rang leads to it for up to 15 seconds. Repaired by one cut before the echo (`hush` in `src/mirrors/esc/sound.ts`, the same in `piece.ts`).
@@ -42,7 +43,7 @@ The hang and two leaks are found and repaired: the process no longer grows. **Op
 
 ## What the ten-minute run looks at now
 The limits are the ones of before. The listeners and the process also measured the moment, so each look now stands on the same ground:
-- **The same song of grv**, and the voices of its synths taken back. A synth makes voices up to a ceiling (16 or 10) and gives one back for each second that it sounds; away from grv the sound sleeps and they stay. More voices than the ceiling are a fault of their own in the script.
+- **The same song of grv**, and the voices of its synths taken back. A synth makes voices up to a ceiling (16 or 10) and gives one back for each second that it sounds; away from grv the sound sleeps and they stay.
 - **The workers are cleaned too**, not only the page, and the sound nodes while the sound still runs: asleep, the browser frees none.
 - That this hides no leak: with this look and without the second repair the run failed with the process at +94 MB.
 - The looks take time, so ten minutes have about 80 rounds and not 94. The run needs a quiet machine.

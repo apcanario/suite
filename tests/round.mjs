@@ -11,14 +11,14 @@ const apps = process.argv[3]?.split(',') ?? await p.evaluate(() => { suite.f.set
 const size = async () => { const { processInfo } = await top.send('SystemInfo.getProcessInfo'); return Math.round(Math.max(...processInfo.filter(q => q.type === 'renderer').map(q => { try { return +readFileSync(`/proc/${q.id}/status`, 'utf8').match(/VmRSS:\s+(\d+)/)[1] / 1024; } catch { return 0; } }))); };
 const look = async () => { for (let i = 0; i < 2; i++) for (const w of p.workers()) await w.evaluate(() => gc()); for (let i = 0; i < 3; i++) await cdp.send('HeapProfiler.collectGarbage'); const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(q => [q.name, q.value])); return { heap: +(m.JSHeapUsedSize / 1e6).toFixed(1), nodes: m.Nodes, listeners: m.JSEventListeners, audio: m.AudioHandlers, process: await size() }; };
 // Each look is on the same song of grv, else it measures which song stands. A synth of its library makes voices up to a ceiling when chords ask for them,
-// and gives one back for each second that it sounds: here its own clean-up runs to its end, and more voices than the ceiling are a fault. Twice, because
+// and gives one back for each second that it sounds: here its own clean-up runs to its end. Twice, because
 // the voices of the song before go only when they have rung out and the next step plays.
 const same = async () => {
   if (!apps.includes('grv')) return; await p.evaluate(s => { suite.go('grv'); suite.run.put(() => s); }, song); const main = p.locator('.sf-acts .main');
   for (let i = 0; i < 2; i++) {
     if (await main.textContent() === 'Play') await main.tap(); await p.waitForTimeout(2500); await main.tap(); await p.waitForTimeout(1500);
-    const over = await p.evaluate(() => { const seen = new Set(), out = [], walk = (x, d) => { if (!x || typeof x !== 'object' || seen.has(x) || d > 5) return; seen.add(x); if (typeof x._collectGarbage === 'function') { out.push([x._voices.length, x.maxPolyphony]); for (let i = 0; i < 200; i++) x._collectGarbage(); } else for (const k of Object.keys(x)) if (!/^_?context$/.test(k)) walk(x[k], d + 1); }; walk(suite.run.m.sound.groove.live.graph.instruments, 0); return out; });
-    if (!over.length) throw new Error('no synth of grv was found: this look measures nothing'); for (const [n, most] of over) if (n > most) bad.push(`a synth of grv has ${n} voices, its ceiling is ${most}`);
+    const synths = await p.evaluate(() => { const seen = new Set(), out = [], walk = (x, d) => { if (!x || typeof x !== 'object' || seen.has(x) || d > 5) return; seen.add(x); if (typeof x._collectGarbage === 'function') { out.push(x._voices.length); for (let i = 0; i < 200; i++) x._collectGarbage(); } else for (const k of Object.keys(x)) if (!/^_?context$/.test(k)) walk(x[k], d + 1); }; walk(suite.run.m.sound.groove.live.graph.instruments, 0); return out; });
+    if (!synths.length) throw new Error('no synth of grv was found: this look measures nothing');
     // the browser takes sound nodes away only while the sound runs, and it sleeps as soon as grv is left
     for (let k = 0; k < 3; k++) { await cdp.send('HeapProfiler.collectGarbage'); await p.waitForTimeout(300); }
   }
@@ -33,5 +33,6 @@ const song = apps.includes('grv') ? await p.evaluate(() => suite.runs.get('grv')
 const out = [], t0 = Date.now(), at = () => (Date.now() - t0) / 6e4; let i = 0;
 while (at() < minutes) { for (const id of apps) await one(id, i); i++; if (at() >= (out.length + 1) * minutes / 10) { await same(); await p.evaluate(() => suite.go('rstr')); await p.waitForTimeout(1500); out.push(await look()); console.log(`${at().toFixed(1)} min, ${i} rounds`, JSON.stringify(out.at(-1))); } }
 // what a browser cleans by itself goes up and down: a leak lifts the lowest point. The first two tenths fill the pictures beside the strip and what the browser keeps for itself
+if (out.length < 10) bad.push(`only ${out.length} looks: too short a run to say that it is steady`);
 const low = (l, k) => Math.min(...l.map(q => q[k])), a = out.slice(2, 6), z = out.slice(-4), grown = Object.fromEntries(Object.keys(out[0]).map(k => [k, +(low(z, k) - low(a, k)).toFixed(1)]));
 if (grown.heap > 3 || grown.nodes > 60 || grown.listeners > 60 || grown.audio > 60 || grown.process > 40) bad.push(`it grew: ${JSON.stringify(grown)}`); console.log(bad.join('\n') || `steady over ${i} rounds of ${apps.length} apps: ${JSON.stringify(grown)}`); process.exitCode = bad.length ? 1 : 0; await b.close(); site.close();

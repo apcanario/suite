@@ -50,7 +50,7 @@ export class Layers {
     let p = this.asked.get(n); if (p) return p;
     p = (async () => {
       try {
-        const f = await file(n); if (this.gone) return; const b = await this.ctx.decodeAudioData(f.slice(0)); if (this.gone) return;
+        const f = await file(n); if (this.gone) return; const b = await this.ctx.decodeAudioData(f.slice(0)).catch(e => { if (!this.gone) files.delete(n); throw e; }); if (this.gone) return; // what is no sound is loaded again the next time
         const made = this.made.get(n), o = this.make(this.real, n); o.amb.buffers[n] = b;
         if (this.want.includes(n)) { this.put(o, n, true, made?.on ? OVER : sec); this.put(made, n, false, OVER); }
       } catch { this.asked.delete(n); /* no network: the made sound plays on, and the next time it is asked for again */ }
