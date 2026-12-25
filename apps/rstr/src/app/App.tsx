@@ -6,7 +6,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Fragment, type ComponentChildren } from 'preact';
 import { installApi } from '../api';
 import { choosePairing, render, scene as sceneOf, thumb, type Use } from '../engine';
-import { varietyKey } from '../engine/proof';
+import { fieldsSig, varietyKey } from '../engine/proof';
 import { choosePalette, resolvePairing } from '../engine/layout';
 import { pixelHash } from '../engine/pixels';
 import { defaultPairing, facesOf, pairingOf } from '../data/pairings';
@@ -15,7 +15,7 @@ import { addFonts, brotliWords, holdOwnFonts, onOwnChange, removeFont } from '..
 import { missingOf, missingWords } from '../own/missing';
 import { paletteName, pickerList, plainName, SHELF_LABEL, shelvesIn, type Shelf } from '../data/palettes/library';
 import { ENERGY_LIST, RECIPES } from '../data/moods';
-import { chipsFor } from '../engine/mood';
+import { chipsFor, markDraws } from '../engine/mood';
 import { available, coreFailures, ensure, isLoaded, onFontsChange } from '../fonts';
 import { exportDims, FORMAT_LIST, FORMATS, SIZE_LABEL, type Format, type Size } from '../engine/formats';
 import { exportName, ExportError, KIND_LABEL, makeExport, logoNeed, photoNeeds, photoShort, probeQueued, workingSizes, type FileKind, type Limits } from '../engine/export';
@@ -159,8 +159,8 @@ async function fontsFor(ready: Promise<void>, spec: Spec): Promise<{ use: Use; d
  */
 function preferAvailable(s: Spec, typeLocked = false): Spec {
   if (typeLocked || navigator.onLine || s.pick.pairing || available(choosePairing(s))) return s;
-  const next = { ...s, seeds: { ...s.seeds } };
-  for (let i = 0; i < 1000 && !available(choosePairing(next)); i++) next.seeds.type = newSeed();
+  let next = s;
+  for (let i = 0; i < 1000 && !available(choosePairing(next)); i++) next = markDraws(s, { ...s, seeds: { ...s.seeds, type: newSeed() } });
   return next;
 }
 
@@ -442,7 +442,7 @@ export function App({ ready, open = false }: { ready: Promise<void>; open?: bool
   }, []);
   // the session's recent shuffles (spec 8.0: no repeat of layout, transform, graphics and palette in 60; review R9 S1)
   const recentShuffles = useRef<string[]>([]);
-  const shuffleKey = (s: Spec) => `${s.style}|${s.format}|${varietyKey(sceneOf(s))}`;
+  const shuffleKey = (s: Spec) => `${s.style}|${s.format}|${((sc) => varietyKey(sc.fields ? { ...sc, tiles: fieldsSig(sc) } : { ...sc, tiles: sc.tiles }))(sceneOf(s))}`;
   const doShuffle = () => commit((s) => {
     // Layout locked: the photo keeps the role it is drawn in (spec 8.9, Carried R12 from R17)
     // the Scene on the stage when it was drawn from this spec (review R12 M4), else one solve of it

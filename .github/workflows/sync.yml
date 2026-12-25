@@ -1,0 +1,190 @@
+# Takes what is new in the apps into the suite, one app in a run: docs/sync.md says how, tools/sync.mjs does it.
+# What it writes: a commit on main when every check is green, or one pull request for an app that does not fit. Nothing new: it writes nothing.
+# A push with the token of a workflow starts no other workflow. So the check of gate.yml runs here, on the commit itself, and `merge` puts that
+# same commit on main. The jobs `take` and `check` run code of the apps: they have no token that writes. The jobs that write make the take again
+# and compare. What they believe is the word green or red, and the made files.
+name: sync
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: sync
+  cancel-in-progress: false # a run that merges is never stopped
+
+jobs:
+  look:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      main: ${{ steps.look.outputs.main }}
+      app: ${{ steps.look.outputs.app }}
+      commit: ${{ steps.look.outputs.commit }}
+      round: ${{ steps.look.outputs.round }}
+      stale: ${{ steps.look.outputs.stale }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/sync.mjs look
+
+  # Makes the commit. The made files need code of the apps, so this job has no token that writes, and nothing is checked here.
+  take:
+    needs: look
+    if: needs.look.outputs.app != ''
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      sha: ${{ steps.take.outputs.sha }}
+      fits: ${{ steps.take.outputs.fits }}
+    env:
+      APP: ${{ needs.look.outputs.app }}
+      COMMIT: ${{ needs.look.outputs.commit }}
+      ROUND: ${{ needs.look.outputs.round }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.look.outputs.main }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: sh scripts/guard/run.sh install # npm and Chromium: the recorder of esc needs it
+      - id: take
+        run: SYNC_DIR="$RUNNER_TEMP/sync" node tools/sync.mjs take
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: take
+          path: ${{ runner.temp }}/sync/
+          if-no-files-found: error
+          retention-days: 3
+
+  # The check of gate.yml, on a clean checkout of that commit.
+  check:
+    needs: [look, take]
+    if: needs.take.outputs.fits == 'true'
+    runs-on: ubuntu-26.04 # the same as the job gate
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      verdict: ${{ steps.check.outcome }}
+    env:
+      APP: ${{ needs.look.outputs.app }}
+      COMMIT: ${{ needs.look.outputs.commit }}
+      ROUND: ${{ needs.look.outputs.round }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.look.outputs.main }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: take
+          path: ${{ runner.temp }}/sync
+      - name: The commit of the take, proved
+        env:
+          SHA: ${{ needs.take.outputs.sha }}
+        run: SYNC_DIR="$RUNNER_TEMP/sync" node tools/sync.mjs place
+      - name: Install what the check needs
+        run: |
+          sh scripts/guard/run.sh install
+          sh scripts/guard/tools.sh "$RUNNER_TEMP/guard-bin" secrets
+          echo "$RUNNER_TEMP/guard-bin" >> "$GITHUB_PATH"
+      # The same line as in gate.yml: HEAD^1 is main. A red check is a result, not an accident: the job `note` tells it.
+      - name: The whole check
+        id: check
+        continue-on-error: true
+        timeout-minutes: 45
+        shell: bash
+        run: sh scripts/guard/verify.sh --ci --base HEAD^1 2>&1 | tee "$RUNNER_TEMP/sync/check.log"
+      - name: What broke
+        if: steps.check.outcome == 'failure'
+        run: SYNC_DIR="$RUNNER_TEMP/sync" node tools/sync.mjs report
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: steps.check.outcome == 'failure'
+        with:
+          name: broken
+          path: ${{ runner.temp }}/sync/broken.json
+          if-no-files-found: error
+          retention-days: 3
+
+  # Only after a green check of this very commit. No code of an app runs here.
+  merge:
+    needs: [look, take, check]
+    if: needs.check.result == 'success' && needs.check.outputs.verdict == 'success'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # the commit on main, and the branches of an old note go
+      pull-requests: write # an old note is closed; a new one, when main refuses the push
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.look.outputs.main }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: take
+          path: ${{ runner.temp }}/sync
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ needs.look.outputs.app }}
+          COMMIT: ${{ needs.look.outputs.commit }}
+          ROUND: ${{ needs.look.outputs.round }}
+          SHA: ${{ needs.take.outputs.sha }}
+        run: SYNC_DIR="$RUNNER_TEMP/sync" node tools/sync.mjs merge
+
+  # The one pull request of an app that does not fit, and the end of one that is no longer true. No code of an app runs here.
+  note:
+    needs: [look, take, check]
+    if: >-
+      !cancelled() && needs.look.result == 'success' &&
+      (needs.take.outputs.fits == 'false' || (needs.check.result == 'success' && needs.check.outputs.verdict == 'failure') || needs.look.outputs.stale != '')
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write # the branches sync/<app> and sync-seen/<app>
+      pull-requests: write # the note
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.look.outputs.main }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        if: needs.take.outputs.fits == 'false' || needs.check.outputs.verdict == 'failure'
+        with:
+          path: ${{ runner.temp }}/sync
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ needs.look.outputs.app }}
+          COMMIT: ${{ needs.look.outputs.commit }}
+          ROUND: ${{ needs.look.outputs.round }}
+          SHA: ${{ needs.take.outputs.sha }}
+          STALE: ${{ needs.look.outputs.stale }}
+          VERDICT: ${{ needs.take.outputs.fits == 'false' && 'failure' || needs.check.outputs.verdict }}
+        run: SYNC_DIR="$RUNNER_TEMP/sync" node tools/sync.mjs note

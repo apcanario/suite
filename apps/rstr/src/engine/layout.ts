@@ -1,11 +1,11 @@
 /** layout(spec, measure) -> Scene. A solver: candidates from the layout stream, the first that passes 9.2 wins. */
 import { isOwnCss, knowsAxes, ownName } from '../data/own';
-import { defaultPairing, faceKey, facesOf, jpKey, pairingOf, PAIRINGS, ROLES, weightsOffered, withJp, withWeight, type Pairing } from '../data/pairings';
+import { byShare, defaultPairing, faceKey, facesOf, jpKey, pairingOf, PAIRINGS, ROLES, weightsOffered, withJp, withWeight, type Pairing } from '../data/pairings';
 import { allJp, hasJp, jpChars, verticalForm } from './japanese';
 import { formOf, type Form, type Mode } from '../data/palettes';
 import { libraryPalette } from '../data/palettes/library';
 import { servesTiles } from '../data/palettes/fields';
-import { paletteOffers } from './mood';
+import { editionOf, paletteOffers } from './mood';
 import { FORMATS } from './formats';
 import { check, type Failure } from './invariants';
 import type { Measure } from './measure';
@@ -22,6 +22,8 @@ import { applyColourEdits, repairForm } from './recolour';
 import { editedForm, typeCap } from './controls';
 import { addLogo } from './logo';
 import { tileColours } from './parts/shared/tiles';
+import { fieldFills } from './parts/shared/destijl';
+import { secondDraw } from './parts/shared/destijl-lists';
 
 /** A style's palettes: its palette part's list. */
 const palettesOf = (style: Spec['style']) => STYLES[style].parts.palette.list;
@@ -34,11 +36,12 @@ const capFor = (k: number) => (k <= 0 ? 1 : [1, 0.85, 0.72, 0.6][Math.floor(k / 
  * The palette (pick, else the colour seed) in the spec's mode. A pick is looked up in the style's own list first, then
  * in the library (spec 5.1, the Any style switch of 10.3), whose forms carry their roles completed; the colour seed
  * draws from the style's own list, as before R29, unless a mood is set: then it draws from the whole library by the
- * energy's tags (5.1, 10.4, R30), the first of Simple's five proposed palettes (`paletteOffers`).
+ * energy's tags (5.1, 10.4, R30), the first of Simple's five proposed palettes (`paletteOffers`). De Stijl draws from its
+ * own list under a mood too (8.14, RSTR-8).
  */
 export function choosePalette(spec: Spec): Form {
   const list = palettesOf(spec.style), id = spec.pick.palette;
-  const drawn = () => (spec.pick.mood ? paletteOffers(spec.seeds.colour, spec.pick.energy, 1, spec.style)[0] : undefined) ?? pick(rng(spec.seeds.colour), list);
+  const drawn = () => (spec.pick.mood && !secondDraw(spec, 'colour') ? paletteOffers(spec.seeds.colour, spec.pick.energy, 1, spec.style, editionOf(spec))[0] : undefined) ?? pick(rng(spec.seeds.colour), list);
   // a library palette picked that cannot serve Tiles (spec 8.12; one carried from another style under a mood, R39) reads
   // as unpicked there
   const lib = libraryPalette(id), usable = lib && (spec.style !== 'tiles' || servesTiles(lib)) ? lib : undefined;
@@ -54,7 +57,7 @@ export function choosePairing(spec: Spec): Pairing {
 }
 function chooseLatin(spec: Spec): Pairing {
   const list = PAIRINGS[spec.style];
-  const p = pairingOf(spec.style, spec.pick.pairing, knowsAxes(spec)) ?? pick(rng(spec.seeds.type), list);
+  const p = pairingOf(spec.style, spec.pick.pairing, knowsAxes(spec)) ?? (secondDraw(spec, 'type') ? byShare(list, rng(spec.seeds.type)()) : pick(rng(spec.seeds.type), list));
   // the roles are read last: a weight can bring a face that the family had not (Raw's bold)
   return withDraws(spec, STYLES[spec.style].parts.type.titleWeight || (isOwnCss(p.display.family) && knowsAxes(spec)) ? atWeight(spec, p) : p);
 }
@@ -172,6 +175,11 @@ function sceneOf(spec: Spec, items: Item[], P: Form, T: Pairing, layoutName: str
   const fl = flaggedOf(spec, items);
   if (fl.length) sc.flagged = fl;
   Object.assign(sc, tilesOf(plan, items, P, spec.seeds.colour));
+  if (plan?.ds) {
+    const acc = fieldFills(plan.ds, P, spec.seeds.colour);
+    sc.fields = plan.ds.fields.map((f, i) => ({ r: f.r, kind: f.kind, hold: f.hold, lids: f.lids, ...(f.lead ? { lead: true } : {}), accent: acc[i].accent, fill: acc[i].fill }));
+    sc.lattice = { r: plan.ds.grid, pad: plan.ds.pad };
+  }
   return sc;
 }
 

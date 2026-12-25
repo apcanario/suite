@@ -61,6 +61,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Apps | apps | yes |
 | Mode | look | yes |
 | For all apps | suite |  |
+| Versions | versions |  |
 | Dark | dark | yes |
 | Light | light | yes |
 | Strip on a tablet | hand |  |
@@ -127,8 +128,8 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Type | pairing | yes |
 | This design has no use for it | pairing: when it is not there |  |
 | Style | style | yes |
-| Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus | style: steps |  |
-| Grid, one accent | style: line under it |  |
+| Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus, De Stijl | style: steps |  |
+| Flat tiles, one thing in each | style: line under it |  |
 | Dialect | dialect | yes |
 | Only in Swiss, Brutalist, Postmodern and Bauhaus | dialect: when it is not there |  |
 | Graphic tiles | tiles-graphic | yes |
@@ -170,7 +171,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Horizon | horizon | yes |
 | Only in Vaporwave | horizon: when it is not there |  |
 | Bar | bar | yes |
-| Only in Bauhaus | bar: when it is not there |  |
+| Only in Bauhaus and De Stijl | bar: when it is not there |  |
 | More | layout-more | yes |
 | First | motif | yes |
 | This layout draws no graphic of the list | motif: when it is not there |  |
@@ -223,6 +224,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | New palettes | new-palettes: steps | yes |
 | Any style | any | yes |
 | Shelf | shelf | yes |
+| All, House | shelf: steps |  |
 | Ground colour | colour-ground | yes |
 | Ink colour | colour-ink | yes |
 | Accent colour | accents | yes |
@@ -246,7 +248,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Which photo | slot |  |
 | 1, empty | slot: steps |  |
 | Photo | photo | yes |
-| Add a photo, Remove, New crop | photo: steps |  |
 | It stays on this phone | photo: line under it |  |
 | Role | role | yes |
 | Add a photo first | role: when it is not there |  |
@@ -261,7 +262,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Focus down | focus-y |  |
 | Only in Tiles | focus-y: when it is not there |  |
 | Treatment | treatment | yes |
-| Colour, Mono, Duotone, Halftone, Threshold, Posterise, Dither | treatment: steps |  |
 | Add a photo first | treatment: when it is not there |  |
 | Two colours | duo | yes |
 | Add a photo first | duo: when it is not there |  |
@@ -1015,7 +1015,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Key | key | yes |
 | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | key: steps |  |
 | Colour | colour | yes |
-| Dark, Sad | colour: steps |  |
 | From darker to brighter, on the next bar | colour: line under it |  |
 | Follow the pad | follow | yes |
 | Lead, Arp, Synth, Pad | follow: steps |  |
