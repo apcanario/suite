@@ -151,6 +151,7 @@ export class Shell {
   private onMode(mode: Mode) { this.extra = null; this.shut(); this.door(); this.leadEl.setAttribute('aria-pressed', 'false'); this.outEl.setAttribute('aria-pressed', 'false'); if (mode === 'simple') { this.panel?.destroy(); this.panel = null; this.at = null; this.toWork(); const k = this.f.strip.word.k; if (k.startsWith('suite:') && k !== KEPT) this.f.options(this.word.get(this.m.id) ?? this.m.first); this.word.set(this.m.id, this.f.strip.word.k); this.f.strip.locked = new Set(this.m.locked?.(this.run.s) ?? []); } this.viewRow(); this.run.draw(); this.actsKey = ''; this.beside(); }
   private fill(box: HTMLElement, list: string[]) { this.panel?.destroy(); const p = this.panel = panel(this.run, box, list); queueMicrotask(() => { p.paint(); this.actsKey = ''; this.repaintActs(); this.run.draw(); }); }
   goControl(id: string) {
+    if (this.f.strip.busy) return; // a finger is on the strip: nothing opens under it
     this.shut(); if (this.simple) { const k = this.m.strip(this.run.s, this.f.strip.V).find(x => x === id || this.rowOf(x).some(r => this.rowOf(id).includes(r))); if (k) { this.f.options(k); return; } this.f.setMode('advanced'); }
     const p = this.placeOf(id); if (p) this.f.open(p.section, p.tab);
   }

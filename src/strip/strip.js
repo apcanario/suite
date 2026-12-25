@@ -201,6 +201,8 @@ export class Strip {
       const to = clamp(Math.round(this.pos + clamp(v * (this.V ? 3 : 1.1), -2, 2)), 0, this.words.length - 1); this.cur = to; this.slide = { to }; this.kick();
     };
     L.addEventListener('pointerup', lift); L.addEventListener('pointercancel', lift);
+    // the strip goes away under a finger: its pointerup never comes, so what the finger held ends here, where it was
+    this.letGo = () => { if (d) { const k = d; d = null; this.held = false; this.push = 0; if (k.pad) k.w.pad.up(); else if (k.w.now !== undefined) this.settle(k.w); else k.w.p = undefined; } if (h) { h = this.h = null; this.pos = this.cur; this.slide = this.jump = null; } };
     L.addEventListener('keydown', e => { const to = { ArrowRight: this.cur + 1, ArrowDown: this.cur + 1, ArrowLeft: this.cur - 1, ArrowUp: this.cur - 1, Home: 0, End: this.words.length - 1 }[e.key]; if (to === undefined) return; e.preventDefault(); const i = clamp(to, 0, this.words.length - 1); this.choose(i); this.aria(); L.children[i].focus({ preventScroll: true }); });
   }
 }
@@ -246,7 +248,7 @@ export function frame(root, app, set = {}) {
   function openAt(section, tab) { open = { section, tab }; drawLow(); app.opened && app.opened(open); }
   function close(focus) { const s = open?.section; open = null; drawLow(); if (focus) [...low.querySelectorAll('.sf-sections button')].find(q => q.dataset.name === s)?.focus({ preventScroll: true }); }
   /** The chosen option and its value stay: Advanced opens where that option is, Simple comes back to it. */
-  function setMode(m) { if (m === mode) return; if (m === 'advanced') { strip.end(); open = (app.placeOf && app.placeOf(strip.word)) || { section: app.sections[0].name }; } else { const k = open && app.optionOf && app.optionOf(open.section, open.tab, chosen); if (k) chosen = k; } mode = m; drawTop(); drawLow(); app.onMode && app.onMode(m); }
+  function setMode(m) { if (m === mode) return; strip.letGo(); if (m === 'advanced') { strip.end(); open = (app.placeOf && app.placeOf(strip.word)) || { section: app.sections[0].name }; } else { const k = open && app.optionOf && app.optionOf(open.section, open.tab, chosen); if (k) chosen = k; } mode = m; drawTop(); drawLow(); app.onMode && app.onMode(m); }
   let was = null; const ro = new ResizeObserver(() => { const s = isSide(); if (s !== was) { was = s; drawLow(); } }); ro.observe(root);
   drawTop(); drawLow();
   return { strip, get mode() { return mode; }, get chosen() { return chosen; }, setMode, open: openAt, close: () => close(false), setSide(s, l) { side = s; if (l !== undefined) left = l; drawLow(); }, setTheme(t) { t ? root.dataset.theme = t : delete root.dataset.theme; strip.paint(); }, refresh() { mode === 'simple' ? (strip.kick(), strip.aria(), drawActs()) : drawLow(); }, options(k) { if (k) chosen = k; drawLow(); }, destroy() { ro.disconnect(); strip.destroy(); root.replaceChildren(); } };

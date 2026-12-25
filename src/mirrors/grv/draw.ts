@@ -24,13 +24,21 @@ const padIn = (w: number, h: number): Box => ({ x: 0, y: headOf(h), w, h: h - he
 
 // ---- parts of a picture ----
 export function plays(s: St, song: G.Song, i: G.Inst, k: number): string { const q = song.sections[k]; return i === 'drums' ? G.BEAT_NAMES[q.drums.preset].simple + (q.drums.grid ? ' +' : '') : i === 'bass' ? G.BASS_NAMES[q.bass.rhythm].simple : i === 'synth' ? G.SYNTH_NAMES[q.synth.rhythm].simple : MODES.find(m => m[0] === q[i].mode)![1]; }
+/** The Drop as it is now: what is silent in the build, how far it is, and the drop itself. */
+function dropping(s: St) {
+  const d = groove.drop(), p = groove.pos, e = groove.live; if (!d || !e || !p.playing || d.phase === 'off') return null;
+  const q = e.dropRecipe(), n = Math.max(1, d.length), last = d.phase === 'build' && d.barsLeft === 1, part = Math.max(0, groove.head(still(s))) / 16;
+  return { phase: d.phase, far: d.phase === 'build' ? clamp((n - d.barsLeft + part) / n, 0, 1) : d.phase === 'wind' ? clamp((d.barsLeft - part) / n, 0, 1) : 1, hush: last && q.cliff === 'gap' ? q.cliffLength === 'beat' ? 12 : 8 : 16, out: (v?: G.Voice) => d.phase === 'build' && ((!!q.parts.hatsOut && (v === 'hat' || v === 'open')) || (!!q.parts.kickOut && last && v === 'kick')) };
+}
+/** Where Tone stood last, and when it was moved. */
+let sweep = { v: 0, at: -1e9 };
 const ROW: Record<G.Voice, number> = { open: 0, hat: 1, shaker: 2, perc: 3, clap: 4, kick: 5 };
 /** The notes of a part in a box: a hit is a block that jumps, a note a bar that lights up while it sounds. */
-function score(g: Pen, b: Box, notes: G.LaneNote[], hue: string, on: boolean, head: number, ink: Ink) {
+function score(g: Pen, b: Box, notes: G.LaneNote[], hue: string, sounds: boolean, head: number, ink: Ink, d: ReturnType<typeof dropping> = null) {
   const u = b.w / 16, pitches = notes.flatMap(n => n.pitch ?? []), hi = Math.max(...pitches, 0), lo = Math.min(...pitches, 127), size = clamp(b.h / (hi - lo + 4), 3, 9);
   g.save(); g.beginPath(); g.rect(b.x, b.y, b.w, b.h); g.clip();
   for (const n of notes) {
-    const at = n.step + n.shift, since = head < 0 ? 99 : head - at, len = n.voice ? 1 : n.len, now = on && since >= 0 && since < Math.max(1, len), hit = now ? Math.max(0, 1 - since / 1.6) : 0; g.fillStyle = on ? hue : ink.soft; g.globalAlpha = on ? now ? 1 : head < 0 ? .85 : .5 + .3 * n.vel : .3;
+    const on = sounds && !d?.out(n.voice) && n.step < (d?.hush ?? 16), at = n.step + n.shift, since = head < 0 ? 99 : head - at, len = n.voice ? 1 : n.len, now = on && since >= 0 && since < Math.max(1, len), hit = now ? Math.max(0, 1 - since / 1.6) : 0; g.fillStyle = on ? hue : ink.soft; g.globalAlpha = on ? now ? 1 : head < 0 ? .85 : .5 + .3 * n.vel : .3;
     if (n.voice) { const r = ROW[n.voice], H = b.h / 6, base = Math.min(u * .56, H * .84) * (n.voice === 'kick' ? 1.25 : 1) * (.6 + .4 * n.vel), z = base * (1 + .5 * hit), x = b.x + at * u + u * .42, y = b.y + (r + .5) * H; if (hit > .5) g.fillStyle = ink.mark; g.fillRect(x - z / 2, y - z / 2, z, z); }
     else { const y = b.y + (hi === lo ? b.h / 2 : size + (hi - n.pitch!) / (hi - lo) * (b.h - 2 * size)), W = Math.max(4, Math.min(16 - at, len) * u - 2), z = size * (1 + .5 * hit); if (hit > .6) g.fillStyle = ink.mark; g.fillRect(b.x + at * u + 1, y - z / 2, W, z); }
   }
@@ -39,8 +47,11 @@ function score(g: Pen, b: Box, notes: G.LaneNote[], hue: string, on: boolean, he
 /** The foot: the section and its chords, where the music is in them, and the Drop while one comes. */
 function foot(g: Pen, w: number, h: number, s: St, ink: Ink) {
   const { song, section, step } = groove.chord(s), FOOT = 38, y = h - FOOT, k = groove.section(s), d = groove.drop(), rec = groove.recording(), p = groove.pos;
-  const going = !!d && (d.phase !== 'off' || d.intent === 'on') && p.playing; const news = rec === 'armed' ? 'Recording starts with Play' : groove.fresh && groove.take && !p.playing ? `Take ${clock(groove.take.seconds)}: save it in Export` : ''; if (low(h) && !going && !groove.trouble && !news) return; rect(g, { x: 0, y, w, h: FOOT }, ink.plane); if (groove.trouble) { say(g, groove.trouble, w / 2, y + 24, 14, ink.ink, { align: 'center', room: w - 16 }); return; }
-  if (going) { const n = Math.max(1, d.length), full = d.phase === 'on' ? 1 : d.phase === 'off' ? 0 : d.phase === 'wind' ? d.barsLeft / n : clamp((n - d.barsLeft + Math.max(0, groove.head(still(s))) / 16) / n, 0, 1); rect(g, { x: 0, y, w: w * full, h: FOOT }, '#f2b134'); const t = d.phase === 'off' ? 'Drop: from the next bar' : d.phase === 'build' ? d.intent === 'cancel' ? 'Drop: called off' : `Drop in ${d.barsLeft}` : d.phase === 'on' ? d.intent === 'off' ? 'Drop ends' : 'Drop' : `Down in ${d.barsLeft}`; const over = full > .55; say(g, t, w / 2, y + 25, 17, over ? '#161618' : ink.ink, { bold: true, align: 'center' }); return; }
+  const going = !!d && (d.phase !== 'off' || d.intent === 'on') && p.playing, next = groove.asked(s), tone = G.mixValue(song.mix!, 'sweep'), t0 = performance.now(); if (tone !== sweep.v) sweep = { v: tone, at: t0 };
+  const waits = !p.playing ? '' : groove.loading(s) ? `${s.work.song.name}: next bar${d && d.phase !== 'off' ? ', and the drop ends' : ''}` : next !== k ? `${String.fromCharCode(65 + next)} ${song.sections[next].name}: ${going ? 'after the drop' : 'next bar'}` : t0 - sweep.at < 1600 ? tone === 0 ? 'Tone: open' : tone < 0 ? 'Tone: darker' : 'Tone: thinner, the low end goes' : '';
+  const news = rec === 'armed' ? 'Recording starts with Play' : groove.fresh && groove.take && !p.playing ? `Take ${clock(groove.take.seconds)}: save it in Export` : ''; if (low(h) && !going && !groove.trouble && !news && !waits) return; rect(g, { x: 0, y, w, h: FOOT }, ink.plane); if (groove.trouble) { say(g, groove.trouble, w / 2, y + 24, 14, ink.ink, { align: 'center', room: w - 16 }); return; }
+  if (waits) { say(g, waits, w / 2, y + 25, 15, ink.ink, { bold: true, align: 'center', room: w - 16 }); return; }
+  if (going) { const n = Math.max(1, d.length), full = d.phase === 'on' ? 1 : d.phase === 'off' ? 0 : d.phase === 'wind' ? d.barsLeft / n : clamp((n - d.barsLeft + Math.max(0, groove.head(still(s))) / 16) / n, 0, 1); rect(g, { x: 0, y, w: w * full, h: FOOT }, '#f2b134'); const t = d.phase === 'off' ? 'Drop: from the next bar' : d.phase === 'build' ? d.intent === 'cancel' ? 'Drop: called off' : `Drop in ${d.barsLeft}` : d.phase === 'on' ? d.intent === 'off' ? 'Drop ends' : 'Drop' : `Down in ${d.barsLeft}`; for (const [x, z, c] of [[0, w * full, '#161618'], [w * full, w, ink.ink]] as const) { g.save(); g.beginPath(); g.rect(x, y, z, FOOT); g.clip(); say(g, t, w / 2, y + 25, 17, c, { bold: true, align: 'center' }); g.restore(); } return; }
   if (news) { say(g, news, w / 2, y + 25, 15, ink.ink, { bold: true, align: 'center', room: w - 16 }); return; }
   const name = `${String.fromCharCode(65 + k)}`, L = 40, R = 58; say(g, name, 14, y + 26, 20, ink.ink, { bold: true }); const total = section.chords.reduce((a, c) => a + c.bars, 0), W = w - L - R, names = G.degreeChords(song.key, song.mood); let x = L; const now = p.playing ? step % (total * 16) / 16 + (groove.head(still(s)) % 1) / 16 : -1; let from = 0;
   for (const c of section.chords) { const z = c.bars / total * W, on = now >= from && now < from + c.bars, t = names[c.degree]; rect(g, { x: x + 1, y: y + 7, w: z - 2, h: FOOT - 14 }, ink.shut); if (on) { g.globalAlpha = .3; rect(g, { x: x + 1, y: y + 7, w: (z - 2) * (now - from) / c.bars, h: FOOT - 14 }, ink.mark); g.globalAlpha = 1; } if (z > 24) { say(g, chordName(t.bass, t.label), x + 7, y + 24, 14, ink.ink, { room: z - 12 }); } x += z; from += c.bars; }
@@ -48,15 +59,19 @@ function foot(g: Pen, w: number, h: number, s: St, ink: Ink) {
 }
 const levels: Partial<Record<G.Inst, number>> = {};
 function jam(g: Pen, w: number, h: number, s: St, ink: Ink, quiet: boolean) {
-  const song = groove.song(s), k = groove.section(s), bar = groove.lanes(s), wait = groove.pending(s), L = LABEL(w), calm = still(s), head = quiet ? -1 : groove.head(calm), boxes = lanesIn(w, h), e = groove.live;
+  const song = groove.song(s), k = groove.section(s), bar = groove.lanes(s), wait = groove.pending(s), L = LABEL(w), calm = still(s), head = quiet ? -1 : groove.head(calm), boxes = lanesIn(w, h), e = groove.live, d = quiet ? null : dropping(s), beat = calm ? .5 : 1 - (Math.max(0, head) % 4) / 4, floor = boxes[4].y + boxes[4].h;
   I.forEach((i, r) => {
     const b = boxes[r], on = bar.section === k ? bar.on[i] : song.sections[k].on[i], coming = wait.toggles.some(t => t.section === k && t.instrument === i), roll: Box = { x: b.x + L, y: b.y, w: b.w - L, h: b.h };
     rect(g, b, ink.shut); rect(g, { ...b, w: L }, on ? ink.plane : ink.shut);
+    // while the drop is on, every lane that plays is lit, on the beat
+    if (d?.phase === 'on' && on) { g.globalAlpha = .12 + .3 * beat; rect(g, b, HUES[i]); g.globalAlpha = 1; }
     // the strip of colour at the edge is as high as the part is loud
     if (on) { rect(g, { x: 0, y: b.y, w: 5, h: b.h }, ink.shut); const db = !quiet && head >= 0 && e?.ready && !calm ? e.instrumentLevel(i) : NaN, v = Number.isFinite(db) ? clamp((db + 48) / 40, 0, 1) : head >= 0 ? 1 : .35, was = levels[i] ?? v, z = levels[i] = v > was ? v : was + (v - was) * .18; rect(g, { x: 0, y: b.y + b.h * (1 - z), w: 5, h: b.h * z }, HUES[i]); }
     const mid = b.y + b.h / 2, tall = b.h >= 40; say(g, NAME[i], 14, tall ? mid - 1 : mid + 5, tall ? 15 : 13, on ? ink.ink : ink.soft, { bold: on, room: L - 18 }); if (tall) say(g, coming ? on ? 'off next bar' : 'on next bar' : on ? plays(s, song, i, k) : 'off', 14, mid + 16, 12.5, coming ? ink.ink : ink.soft, { room: L - 18 });
-    for (let q = 1; q < 4; q++) rect(g, { x: roll.x + q * roll.w / 4, y: b.y, w: 1, h: b.h }, ink.plane); score(g, { x: roll.x + 4, y: b.y + (tall ? 5 : 2), w: roll.w - 8, h: b.h - (tall ? 10 : 4) }, bar.notes[i], HUES[i], on, head, ink); if (coming) waiting(g, b, HUES[i], calm);
+    for (let q = 1; q < 4; q++) rect(g, { x: roll.x + q * roll.w / 4, y: b.y, w: 1, h: b.h }, ink.plane); score(g, { x: roll.x + 4, y: b.y + (tall ? 5 : 2), w: roll.w - 8, h: b.h - (tall ? 10 : 4) }, bar.notes[i], HUES[i], on, head, ink, d); if (coming) waiting(g, b, HUES[i], calm);
   });
+  // the build fills the picture from below, the way down empties it
+  if (d && d.phase !== 'on') { g.globalAlpha = .18; rect(g, { x: 0, y: floor * (1 - d.far), w, h: floor * d.far }, '#f2b134'); g.globalAlpha = 1; }
   if (head >= 0) rect(g, { x: L + 4 + (w - L - 8) * head / 16, y: 0, w: 1.5, h: boxes[4].y + boxes[4].h }, ink.mark);
   if (s.desk.apart && groove.edits(s) !== k) { const t = `Changes go to ${String.fromCharCode(65 + groove.edits(s))}`; g.font = `600 13px ${FACE}`; const z = g.measureText(t).width + 16; rect(g, { x: w - z, y: 0, w: z, h: 24 }, ink.mark); say(g, t, w - 8, 17, 13, ink.shut, { bold: true, align: 'right' }); }
 }
@@ -71,10 +86,13 @@ function harmony(g: Pen, w: number, h: number, s: St, ink: Ink) {
   const { song, chord, remaining, section, step } = groove.chord(s), b = padIn(w, h), l = G.harmonyLanes(chord, G.scalePitchClasses(song.key, song.mood)), bands = G.laneBands(l), calm = still(s), f = groove.finger, p = f ?? groove.live?.harmonyState().pos ?? null, hit = p ? G.laneIndexAt(l, p.height) : -1, after = G.chordAt(song, section, step + remaining).chord, more = section.chords.length > 1;
   const little = low(h); say(g, chordName(chord.notes[0], chord.label), 4, little ? 18 : 33, little ? 17 : 30, ink.ink, { bold: true }); if (more) say(g, `${chordName(after.notes[0], after.label)} in ${Math.ceil(remaining / 4)}`, w - 4, little ? 17 : 31, little ? 14 : 17, ink.soft, { align: 'right' });
   const beat = groove.pos.playing && !calm ? 1 - (groove.head(false) % 4) / 4 : 0;
-  l.forEach((n, i) => { const y = b.y + (1 - bands[i].hi) * b.h, z = (bands[i].hi - bands[i].lo) * b.h - 3, on = i === hit; rect(g, { x: 0, y, w, h: z }, on ? '#35b8a6' : n.wide ? ink.plane : ink.shut); if (!on && n.wide && beat) { g.globalAlpha = .1 * beat; rect(g, { x: 0, y, w, h: z }, '#35b8a6'); g.globalAlpha = 1; } if (n.wide) { say(g, G.NOTE_NAMES[n.midi % 12], 14, y + z / 2 + (little ? 5 : 8), little ? 14 : 22, on ? '#161618' : ink.ink, { bold: true }); say(g, n.role ?? '', little ? 44 : 54, y + z / 2 + 7, 13, on ? '#161618' : ink.soft); } });
+  l.forEach((n, i) => { const y = b.y + (1 - bands[i].hi) * b.h, z = (bands[i].hi - bands[i].lo) * b.h - 3, on = i === hit; rect(g, { x: 0, y, w, h: z }, on ? '#35b8a6' : n.wide ? ink.plane : ink.shut); if (!on && n.wide && beat) { g.globalAlpha = .1 * beat; rect(g, { x: 0, y, w, h: z }, '#35b8a6'); g.globalAlpha = 1; } if (n.wide) { say(g, G.NOTE_NAMES[n.midi % 12], 14, y + z / 2 + (little ? 5 : 8), little ? 14 : 22, on ? '#161618' : ink.ink, { bold: true }); if (!little) say(g, n.role ?? '', 54, y + z / 2 + 7, 13, on ? '#161618' : ink.soft); } });
   const t = performance.now(); if (f && !calm) tracks.push({ ...f, t }); while (tracks.length && t - tracks[0].t > 420) tracks.shift(); if (calm) tracks.length = 0; const X = (q: { expression: number }) => q.expression * w, Y = (q: { height: number }) => b.y + (1 - q.height) * b.h;
   for (const q of tracks) { g.globalAlpha = .35 * (1 - (t - q.t) / 420); g.fillStyle = ink.mark; g.beginPath(); g.arc(X(q), Y(q), 12, 0, TAU); g.fill(); } g.globalAlpha = 1;
-  if (p) { g.fillStyle = ink.mark; g.beginPath(); g.arc(X(p), Y(p), f ? 17 : 11, 0, TAU); g.fill(); } else say(g, groove.playing() ? 'Slide: up is higher, right is brighter' : 'Press Play, then slide here', w - 10, b.y + b.h - 14, 14, ink.soft, { align: 'right' });
+  // who follows the finger, or why nothing is heard
+  const on = section.on, F = s.desk.follow, by = { generative: 'lead', arp: 'arp', pad: 'pad', drone: 'pad' } as const, who = I.filter(i => i === 'synth' ? on.synth && F.synth : (i === 'layer1' || i === 'layer2') && on[i] && F[by[section[i].mode]]).map(i => NAME[i]);
+  const hint = !groove.playing() ? 'Press Play to hear it' : !who.length ? 'No part that follows is on' : `${who.join(', ')} ${who.length > 1 ? 'follow' : 'follows'}`; if (!little || !groove.playing()) say(g, hint, w / 2, little ? 17 : 31, 13, ink.soft, { align: 'center', room: w * .4 });
+  if (p) { g.fillStyle = ink.mark; g.beginPath(); g.arc(X(p), Y(p), f ? 17 : 11, 0, TAU); g.fill(); }
 }
 
 /** The size that a finger is measured against, px of the page. */

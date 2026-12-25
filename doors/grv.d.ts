@@ -37,7 +37,7 @@ export class Engine {
   setLayerMode(section: number, l: LayerId, m: Mode): boolean; setArp(section: number, l: LayerId, v: Record<string, unknown>): boolean; setPad(section: number, l: LayerId, v: Record<string, number>): boolean; setDrone(section: number, l: LayerId, v: { fifth: boolean }): boolean; setGen(section: number, l: LayerId, v: Record<string, unknown>): boolean; newSeed(section: number, l: LayerId): number | null; prevSeed(section: number, l: LayerId): number | null;
   setMacro(section: number, i: Inst, id: string, pos: number): boolean; releaseMacros(i: Inst, key: string): boolean;
   renameSong(n: string): boolean; renameSection(i: number, n: string): boolean; addSection(): number; copySection(i: number): number; deleteSection(i: number): boolean;
-  setDrop(v: DropSettings): boolean; drop(): void; dropShown(): DropShown; setMorph(v: MorphSettings): boolean;
+  setDrop(v: DropSettings): boolean; drop(): void; dropRecipe(): { cliff: string; cliffLength?: string; bloom?: boolean; parts: { hatsOut?: boolean; kickOut?: boolean } }; dropShown(): DropShown; setMorph(v: MorphSettings): boolean;
   harmony(p: Pos | null, o?: { latch?: boolean; follow?: Partial<Follow> }): void; harmonyState(): { pos: Pos | null; follow: Follow };
   punch(pad: string, down: boolean): void; punchState(): PunchState[]; audioNow(): number;
   record(): void; recordInfo(): { state: 'off' | 'armed' | 'recording' | 'finishing'; error: string | null; seconds: number; bytes: number }; onTake(f: (t: Take) => void): () => void;

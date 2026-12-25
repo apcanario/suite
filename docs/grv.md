@@ -52,5 +52,21 @@ groove.now();                // { playing, bpm, section, bar, at, notes, on }: t
 - `tests/page/grv.mjs`: played with touches, with an ear at the loudspeaker (`tests/page/ear.mjs`).
 - By hand, 25 December: the real app, built from its commit, beside the suite, four songs, nine seconds each. All values of the sound were the same, the loudness within 0.05 dB. The course of the level agreed 0.99 and more for three; for the fourth (Pump at its end) 0.82, with the same loudness.
 
+- Ten minutes of play with a hand on it now and then: the memory of the page stayed between 13 and 15 MB. The memory of the audio part of the browser was not measured.
+
+## What a fresh reviewer found by touch
+Partly fun: "Play sounds at once, lane taps land on the next bar, and the Vibe swipe is a real toy", but the best moments were hardly shown.
+Repaired: a second finger on a lane froze the strip until a new start; the lanes did not show what the Drop silences, nor the drop itself; the Drop button did not say Cancel or End; a section or vibe that waits was not named; Harmony did not say who follows or why it is silent; Tone did not say what its upper end does; reasons for buttons that are off.
+These repairs were tested and looked at, not reviewed a second time.
+
+Open:
+1. Simple has no Dice, no Morph and no way to a part's level; the real app has them there. The table of SPEC.md says so.
+2. Advanced at 360 x 640 shows three or four rows of a panel.
+3. The vibes are not equally loud: Drone is about 9 dB over Deep house. It is the engine's; four songs measured beside the real app were as loud there.
+4. A new wave or sound of a layer takes 30 to 110 ms on a desktop while it plays: the engine builds its voices in the page. It is the same call as in the real app; it is not on the strip.
+5. In Full the Close button covers a part of the chords. Kept jams and vibes have no overview in Simple.
+6. A small copy of the picture on a tablet adds little beside the large one.
+Not judged: how it sounds, a real phone, Safari, a real thumb.
+
 ## New words
 All are drafts, in `docs/words.md` under grv.

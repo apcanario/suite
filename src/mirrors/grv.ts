@@ -42,7 +42,7 @@ export default mirror<Work, Desk, null>({
     { name: 'Mix', tabs: [{ name: 'Master', controls: ['tone', 'pump', 'grit'] }, { name: 'Levels', controls: INSTRUMENTS.map(i => `mix-${i}`) }, { name: 'Punch', controls: ['punch', 'punch-beat'] }, { name: 'Room', controls: ['tail', 'air', 'lofi'] }, { name: 'Drop', controls: ['build', 'cliff', 'wind', 'width'] }, { name: 'Morph', controls: ['morph', 'morph-moves', 'morph-speed', 'morph-depth'] }] },
   ],
   menu: ['song-name', 'jams', 'audio', 'motion'], views: 'view',
-  second: { name: 'Drop', run(s, hand) { if (!groove.live || !groove.pos.playing) hand.say('Press Play first'); else groove.live.drop(); return s; } },
+  second: { get name() { const d = groove.playing() ? groove.drop() : null; return !d ? 'Drop' : d.intent === 'on' || (d.phase === 'build' && d.intent !== 'cancel') ? 'Cancel' : d.phase === 'on' && d.intent !== 'off' ? 'End' : 'Drop'; }, run(s, hand) { if (!groove.live || !groove.pos.playing) hand.say('Press Play first'); else groove.live.drop(); return s; } },
   keep: { name: 'Kept' }, undo: true,
 
   work: {

@@ -383,7 +383,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | A Intro, B Groove, C Break, D Outro | section: steps |  |
 | This section | section-do | yes |
 | Copy, Add, Delete | section-do: steps | yes |
-| Four sections is the most | section-do: line under it |  |
+| Four sections is the most: no copy, no new one. | section-do: line under it |  |
 | Name of B | section-name |  |
 | Edit without playing | apart | yes |
 | Change section | apart-which |  |
@@ -528,6 +528,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Lead, Arp, Pad, Drone | layer2-mode: steps |  |
 | New notes | layer2-notes | yes |
 | New notes, Notes before | layer2-notes: steps |  |
+| Only a Lead, or an Arp in random order, has notes of its own | layer2-notes: line under it |  |
 | Lead style | layer2-style | yes |
 | Hook, Phrase, Roll, Drift, Pulse | layer2-style: steps |  |
 | Only in Lead | layer2-style: when it is not there |  |
