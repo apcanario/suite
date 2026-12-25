@@ -1,7 +1,7 @@
 // The sound of rdr: it carries the settings of the suite into the engine, starts and stops it, and has the fingers. The rules of the hand
 // come from the page of the real app: which change glides, what a finger on the pad aims at.
 import { B, C, H, S, awake, buzz, change, derive, hp, open, padNow, padPitch, padRange, saw, scalePcs, start, stop, turnNow, type Settings, type Voice } from '#rdr';
-import type { Hand } from '../../contract.ts';
+import type { Beat, Hand } from '../../contract.ts';
 import { SET, mod, type St } from './state.ts';
 
 // ---- the settings ----
@@ -27,6 +27,11 @@ const ears = new Set<(ctx: AudioContext, out: AudioNode) => void>();
 /** For another app of the suite: `f` gets the context and the node through which all sound of rdr passes, at once when it is there, else when it
  *  comes. Connect to it, and take only your own connection away again. Gives back what ends the listening for one that has not come yet. */
 export function listen(f: (ctx: AudioContext, out: AudioNode) => void): () => void { if (line) f(line.ctx, line.out); else ears.add(f); return () => ears.delete(f); }
+/** The tempo: a lap is the bar, and its beats are the hits of the drum, or parts of the lap that a foot can follow. */
+export function beat(): Beat | null {
+  if (!C.playing) return null; const P = C.P, free = P.drum > 0 && !P.dSync, bar = free ? 240 / P.dBpm : P.loop, on = P.drum > 0 && P.dSync ? P.dHits : 4; let n = free ? 4 : on; while (bar / n > .85) n *= 2; while (n % 2 === 0 && bar / n < .36) n /= 2;
+  return { long: bar / n, at: C.tS - (((free ? C.D : C.T) % 1) + 1) % 1 * bar, bar: n };
+}
 const loud = (v: number, t: number) => line!.out.gain.setTargetAtTime(v, line!.ctx.currentTime, t);
 /** Call it in the event of a touch. */
 function wake() {

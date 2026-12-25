@@ -45,7 +45,7 @@ export default mirror<Work, Desk, Seen>({
   second: { get name() { return last?.desk.see === 2 ? 'Close' : 'Full'; }, run: (s, q) => { hand = q; clearTimeout(hide); return s.desk.view === 'play' && !s.desk.see ? s : { ...s, desk: { ...s.desk, see: s.desk.see && !panels() ? 0 : 1 } }; } },
   keep: { name: 'Kept' }, undo: true,
 
-  sound: { playing: () => host.playing(), play: (s, q) => { if (q) hand = q; void host.play(s, q); }, stop: () => host.stop(), follow: s => { keys(); last = s; host.follow(s); }, leave: () => { clearTimeout(hide); host.leave(); } },
+  sound: { playing: () => host.playing(), play: (s, q) => { if (q) hand = q; void host.play(s, q); }, stop: () => host.stop(), follow: s => { keys(); last = s; host.follow(s); }, leave: () => { clearTimeout(hide); host.leave(); }, listen: ear => host.listen(ear), beat: () => null },
   work: {
     at: 'page', name: 'Place', shape: () => null, small: ['fields'], full: s => s.desk.see === 1,
     draw(d) {

@@ -143,6 +143,22 @@ export interface Sound<S> {
   follow(s: S): void;
   /** Another app comes to the front: everything stops. */
   leave(): void;
+  /** Another app listens: `ear` gets the context and the node through which all sound of this one passes, at once when they are there, else when they come. It connects to
+   *  the node and takes only its own connection away again. Gives back what ends the wait. */
+  listen?(ear: (ctx: AudioContext, out: AudioNode) => void): () => void;
+  /** The tempo of now, or null for a sound that has none. */
+  beat?(): Beat | null;
+}
+/** `long`: seconds of a beat. `at`: a moment, in the time of the context, at which a bar began. `bar`: beats in a bar. */
+export interface Beat { long: number; at: number; bar: number }
+/** What the wrapper lends of another app, so no mirror reaches into another one. */
+export interface Other {
+  id: string; name: string;
+  /** The person has made something in it. */ used: boolean;
+  /** Another word for each other work: has it changed since? */ mark(): string;
+  /** Of its work of now, or of a work that came with an earlier gift. */ give<K extends Gift['kind']>(kind: K, work?: unknown): Promise<Extract<Gift, { kind: K }>>;
+  /** Only an app that can be heard has it. `play` is called only from a touch or a key. */
+  sound?: { playing(): boolean; play(): void; stop(): void; listen: NonNullable<Sound<any>['listen']>; beat(): Beat | null };
 }
 export interface Made { name: string; type: string; bytes: Blob }
 export interface Out<S> {
@@ -159,7 +175,26 @@ export interface Out<S> {
 export type Gift =
   | { kind: 'font'; from: string; name: string; files: { name: string; bytes: ArrayBuffer }[] }
   | { kind: 'picture'; from: string; name: string; bytes: Blob; w: number; h: number; words: string[] }
-  | { kind: 'sound'; from: string; name: string; bytes: Blob; seconds: number };
+  | { kind: 'sound'; from: string; name: string; bytes: Blob; seconds: number }
+  | Parts;
+/** A picture as its parts, from the back to the front, in px of its full size. `work`: what it was made of, to ask for it again. */
+export interface Parts { kind: 'parts'; from: string; name: string; work: unknown; w: number; h: number; ground: string; words: string[]; parts: Part[] }
+interface Rect { x: number; y: number; w: number; h: number }
+/** One part: a path with its colours, or a small picture. */
+export interface Part {
+  id: number;
+  /** 'ground' and 'plane': large flat pieces. 'plate' lies under a text. 'title': one letter of it. 'small': a line of small text. */
+  kind: 'ground' | 'plane' | 'shape' | 'plate' | 'title' | 'small';
+  /** Parts with the same `item` belong together; `n` is the place of this one among them. */ item: number; n: number;
+  box: Rect; mid: [number, number]; /** Radians: a text that leans. */ turn: number;
+  /** A letter: its width and height along its own line. */ own?: [number, number]; /** A text: the whole line. */ line?: Rect;
+  /** It is seen only in here, and this window stays where it is: its box, and its exact cuts. */ window?: Rect; hold?: Trim[];
+  shapes?: Shape[]; picture?: ImageBitmap | HTMLCanvasElement;
+}
+/** A path as a row of numbers: 0 x y goes there, 1 x y is a line, 2 and six numbers a curve, 3 closes. */
+export interface Trim { d: number[]; odd: boolean }
+export type Fill = string | { /** Four numbers: from, to. Six: with a radius each. */ k: number[]; stops: [number, string][] };
+export interface Shape { d: number[]; a: number; /** Cuts that go with the shape. */ clip: Trim[]; fill?: Fill; odd?: boolean; line?: Fill; w?: number; cap?: CanvasLineCap; join?: CanvasLineJoin; miter?: number; dash?: number[] }
 
 // ---- the mirror -----------------------------------------------------------------------------------------------------------------------
 
@@ -200,6 +235,11 @@ export interface Mirror<W = any, D = any, N = any> {
   /** Keep: whole things that a person comes back to. `name`: the word on the strip and in the views. */
   keep?: { name: string };
   undo: boolean;
+
+  /** The app comes to the front: this is what the others lend it. */
+  meet?(others: Other[], hand: Hand<State<W, D>, N>): void;
+  /** The app whose sound this one uses, by its id. The wrapper lets that one play on: it gets its `leave` when this one goes to the back or hears another one. */
+  hears?(s: State<W, D>): string | null;
 
   work: Work<State<W, D>, N>;
   sound?: Sound<State<W, D>>;

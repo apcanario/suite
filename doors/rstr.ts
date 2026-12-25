@@ -1,5 +1,5 @@
 // What the suite uses of the engine of rstr. The files are in apps/rstr/, as they are in its repo.
-export { render, scene, choosePairing } from '../apps/rstr/src/engine';
+export { paint, render, scene, choosePairing } from '../apps/rstr/src/engine';
 export { FORMATS, FORMAT_LIST, SIZE_LABEL, SIZE_LIST, exportDims, sizesOf } from '../apps/rstr/src/engine/formats';
 export { exportName, makeExport, workingSizes, KIND_LABEL } from '../apps/rstr/src/engine/export';
 export { defaultSpec, migrate, seedCode, leadsOf, FACETS, LEVELS, LEVEL_SLOT, MAX_LAYERS, STYLE_ORDER, DIALECTS_OF, newSeed, newSeeds } from '../apps/rstr/src/engine/spec';
