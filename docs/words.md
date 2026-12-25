@@ -38,6 +38,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Save … files | saveAll |  |
 | Use in … | openIn |  |
 | Making | making |  |
+| Making … %, … s to go | toGo |  |
 | On | on | yes |
 | Off | off | yes |
 | Kept | kept | yes |
@@ -222,6 +223,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | New palettes | new-palettes: steps | yes |
 | Any style | any | yes |
 | Shelf | shelf | yes |
+| All, House | shelf: steps |  |
 | Ground colour | colour-ground | yes |
 | Ink colour | colour-ink | yes |
 | Accent colour | accents | yes |
@@ -757,6 +759,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Lead, Arp, Pad, Drone | layer1-mode: steps |  |
 | New notes | layer1-notes | yes |
 | New notes, Notes before | layer1-notes: steps |  |
+| Only a Lead, or an Arp in random order, has notes of its own | layer1-notes: line under it |  |
 | Lead style | layer1-style | yes |
 | Hook, Phrase, Roll, Drift, Pulse | layer1-style: steps |  |
 | Only in Lead | layer1-style: when it is not there |  |
@@ -918,9 +921,9 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Slot on | bass-slot-on | yes |
 | Effect | bass-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | bass-effect: steps |  |
-| Amount | bass-fx-0 | yes |
-| Tone | bass-fx-1 | yes |
-| Mix | bass-fx-2 | yes |
+| Mix | bass-fx-0 | yes |
+| Rate | bass-fx-1 | yes |
+| Depth | bass-fx-2 | yes |
 | Cutoff | bass-cutoff | yes |
 | Resonance | bass-resonance | yes |
 | Delay | bass-delay | yes |
@@ -961,8 +964,8 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Effect | layer1-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | layer1-effect: steps |  |
 | Mix | layer1-fx-0 | yes |
-| Rate | layer1-fx-1 | yes |
-| Depth | layer1-fx-2 | yes |
+| Time | layer1-fx-1 | yes |
+| Feedback | layer1-fx-2 |  |
 | Cutoff | layer1-cutoff | yes |
 | Resonance | layer1-resonance | yes |
 | Delay | layer1-delay | yes |
@@ -982,8 +985,8 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Effect | layer2-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | layer2-effect: steps |  |
 | Mix | layer2-fx-0 | yes |
-| Vowel | layer2-fx-1 |  |
-| Rate | layer2-fx-2 | yes |
+| Rate | layer2-fx-1 | yes |
+| Depth | layer2-fx-2 | yes |
 | Cutoff | layer2-cutoff | yes |
 | Resonance | layer2-resonance | yes |
 | Delay | layer2-delay | yes |
@@ -1014,7 +1017,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Key | key | yes |
 | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | key: steps |  |
 | Colour | colour | yes |
-| Dark, Sad | colour: steps |  |
 | From darker to brighter, on the next bar | colour: line under it |  |
 | Follow the pad | follow | yes |
 | Lead, Arp, Synth, Pad | follow: steps |  |
@@ -1053,9 +1055,81 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Drums, Bass, Synth, Layer 1, Layer 2 | lanes: steps | yes |
 | Notes | notes | yes |
 
+## video
+
+| Word | Where | In SPEC.md |
+|---|---|---|
+| Posters that move | what it does |  |
+| Film | the work |  |
+| Shuffle | second act | yes |
+| Motion | section | yes |
+| Motion | tab of Motion | yes |
+| Order | tab of Motion | yes |
+| Sound | section | yes |
+| Sound | tab of Sound | yes |
+| Parts | section | yes |
+| Title | tab of Parts | yes |
+| Small text | tab of Parts | yes |
+| Shapes | tab of Parts | yes |
+| Planes | tab of Parts | yes |
+| Loop | section | yes |
+| Length | tab of Loop | yes |
+| Poster | tab of Loop | yes |
+| Motion | way | yes |
+| Drift, Swell, Wave, Stretch, Turn, Build, Step, Slice | way: steps |  |
+| Amount | amount | yes |
+| Pace | pace | yes |
+| Never more than two moves in a second | pace: line under it |  |
+| React | pull | yes |
+| How much the sound moves it | pull: line under it |  |
+| Who reacts | who | yes |
+| All, Title, Small text, Shapes, Planes | who: steps |  |
+| Sound | source | yes |
+| None, rdr, grv, esc | source: steps |  |
+| Length | seconds | yes |
+| 4 s, 6 s, 8 s, 12 s, 16 s, 24 s, 30 s | seconds: steps |  |
+| Whole bars of the music | seconds: line under it |  |
+| Order | order | yes |
+| Along the title, Line by line, From the middle, Mixed | order: steps |  |
+| Apart | spread | yes |
+| How much later each part begins | spread: line under it |  |
+| Snap | snap | yes |
+| From soft to hard | snap: line under it |  |
+| Afterglow | hold | yes |
+| How long a sound is seen | hold: line under it |  |
+| Moves | title-way | yes |
+| As Motion, Still, Drift, Swell, Wave, Stretch, Turn, Build, Step, Slice | title-way: steps |  |
+| Hears | title-ear | yes |
+| Beat, Bass, Middle, High, All of it, Nothing | title-ear: steps |  |
+| How much | title-amount | yes |
+| A share of Amount | title-amount: line under it |  |
+| Moves | small-way | yes |
+| As Motion, Still, Drift, Swell, Wave, Stretch, Turn, Build, Step, Slice | small-way: steps |  |
+| Hears | small-ear | yes |
+| Beat, Bass, Middle, High, All of it, Nothing | small-ear: steps |  |
+| How much | small-amount | yes |
+| A share of Amount | small-amount: line under it |  |
+| Moves | shape-way | yes |
+| As Motion, Still, Drift, Swell, Wave, Stretch, Turn, Build, Step, Slice | shape-way: steps |  |
+| Hears | shape-ear | yes |
+| Beat, Bass, Middle, High, All of it, Nothing | shape-ear: steps |  |
+| How much | shape-amount | yes |
+| A share of Amount | shape-amount: line under it |  |
+| Moves | plane-way | yes |
+| As Motion, Still, Drift, Swell, Wave, Stretch, Turn, Build, Step, Slice | plane-way: steps |  |
+| Hears | plane-ear | yes |
+| Beat, Bass, Middle, High, All of it, Nothing | plane-ear: steps |  |
+| How much | plane-amount | yes |
+| A share of Amount | plane-amount: line under it |  |
+| Poster | poster | yes |
+| Take it again | poster: steps |  |
+| A new poster in rstr comes in by itself | poster: line under it |  |
+| Follow rstr | follow | yes |
+| Frames | out-frames | yes |
+| 30, 60 | out-frames: steps |  |
+| With sound | out-sound | yes |
+
 ## Doors to apps that come later
 
 | Word | Where | In SPEC.md |
 |---|---|---|
-| Posters that move | video |  |
-| The video app is not made yet. It comes later. | video |  |

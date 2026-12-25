@@ -13,14 +13,15 @@ export function listenTo(x: Float32Array, from: number, rate: number): Bands {
   return [...out, 10 * Math.log10(all + 1e-9)] as Bands;
 }
 
-/** Levels from 0 to 1 that rise at once and fall softly. They measure against the loudest of the last seconds, so a quiet app moves the poster too. */
+/** Levels from 0 to 1 that rise at once and fall softly. They measure between the softest and the loudest of the last seconds, so a quiet app moves the poster too, and a held chord
+ *  does not freeze it at its end. */
 export class Follower {
-  ears: Record<Ear, number> = { beat: 0, bass: 0, middle: 0, high: 0, all: 0, none: 0 }; private top = [-40, -40, -40, -40]; private was = -90; private hit = 0; private since = 9;
+  ears: Record<Ear, number> = { beat: 0, bass: 0, middle: 0, high: 0, all: 0, none: 0 }; private top = [-40, -40, -40, -40]; private low = [-60, -60, -60, -60]; private was = -90; private hit = 0; private since = 9;
   /** dt: seconds. b: null when there is no sound: then the beat alone moves it. beat: where the film is, in beats; null when the sound has no tempo. hold: 0 to 1, how long a sound is seen. */
   step(dt: number, b: Bands | null, beat: number | null, long: number, hold: number) {
     const fall = .09 + .9 * hold * hold, soft = (k: Ear, v: number, up = .022) => { const e = this.ears[k]; this.ears[k] = e + (v - e) * (1 - Math.exp(-dt / (v > e ? up : fall))); }, near = (n: number) => { const f = ((beat ?? 0) % n) * long; return Math.exp(-f / (.1 + fall * .5)); };
     if (!b) { const t = beat ?? 0; this.ears.beat = near(1) * rise(t, 1, long); this.ears.bass = near(2) * rise(t, 2, long); this.ears.middle = .5 - .5 * Math.cos(Math.PI * t / 2); this.ears.high = near(1) * .6 * rise(t, 1, long); this.ears.all = .5; return; }
-    const v = b.map((x, i) => { this.top[i] = Math.max(x, this.top[i] - dt * 1.6, -62); return Math.max(0, Math.min(1, (x - this.top[i] + 22) / 22)) ** 1.6; });
+    const v = b.map((x, i) => { const t = this.top[i] = Math.max(x, this.top[i] - dt * 2.2, -62), l = this.low[i] = Math.max(t - 24, Math.min(x, this.low[i] + dt * 3.5)); return x < -66 ? 0 : Math.max(0, Math.min(1, (x - l) / Math.max(8, t - l))) ** 1.5; });
     soft('bass', v[0]); soft('middle', v[1]); soft('high', v[2]); soft('all', v[3]);
     // a beat: by the tempo of the app, as loud as the music is; with no tempo, where the sound jumps up. Never two of them within a third of a second
     this.since += dt; if (beat !== null) this.hit = near(1) * (.35 + .65 * v[3]) * (b[3] > -70 ? 1 : 0); else { const jump = b[3] - this.was; this.hit *= Math.exp(-dt / (.1 + fall * .5)); if (jump > 2.2 && b[3] > this.top[3] - 16 && this.since > .36) { this.hit = 1; this.since = 0; } }

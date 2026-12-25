@@ -74,7 +74,7 @@ const MOVES: Record<Way, Move> = {
   },
   /** The grid itself is soft: one column gets wide and the others make room. Nothing leaves its place in the order. */
   stretch(q) {
-    const o = still(q.a), { a, W, H, c } = q, loud = track({ ...q, a: { ...a, rank: 0 } }, k => k === 0 && q.m > 1 ? 0 : 1) * (q.m > 1 ? 1 : .5 - .5 * Math.cos(TAU * q.ph)), much = q.amt * loud * (2.1 + 2.4 * q.e);
+    const o = still(q.a), { a, W, H, c } = q, loud = track({ ...q, a: { ...a, rank: 0 } }, k => k === 0 && q.m > 1 ? 0 : 1) * (q.m > 1 ? 1 : .5 - .5 * Math.cos(TAU * q.ph)), much = q.amt * loud * (1.7 + 3.2 * q.e);
     const focus = (salt: number, n: number) => track({ ...q, a: { ...a, rank: 0 } }, k => (.5 + Math.floor(dice(q.w.seed, salt, k) * n)) / n), warp = (lo: number, hi: number, f: number, from: number, size: number, m = much): [number, number] => { const u = clamp((lo - from) / size, -1, 2), v = clamp((hi - from) / size, -1, 2), g = (t: number) => t < 0 || t > 1 ? t : bent(t, f, m), p = g(u), r = g(v); return [(r - p) / Math.max(1e-6, v - u), ((p + r) / 2 - (u + v) / 2) * size]; };
     const fx = focus(11, 4), fy = focus(12, 5);
     if (a.role === 'title' && a.p.line && a.p.own) {
@@ -82,8 +82,7 @@ const MOVES: Record<Way, Move> = {
       const l = c.l.filter(b => b.p.item === a.p.item && b.role === 'title').map(b => ({ m: b.p.mid[0] * Math.cos(a.p.turn) + b.p.mid[1] * Math.sin(a.p.turn), w: b.p.own![0] })), lo = Math.min(...l.map(b => b.m - b.w / 2)), hi = Math.max(...l.map(b => b.m + b.w / 2)), me = a.p.mid[0] * Math.cos(a.p.turn) + a.p.mid[1] * Math.sin(a.p.turn), h = a.p.own[0] / 2;
       const [s, d] = warp(me - h, me + h, focus(20 + a.line, Math.max(2, l.length)), lo, Math.max(1, hi - lo), much * .85); o.sx = s; o.x = d * Math.cos(a.p.turn); o.y = d * Math.sin(a.p.turn); return o;
     }
-    const b = a.b, X = b.x + b.w, Y = b.y + b.h;
-    if (a.role === 'small') return o; const [sx, dx] = a.p.window ? warp(b.x, X, fx, a.p.window.x, a.p.window.w) : warp(b.x, X, fx, 0, W), [sy, dy] = a.p.window ? warp(b.y, Y, fy, a.p.window.y, a.p.window.h) : warp(b.y, Y, fy, 0, H); o.ax = (b.x + X) / 2; o.ay = (b.y + Y) / 2; o.sx = Math.max(.12, sx); o.sy = Math.max(.12, sy); o.x = dx; o.y = dy; return o;
+    const b = a.b, X = b.x + b.w, Y = b.y + b.h; if (a.role === 'small' || a.thin) return o; const [sx, dx] = a.p.window ? warp(b.x, X, fx, a.p.window.x, a.p.window.w) : warp(b.x, X, fx, 0, W), [sy, dy] = a.p.window ? warp(b.y, Y, fy, a.p.window.y, a.p.window.h) : warp(b.y, Y, fy, 0, H); o.ax = (b.x + X) / 2; o.ay = (b.y + Y) / 2; o.sx = Math.max(.12, sx); o.sy = Math.max(.12, sy); o.x = dx; o.y = dy; return o;
   },
   /** Forms turn by equal steps, and a letter goes round once when its turn comes. */
   turn(q) {

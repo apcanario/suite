@@ -180,6 +180,7 @@ The change of app has six steps. Three open a mirror. grv, esc and the video app
 | fnt | 33 | 11 | 33 |
 | grv | 239 | 14 | 239 |
 | esc | 19 | 12 | 19 |
+| video, new | 32 | 14 | 32 |
 
 ### rdr
 
@@ -666,3 +667,42 @@ Sections in Advanced: Melody, Sounds, Look, Touch, Timer.
 | Play starts | - | Timer, Timer: Play starts | steps |
 | Motion | - | Look, Scene: Motion | steps |
 | Auto-hide in See | - | Look, Scene: Auto-hide in See | steps |
+
+### video
+
+New, and not a mirror of a real app: the list is of the first version in the suite.
+On the strip, in this order: Motion, Amount, Pace, React, Who reacts, Sound, Length.
+Sections in Advanced: Motion, Sound, Parts, Loop.
+
+| Today | Simple | Advanced | Kind |
+|---|---|---|---|
+| Play | Main act | Main act | act |
+| Shuffle | Second act | Second act | act |
+| Keep | Last act | Last act | act |
+| Motion | Strip: Motion | Motion, Motion: Motion | steps |
+| Amount | Strip: Amount | Motion, Motion: Amount | range 0 to 100 |
+| Pace | Strip: Pace | Motion, Motion: Pace | range 1 to 8 |
+| React | Strip: React | Sound, Sound: React | range 0 to 100 |
+| Who reacts | Strip: Who reacts | Sound, Sound: Who reacts | steps |
+| Sound | Strip: Sound | Sound, Sound: Sound | steps |
+| Length | Strip: Length | Loop, Length: Length | steps |
+| Order | - | Motion, Order: Order | steps |
+| Apart | - | Motion, Order: Apart | range 0 to 100 |
+| Snap | - | Motion, Order: Snap | range 0 to 100 |
+| Afterglow | - | Sound, Sound: Afterglow | range 0 to 100 |
+| Title: moves | - | Parts, Title: Moves | steps |
+| Title: hears | - | Parts, Title: Hears | steps |
+| Title: how much | - | Parts, Title: How much | range 0 to 100 |
+| Small text: moves | - | Parts, Small text: Moves | steps |
+| Small text: hears | - | Parts, Small text: Hears | steps |
+| Small text: how much | - | Parts, Small text: How much | range 0 to 100 |
+| Shapes: moves | - | Parts, Shapes: Moves | steps |
+| Shapes: hears | - | Parts, Shapes: Hears | steps |
+| Shapes: how much | - | Parts, Shapes: How much | range 0 to 100 |
+| Planes: moves | - | Parts, Planes: Moves | steps |
+| Planes: hears | - | Parts, Planes: Hears | steps |
+| Planes: how much | - | Parts, Planes: How much | range 0 to 100 |
+| Poster | - | Loop, Poster: Poster | act |
+| Follow rstr | - | Loop, Poster: Follow rstr | switch |
+| Frames | Export | Export: Frames | steps |
+| With sound | Export | Export: With sound | switch |
