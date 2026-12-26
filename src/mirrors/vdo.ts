@@ -113,7 +113,7 @@ export default mirror<Work, Desk, N>({
     stop: () => { if (now?.work.show === 'film') { film.sound!.stop(); voice(now.work.lent)?.stop(); } else poster.sound!.stop(); },
   },
   work: {
-    at: 'page', name: 'Film', shape: s => s.work.show === 'film' ? film.work.shape(FILM.of(s)) : poster.work.shape(POSTER.of(s)),
+    at: 'page', name: 'Film', wide: true, shape: s => s.work.show === 'film' ? film.work.shape(FILM.of(s)) : poster.work.shape(POSTER.of(s)),
     draw: d => d.s.work.show === 'film' ? film.work.draw({ ...d, s: FILM.of(d.s) }) : poster.work.draw({ ...d, s: POSTER.of(d.s) }),
     words: s => s.work.show === 'film' ? film.work.words(FILM.of(s)) : poster.work.words(POSTER.of(s)),
     tap: (x, y, hand) => hand.s.work.show === 'film' ? film.work.tap!(x, y, handOf(hand, FILM)) : poster.work.tap!(x, y, handOf(hand, POSTER)),

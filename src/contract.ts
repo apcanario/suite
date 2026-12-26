@@ -124,6 +124,8 @@ export interface Work<S, N> {
   tap?(x: number, y: number, hand: Hand<S, N>): string | void;
   /** The picture is an instrument: every finger, also while it moves. Then `tap` is not called. */
   touch?: { on(s: S): boolean; down(id: number, x: number, y: number, hand: Hand<S, N>): void; move(id: number, x: number, y: number, hand: Hand<S, N>): void; up(id: number, hand: Hand<S, N>): void };
+  /** A square key on the picture gives it the whole screen, in Simple and in Advanced: for a picture that moves and that a person watches. */
+  wide?: boolean;
   /** On a tablet on its side the picture stands a second time, small, above the words, while one of these controls is chosen. */
   small?: string[];
   /** While true the picture has the whole screen and the parts of the wrapper are away. It opens when this turns from false to true. A tap on the picture, Enter and

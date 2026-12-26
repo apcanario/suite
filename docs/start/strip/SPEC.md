@@ -682,6 +682,7 @@ Sections in Advanced: Film, Form, Colour, Effects, Sound. Sound has the ones of 
 |---|---|---|---|
 | Play | Main act | Main act | act |
 | Play, the pads | The key under the picture | The row of the views | act |
+| The whole screen | The square key on the picture | The square key on the picture | act |
 | Next | Second act | Second act | act |
 | Keep | Last act | Last act | act |
 | Show | Strip: Show | Film, Show: Show | steps |

@@ -10,13 +10,13 @@ import { host as mover } from './poster/host.ts';
 import { dice, type Cast, type Moment } from './poster/ways.ts';
 import type { St as PosterSt, Way, Work as PosterWork } from './poster/types.ts';
 
-type FilmSt = PlayFilm['s']; type Loaded = Awaited<ReturnType<typeof mover.stage>>; type Pad = { theme: string; scene: string };
+type FilmSt = PlayFilm['s']; type Heard = Parameters<PlayFilm['tick']>[1]; type Loaded = Awaited<ReturnType<typeof mover.stage>>; type Pad = { theme: string; scene: string };
 /** `with`: the cue of vdo that comes in the same moment, when the poster gives way to another scene. */
 type Cue = Pad & { at: number; with: Pad | null };
 /** What Play and its film keep for themselves, and this file needs. A new version that lacks one of them is found by the test "what the suite needs of Play". */
-interface Inner { names(): void; paint(): void; listen(s: 'beat' | 'mic' | 'file'): Promise<void>; say(t: string): void; sources: Map<string, HTMLButtonElement>; more: HTMLElement; picture: HTMLCanvasElement }
-interface InnerFilm { cue: (Pad & { at: number; told: boolean }) | null; after: Pad | null; long: number; place: [number, number]; since: number; hit: number; at(beat: number): void; go(dt: number): void }
-export const NEEDS = { play: ['names', 'paint', 'listen', 'say'], film: ['at', 'go', 'call', 'warm', 'step', 'source'] };
+interface Inner { names(): void; paint(): void; listen(s: 'beat' | 'mic' | 'file'): Promise<void>; source(of: FilmSt['work']['source']): Promise<void>; say(t: string): void; sources: Map<string, HTMLButtonElement>; more: HTMLElement; picture: HTMLCanvasElement }
+interface InnerFilm { cue: (Pad & { at: number; told: boolean }) | null; after: Pad | null; long: number; place: [number, number]; since: number; hit: number; made: unknown; at(beat: number): void; go(dt: number, b: Heard): void }
+export const NEEDS = { play: ['names', 'paint', 'listen', 'source', 'say'], film: ['at', 'go', 'call', 'warm', 'tick', 'draw', 'frame'] };
 
 const BAR = 4, /** Seconds in which another picture comes over the last one, as in vdo. */ OVER = .35, /** Seconds for which the light of the last pictures counts. */ SPAN = 1.3;
 /** The points at which the light is looked at, on the long side. As many as in vdo, and single ones: a mean of black and white lines is not the light that they give. */ const POINTS = 192, /** The small picture has so many px for each of them. */ FINE = 2;
@@ -44,14 +44,17 @@ export class PosterFilm {
   /** The way that is on, or null: a scene of vdo is. */ front: Way | null = null; cue: Cue | null = null; got: Loaded | null = null;
   private f: PlayFilm; private in: InnerFilm; private s: PosterSt; private stage: Stage; private say: (t: string) => void; /** The canvas of Play, or null while a second window has to get each picture too. */ private screen: (w: number, h: number) => Pen | null; private asked: Promise<void> | null = null; private ear = new Follower(); private pos = 0; private owe = 0; private since = -9; private calm = new Calm(); private seen = -9; private c = document.createElement('canvas'); private light = new Light();
   constructor(f: PlayFilm, stage: Stage, say: (t: string) => void, screen: (w: number, h: number) => Pen | null, front: boolean) {
-    this.screen = screen; this.f = f; this.in = f as unknown as InnerFilm; this.stage = stage; this.say = say; this.s = stage.poster(); if (front) { this.front = this.s.work.way; void this.load(); } const q = this.in, was = { call: f.call.bind(f), warm: f.warm.bind(f), step: f.step.bind(f), at: q.at.bind(f), hear: f.ear.hear.bind(f.ear) }, proto = Object.getPrototypeOf(f) as object, own = (k: 'on' | 'waiting') => Object.getOwnPropertyDescriptor(proto, k)!.get!.bind(f) as () => Pad & { at: number; told: boolean };
+    this.screen = screen; this.f = f; this.in = f as unknown as InnerFilm; this.stage = stage; this.say = say; this.s = stage.poster(); if (front) { this.front = this.s.work.way; void this.load(); } const q = this.in, was = { call: f.call.bind(f), warm: f.warm.bind(f), tick: f.tick.bind(f), draw: f.draw.bind(f), at: q.at.bind(f), hear: f.ear.hear.bind(f.ear) }, proto = Object.getPrototypeOf(f) as object, own = (k: 'on' | 'waiting') => Object.getOwnPropertyDescriptor(proto, k)!.get!.bind(f) as () => Pad & { at: number; told: boolean };
     Object.defineProperties(f, { on: { get: () => this.front ? { theme: POSTER.id, scene: this.front } : own('on')() }, waiting: { get: () => this.cue ? { ...this.cue, at: this.cue.with ? (this.cue.with as { at?: number }).at ?? this.cue.at : this.cue.at, told: false } : own('waiting')() } });
     f.call = (theme, scene) => this.call({ theme, scene }, p => was.call(p.theme, p.scene), own('on'), own('waiting')); f.warm = t => { if (t === POSTER.id) void this.load(); else was.warm(t); };
     // the bar stands at another place: what waits waits for its own
     q.at = beat => { was.at(beat); if (this.cue && !this.cue.with) this.cue.at = nextBar(beat, 0); };
     f.ear.hear = (t, low) => this.tempo(t) ?? was.hear(t, low);
-    f.step = (dt, w, h) => { this.watch(); if (!this.front) was.step(dt, w, h); else { const m = Math.min(w, h); q.place = [w, h]; f.fingers.w = w / m / 2; f.fingers.h = h / m / 2; q.go(dt); } this.turn(); if (this.front) { host.pipe.live = null; this.move(dt); this.draw(dt, w, h); } };
+    f.tick = (dt, b, w, h) => { this.watch(); if (!this.front) was.tick(dt, b, w, h); else { const m = Math.min(w, h); q.place = [w, h]; f.fingers.w = w / m / 2; f.fingers.h = h / m / 2; q.go(dt, b); } const had = this.front; this.turn(); if (this.front) { host.pipe.live = null; this.move(dt, b); this.gone += dt; } /* the picture that vdo made last is old by now */ else if (had) q.made = f.frame(); };
+    f.draw = less => { if (this.front) this.draw(...q.place); else was.draw(less); };
   }
+  /** Seconds since the last picture of the poster. */ private gone = 0;
+  /** The clock by which flashes are counted: the one of the person, but in a test that takes its own steps. */ private get clock() { return this.f.seen ? performance.now() / 1000 : this.f.t; }
   /** The poster comes, or the last one is there already. */
   private load(): Promise<void> { return this.asked ??= mover.stage(this.s, this.stage.others()).then(g => { this.got = g; }, e => { this.asked = null; this.say(e instanceof Error ? e.message : 'The poster did not come'); }); }
 
@@ -77,10 +80,10 @@ export class PosterFilm {
     const l = this.stage.lent, q = l.lender?.(), b = host.sounds.on === 'mic' && l.ctx && q?.playing() ? q.beat() : null; if (!b) return null; const now = (l.ctx!.currentTime - (l.ctx!.outputLatency || l.ctx!.baseLatency || 0) - b.at) / b.long;
     if (b.bar % BAR === 0) { const d = Math.round(mod(now - this.f.beat + BAR / 2, BAR) - BAR / 2); if (d) this.in.at(this.f.beat + d); } return { long: b.long, at: t - mod(now, 1) * b.long };
   }
-  private move(dt: number) {
+  private move(dt: number, b: Heard) {
     const f = this.f, long = this.in.long, still = f.held.has('freeze'); if (still) { this.owe += dt / long; return; }
     // after a freeze it runs until it is on the beat again: whole beats are not missed
-    this.owe = mod(this.owe, 1); const more = Math.min(this.owe, dt / long * 1.5); this.owe -= more; this.pos += dt / long + more; const known = !f.heard || !!(this.stage.lent.lender && this.tempo(f.t)); this.ear.step(dt, host.sounds.hear(), known ? this.pos : null, long, this.s.work.hold / 100);
+    this.owe = mod(this.owe, 1); const more = Math.min(this.owe, dt / long * 1.5); this.owe -= more; this.pos += dt / long + more; const known = !['mic', 'file'].includes(f.s.work.source) || !!(this.stage.lent.lender && this.tempo(f.t)); this.ear.step(dt, b, known ? this.pos : null, long, this.s.work.hold / 100);
   }
   private moment(): Moment {
     const long = this.in.long, beats = loopOf(this.s.work.seconds, { long, at: 0, bar: BAR }), age = this.f.t - this.f.fingers.struck, k = age > 1.5 ? 0 : Math.exp(-age * 5), e = this.ear.ears, up = (v: number) => v + (1 - v) * .8 * k; // a finger that comes down is a blow, as a drum is
@@ -89,9 +92,9 @@ export class PosterFilm {
 
   // ---- the picture ----
   /** First the light, on the small picture: it says how much may come. All of it, as most of the time, is drawn straight on the screen: a copy of a large canvas costs more than the drawing. */
-  private draw(dt: number, w: number, h: number) {
+  private draw(w: number, h: number) {
     const c = this.c, f = this.f, l = this.light, cast = this.got && mover.castOf(this.got.parts, this.s.work), make = (g: Pen, w: number, h: number) => { if (cast) this.poster(g, w, h, cast); else { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); } };
-    this.seen = f.t; f.stats.shown++; const much = this.calm.let(l.of(w, h, make), l.w, l.h, f.t, f.t - this.since < OVER ? Math.min(1, dt / (OVER * .3)) : 1); if (much < 1) f.stats.held++; if (!much) return;
+    const now = this.seen = this.clock, most = f.t - this.since < OVER ? Math.min(1, this.gone / (OVER * .3)) : 1; this.gone = 0; f.stats.shown++; const much = this.calm.let(l.of(w, h, make), l.w, l.h, now, most); if (much < 1) f.stats.held++; if (!much) return;
     const g = much === 1 ? this.screen(w, h) : null; if (g) { g.globalAlpha = 1; make(g, w, h); return; } // a part of it, for some pictures only: half as sharp is enough, and a quarter of the copy
     const k = Math.max(w, h) > 700 ? .5 : 1, u = Math.round(w * k), v = Math.round(h * k); if (c.width !== u || c.height !== v) { c.width = u; c.height = v; } make(c.getContext('2d', { alpha: false })!, u, v); f.show(c, much);
   }
@@ -116,7 +119,7 @@ export class PosterFilm {
     const f = this.f; if (f.show === this.over) return; const show = f.show; this.shown = show; f.show = this.over;
   }
   private shown: PlayFilm['show'] = () => {};
-  private over: PlayFilm['show'] = (p, much) => { const f = this.f; if (p === this.c) { this.shown(p, much); return; } if (!this.asked && f.t - this.seen > SPAN) { this.shown(p, much); return; } const l = this.light, k = this.calm.let(l.from(p, ...this.in.place), l.w, l.h, f.t, much); if (k) this.shown(p, k); };
+  private over: PlayFilm['show'] = (p, much) => { if (p === this.c) { this.shown(p, much); return; } const now = this.clock; if (!this.asked && now - this.seen > SPAN) { this.shown(p, much); return; } const l = this.light, k = this.calm.let(l.from(p, ...this.in.place), l.w, l.h, now, much); if (k) this.shown(p, k); };
   /** What goes back: the way that is on, and a poster of rstr that came in. */ get end(): { way: Way; poster: PosterWork['poster']; mark: string } | null { return this.front ? { way: this.front, poster: this.got?.poster ?? this.s.work.poster, mark: this.got?.mark ?? this.s.desk.mark } : null; }
 }
 
@@ -143,7 +146,7 @@ export class Pads {
   private name(id: string | null) { this.lent = id; this.stage.lent.lender = id ? () => this.stage.voice(id) : null; }
   /** The other app is silent, and Mic is a microphone again. */
   private quiet() { const id = this.lent; if (!id) return; if (host.sounds.on === 'mic') host.sounds.stop(); this.stage.voice(id)?.stop(); this.name(null); }
-  private async lend(id: string) { const f = this.play.film; if (!f) return; const off = this.lent === id && host.sounds.on === 'mic'; this.quiet(); if (off) await f.source('none'); else { this.name(id); await f.source('mic'); } this.in.paint(); }
+  private async lend(id: string) { const f = this.play.film; if (!f) return; const off = this.lent === id && host.sounds.on === 'mic'; this.quiet(); if (off) await this.in.source('none'); else { this.name(id); await this.in.source('mic'); } this.in.paint(); }
   /** The page is away: another app does not play on there, and it begins again only by a touch. */
   private away = () => { const f = this.play.film; if (!document.hidden || !f || !this.lent) return; this.quiet(); f.s = { ...f.s, work: { ...f.s.work, source: 'none' } }; };
   private paint() { const on = host.sounds.on === 'mic', set = (b: HTMLButtonElement, v: boolean) => { const t = String(v); if (b.getAttribute('aria-pressed') !== t) b.setAttribute('aria-pressed', t); }; set(this.mic, on && !this.lent); for (const [id, b] of this.keys) set(b, on && this.lent === id); }

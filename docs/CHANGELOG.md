@@ -5,6 +5,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- vdo has the whole screen at any time: a square key on the picture, in Simple and in Advanced; the same key, Back and Escape bring the rest back. In Play it is the key Full, and a square key with a sign of sliders brings the keys, in the place of the small box (`docs/play-in-suite.png`).
+- Play with a second window is a desk: all keys large on this screen, the picture on the other one, with the poster of rstr and the sound of rdr, grv and esc.
 - A first page: "Where do you want to start today?", and a large field for each app with its sign, its name and what it is for (`docs/home.png`, `docs/home-light.png`). No app runs before the touch. The address names the app (`#rdr`): a link opens it, a reload stays there, and Back on a phone goes to the first page, as Home in the switch of apps does.
 - The page tests that measure light (`@light`) have a round of their own, and one more that measures time runs alone. `page:beside` and `page:quiet` are the two halves of `npm run page`.
 - Play pads, in vdo: the page of the real app for a stage takes the whole screen, the suite goes away, and one cross brings it back (`docs/play-in-suite.png`). The poster of rstr is one bank more on the pads, its eight ways to move; rdr, grv and esc stand beside Beat, Mic and File, and give their tempo.
@@ -62,6 +64,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - In the contract, `ahead` is in the place of `pic`: the strip has no pictures, the work beside the chosen value is made ahead.
 
 ### Fixed
+- The films of vdo: as long as they were asked for, "Screen" in the shape of the screen, and no switch for a sound that is not there. The limit of the flashes looks at every picture and counts in the time of the person, for the poster in Play too.
+- Back on a phone ends the whole screen first, then Play pads, and then goes to the first page.
 - The signs of rdr and vdo: the needle has clean ends, and the frame is narrower, with the weight of the others.
 - On a tablet a section opens at its top, and the frame stays where it is: Layout in rstr opened far down, or moved the whole page up.
 - No word or figure of the strip is cut at an edge of a phone, all words of one strip have one size, and a figure keeps its distance from the value.

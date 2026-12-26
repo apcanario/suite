@@ -1,10 +1,10 @@
 # Next
 
-NEXT: the owner plays the public suite on a phone for 5 minutes (`docs/MVP.md`) and says what stays. The planner then orders: `backlog/09-second-engine-of-grv.md` (a real error), `backlog/10-vdo.md` (Keep of the moment, memory, two screens), `backlog/07-one-app.md`.
+NEXT: the owner plays the public suite on a phone for 5 minutes (`docs/MVP.md`) and says what stays. The planner then orders: `backlog/09-second-engine-of-grv.md` (a real error), `backlog/10-vdo.md` (Keep of the moment, memory, the TV on a cable), `backlog/07-one-app.md`.
 Where: https://apcanario.github.io/suite/ ; repairs in a session on suite, any model
 Notes: written for a reader who knows nothing of what came before. The long version and the traps: `docs/STATE.md`.
 
-Works: a first page that asks where to start; six apps on their newest versions of 26 December; the chain font, poster, film, live sound, by touch; Play pads, with the poster and the sound of the others; all there after a reload; films go out as MP4 with sound; phone and tablet.
+Works: a first page that asks where to start; six apps on their newest versions of 26 December; the chain font, poster, film, live sound, by touch; Play pads, with the poster and the sound of the others; vdo on the whole screen; all there after a reload; films go out as MP4 with sound; phone and tablet.
 Does not: no real phone, Safari or Firefox was seen; Keep in vdo stores no moment; grv can throw after another choice under Audio; the ten-minute memory round is red with vdo, +53 MB with a limit of 40.
 Waits for the owner: the sync cannot open pull requests (Settings, Actions, General).
 Next command: `npm ci`, `export VERIFY_CHROMIUM=<path of a Chromium>` where one is there already, `npm run check`.

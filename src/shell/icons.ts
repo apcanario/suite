@@ -25,3 +25,5 @@ export const MARKS = {
 export const cross = () => line('M5 5l14 14M19 5L5 19');
 /** Eight keys: a mode that is played. */
 export const keys = (): SVGElement => make('svg', { viewBox: '0 0 24 24', width: 22, height: 22, 'aria-hidden': 'true', fill: 'currentColor' }, ...[7, 13.5].flatMap(y => [1.5, 7.3, 13.1, 18.9].map(x => make('rect', { x, y, width: 3.6, height: 3.6 }))));
+/** The square key on a picture: open it, and bring the controls back. */
+export const square = { whole: () => line('M4 9.5V4h5.5M14.5 4H20v5.5M20 14.5V20h-5.5M9.5 20H4v-5.5'), controls: () => line('M3 7h9M18 7h3M3 17h3M12 17h9M12 4h6v6h-6zM6 14h6v6H6z') };
