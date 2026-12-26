@@ -3,6 +3,7 @@
 import { host } from '../apps/vdo/src/mirrors/vdo/host.ts';
 import type { Sounds } from '../apps/vdo/src/mirrors/vdo/sound.ts';
 import { Stream } from '../apps/vdo/src/engine/stream.ts';
+import type { Theme } from '../apps/vdo/src/engine/types.ts';
 import { THEMES } from '../apps/vdo/src/themes/index.ts';
 export { default as film } from '../apps/vdo/src/mirrors/vdo.ts';
 export { Sounds } from '../apps/vdo/src/mirrors/vdo/sound.ts';
@@ -13,11 +14,12 @@ export { GROUNDS } from '../apps/vdo/src/themes/grounds.ts';
 export { EFFECTS } from '../apps/vdo/src/effects/index.ts';
 export { host, THEMES };
 
-/** Scenes of the real app that are not in the suite for now: with some seeds, at the ends of their settings, they go over two flashes in a second. They are taken
- *  out of the lists before anybody reads them, here and in the worker, so nothing can name them: no choice, no Next, no walk, no stored film. An empty list
- *  brings them back (backlog/10-vdo.md, point 7). */
-export const OUT: Record<string, string[]> = { phosphor: ['drift', 'meter'] };
-for (const t of THEMES) { const out = OUT[t.id]; if (!out) continue; t.scenes = t.scenes.filter(s => !out.includes(s.id)); t.entries = t.entries.filter(e => !out.includes(e.scene)).map(e => ({ ...e, pool: e.pool.filter(id => !out.includes(id)) })); }
+/** Scenes of the real app that are not in the suite, by theme: for one that flashes more than twice in a second, until vdo has repaired it. Now: none. They are taken
+ *  out of the lists before anybody reads them, here and in the worker, so nothing can name them: no choice, no Next, no walk, no stored film. */
+export const OUT: Record<string, string[]> = {};
+/** A theme without these scenes: not in its list, not as a beginning, and not among those that another one goes on to. */
+export const without = <T extends Pick<Theme, 'scenes' | 'entries'>>(t: T, out: string[]): T => ({ ...t, scenes: t.scenes.filter(s => !out.includes(s.id)), entries: t.entries.filter(e => !out.includes(e.scene)).map(e => ({ ...e, pool: e.pool.filter(id => !out.includes(id)) })) });
+for (const t of THEMES) if (OUT[t.id]) Object.assign(t, without(t, OUT[t.id]));
 
 /** The worker that draws the film runs the bundle of the suite: vdo looks for its own one, which is not here. */
 export const drawWith = (address: string) => { Object.assign(host, { stream: new Stream(address) }); };

@@ -6,7 +6,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 - The kit for Google Play in `docs/play/`: icon (a placeholder), feature graphic, thirteen pictures, the listing as a draft without a name, the answers for the forms, and what the Android project needs. A privacy page, `privacy.html`. The app is unchanged.
-- vdo, the sixth app: the mirror of the real one with its four themes, effects, scenes and export, pinned to a commit. Two scenes of Phosphor are left out until vdo has repaired their flashes. A poster of rstr is one theme more, and the live sound of rdr, grv or esc drives every theme.
+- vdo, the sixth app: the mirror of the real one with its four themes, effects, scenes and export, pinned to a commit. A poster of rstr is one theme more, and the live sound of rdr, grv or esc drives every theme.
 - `docs/MVP.md`: what the suite does, what it does not do yet, and how to try it in 5 minutes.
 - The switch of apps stands at the bottom: a grid of nine points opens a field for each app, with a sign in its own colour, the name and what it is for (`docs/chooser.png`). Under them stand light and dark, and on a tablet the side of the strip, as signs in one line.
 - One touch under the picture sends a font to rstr and a poster to vdo. In vdo the first word of the strip, Show, chooses between its own scenes and the poster of rstr.
@@ -44,6 +44,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The menu shows the version of each app.
 
 ### Changed
+- vdo 4a7f160: no scene of Phosphor flashes more than twice in a second in the films that were tried, Sound bars and Star flight are in the choice, and the Tunnel is a new one. A test in the suite measures the flashes.
 - rstr 59f514b (new Vaporwave, warmer Grunge, with its brush script in the fonts of the suite), esc 8541144, rdr 5fdf44b, grv 3f22545, fnt c6791b6.
 - "Open in rstr" is "Use in rstr".
 - One word for one thing: Shuffle in rdr and grv (was Dice), Full in esc (was See), the view Pad in esc (was Play).

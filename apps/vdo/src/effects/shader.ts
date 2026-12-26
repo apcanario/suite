@@ -1,7 +1,7 @@
 // What the effects look like. Lengths are in shorter sides of the picture, from its lower left corner, so a film of 1080 looks as the page does.
 // Only those that are on are written into the shader: `whole` puts it together. First each may move the place that is looked at, then the
 // picture is read there, then each may change its colour.
-import { DUST, SIZE, SLIPS } from './index.ts';
+import { DUST, HAND, SIZE, SLIPS } from './index.ts';
 
 const HEAD = /* glsl */`#version 300 es
 precision highp float;precision highp int;
@@ -16,6 +16,12 @@ float light(vec3 c){return dot(c,vec3(.299,.587,.114));}
 `;
 interface Part { /** Functions. */ more?: string; /** Moves q; `part` is how far red and blue are read beside it. */ move?: string; /** Another way to look at a point of the picture. */ raw?: string; /** Another way to make the colour of a place. */ read?: string; /** Changes c; p is the place on the screen. */ tone?: string }
 const PARTS: Record<string, Part> = {
+  // Play. O[HAND]: the middle, turned, nearer; past its edge the picture stands as in a mirror  O[HAND+1]: streaks to the middle, the negative
+  punch: {
+    move: `{vec4 h=O[${HAND}];vec2 d=q-h.xy;float c0=cos(h.z),s0=sin(h.z);q=h.xy+vec2(d.x*c0+d.y*s0,d.y*c0-d.x*s0)/h.w;q=size-abs(mod(q,size*2.)-size);}`,
+    tone: `{float k=O[${HAND + 1}].x;if(k>.001){vec2 v=(O[${HAND}].xy-q)*k*.05;vec3 s=c;for(int i=1;i<9;i++)s+=raw(q+v*float(i));c=mix(c,s/9.,min(1.,k*3.));}}`,
+  },
+  negative: { tone: `c=mix(c,1.-c,O[${HAND + 1}].y);` },
   tape: {
     move: `float band;{vec4 t=O[5];float row=floor(p.y*240.),e=(p.y-t.y)/.085;band=exp(-e*e)*t.z*t.x;vec4 r=texture(N,vec2(row*.137+O[0].x,row*.0713+O[0].y));
       float foot=smoothstep(.030,.0,p.y)*t.x;q.x+=t.x*(t.w+(r.a-.5)*.0028)+band*(.022+(r.r-.5)*.13)+foot*(.05+.05*(r.a-.5));}`,
@@ -48,7 +54,7 @@ const PARTS: Record<string, Part> = {
   grain: { tone: `{float k=O[1].x,l=light(c);vec4 a=rnd(p+O[0].xy*3.7,1./560.),b=rnd(p.yx+O[0].yx*2.3,1./250.);vec3 g=vec3(a.r)*.8+vec3(a.r,a.g,b.r)*.2-.5;float s=.30*k*(.55+1.8*l*(1.-l));c+=(g+.55*(b.g-.5))*s;}` },
 };
 /** In this order they lie over each other: how the picture was sent, printed and lit, then the film that shows it, so its gate stays black. */
-const ORDER = ['tape', 'glitch', 'print', 'glow', 'film', 'grain'] as const;
+const ORDER = ['punch', 'tape', 'glitch', 'print', 'glow', 'film', 'grain', 'negative'] as const;
 export const laid = (on: string[]) => ORDER.filter(id => on.includes(id));
 /** Those that need the picture out of focus. */ export const SOFT = ['tape', 'glow'];
 export const VERT = '#version 300 es\nvoid main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}';
@@ -75,7 +81,8 @@ void main(){
   float a=O[14].x*(h(i,4.)<.6?1.:2.)*(h(i,5.)<.5?-1.:1.)+h(i,6.)*TAU;at+=vec2(cos(a),sin(a))*mix(.03,.10,near);
   // its colour: the strongest that it finds, near it and far from it. So on paper too it is a light, and no shadow
   float px=min(res.x,res.y),l=log2(.045*px),sum=0.;vec3 m=textureLod(P,vec2(.5),16.).rgb,c=vec3(0);for(int n=0;n<7;n++){float t=float(n),far=n<2?.10:.60;vec2 g=clamp((at+(vec2(h(i,20.+t),h(i,30.+t))-.5)*2.*far)/size,.02,.98);vec3 s=textureLod(P,g,l).rgb;float hi=max(s.r,max(s.g,s.b)),lo=min(s.r,min(s.g,s.b)),f=((hi-lo)*1.6+hi*.18)*length(s-m);f=f*f*f+1e-7;c+=s*f;sum+=f;}c/=sum;
-  float paper=smoothstep(.12,.45,dot(m,vec3(.299,.587,.114))),hi=max(c.r,max(c.g,c.b)),here=dot(textureLod(P,at/size,l+.6).rgb,vec3(.299,.587,.114)),up=smoothstep(.02,.16,length(c-m))*mix(.45+1.25*smoothstep(.02,.40,here),1.,paper),breath=.66+.34*sin(a+h(i,7.)*TAU);c*=mix(min(2.6,.95/max(hi,.02)),min(1.25,1./max(hi,.02)),paper);
+  // a disc shines more where there is light. At much strength less so: a large one over a star that passes would be a flash
+  float paper=smoothstep(.12,.45,dot(m,vec3(.299,.587,.114))),hi=max(c.r,max(c.g,c.b)),here=dot(textureLod(P,at/size,l+.6).rgb,vec3(.299,.587,.114)),up=smoothstep(.02,.16,length(c-m))*mix(mix(.45+1.25*smoothstep(.02,.40,here),.62+.43*smoothstep(.02,.40,here),smoothstep(.5,1.,O[1].w)),1.,paper),breath=.66+.34*sin(a+h(i,7.)*TAU);c*=mix(min(2.6,.95/max(hi,.02)),min(1.25,1./max(hi,.02)),paper);
   float k=O[1].w*O[14].w*up*breath*mix(1.,.42,near);ink=vec4(c*k*mix(.90,.86,paper),k*mix(.45,.66,paper));lean=vec3((at-size*.5)*.28,mix(.16,.75,smoothstep(0.,.8,near)));
   int v=gl_VertexID%6;vec2 c2=vec2(v==1||v==2||v==4?1.:-1.,v==2||v==4||v==5?1.:-1.);e=c2*1.04;gl_Position=vec4((at+c2*1.04*r)/size*2.-1.,0,k>.004?1:0);}`,
   frag: `${HEAD}in vec2 e;flat in vec4 ink;flat in vec3 lean;out vec4 o;
