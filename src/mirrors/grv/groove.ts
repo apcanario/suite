@@ -105,8 +105,9 @@ class Groove {
     if (!this.watched && typeof document !== 'undefined') { this.watched = true; document.addEventListener('visibilitychange', () => { if (document.hidden) this.leave(); }); addEventListener('pagehide', () => this.leave()); }
   }
   private watched = false;
-  /** Another size of the buffer needs another way to the loudspeaker: the engine is made again, silent. */
-  private again(s: St) { const e = this.live!; if (!e.ready) { this.hint = s.desk.audio; return; } this.stop(); const raw = getContext().rawContext, at = e.schedulerSection(); this.live = null; this.pos = { playing: false, section: at, bar: 0, step: 0 }; setTimeout(() => void raw.close?.().catch(() => {}), 1800); this.make({ ...s, desk: { ...s.desk, section: at } }); }
+  /** Another size of the buffer needs another way to the loudspeaker: the engine is made again, silent. The clock of the old one stops at once: what still waits on it
+   *  (the end of a fade) would build its nodes in the new context. Its tail rings on, that is with the browser already. */
+  private again(s: St) { const e = this.live!; if (!e.ready) { this.hint = s.desk.audio; return; } this.stop(); const old = getContext(), raw = old.rawContext, at = e.schedulerSection(); this.live = null; old.clockSource = 'offline'; this.pos = { playing: false, section: at, bar: 0, step: 0 }; setTimeout(() => void raw.close?.().catch(() => {}), 1800); this.make({ ...s, desk: { ...s.desk, section: at } }); }
   /** From a touch or a key only: a phone lets a page sound from there. */
   play(s: St) {
     this.follow(s); const e = this.live!, turn = ++this.turn; this.want = true; this.trouble = ''; this.fresh = false; clearTimeout(this.nap); void awake(true);

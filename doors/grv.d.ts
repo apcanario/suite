@@ -65,4 +65,4 @@ export const MORPH_THINGS: string[]; export const VOICING_STEPS: number; export 
 export const DROP_BUILDS: number[]; export const DROP_CLIFFS: string[]; export const DROP_WINDS: number[]; export function resolveDrop(r: unknown, s: DropSettings | undefined): { build: number; cliff: string; wind: number; width: number };
 export const PUNCH_PADS: string[]; export function createRng(seed: number): { int(n: number): number; pick<T>(l: readonly T[]): T }; export function deriveSeed(seed: number, n: number): number;
 export function awake(on: boolean): Promise<boolean>;
-export function getContext(): { rawContext: AudioContext }; export function getDestination(): { volume: { rampTo(v: number, s: number): void; value: number } };
+export function getContext(): { rawContext: AudioContext; clockSource: 'worker' | 'timeout' | 'offline' }; export function getDestination(): { volume: { rampTo(v: number, s: number): void; value: number } };
