@@ -166,6 +166,8 @@ An old name is left here, on purpose:
 
 The signs on the first page are a little smaller and thicker (`--sign` and `--line` in `src/app.css`), as the owner asked. The small ones in the switch of apps and beside a name are as before: they share the drawing, not the size, and at 22 to 28 px a thicker line would close their gaps.
 
+The icon (row ICON) is the word kuro and six circles: `public/icon.svg`, `public/icon-maskable.svg`, and `npm run icons` for all other files.
+
 ### 11-publish-after-sync · The site publishes by itself after a sync (S)
 
 A push by a workflow starts no other workflow, so the live page stayed old after a take.

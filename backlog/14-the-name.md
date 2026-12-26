@@ -21,3 +21,5 @@ An old name is left here, on purpose:
 - in `.copier-answers.yml` (Suite), which only the template writes, and in `design/look.toml`, which no person sees in the app.
 
 The signs on the first page are a little smaller and thicker (`--sign` and `--line` in `src/app.css`), as the owner asked. The small ones in the switch of apps and beside a name are as before: they share the drawing, not the size, and at 22 to 28 px a thicker line would close their gaps.
+
+The icon (row ICON) is the word kuro and six circles: `public/icon.svg`, `public/icon-maskable.svg`, and `npm run icons` for all other files.
