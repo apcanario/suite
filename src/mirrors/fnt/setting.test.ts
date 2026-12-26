@@ -1,4 +1,4 @@
-import { ALL, ends, inside9, START, STOPS, TESTS, type SliderKey } from '#fnt';
+import { about, ALL, ends, faded, inside9, resting, Settings, SHAPES, START, STOPS, STYLES, TESTS, VERSION, weightEnds, type Setting, type SliderKey } from '#fnt';
 import { expect, test } from 'vitest';
 import fnt from '../fnt.ts';
 import { largest, wrap } from './bench.ts';
@@ -25,7 +25,7 @@ test('a box takes its letters, gives them back, and no box is no decoration', ()
   const back = box.flip(arch, at('Arches'), null); expect(back.work.s.deco.forms).toEqual(dot.work.s.deco.forms); expect('deco' in box.flip(back, at('Dot inside'), null).work.s).toBe(false);
 });
 test('Shuffle: 300 typefaces, each where the engine promises that every letter is right, and few alike', () => {
-  let s = fnt.start() as St; const all = new Set<string>(); for (let i = 0; i < 300; i++) { const next = shuffle(s); expect(inside9(next.work.s)).toBe(true); expect(next.work.sheet).not.toBe(s.work.sheet); expect(fnt.read(JSON.parse(JSON.stringify(next)))).toEqual(next); all.add(JSON.stringify(next.work.s)); s = next; } expect(all.size).toBeGreaterThan(290);
+  let s = fnt.start() as St; const all = new Set<string>(); for (let i = 0; i < 300; i++) { const next = shuffle(s); expect(inside9(faded(next.work.s))).toBe(true); expect(next.work.sheet).not.toBe(s.work.sheet); expect(fnt.read(JSON.parse(JSON.stringify(next)))).toEqual(next); all.add(JSON.stringify(next.work.s)); s = next; } expect(all.size).toBeGreaterThan(290);
 });
 test('the name in a file, and the result in words', () => {
   expect(family(TESTS[2])).toMatch(/^Letter Test 3 [0-9A-Z]{3}$/); expect(family(START)).toMatch(/^Letter Mine 1 [0-9A-Z]{3}$/); expect(family(withDeco(START, { forms: { A: 'dot' }, two: false }))).not.toBe(family(START)); expect(same(START, { ...START, g: 0 })).toBe(true);
@@ -34,4 +34,25 @@ test('the name in a file, and the result in words', () => {
 test('lines: nothing is lost, and one long word is one line', () => {
   const wide = (t: string) => t.length * 500; expect(wrap('one two three', 3500, wide)).toEqual(['one two', 'three']); expect(wrap('a\n\nb', 900, wide)).toEqual(['a', '', 'b']);
   const l = largest('The quick brown fox jumps over the lazy dog', 1000, 1400, 1200, wide); expect(l.lines.join(' ')).toBe('The quick brown fox jumps over the lazy dog'); expect(l.lines.length).toBeGreaterThan(3); expect(largest('Handmade', 1000, 1400, 1200, wide).lines).toEqual(['Handmade']);
+});
+
+const of = (s: Partial<Setting>): St => ({ ...fnt.start(), work: { ...fnt.start().work, s: { ...START, ...s } } });
+test('work from before Shape had styles opens as in fnt itself: the same setting out of the same numbers', () => {
+  for (const s of [{ shape: 0 }, { shape: 18, corners: 3, width: 9 }, { shape: 49 }, { shape: 50 }, { shape: 80 }, { shape: 35, serifs: 28, thick: 40, g: 100 }, { serifs: 1 }, { serifs: 12, thick: 0 }, { shape: 10, serifs: 180, thick: 150, weight: 90 }, { serifs: 60, g: 0 }]) {
+    const old = { ...START, ...s }, its = new Settings(); its.unpack({ letters: '10c', mines: 1, at: 6, store: [...its.list.map(x => ({ ...x, marks: [] })), { name: 'Mine 1', s: old, marks: [], seen: true, test: false }] });
+    const { work } = fnt.read({ work: { s: old, marks: ['a'] } }); expect(work.s, JSON.stringify(s)).toEqual(its.now.s); expect([work.letters, work.marks]).toEqual([VERSION, []]);
+    expect(fnt.read({ work: JSON.parse(JSON.stringify(work)) }).work, 'and only once').toEqual(work); }
+});
+test('Shape has the styles of the engine, in their order, and Intensity is there with a style only', () => {
+  const shape = by('shape'), much = by('much'), s0 = fnt.start(); expect(shape.steps(s0).map((q: { name: string }) => q.name)).toEqual(['None', ...SHAPES.slice(1).map(q => about(q!).name)]); expect(SHAPES).toEqual([undefined, 'round', ...Object.keys(STYLES)]);
+  expect([much.there(s0), much.set(s0, 40)]).toEqual([false, s0]);
+  SHAPES.forEach((style, i) => { const s = shape.set(s0, i); expect(shape.get(s)).toBe(i); if (!style) return; expect(much.there(s)).toBe(true); expect(much.get(s), style).toBe(about(style).first); expect(fnt.read(JSON.parse(JSON.stringify(s)))).toEqual(s); expect('style' in shape.set(s, 0).work.s).toBe(false); });
+  expect(readSetting({ style: 'no such', much: 300 })).toEqual({ ...START, much: 100 }); expect(same(START, { ...START, much: 40 })).toBe(true); expect(same({ ...START, style: 'pen', much: 40 }, { ...START, style: 'pen', much: 41 })).toBe(false);
+});
+test('what rests with a style in fnt rests here, says why, and nothing else does', () => {
+  const ids = ALL.map(([k]) => k).filter(k => k !== 'shape'); expect(by('square').there(of({ style: 'pen', much: 100 }))).toBe(false);
+  for (const style of SHAPES.slice(1)) for (const much of [0, 49, 50, 99, 100]) { const s = of({ style, much, serifs: 40 }); // Serif thickness and curve need serifs
+    for (const k of [...ids, 'a', 'g'] as const) { const off = resting(s.work.s, k), c = by(k); expect(c.there?.(s, null) ?? true, `${style} ${much} ${k}`).toBe(!off); if (off) expect(c.why(s)).toBe(`Rests with ${about(style!).name}`); } }
+  const [thin, thick] = weightEnds('pen'), hint = (weight: number, much = 100) => by('weight').hint(of({ style: 'pen', much, weight })); expect([hint(thick + 1), hint(thin - 1), hint(35), hint(thick + 1, 99)]).toEqual(['Thickest with Pen', 'Thinnest with Pen', '', '']);
+  expect(by('thick').why(fnt.start())).toBe('Works when Serifs is over 0'); expect(by('boxes').there(of({ serifs: 40, style: 'pen', much: 100 }))).toBe(true); expect(by('boxes').there(of({ serifs: 40, style: 'pen', much: 99 }))).toBe(false);
 });

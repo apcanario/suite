@@ -3,6 +3,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 const DIST = join(fileURLToPath(new URL('..', import.meta.url)), 'dist'), read = f => readFileSync(join(DIST, f)), assets = readdirSync(join(DIST, 'assets'));
 // mp3.worker: the engine of grv names it, and src/mirrors/grv/take.ts stands in its place, so nothing ever loads it
@@ -15,11 +16,15 @@ const safe = t => t.replaceAll('</script', '<\\/script').replaceAll('<!--', '<\\
 const text = read('licences/rstr-fonts.txt').toString(), holders = [...new Set(text.match(/^Copyright.*$/gm))], ofl = text.slice(text.indexOf('SIL OPEN FONT LICENSE Version 1.1')).split(/\n={10,}/)[0].split('\n---\n')[0].slice(0, 5000);
 /** The libraries under the sound of grv. */
 const sound = read('licences/grv-sound.txt').toString();
+/** The bundle stands in the file packed, and a few lines unpack it into the script `suite-code`: the page runs it, and the worker reads it there. */
+const code = `<script type="text/plain" id="suite-packed">${gzipSync(read(`assets/${js[0]}`), { level: 9 }).toString('base64')}</script>
+<script type="module">const p = document.getElementById('suite-packed'), b = Uint8Array.from(atob(p.textContent), c => c.charCodeAt(0)), s = document.createElement('script'); p.remove();
+s.type = 'module'; s.id = 'suite-code'; s.textContent = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); document.body.append(s);</script>`;
 const html = read('index.html').toString()
   .replace(/\s*<link rel="(?:manifest|icon|apple-touch-icon|modulepreload|stylesheet)"[^>]*>/g, '').replace(/\s*<script type="module"[^>]*><\/script>/, '')
   .replace('</title>', '</title>\n  <meta name="claude:search" content="A creative app in one page, for a phone or a tablet. A person swipes one huge strip under the thumb and a poster changes with it: mood, colour, layout, type, energy. Shuffle makes a new one, Advanced opens every setting. Dark grey, or light.">')
   .replace('</head>', () => `<style>${css.map(f => read(`assets/${f}`)).join('\n')}</style>\n</head>`)
-  .replace('</body>', () => `${packs.map(f => `<script type="text/plain" data-app="${f.slice(0, -4)}" data-pack="packs/${f}">${read(`packs/${f}`).toString('base64')}</script>`).join('\n')}\n<script type="text/plain" id="licences">Fonts under the SIL Open Font License 1.1 or the licence that each one names.\n${safe(holders.join('\n'))}\n\n${safe(ofl)}\n\n${safe(read('licences/paper.txt').toString())}\n\n${safe(sound)}</script>\n<script type="module" id="suite-code">${safe(read(`assets/${js[0]}`).toString())}</script>\n</body>`);
+  .replace('</body>', () => `${packs.map(f => `<script type="text/plain" data-app="${f.slice(0, -4)}" data-pack="packs/${f}">${read(`packs/${f}`).toString('base64')}</script>`).join('\n')}\n<script type="text/plain" id="licences">Fonts under the SIL Open Font License 1.1 or the licence that each one names.\n${safe(holders.join('\n'))}\n\n${safe(ofl)}\n\n${safe(read('licences/paper.txt').toString())}\n\n${safe(sound)}</script>\n${code}\n</body>`);
 const out = html.match(/<(?:script|link|img)[^>]+(?:src|href)="(?!data:)[^"]*"/g);
 if (out) throw new Error(`it asks for ${out.join(', ')}`);
 if (Buffer.byteLength(html) > MAX) throw new Error(`${(Buffer.byteLength(html) / 1048576).toFixed(2)} MB: more than 8`);

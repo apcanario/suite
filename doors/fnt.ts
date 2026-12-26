@@ -9,5 +9,11 @@ export { GLYPHS } from '../apps/fnt/src/engine/glyphs.ts';
 export { inside9 } from '../apps/fnt/src/engine/old-range.ts';
 export { TEN, TESTS } from '../apps/fnt/src/engine/tests.ts';
 export { missing } from '../apps/fnt/src/ui/live-font.ts';
-export { Settings } from '../apps/fnt/src/ui/settings.ts';
+export { Settings, since10c } from '../apps/fnt/src/ui/settings.ts';
+export { VERSION } from '../apps/fnt/src/engine/letters.ts';
+export { about, choose, drawnOf, faded, intensityOf, known, load, ready, resting, rounded, weightEnds } from '../apps/fnt/src/engine/shape.ts';
+export { SHAPES, STYLES, type StyleName } from '../apps/fnt/src/engine/styles.ts';
+/** The drawings of the styles. The engine loads the one that it needs; named here, they are in the one bundle, and a style that comes later is too.
+ *  `freeze`: what nobody uses, the build puts in files of their own. */
+Object.freeze(import.meta.glob('../apps/fnt/src/engine/shapes/*.json', { eager: true }));
 export type { Contour, Setting, SliderKey } from '../apps/fnt/src/engine/types.ts';

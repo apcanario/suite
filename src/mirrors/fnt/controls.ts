@@ -1,5 +1,5 @@
 // Every control of fnt, by the rows of docs/start/strip/SPEC.md, section 10. The words are drafts; those of the decorative group are placeholders.
-import { ALL, aOf, FAMILIES, FORMS, gOf, NAME, NAMES, START, STOPS, TEN, TESTS, Settings, type Form, type Setting, type SliderKey } from '#fnt';
+import { about, ALL, aOf, choose, drawnOf, faded, FAMILIES, FORMS, gOf, intensityOf, NAME, NAMES, resting, SHAPES, START, STOPS, TEN, TESTS, Settings, weightEnds, type Form, type Setting, type SliderKey } from '#fnt';
 import type { Act, Control, Mix, Range, Steps, Text } from '../../contract.ts';
 import { EVERY } from './bench.ts';
 import { decoOf, same, seen, withDeco, within } from './setting.ts';
@@ -8,19 +8,36 @@ import { SHEETS, VIEWS, type Desk, type Seen, type St, type Work } from './types
 type C = Control<St, Seen>;
 const work = (s: St, w: Partial<Work>): St => ({ ...s, work: { ...s.work, ...w } }), desk = (s: St, d: Partial<Desk>): St => ({ ...s, desk: { ...s.desk, ...d } });
 const put = (s: St, x: Partial<Setting>) => work(s, { s: { ...s.work.s, ...x } });
+/** A control that rests with a style in fnt rests here too. `more`: its own reason to be closed. */
+const rests = (s: Setting, k: SliderKey | 'a' | 'g') => resting(s, k) ? `Rests with ${about(s.style!).name}` : '';
+const awake = (k: SliderKey, more: Pick<C, 'there' | 'why'> = {}): Pick<Range<St, Seen>, 'there' | 'why'> => ({
+  there: s => !resting(s.work.s, k) && (more.there?.(s, null) ?? true), why: s => rests(s.work.s, k) || (typeof more.why === 'string' ? more.why : ''),
+});
 const slide = (k: SliderKey, row: string, name = row, more: Partial<Range<St, Seen>> = {}): Range<St, Seen> => ({
-  id: k, name, rows: [row], kind: 'range', min: 0, max: 100, home: seen(k, START), get: s => seen(k, s.work.s), set: (s, v) => seen(k, s.work.s) === v ? s : put(s, { [k]: within(k, v) }), ...more,
+  id: k, name, rows: [row], kind: 'range', min: 0, max: 100, home: seen(k, START), get: s => seen(k, s.work.s), set: (s, v) => seen(k, s.work.s) === v ? s : put(s, { [k]: within(k, v) }), ...more, ...awake(k, more),
 });
 const serifs = { there: (s: St) => s.work.s.serifs > 0, why: 'Works when Serifs is over 0' };
-const plain = (s: St) => s.work.s.serifs <= 0, NEED = 'Works when Serifs is 0';
+/** The setting that the base letters are drawn with: on the way to a style the resting sliders go to the place that fits it. */
+const base = (s: St) => faded(s.work.s);
+const plain = (s: St) => base(s).serifs <= 0, NEED = 'Works when Serifs is 0';
 
 const FIVE = STOPS.bends!, square = (id: string, name: string): Steps<St, Seen> => ({
-  id, name, rows: ['Smooth to square'], kind: 'steps', steps: () => FIVE.map(n => ({ id: n, name: n })), get: s => Math.round(s.work.s.bends / 25), set: (s, i) => put(s, { bends: i * 25 }),
+  id, name, rows: ['Smooth to square'], kind: 'steps', steps: () => FIVE.map(n => ({ id: n, name: n })), get: s => Math.round(s.work.s.bends / 25), set: (s, i) => put(s, { bends: i * 25 }), ...awake('bends'),
 });
-const storeys = (k: 'a' | 'g', names: [string, string], why: (s: Setting) => string): Steps<St, Seen> => ({
+/** The stops of Shape, out of the engine: the base letter, then each style. */
+const shape: Steps<St, Seen> = {
+  id: 'shape', name: 'Shape', rows: ['Shape'], kind: 'steps', steps: () => SHAPES.map(q => ({ id: q ?? 'none', name: q ? about(q).name : 'None' })), get: s => Math.max(0, SHAPES.indexOf(s.work.s.style)),
+  set: (s, i) => { if (SHAPES[i] === s.work.s.style) return s; const to = { ...s.work.s }; choose(to, SHAPES[i]); return work(s, { s: to }); },
+};
+const much: Range<St, Seen> = {
+  id: 'much', name: 'Intensity', rows: ['Intensity'], kind: 'range', min: 0, max: 100, get: s => s.work.s.much ?? 0, set: (s, v) => !s.work.s.style || (s.work.s.much ?? 0) === v ? s : put(s, { much: v }), there: s => !!s.work.s.style, why: 'Needs a Shape',
+};
+/** With the letters of a style alone, Weight ends where the style does. */
+const full = (s: St) => { const q = s.work.s, d = drawnOf(q); if (!d || intensityOf(q) < 100 || resting(q, 'weight')) return ''; const [thin, thick] = weightEnds(d); return q.weight > thick ? `Thickest with ${about(d).name}` : q.weight < thin ? `Thinnest with ${about(d).name}` : ''; };
+const storeys = (k: 'a' | 'g', names: [string, string], own: (s: Setting) => string): Steps<St, Seen> => { const why = (s: Setting) => rests(s, k) || own(s); return {
   id: k, name: `Letter ${k}`, rows: [`${k}, one or two storeys`], kind: 'steps', steps: () => names.map(n => ({ id: n, name: n })), // both letters: one storey first, then two. The engine has them the other way round for a
   get: s => { const v = (k === 'a' ? aOf : gOf)(s.work.s) / 100; return k === 'a' ? 1 - v : v; }, set: (s, i) => put(s, { [k]: (k === 'a' ? 1 - i : i) * 100 }), there: s => !why(s.work.s), why: s => why(s.work.s),
-});
+}; };
 
 // ---- the decorative letters ----
 const MIX = 'mix', without = (o: Record<string, Form>, c: string) => { const { [c]: _, ...rest } = o; return rest; };
@@ -52,7 +69,7 @@ const form: Steps<St, Seen> = {
   steps: (s, n) => { const c = inHand(s); return [{ id: 'plain', name: 'Plain' }, ...FORMS[c].map(f => ({ id: f, name: NAME[f], off: !!n?.out.includes(`${c} ${f}`) }))]; },
   get: s => { const c = inHand(s), f = decoOf(s.work.s).forms[c]; return f ? FORMS[c].indexOf(f) + 1 : 0; },
   set: (s, i) => { const c = inHand(s), d = decoOf(s.work.s); return desk(work(s, { s: withDeco(s.work.s, { ...d, forms: i ? { ...d.forms, [c]: FORMS[c][i - 1] } : without(d.forms, c) }) }), { was: Object.fromEntries(Object.entries(s.desk.was).filter(([k]) => k !== c)), letter: c, view: 'letter' }); },
-  hint: (s, n) => n?.out.includes(`${inHand(s)} cut`) && inHand(s) === 'a' && !aOf(s.work.s) ? 'Cut needs an a with one storey' : n?.out.some(o => o.startsWith(`${inHand(s)} `)) ? 'What is grey does not fit this weight and width' : '',
+  hint: (s, n) => n?.out.includes(`${inHand(s)} cut`) && inHand(s) === 'a' && !aOf(base(s)) ? 'Cut needs an a with one storey' : n?.out.some(o => o.startsWith(`${inHand(s)} `)) ? 'What is grey does not fit this weight and width' : '',
 };
 const act = (id: string, name: string, row: string, run: Act<St, Seen>['run'], more: Partial<Act<St, Seen>> = {}): Act<St, Seen> => ({ id, name, rows: [row], kind: 'act', acts: () => [{ id, name }], run, ...more });
 const text = (id: 'text' | 'title' | 'para', name: string, rows: string[], long = false): Text<St, Seen> => ({ id, name, rows, kind: 'text', long, get: s => s.work[id], set: (s, t) => work(s, { [id]: t }) });
@@ -65,7 +82,7 @@ export function result({ work: w }: St): string {
 const BLANK = (s: St) => same(s.work.s, START) && !s.work.marks.length;
 
 export const controls: C[] = [
-  slide('weight', 'Weight'), slide('width', 'Width'), slide('contrast', 'Contrast'), slide('serifs', 'Serifs'), slide('shape', 'Shape'), square('square', 'Square'), square('bends', 'Smooth to square'), slide('corners', 'Corners'), slide('spacing', 'Spacing'),
+  slide('weight', 'Weight', 'Weight', { hint: full }), slide('width', 'Width'), slide('contrast', 'Contrast'), slide('serifs', 'Serifs'), shape, much, square('square', 'Square'), square('bends', 'Smooth to square'), slide('corners', 'Corners'), slide('spacing', 'Spacing'),
   { id: 'view', name: 'View', rows: ['As a page'], kind: 'steps', steps: () => [{ id: 'letter', name: 'Letter' }, { id: 'word', name: 'Word' }, { id: 'page', name: 'Page' }], get: s => VIEWS.indexOf(s.desk.view), set: (s, i) => desk(s, { view: VIEWS[i] }) },
   { id: 'letter', name: 'Letter', rows: ['Letter by letter'], kind: 'steps', steps: () => EVERY.map(c => ({ id: c, name: c })), get: s => EVERY.indexOf(s.desk.letter), set: (s, i) => desk(s, { letter: EVERY[i] }) },
 
@@ -79,7 +96,7 @@ export const controls: C[] = [
   storeys('a', ['One storey', 'Two storeys'], s => s.deco?.two ? 'Rests while plain and changed letters stand in one word' : aOf({ ...s, a: 100 }) !== 100 ? `Has two storeys at ${FIVE[Math.round(s.bends / 25)]}` : ''),
   { ...storeys('g', ['One storey', 'Two storeys'], s => s.deco?.two ? 'Rests while plain and changed letters stand in one word' : ''), held: s => s.work.s.g !== null, free: s => put(s, { g: null }), hint: s => s.work.s.g === null ? 'Auto: two storeys when there are serifs' : '' },
   boxes,
-  ...['no-serifs', 'no-serifs-here'].map(id => act(id, 'Set serifs to 0', 'Set serifs to 0', (_, h) => h.put(s => put(s, { serifs: 0 })), { there: s => s.work.s.serifs > 0 })),
+  ...['no-serifs', 'no-serifs-here'].map(id => act(id, 'Set serifs to 0', 'Set serifs to 0', (_, h) => h.put(s => put(s, { serifs: 0 })), { there: s => !plain(s) })),
   which, form,
   act('all-plain', 'All plain', 'All plain', (_, h) => h.put(s => desk(work(s, { s: withDeco(s.work.s, { forms: {}, two: false }) }), { was: {} })), { acts: s => [{ id: 'all-plain', name: 'All plain', off: !s.work.s.deco }] }),
 

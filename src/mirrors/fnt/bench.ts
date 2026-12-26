@@ -1,6 +1,6 @@
 // The half of fnt that runs on the bench: the letters on their sheet, and the font file. Every outline comes from `place` of the engine; here
 // is only where a letter stands.
-import { FAMILIES, fontFile, formed, FORMS, GLYPHS, missing, place, plan, START, values, type Contour, type Form, type Kept, type Setting } from '#fnt';
+import { faded, FAMILIES, fontFile, formed, FORMS, GLYPHS, load, missing, place, plan, ready, START, values, type Contour, type Form, type Kept, type Setting } from '#fnt';
 import type { Draw, Gift, Made } from '../../contract.ts';
 import { decoOf, family } from './setting.ts';
 import { SHEETS, type Seen, type St } from './types.ts';
@@ -77,18 +77,19 @@ function sheet(g: Pen, w: number, h: number, title: string, para: string, f: Fon
 
 /** Forms that do not work with a setting. The answer is kept: it hangs on the sliders alone, not on the words. */
 let outs: { of: string; out: string[] } = { of: '', out: [] };
-function outOf(s: Setting): string[] {
-  if (s.serifs > 0) return []; const v = values(s), of = JSON.stringify({ ...v, round: 0, wear: 0, track: 0, trapT: 0 }); if (outs.of === of) return outs.out;
+function outOf(set: Setting): string[] {
+  const s = faded(set); if (s.serifs > 0) return []; const v = values(s), of = JSON.stringify({ ...v, round: 0, wear: 0, track: 0, trapT: 0 }); if (outs.of === of) return outs.out;
   const g = plan(v); outs = { of, out: Object.entries(FORMS).flatMap(([c, l]) => l.filter((f: Form) => !formed(c, f, g)).map(f => `${c} ${f}`)) }; return outs.out;
 }
 export const textOf = ({ work: w, desk: d }: St) => clean(d.view === 'letter' ? d.letter : d.view === 'word' ? w.text : `${w.title} ${w.para}`);
 function noteOf(st: St, text: string): string {
   const { s } = st.work, no = missing(text), forms = Object.keys(decoOf(s).forms), base = text.normalize('NFD'); if (!text.trim()) return 'Tap the sheet to write'; if (no.length) return `Not drawn yet: ${no.join(' ')}`;
-  if (st.desk.view === 'letter' || s.serifs > 0 || !forms.length || forms.some(c => base.includes(c))) return '';
+  if (st.desk.view === 'letter' || faded(s).serifs > 0 || !forms.length || forms.some(c => base.includes(c))) return '';
   return `No changed letter is in your text. Type ${FAMILIES.some(f => [...f.of].some(c => forms.includes(c))) ? 'a capital ' : ''}${forms.slice(0, 6).join(' ')}`;
 }
 
-export function draw({ g, w, h, s: st, for: why }: Draw<St>): Seen | null {
+export async function draw({ g, w, h, s: st, for: why }: Draw<St>): Promise<Seen | null> {
+  const { style } = st.work.s; if (!ready(style)) await load(style); // the drawings of a style: they are in the bundle
   const { work } = st, { ground, ink } = SHEETS[work.sheet], text = textOf(st), f = fontOf(work.s, text, { fast: why === 'moving', kept }); let split = .4;
   g.fillStyle = ground; g.fillRect(0, 0, w, h); g.fillStyle = ink;
   if (st.desk.view === 'letter') letter(g, w, h, text, f); else if (st.desk.view === 'word') { if (text.trim()) word(g, w, h, text.trim(), f); } else split = sheet(g, w, h, clean(work.title), clean(work.para), f);
