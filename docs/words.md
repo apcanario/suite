@@ -1076,7 +1076,7 @@ Each word here is a draft. None is approved. The name "Kuro Suite" and the names
 | Motion | tab of Film | yes |
 | Order | tab of Film | yes |
 | Length | tab of Film | yes |
-| From KS RSTR | tab of Film | yes |
+| KS RSTR | tab of Film | yes |
 | Form | section | yes |
 | Form | tab of Form | yes |
 | Format | tab of Form | yes |
@@ -1223,7 +1223,7 @@ Each word here is a draft. None is approved. The name "Kuro Suite" and the names
 | Poster | poster | yes |
 | Take it again | poster: steps |  |
 | A new poster in KS RSTR comes in by itself | poster: line under it |  |
-| Follow KS RSTR | follow |  |
+| Follow KS RSTR | follow | yes |
 | Frames | out-frames | yes |
 | 30, 60 | out-frames: steps |  |
 | With sound | out-sound | yes |

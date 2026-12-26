@@ -94,7 +94,7 @@ export const layoutAt = (s: Spec, seed: number): Spec => R.markDraws(s, { ...s, 
 const why: Record<string, string> = { notfont: `It is not a font that ${APPS.rstr} can read`, damaged: 'The font file is damaged', large: 'The font file is too large', offline: 'This font needs the network' };
 async function takeFonts(s: St, files: File[]) {
   const r = await R.addFonts(files), no = r.refused[0], one = r.added[0];
-  return { ...(one ? { s: set(s, R.withOwnFont(s.work, one.family)) } : {}), say: no ? `${why[no.why] ?? 'Not added'}: ${no.file}` : r.kept ? `${one.family} is in use` : `${one.family} is here until you close the suite`, always: true };
+  return { ...(one ? { s: set(s, R.withOwnFont(s.work, one.family)) } : {}), say: no ? `${why[no.why] ?? 'Not added'}: ${no.file}` : r.kept ? `${one.family} is in use` : `${one.family} is here until you close ${NAME}`, always: true };
 }
 const logoWhy: Record<string, string> = { large: 'The logo is too large', deep: 'The logo is nested too deep' };
 

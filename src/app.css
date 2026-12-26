@@ -4,7 +4,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: non
 html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 #app { height: 100dvh; padding-top: env(safe-area-inset-top); -webkit-user-select: none; user-select: none; }
 #app p, #app h2, #app h3 { margin: 0; }
-.sf-name { display: flex; align-items: center; gap: 7px; min-height: 44px; font-weight: 700; padding: 0 4px 0 2px; }
+.sf-name { display: flex; align-items: center; gap: 7px; min-height: 44px; font-weight: 700; padding: 0 4px 0 2px; } .sf-name span { white-space: nowrap; }
+/* beside a tablet the top is 336 px wide: the name keeps one line, and the words of the switch keep their room */
+[data-side=right] .sf-top, [data-side=left] .sf-top { gap: 4px; padding: 2px 6px; }
 .sign { flex: none; color: var(--sign-dark, currentColor); } [data-theme=light] .sign { color: var(--sign-light, currentColor); }
 /* the acts: the switch of apps first, then each button as wide as its word asks for */
 #app .sf-acts button { padding: 0 5px; } #app[data-side=no] .sf-acts button { flex: 1 1 auto; } #app[data-side=no] .sf-acts .main { flex: 2.2 1 auto; } #app[data-side] .sf-acts .sf-grid { flex: none; width: 52px; display: grid; place-items: center; } .sf-grid[aria-expanded=true] { background: var(--strip-key); }
