@@ -1015,6 +1015,7 @@
     "src/words.ts",
     "src/mirrors/index.ts",
     "lib/core.js",
+    "lib/strokes.js",
     "engines/file-out.js"
    ],
    "leave": "\\.test\\.ts$",
@@ -1022,6 +1023,7 @@
    "files": [
     "14f8dfd5f2fb1cfe07f4d53acd8ab2c494d4689981d46f9fb21002fa8ac8ddd6 engines/file-out.js",
     "9b2525a22f5b0bcb76803d75e6ebbe28fa45b23681cf638d5a3185785f500b62 lib/core.js",
+    "57ec37039ff41940ad860de43e91ec59531392ff5574ae1b1a3a16a37b22530f lib/strokes.js",
     "bc5c32390c85c25c8b67a5fcfbfcc0bc549b701b4f09d3dd53d9c262fb98d94d package.json",
     "c93a9465132c5e1cfa445cc1b27b3a0833a91e2c1a46402b5de6e31e4ae601e8 src/bench/page.ts",
     "0e41283993cb5d41b002d8328d28a2c61a1e399f96fbd04236f517367b63dbd7 src/bench/serve.ts",
