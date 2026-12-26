@@ -746,7 +746,7 @@ Sections in Advanced: Film, Form, Colour, Effects, Sound. Sound has the ones of 
 | Poster: Planes: moves | - | Form, Planes: Moves | steps |
 | Poster: Planes: hears | - | Form, Planes: Hears | steps |
 | Poster: Planes: how much | - | Form, Planes: How much | range 0 to 100 |
-| Poster: Poster | - | Film, From rstr: Poster | act |
-| Poster: Follow rstr | - | Film, From rstr: Follow rstr | switch |
+| Poster: Poster | - | Film, From KS RSTR: Poster | act |
+| Poster: Follow rstr | - | Film, From KS RSTR: Follow rstr | switch |
 | Poster: Frames | Export | Export: Frames | steps |
 | Poster: With sound | Export | Export: With sound | switch |

@@ -128,7 +128,7 @@ export interface Begin { film: FilmSt; poster: boolean; lent: string | null }
 export interface End { work: FilmSt['work']; lent: string | null; poster: PosterFilm['end'] }
 export class Pads {
   readonly play: Play; both: PosterFilm | null = null; private stage: Stage; private in: Inner; private lent: string | null = null; private keys = new Map<string, HTMLButtonElement>(); private mic: HTMLButtonElement; private from: Begin | null = null; private done: ((e: End) => void) | null = null;
-  constructor(stage: Stage, lenders: readonly string[], home: SVGElement, word: string) {
+  constructor(stage: Stage, lenders: readonly { id: string; name: string }[], home: SVGElement, word: string) {
     this.stage = stage;
     const p = this.play = among(() => new Play({
       box: document.body, state: () => this.from!.film,
@@ -136,7 +136,7 @@ export class Pads {
       close: work => { const poster = this.both!.end, done = this.done!; this.both = null; this.done = null; document.removeEventListener('visibilitychange', this.away); done({ work, lent: this.lent, poster }); },
     })), q = this.in = p as unknown as Inner, was = { names: q.names.bind(p), paint: q.paint.bind(p), listen: q.listen.bind(p) };
     q.names = () => among(was.names); this.mic = q.sources.get('mic')!; q.sources.delete('mic'); q.paint = () => { was.paint(); this.paint(); }; q.listen = async s => { if (s === 'mic') this.quiet(); await was.listen(s); if (host.sounds.on !== 'mic') this.quiet(); q.paint(); };
-    for (const id of lenders) { const b = document.createElement('button'); b.type = 'button'; b.textContent = id; b.dataset.lends = id; const i = document.createElement('i'); i.className = 'pin'; b.append(i); b.addEventListener('click', () => void this.lend(id)); this.keys.set(id, b); q.more.append(b); }
+    for (const { id, name } of lenders) { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.dataset.lends = id; const i = document.createElement('i'); i.className = 'pin'; b.append(i); b.addEventListener('click', () => void this.lend(id)); this.keys.set(id, b); q.more.append(b); }
     // one plain sign brings the suite back; it comes and goes with the keys
     const b = document.createElement('button'); b.type = 'button'; b.className = 'play-home'; b.setAttribute('aria-label', word); b.append(home); b.addEventListener('click', () => p.close()); p.root.append(b);
   }

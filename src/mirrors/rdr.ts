@@ -1,4 +1,5 @@
 // rdr in the suite: rings that play. The engine is apps/rdr/, pinned in apps/lock.json; this file says where it goes in the wrapper.
+import { APPS } from '../names.ts';
 import { B } from '#rdr';
 import { mirror } from '../contract.ts';
 import { controls, words } from './rdr/controls.ts';
@@ -16,7 +17,7 @@ function dice(s: St): St {
 }
 
 export default mirror<Work, Desk, null>({
-  id: 'rdr', name: 'rdr', does: 'Rings that play', engine: 'rdr', start, read,
+  id: 'rdr', name: APPS.rdr, does: 'Rings that play', engine: 'rdr', start, read,
   controls,
   strip: (s, upright) => s.desk.view === 'pad' ? ['view', ...(upright ? ['notes'] : []), 'key', 'scale', 'chords', 'space-strip', 'tone']
     : s.desk.view === 'bloom' ? ['view', 'bloom-chords', 'stage-laps', 'stagger-strip', 'speed', 'space-strip', 'tone']

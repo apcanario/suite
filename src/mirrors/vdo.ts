@@ -1,5 +1,6 @@
 // vdo in the suite: the film of the real app on its own engine, and the poster of rstr, in motion. Show chooses between them.
 // Both can hear rdr, grv or esc. docs/vdo.md tells the rest.
+import { APPS } from '../names.ts';
 import { drawWith, film, hearWith, host, rest, type Desk as FilmDesk, type Seen as FilmSeen, type Work as FilmWork } from '#vdo';
 import { address } from '../bench/page.ts';
 import { mirror, type Control, type Hand, type Other, type Parts, type Section, type State, type Steps } from '../contract.ts';
@@ -32,16 +33,16 @@ const turn = (s: St, show: Work['show']): St => { if (s.work.show === show) retu
 // ---- the controls that both halves share ----
 const of = (id: string) => film.controls.find(c => c.id === id) as Steps<F, FilmSeen>, sounds = of('source');
 const show: Steps<St, N> = {
-  id: 'show', name: 'Show', rows: ['Show'], kind: 'steps', steps: () => [{ id: 'film', name: 'Own scenes' }, { id: 'poster', name: 'Poster of rstr', short: 'Poster' }], get: s => +(s.work.show === 'poster'),
-  set: (s, i) => turn(s, i ? 'poster' : 'film'), hint: s => s.work.show === 'poster' ? 'The poster that stands in rstr now, in motion' : 'Pictures that vdo makes itself',
+  id: 'show', name: 'Show', rows: ['Show'], kind: 'steps', steps: () => [{ id: 'film', name: 'Own scenes' }, { id: 'poster', name: `Poster of ${APPS.rstr}`, short: 'Poster' }], get: s => +(s.work.show === 'poster'),
+  set: (s, i) => turn(s, i ? 'poster' : 'film'), hint: s => s.work.show === 'poster' ? `The poster that stands in ${APPS.rstr} now, in motion` : `Pictures that ${APPS.vdo} makes itself`,
 };
-const names = (s: St) => [...sounds.steps(FILM.of(s), null), ...LENDERS.map(id => ({ id, name: id }))];
+const names = (s: St) => [...sounds.steps(FILM.of(s), null), ...LENDERS.map(id => ({ id, name: APPS[id] }))];
 const source: Steps<St, N> = {
   id: 'source', name: 'Sound', rows: ['Sound'], kind: 'steps', there: FILM.on, steps: names, get: s => s.work.lent ? names(s).findIndex(q => q.id === s.work.lent) : sounds.get(FILM.of(s), null),
-  set: (s, i) => { const id = names(s)[i].id; return LENDERS.includes(id as Lender) ? lend(s, id as Lender) : { ...s, work: { ...s.work, lent: null, film: sounds.set(FILM.of(s), i, null).work } }; }, hint: s => s.work.lent ? `The live sound of ${s.work.lent}` : sounds.hint?.(FILM.of(s), null) ?? '',
+  set: (s, i) => { const id = names(s)[i].id; return LENDERS.includes(id as Lender) ? lend(s, id as Lender) : { ...s, work: { ...s.work, lent: null, film: sounds.set(FILM.of(s), i, null).work } }; }, hint: s => s.work.lent ? `The live sound of ${APPS[s.work.lent]}` : sounds.hint?.(FILM.of(s), null) ?? '',
 };
 /** These tabs stay, and say why they are empty. */
-const WHY: Record<string, string> = { palette: 'The colours of a poster are made in rstr', effect: 'A poster has no effects yet' };
+const WHY: Record<string, string> = { palette: `The colours of a poster are made in ${APPS.rstr}`, effect: 'A poster has no effects yet' };
 const why = (f: string) => (s: St, n: N | null) => FILM.on(s) ? of(f).why && typeof of(f).why === 'string' ? of(f).why as string : '' : WHY[f];
 /** What a control says when it is not there: only in its own half, else it would stand among the ones of the other. */
 const quiet = (c: Control<any, any>, h: Half<St, any>) => c.why ? { why: (s: St, n: N | null) => h.on(s) ? typeof c.why === 'function' ? c.why(h.of(s), n) : c.why! : '' } : {};
@@ -79,7 +80,7 @@ let pads: Pads | null = null;
 /** Play takes over the film as it stands, or the poster, with the sound of now; what it gives back is one step of undo. */
 function perform(h: Hand<St, N>, back: () => void) {
   if (!met) { met = true; drawWith(address()); film.meet!([], handOf(h, FILM)); } const s = h.s, id = lender(s), f = FILM.of(s), p = s.work.show === 'poster'; if (p) poster.sound!.leave();
-  pads ??= new Pads({ lent, voice, others: () => others, poster: () => POSTER.of(hand!.s) }, LENDERS, cross(), W.home); Object.assign(globalThis, { pads }); // for the tests
+  pads ??= new Pads({ lent, voice, others: () => others, poster: () => POSTER.of(hand!.s) }, LENDERS.map(id => ({ id, name: APPS[id] })), cross(), W.home); Object.assign(globalThis, { pads }); // for the tests
   pads.open({ film: p ? { ...f, work: { ...f.work, source: id ? 'mic' : 'none' } } : f, poster: p, lent: id }, e => {
     const id = e.lent as Lender | null, q = e.poster; if (q) host.sounds.stop();
     h.put(s => ({ work: { ...s.work, show: q ? 'poster' : 'film', film: e.work, lent: id, poster: q ? { ...s.work.poster, poster: q.poster, way: q.way, source: id ?? 'none' } : s.work.poster }, desk: q ? { ...s.desk, poster: { ...s.desk.poster, mark: q.mark } } : s.desk }));
@@ -89,7 +90,7 @@ function perform(h: Hand<St, N>, back: () => void) {
 }
 
 export default mirror<Work, Desk, N>({
-  id: 'vdo', name: 'vdo', does: 'Pictures that move', engine: 'vdo',
+  id: 'vdo', name: APPS.vdo, does: 'Pictures that move', engine: 'vdo',
   start: () => { const f = film.start(), p = poster.start(); return { work: { show: 'film', film: f.work, poster: p.work, lent: null }, desk: { film: f.desk, poster: p.desk } }; },
   read: raw => {
     const thing = (v: unknown) => (v && typeof v === 'object' ? v : {}) as Record<string, unknown>, r = thing(raw), w = thing(r.work), d = thing(r.desk), f = film.read({ work: w.film, desk: d.film }), p = poster.read({ work: w.poster, desk: d.poster }), lent = LENDERS.find(id => id === w.lent) ?? null;
@@ -130,4 +131,4 @@ export default mirror<Work, Desk, N>({
 /** The tabs of a section of the real app; the first `both` of them are there for the poster too. */
 function own(i: number, both = 0) { return film.sections[i].tabs.map((t, k): Section<St>['tabs'][number] => ({ name: t.name, controls: t.controls, ...(k < both ? {} : { when: FILM.on }) })); }
 /** The tabs of a section of the poster. */
-function tabs(section: string) { return poster.sections.find(q => q.name === section)!.tabs.map(t => ({ ...t, name: t.name === 'Poster' ? 'From rstr' : t.name, controls: t.controls.map(POSTER.id), when: POSTER.on })); }
+function tabs(section: string) { return poster.sections.find(q => q.name === section)!.tabs.map(t => ({ ...t, name: t.name === 'Poster' ? `From ${APPS.rstr}` : t.name, controls: t.controls.map(POSTER.id), when: POSTER.on })); }

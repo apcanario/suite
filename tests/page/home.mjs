@@ -20,6 +20,14 @@ test.describe('the first page', () => {
     await app('fnt').tap(); await stands('fnt'); expect(await page.evaluate(() => suite.runs.size)).toBe(1); expect(await where(page)).toBe('#fnt'); await end();
   });
 
+  test('the names: Kuro Suite in the title and at the top, KS and capitals on each app, whole at 360 and 390 px, and a screen reader hears them', async ({ browser }) => {
+    const { page, home, app, stands, end } = await open(browser, SIZES.small), names = APPS.map(id => `KS ${id.toUpperCase()}`), whole = l => l.evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(e); return r.left >= 0 && r.right <= innerWidth && e.scrollWidth <= e.clientWidth + 1 && t.getClientRects().length === 1; }));
+    await expect(page).toHaveTitle('Kuro Suite'); await expect(home.locator('.home-top b')).toHaveText('Kuro Suite'); await expect(home.locator('.home-apps b')).toHaveText(names); for (const n of names) await expect(home.getByRole('button', { name: n })).toHaveCount(1);
+    for (const width of [360, 390]) { await page.setViewportSize({ width, height: 780 }); expect(await whole(home.locator('.home-top b, .home-apps b')), `${width}`).toEqual(Array(7).fill(true)); }
+    await app('rstr').tap(); await stands('rstr'); for (const [i, id] of APPS.entries()) { await page.evaluate(id => suite.go(id), id); await stands(id); for (const mode of ['simple', 'advanced']) { await page.evaluate(m => suite.f.setMode(m), mode); for (const width of [360, 390]) { await page.setViewportSize({ width, height: 780 }); await expect(page.locator('.sf-name')).toHaveText(names[i]); expect(await whole(page.locator('.sf-name span')), `${id}, ${mode}, ${width}`).toEqual([true]); expect(await page.evaluate(() => { const l = [...document.querySelector('.sf-top').children].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()); return l.every((r, k) => r.right <= innerWidth && (!k || r.left >= l[k - 1].right - .5)); }), `${id}, ${mode}, ${width}: the top`).toBe(true); } } }
+    await page.locator('.sf-grid').tap(); await expect(page.locator('.apps b')).toHaveText(names); expect(await whole(page.locator('.apps b'))).toEqual(Array(6).fill(true)); await end();
+  });
+
   for (const [name, size] of Object.entries(SIZES)) test(`${name}: all six are seen at once, large and whole, in both looks`, async ({ browser }) => {
     const { page, home, end } = await open(browser, size); for (const look of ['Light', 'Dark']) {
       await home.getByRole('button', { name: look }).tap(); expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe(look.toLowerCase());
@@ -49,6 +57,6 @@ test.describe('the first page', () => {
 
   test('in a closed frame, which has no address of its own, it works the same', async ({ browser }) => {
     const { page, end } = await open(browser); await page.evaluate(() => { const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-scripts'); f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99'; f.src = '/suite.html'; document.body.append(f); }); const f = page.frameLocator('iframe');
-    await f.locator('.home [data-app=rstr]').tap(); await expect(f.locator('.sf-name')).toHaveText('rstr'); await expect(f.locator('.home')).toHaveCount(0); await f.locator('.sf-grid').tap(); await f.locator('.first').tap(); await expect(f.locator('.home')).toBeVisible(); await f.locator('.home [data-app=fnt]').tap(); await expect(f.locator('.sf-name')).toHaveText('fnt'); await end();
+    await f.locator('.home [data-app=rstr]').tap(); await expect(f.locator('.sf-name')).toHaveText('KS RSTR'); await expect(f.locator('.home')).toHaveCount(0); await f.locator('.sf-grid').tap(); await f.locator('.first').tap(); await expect(f.locator('.home')).toBeVisible(); await f.locator('.home [data-app=fnt]').tap(); await expect(f.locator('.sf-name')).toHaveText('KS FNT'); await end();
   });
 });

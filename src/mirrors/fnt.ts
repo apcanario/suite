@@ -1,4 +1,5 @@
 // fnt in the suite: a typeface. The engine is apps/fnt/, pinned in apps/lock.json; this file says where it goes in the wrapper.
+import { APPS } from '../names.ts';
 import { GLYPHS, START, TEN } from '#fnt';
 import { mirror, type State } from '../contract.ts';
 import { draw, fileName, font, make, textOf } from './fnt/bench.ts';
@@ -11,7 +12,7 @@ const desk = (): Desk => ({ view: 'word', letter: 'a', was: {} });
 const words = (v: unknown, or: string) => typeof v === 'string' ? v.slice(0, 2000) : or;
 
 export default mirror<Work, Desk, Seen>({
-  id: 'fnt', name: 'fnt', does: 'Your own typeface', engine: 'fnt',
+  id: 'fnt', name: APPS.fnt, does: 'Your own typeface', engine: 'fnt',
   start: () => ({ work: work(), desk: desk() }),
   read(raw) {
     const r = (raw ?? {}) as Partial<State<Work, Desk>>, w = work(), d = desk(), p = (r.work && typeof r.work === 'object' ? r.work : {}) as Partial<Work>, q = (r.desk && typeof r.desk === 'object' ? r.desk : {}) as Partial<Desk>;

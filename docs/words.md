@@ -1,7 +1,7 @@
 <!-- Made by `node tools/words.mjs`. Do not edit: change src/words.ts or the mirror, and run it again. -->
 # The words
 
-Each word here is a draft. None is approved. The name "Suite" is a working name: it stands in `src/words.ts`.
+Each word here is a draft. None is approved. The name "Kuro Suite" and the names of the apps are Pedro's: they stand in `src/names.ts`.
 "In SPEC.md" says that the word stands in the specification of the strip; the others are new.
 
 ## The wrapper
@@ -77,10 +77,10 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | … more that this one does not use | notNow |  |
 | Pinch or tap twice to come nearer | zoom |  |
 | Tap the picture to come back | alone |  |
-| Back to the suite | home |  |
+| Back to Kuro Suite | home |  |
 | … from … is in use | from |  |
 
-## rstr
+## KS RSTR
 
 | Word | Where | In SPEC.md |
 |---|---|---|
@@ -129,10 +129,11 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Look | finish | yes |
 | None, Grain, Grunge, VHS, Glitch | finish: steps |  |
 | Type | pairing | yes |
+| Inter Tight, Inter, DM Sans, Archivo, Archivo Narrow, Instrument Sans, Geist, Hanken Grotesk, Schibsted Grotesk, Work Sans, IBM Plex Sans, Space Grotesk, Inter / Alegreya, Franklin / Baskerville, Work Sans / Taviraj, Archivo / Instrument Serif, Chivo, Host Grotesk, Public Sans, Albert Sans, Onest, Golos Text, Radio Canada Big, Be Vietnam Pro, Rethink Sans, Reddit Sans, Barlow, Sofia Sans, Mona Sans, Hubot Sans, Archivo widths, Arimo | pairing: steps |  |
 | This design has no use for it | pairing: when it is not there |  |
 | Style | style | yes |
 | Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus, De Stijl | style: steps |  |
-| Flat tiles, one thing in each | style: line under it |  |
+| Grid, one accent | style: line under it |  |
 | Dialect | dialect | yes |
 | Only in Swiss, Brutalist, Postmodern and Bauhaus | dialect: when it is not there |  |
 | Graphic tiles | tiles-graphic | yes |
@@ -221,6 +222,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Add a font | fonts: steps |  |
 | TTF, OTF, WOFF or WOFF2. They stay on this phone | fonts: line under it |  |
 | Palette | palette | yes |
+| Paper, Signal, Night, Yellow, Cobalt, Pine, Orange, Magenta, Mono, Vermilion, Black, Riso, Teal, Ultramarine | palette: steps |  |
 | Ground | mode | yes |
 | Light, Dark | mode: steps | yes |
 | New | new-palettes | yes |
@@ -251,6 +253,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Which photo | slot |  |
 | 1, empty | slot: steps |  |
 | Photo | photo | yes |
+| Add a photo, Remove, New crop | photo: steps |  |
 | It stays on this phone | photo: line under it |  |
 | Role | role | yes |
 | Add a photo first | role: when it is not there |  |
@@ -265,6 +268,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Focus down | focus-y |  |
 | Only in Tiles | focus-y: when it is not there |  |
 | Treatment | treatment | yes |
+| Colour, Mono, Duotone, Halftone, Threshold, Posterise, Dither | treatment: steps |  |
 | Add a photo first | treatment: when it is not there |  |
 | Two colours | duo | yes |
 | Add a photo first | duo: when it is not there |  |
@@ -306,7 +310,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Seed | seed | yes |
 | Copy the seed … | seed: steps |  |
 
-## fnt
+## KS FNT
 
 | Word | Where | In SPEC.md |
 |---|---|---|
@@ -396,7 +400,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Delete my setting | drop | yes |
 | Delete my setting | drop: steps | yes |
 
-## esc
+## KS ESC
 
 | Word | Where | In SPEC.md |
 |---|---|---|
@@ -451,7 +455,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Off, On, 5 s | autohide: steps |  |
 | Fields | fields | yes |
 
-## rdr
+## KS RDR
 
 | Word | Where | In SPEC.md |
 |---|---|---|
@@ -606,7 +610,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Delete my chords | mine-delete |  |
 | Delete  | mine-delete: steps | yes |
 
-## grv
+## KS GRV
 
 | Word | Where | In SPEC.md |
 |---|---|---|
@@ -761,7 +765,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Lead, Arp, Pad, Drone | layer1-mode: steps |  |
 | New notes | layer1-notes | yes |
 | New notes, Notes before | layer1-notes: steps |  |
-| Only a Lead, or an Arp in random order, has notes of its own | layer1-notes: line under it |  |
 | Lead style | layer1-style | yes |
 | Hook, Phrase, Roll, Drift, Pulse | layer1-style: steps |  |
 | Only in Lead | layer1-style: when it is not there |  |
@@ -920,7 +923,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Drums level | mix-drums | yes |
 | On | bass-on | yes |
 | Slot | bass-slot | yes |
-| 1 Chorus, 2 Fuzz | bass-slot: steps |  |
 | Slot on | bass-slot-on | yes |
 | Effect | bass-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | bass-effect: steps |  |
@@ -942,7 +944,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Drift time | bass-driftRate | yes |
 | On | synth-on | yes |
 | Slot | synth-slot | yes |
-| 1 Echo, 2 Chorus | synth-slot: steps |  |
 | Slot on | synth-slot-on | yes |
 | Effect | synth-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | synth-effect: steps |  |
@@ -968,7 +969,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Effect | layer1-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | layer1-effect: steps |  |
 | Mix | layer1-fx-0 | yes |
-| Time | layer1-fx-1 | yes |
+| Shift | layer1-fx-1 |  |
 | Feedback | layer1-fx-2 |  |
 | Cutoff | layer1-cutoff | yes |
 | Resonance | layer1-resonance | yes |
@@ -1011,7 +1012,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Key step | key-step | yes |
 | Lower, Higher | key-step: steps | yes |
 | Add chord | chord-add | yes |
-| Am, Bdim, C, Dm, Em, F, G | chord-add: steps |  |
 | It comes at the end of the row | chord-add: line under it |  |
 | Selected | chord-row | yes |
 | The number is its length in bars | chord-row: line under it |  |
@@ -1060,7 +1060,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Drums, Bass, Synth, Layer 1, Layer 2 | lanes: steps | yes |
 | Notes | notes | yes |
 
-## vdo
+## KS VDO
 
 | Word | Where | In SPEC.md |
 |---|---|---|
@@ -1076,7 +1076,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Motion | tab of Film | yes |
 | Order | tab of Film | yes |
 | Length | tab of Film | yes |
-| From rstr | tab of Film | yes |
+| From KS RSTR | tab of Film | yes |
 | Form | section | yes |
 | Form | tab of Form | yes |
 | Format | tab of Form | yes |
@@ -1095,10 +1095,10 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | React | tab of Sound | yes |
 | Sound | tab of Sound | yes |
 | Show | show | yes |
-| Own scenes, Poster of rstr | show: steps |  |
-| Pictures that vdo makes itself | show: line under it |  |
+| Own scenes, Poster of KS RSTR | show: steps |  |
+| Pictures that KS VDO makes itself | show: line under it |  |
 | Sound | source | yes |
-| None, Beat, Mic, File, rdr, grv, esc | source: steps |  |
+| None, Beat, Mic, File, KS RDR, KS GRV, KS ESC | source: steps |  |
 | The film goes by its own tempo | source: line under it |  |
 | Theme | theme | yes |
 | Swiss, Phosphor, Brutalist, Liquid | theme: steps |  |
@@ -1184,7 +1184,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Who reacts | who | yes |
 | All, Title, Small text, Shapes, Planes | who: steps |  |
 | Sound | poster-source | yes |
-| None, rdr, grv, esc | poster-source: steps |  |
+| None, KS RDR, KS GRV, KS ESC | poster-source: steps |  |
 | Length | poster-seconds | yes |
 | 4 s, 6 s, 8 s, 12 s, 16 s, 24 s, 30 s | poster-seconds: steps |  |
 | Whole bars of the music | poster-seconds: line under it |  |
@@ -1222,8 +1222,8 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | A share of Amount | plane-amount: line under it |  |
 | Poster | poster | yes |
 | Take it again | poster: steps |  |
-| A new poster in rstr comes in by itself | poster: line under it |  |
-| Follow rstr | follow | yes |
+| A new poster in KS RSTR comes in by itself | poster: line under it |  |
+| Follow KS RSTR | follow |  |
 | Frames | out-frames | yes |
 | 30, 60 | out-frames: steps |  |
 | With sound | out-sound | yes |

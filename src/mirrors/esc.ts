@@ -1,5 +1,6 @@
 // esc in the suite: a place to listen to. A handpan that plays by itself or under a finger, sounds round it, a ring to breathe with, and a scene.
 // The engine is apps/esc/, pinned in apps/lock.json; this file says where it goes in the wrapper. docs/esc.md tells the rest.
+import { APPS } from '../names.ts';
 import { MOODS, SCENES } from '#esc';
 import { mirror } from '../contract.ts';
 import { controls } from './esc/controls.ts';
@@ -29,7 +30,7 @@ function keys() {
 let keysOn = false, last: S | null = null;
 
 export default mirror<Work, Desk, Seen>({
-  id: 'esc', name: 'esc', does: 'A place to listen to', engine: 'esc',
+  id: 'esc', name: APPS.esc, does: 'A place to listen to', engine: 'esc',
   start: () => ({ work: work(), desk: desk() }), read,
   controls,
   strip: (s, upright) => ['view', ...(upright && s.desk.view !== 'breathe' ? ['fields'] : []), s.desk.view === 'breathe' ? 'breath' : 'mood', 'sounds', 'volume', 'stop', 'colour', 'scene'],
