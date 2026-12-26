@@ -15,7 +15,7 @@
     "public/packs/rstr-more.bin",
     "public/packs/rstr.bin"
    ],
-   "commit": "a5e1b6d0a10d5401b2ffe62cf05a48da133b2091",
+   "commit": "2ab32d88624cce4f92c284a2a301b3f56ad3727a",
    "files": [
     "3c9b79b2b0f32a0fb890942a99bc74d40ea78d373c94cb2ebecaf621e2cbec7e index.html",
     "40e284bc7b0d7cd2c600f9c7641985c351634ca15d3d5428d23ec90b05805188 package.json",
