@@ -14,7 +14,7 @@ slow = []
 [smoke]
 command = "python3 scripts/release/release.py part"
 parts_env = "GATE_PART"
-parts = ["page", "release"]
+parts = ["page:beside", "page:quiet", "release"]
 timeout_minutes = 10
 
 # A change of the store listing starts the Play length checks (toolkit release/README.md).
