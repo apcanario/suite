@@ -104,6 +104,8 @@ export class Run {
   }
   /** The sharp picture of this very state stands on the screen. While something plays the next frame always waits: that is no reason against it. */
   get settled() { return this.sharp === this.made && (!this.frame || !!this.m.sound?.playing()); }
+  /** The sharp picture stands there in the very size of its place: a place that says it has changed has no need of another one. */
+  get fits() { const f = this.fit(), c = this.stage; return !!f && this.settled && c.width === f.W && c.height === f.H && c.style.width === `${f.w}px`; }
   /** The picture of the page has another place: it stands there in the same frame, in its new size. */
   settle() { cancelAnimationFrame(this.frame); this.frame = 0; this.made++; void this.now(); }
   draw() { this.made++; if (!this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; void this.now(); }); }
