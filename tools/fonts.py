@@ -12,7 +12,7 @@ The Japanese faces (21 MB) are not in a pack.
 import json, os, struct, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ROLES = ['display', 'text', 'label', 'serif', 'mono', 'pixel', 'heavy', 'labels', 'narrow', 'wide', 'plain', 'plainBold']
+ROLES = ['display', 'text', 'label', 'serif', 'mono', 'pixel', 'heavy', 'labels', 'narrow', 'wide', 'plain', 'plainBold', 'script']
 
 
 def pack(name, files):

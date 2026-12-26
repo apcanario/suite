@@ -80,7 +80,7 @@ const MOODS: R.Mood[] = ['textonly', 'clean', 'geometric', 'raw', 'quirky', 'dre
 const mood = pick('mood', 'Mood', ['Mood'], MOODS.map(m => [m, R.RECIPES.find(r => r.id === m)!.name] as const), s => s.pick.mood, S.withMood, { ahead: true, hint: s => s.work.pick.mood ? '' : 'You chose a style by hand. A mood takes it back' });
 const energy = pick('energy', 'Energy', ['Energy'], R.ENERGY_LIST.map(e => [e.id, e.name] as const), s => s.pick.mood ? s.pick.energy ?? 'bold' : null, S.withEnergy, { ahead: true, there: s => !!s.work.pick.mood, why: 'Energy belongs to a mood. Choose a mood first' });
 const FINISH = [['clean', 'None'], ['grain', 'Grain'], ['grunge', 'Grunge'], ['vhs', 'VHS'], ['glitch', 'Glitch']] as const;
-const finish = pick('finish', 'Look', ['Finish'], FINISH, s => s.finish, (s, finish) => ({ ...s, finish }), { ahead: true });
+const finish = pick('finish', 'Look', ['Finish'], FINISH, s => s.finish, (s, finish) => R.markDraws(s, { ...s, finish }), { ahead: true });
 /** Seven palettes that the colour seed offers, the one of now in the middle. */
 const offers = (s: Spec) => { const id = s.pick.palette, l = R.offersFor(s, 7), at = id ? l.findIndex(o => o.id === id) : 0, all = at < 0 ? R.chipsFor(s, 7) : l, first = all[0]; if (!first) return all; const rest = all.slice(1); return [...rest.slice(0, 3), first, ...rest.slice(3)]; };
 const colour: Steps<St, Seen> = { id: 'offer', name: 'Colour', rows: ['Palette'], kind: 'steps', lock: 'colour', ahead: true,
