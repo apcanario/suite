@@ -7,7 +7,7 @@ import { FACES } from '../mirrors/faces.ts';
 import { DOORS, MIRRORS, ORDER } from '../mirrors/index.ts';
 import { COLOURS, FONT, STEP, frame, type Frame, type FrameAct, type Mode, type Option } from '../strip/strip.js';
 import { W } from '../words.ts';
-import { grid, MARKS, sign } from './icons.ts';
+import { grid, keys, MARKS, sign } from './icons.ts';
 import { optionOf, room } from './option.ts';
 import { el, panel, type Panel } from './panel.ts';
 import { Run, spend, type Stored } from './run.ts';
@@ -30,8 +30,8 @@ export class Shell {
     this.root = root; this.prefs = store.prefs(); this.toast.setAttribute('role', 'status'); this.note.setAttribute('role', 'status');
     this.body.append(this.views, this.place, this.over, this.note, this.pass); this.small.append(this.smallCv); this.over.hidden = true; this.note.hidden = true;
     this.theme(); this.go(MIRRORS.some(m => m.id === this.prefs.app) ? this.prefs.app! : MIRRORS[0].id);
-    new ResizeObserver(() => { if (!this.run.fits) this.run.draw(); this.beside(); }).observe(this.place);
-    addEventListener('keydown', e => { if (e.key === 'Escape') { if (this.sheet?.classList.contains('bare')) this.back(true); else if (this.sheet || this.line) this.shut(true); else if (this.extra) this.setExtra(null); else if (!this.simple && this.panel) { this.panel.destroy(); this.panel = null; this.f.close(); } } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
+    new ResizeObserver(() => { if (this.gone) return; if (!this.run.fits) this.run.draw(); this.beside(); }).observe(this.place);
+    addEventListener('keydown', e => { if (this.gone) return; if (e.key === 'Escape') { if (this.sheet?.classList.contains('bare')) this.back(true); else if (this.sheet || this.line) this.shut(true); else if (this.extra) this.setExtra(null); else if (!this.simple && this.panel) { this.panel.destroy(); this.panel = null; this.f.close(); } } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
     // a browser sends no click for a second finger: while one hand plays the picture, the other can still press a button
     const down = new Map<number, Element>(); root.addEventListener('pointerdown', e => { const b = (e.target as Element).closest('button'); if (b && !e.isPrimary && e.pointerType === 'touch') down.set(e.pointerId, b); }, true);
     root.addEventListener('pointerup', e => { const b = down.get(e.pointerId) as HTMLButtonElement | undefined; down.delete(e.pointerId); if (b && !b.closest('.strip') && b.contains(document.elementFromPoint(e.clientX, e.clientY))) b.click(); }, true); root.addEventListener('pointercancel', e => { down.delete(e.pointerId); }, true);
@@ -58,7 +58,7 @@ export class Shell {
   /** Where the person was in each app: Simple or Advanced, the panel, and how far it was moved. */
   private was = new Map<string, { mode: Mode; at: { section: string; tab?: string } | null; y: number }>();
   go(id: string, word?: string) {
-    const m = MIRRORS.find(x => x.id === id); if (!m) return; const old = this.run as Run | undefined, mode = this.f?.mode ?? 'simple';
+    const m = MIRRORS.find(x => x.id === id); if (!m) return; if (this.gone) this.m.alone!.close(); const old = this.run as Run | undefined, mode = this.f?.mode ?? 'simple';
     if (old && this.f) this.was.set(old.m.id, { mode, at: mode === 'advanced' && this.panel ? this.at : null, y: this.root.querySelector('.sf-body')?.scrollTop ?? 0 });
     let quiet = ''; if (old && old.m !== m) { const hears = m.hears?.(this.runOf(m).s) ?? null, goes = hears === old.m.id || this.lent === m.id; if (old.m.sound?.playing() && !goes) quiet = old.m.name; if (hears === old.m.id) this.lent = hears; else old.m.sound?.leave(); if (this.lent === m.id) this.lent = null; this.lend(hears); old.rest(); }
     this.shut(); this.extra = null; this.view = 'work'; this.panel?.destroy(); this.panel = null; this.at = null; this.f?.destroy(); this.f = undefined as unknown as Frame; this.run = this.runOf(m); this.alone = !!m.work.full?.(this.run.s); this.prefs.app = id; store.prefs(this.prefs);
@@ -83,7 +83,20 @@ export class Shell {
   /** The switch of apps, where the thumb is. */
   private foot() { const b = el('button', 'sf-grid'); b.append(grid()); b.dataset.name = 'apps'; b.setAttribute('aria-label', W.apps); b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => this.sheet?.dataset.is === 'menu' ? this.shut(true) : this.menu()); return this.gridEl = b; }
   /** What this app makes goes into the next one by one touch, seen under the picture. */
-  private passes() { const l = this.targets().filter(t => t.app), on = this.simple && !this.extra && !!l.length; this.pass.hidden = !on; const k = on ? this.m.id + l.map(t => t.app) : ''; if (this.pass.dataset.of !== k) { this.pass.dataset.of = k; this.pass.replaceChildren(...(on ? l : []).map(t => { const b = el('button'); b.append(el('span', '', t.act), sign(t.app!, 22)); b.addEventListener('click', () => void t.go()); return b; })); } for (const b of this.pass.querySelectorAll('button')) b.disabled = this.busy; }
+  private passes() {
+    const l = this.targets().filter(t => t.app), a = this.m.alone, on = this.simple && !this.extra && (!!l.length || !!a); this.pass.hidden = !on; const k = on ? this.m.id + l.map(t => t.app) : ''; this.pass.dataset.alone = String(!!a);
+    if (this.pass.dataset.of !== k) { this.pass.dataset.of = k; const bs = (on ? l : []).map(t => { const b = el('button'); b.append(el('span', '', t.act), sign(t.app!, 22)); b.addEventListener('click', () => void t.go()); return b; }); if (on && a) bs.unshift(this.aloneKey()); this.pass.replaceChildren(...bs); }
+    for (const b of this.pass.querySelectorAll('button')) b.disabled = this.busy;
+  }
+  /** A mode of the app has the page, and the wrapper is not there. */ private gone = false;
+  private aloneKey() { const b = el('button'); b.dataset.name = 'alone'; b.append(keys(), el('span', '', this.m.alone!.name)); b.addEventListener('click', () => this.lone(b.parentElement!)); return b; }
+  /** `from`: the row in which its key stands; the key can be a new one when the person comes back. */
+  private lone(from: HTMLElement) {
+    if (this.gone || this.busy) return; const q = this.m.alone!; let w: { destroy(): void } | null = null; this.shut(); this.gone = true; this.root.hidden = true;
+    const back = () => { if (!this.gone) return; this.gone = false; w?.destroy(); this.root.hidden = false; this.f.refresh(); this.passes(); this.run.draw(); this.beside(); from.querySelector<HTMLElement>('[data-name=alone]')?.focus({ preventScroll: true }); };
+    // the back button of a phone goes back to the wrapper, and does not leave the page
+    try { q.open(this.run.hand, back); const C = (globalThis as { CloseWatcher?: new () => { onclose: (() => void) | null; destroy(): void } }).CloseWatcher; if (C && this.gone) { const c = new C(); c.onclose = () => q.close(); w = c; } } catch (e) { back(); this.say(e instanceof Error && e.message ? e.message : W.wrong); }
+  }
   private out() { const b = el('button', 'sf-out', W.export); b.dataset.name = 'out'; b.hidden = !this.run.m.out; b.addEventListener('click', () => this.run.m.out?.busy?.on(this.run.s) ? (this.run.m.out.busy.stop(this.run.s), this.run.draw()) : this.simple ? this.setExtra(this.extra === 'export' ? null : 'export') : this.sheet?.dataset.is === 'export' ? this.shut(true) : this.exports()); return this.outEl = b; }
   /** While something is recorded the Export button shows it and stops it. What started it closes, so Play is in reach. */
   private busyOut() { const q = this.m.out?.busy, on = !!q?.on(this.run.s), b = this.outEl; if (!b || b.classList.contains('busy') === on) return; b.classList.toggle('busy', on); b.textContent = on ? this.busy ? W.cancel : W.stop : W.export; if (on) b.setAttribute('aria-label', q!.name); else b.removeAttribute('aria-label'); if (on && !this.f.strip.busy) { if (this.extra === 'export') this.setExtra(null); else if (this.sheet?.dataset.is === 'export') this.shut(true); } }
@@ -189,7 +202,7 @@ export class Shell {
     const go = (i: number) => { this.toWork(); if (c?.kind === 'steps') r.put(s => c.set(s, i, r.n)); this.viewRow(); };
     const bs = own.map((n, i) => { const b = el('button', '', n); b.setAttribute('aria-pressed', String(i === now)); b.addEventListener('click', () => go(i)); return b; });
     if (m.keep) { const b = el('button', '', m.keep.name); b.setAttribute('aria-pressed', String(this.view === 'kept')); b.addEventListener('click', () => { this.view = 'kept'; this.keptView(); this.viewRow(); }); bs.push(b); }
-    const f = el('button', '', W.full); f.addEventListener('click', () => this.full(f)); bs.push(f); this.views.setAttribute('role', 'group'); this.views.setAttribute('aria-label', W.views); this.views.replaceChildren(...bs);
+    const f = el('button', '', W.full); f.addEventListener('click', () => this.full(f)); bs.push(f); if (m.alone) { const b = this.aloneKey(); b.firstChild!.remove(); bs.push(b); } this.views.setAttribute('role', 'group'); this.views.setAttribute('aria-label', W.views); this.views.replaceChildren(...bs);
   }
   private seenView: unknown;
   /** The view changed by another way than its row. */

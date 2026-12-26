@@ -9,13 +9,15 @@ Open https://apcanario.github.io/suite/ on a phone, held upright, sound on. (Or 
 3. **Into a film.** Touch **Use in vdo**, then **Play**. The poster moves to the beat of grv. Slide to Motion: Wave, Build, Slice. **Next** gives another way.
 4. **Another sound.** Slide the words to **Sound**: rdr, grv or esc. Go to that app, change something, come back: the film hears it.
 5. **The other films.** Slide to **Show**: Own scenes, then to **Theme**: Swiss, Phosphor, Brutalist, Liquid. The sound goes along.
-6. **Keep, and take it out.** Keep, close the page, open it again: all is there. Export, Save: an MP4 with its sound.
+6. **Play it.** Touch **Play pads**, under the picture: the film has the whole screen. A pad calls a scene on the bar; touch the name of the theme for other banks, also **Poster**; the figure at the right opens tempo and sound. The cross brings the suite back.
+7. **Keep, and take it out.** Keep, close the page, open it again: all is there. Export, Save: an MP4 with its sound.
 
 **Advanced**, at the top, has every option of each app.
 
 ## What it does
 - Six apps: rdr (rings that play), grv (beats and layers), rstr (posters), esc (a place to listen to), fnt (your own typeface), vdo (pictures that move).
 - The chain, with no file moved by hand: font, poster, film, live sound.
+- Play pads: vdo as an instrument for a stage, with the poster and the live sound of the others.
 - Undo, Keep and Full in every app. The work of each app is stored on the device.
 - Files: posters, font files, WAV, films as MP4.
 - Phone upright, tablet on its side with the strip upright beside the picture. Dark grey first, light by a button.

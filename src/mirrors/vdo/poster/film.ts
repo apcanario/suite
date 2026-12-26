@@ -21,14 +21,16 @@ function place(g: G, p: Part, o: Pose) {
   g.translate(o.ax + o.x, o.ay + o.y); if (o.r) g.rotate(o.r); if (o.sx !== 1 || o.sy !== 1) { if (p.turn) g.rotate(p.turn); g.scale(o.sx, o.sy); if (p.turn) g.rotate(-p.turn); } g.translate(-o.ax, -o.ay);
 }
 /** Draws on a canvas of w px width. `rest`: the poster as it is. */
-export function frame(g: G, w: number, h: number, c: Cast, work: Work, t: Moment | null) {
-  const k = w / c.of.w, l = t ? poses(c, work, t) : []; g.save(); g.imageSmoothingQuality = 'high'; g.fillStyle = c.of.ground; g.fillRect(0, 0, w, h); g.scale(k, h / c.of.h); let held: Trim[] | null = null;
+export function frame(g: G, w: number, h: number, c: Cast, work: Work, t: Moment | null) { const k = w / c.of.w; g.save(); g.fillStyle = c.of.ground; g.fillRect(0, 0, w, h); g.scale(k, h / c.of.h); parts(g, k, c, work, t); g.restore(); }
+/** The parts alone, in the px of the poster; one of them is `k` px of the canvas. `push`: a hand moves a part by so much. */
+export function parts(g: G, k: number, c: Cast, work: Work, t: Moment | null, push?: (p: Part) => [number, number] | null) {
+  const l = t ? poses(c, work, t) : []; g.save(); g.imageSmoothingQuality = 'high'; let held: Trim[] | null = null;
   const same = (a: Trim[], b: Trim[]) => a === b || (a.length === b.length && a.every((x, i) => x.d.length === b[i].d.length && x.d.every((y, j) => y === b[i].d[j])));
   c.l.forEach((a, i) => {
     const p = a.p, o = l[i], want = o?.whole || o?.bands ? null : p.hold ?? null;
     // parts with the same window are drawn behind it together: a cut costs more than a shape
     if (held && !(want && same(want, held))) { g.restore(); held = null; } if (want && !held) { g.save(); for (const q of want) g.clip(path(q), q.odd ? 'evenodd' : 'nonzero'); held = want; }
-    if (!o) { body(g, p); return; } if (Math.abs(o.sx) < .004 || Math.abs(o.sy) < .004) return; g.save();
+    const by = push?.(p) ?? null; if (!o) { if (by) { g.save(); g.translate(...by); } body(g, p); if (by) g.restore(); return; } if (Math.abs(o.sx) < .004 || Math.abs(o.sy) < .004) return; g.save(); if (by) g.translate(...by);
     if (o.frame) { g.translate(p.mid[0], p.mid[1]); g.rotate(p.turn); box(g, -o.frame[0], -o.frame[1], 2 * o.frame[0], 2 * o.frame[1]); g.rotate(-p.turn); g.translate(-p.mid[0], -p.mid[1]); }
     if (o.whole) { place(g, p, o); for (const q of p.hold!) g.clip(path(q), q.odd ? 'evenodd' : 'nonzero'); body(g, p); } else if (o.bands) bands(g, p, o.bands, c.of, k); else { place(g, p, o); body(g, p); } g.restore();
   });

@@ -5,6 +5,9 @@ import { address } from '../bench/page.ts';
 import { mirror, type Control, type Hand, type Other, type Parts, type Section, type State, type Steps } from '../contract.ts';
 import { handOf, whole, type Half } from './vdo/half.ts';
 import { Lent } from './vdo/lent.ts';
+import { Pads } from './vdo/play.ts';
+import { cross } from '../shell/icons.ts';
+import { W } from '../words.ts';
 import poster from './vdo/poster.ts';
 import type { Desk as PosterDesk, Seen as PosterSeen, Work as PosterWork } from './vdo/poster/types.ts';
 
@@ -71,6 +74,20 @@ function follow(s: St) {
 const half = (s: St): { sound?: { playing(): boolean } } => s.work.show === 'film' ? film : poster;
 function play(s: St) { hears(s); if (s.work.show === 'film') film.sound!.play(FILM.of(s)); else poster.sound!.play(POSTER.of(s)); }
 
+// ---- Play, the pads ----
+let pads: Pads | null = null;
+/** Play takes over the film as it stands, or the poster, with the sound of now; what it gives back is one step of undo. */
+function perform(h: Hand<St, N>, back: () => void) {
+  if (!met) { met = true; drawWith(address()); film.meet!([], handOf(h, FILM)); } const s = h.s, id = lender(s), f = FILM.of(s), p = s.work.show === 'poster'; if (p) poster.sound!.leave();
+  pads ??= new Pads({ lent, voice, others: () => others, poster: () => POSTER.of(hand!.s) }, LENDERS, cross(), W.home); Object.assign(globalThis, { pads }); // for the tests
+  pads.open({ film: p ? { ...f, work: { ...f.work, source: id ? 'mic' : 'none' } } : f, poster: p, lent: id }, e => {
+    const id = e.lent as Lender | null, q = e.poster; if (q) host.sounds.stop();
+    h.put(s => ({ work: { ...s.work, show: q ? 'poster' : 'film', film: e.work, lent: id, poster: q ? { ...s.work.poster, poster: q.poster, way: q.way, source: id ?? 'none' } : s.work.poster }, desk: q ? { ...s.desk, poster: { ...s.desk.poster, mark: q.mark } } : s.desk }));
+    // the picture goes on, and the sound with it
+    if (!q) host.on = true; else if (!calm()) poster.sound!.play(POSTER.of(h.s)); back();
+  });
+}
+
 export default mirror<Work, Desk, N>({
   id: 'vdo', name: 'vdo', does: 'Pictures that move', engine: 'vdo',
   start: () => { const f = film.start(), p = poster.start(); return { work: { show: 'film', film: f.work, poster: p.work, lent: null }, desk: { film: f.desk, poster: p.desk } }; },
@@ -101,6 +118,7 @@ export default mirror<Work, Desk, N>({
     words: s => s.work.show === 'film' ? film.work.words(FILM.of(s)) : poster.work.words(POSTER.of(s)),
     tap: (x, y, hand) => hand.s.work.show === 'film' ? film.work.tap!(x, y, handOf(hand, FILM)) : poster.work.tap!(x, y, handOf(hand, POSTER)),
   },
+  alone: { name: 'Play pads', open: perform, close: () => pads?.close() },
   // "Use in" on rstr: the poster comes in and stands in front
   takes: { parts: { job: async (s, g: Parts, kit) => { const t = turn(s, 'poster'), a = await poster.takes!.parts!.job(POSTER.of(t), g, kit); return { ...a, s: a.s && POSTER.put(t, a.s as P) }; }, go: 'way' } },
   out: {

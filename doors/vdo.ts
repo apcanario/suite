@@ -1,5 +1,7 @@
 // What the suite uses of vdo. The files are in apps/vdo/, as they are in its repo. vdo came with the same contract as the suite, so its own mirror runs
 // here as it is; the suite only gives it two things at this door: the address of its own bundle for the worker, and other sounds (src/mirrors/vdo/lent.ts).
+import { loaded } from './vdo-pads.ts'; // before Play
+import { Play } from '../apps/vdo/src/play/page.ts';
 import { host } from '../apps/vdo/src/mirrors/vdo/host.ts';
 import type { Sounds } from '../apps/vdo/src/mirrors/vdo/sound.ts';
 import { Stream } from '../apps/vdo/src/engine/stream.ts';
@@ -12,7 +14,12 @@ export { FORMATS, LENGTHS, SOURCES, type Desk, type Seen, type Work } from '../a
 export { serve } from '../apps/vdo/src/engine/stream.ts';
 export { GROUNDS } from '../apps/vdo/src/themes/grounds.ts';
 export { EFFECTS } from '../apps/vdo/src/effects/index.ts';
-export { host, THEMES };
+export { nextBar } from '../apps/vdo/src/play/beat.ts';
+export { Calm } from '../apps/vdo/src/engine/calm.ts';
+export { among, POSTER } from './vdo-pads.ts';
+export { PlayFilm } from '../apps/vdo/src/play/film.ts';
+export { host, Play, THEMES };
+loaded();
 
 /** Scenes of the real app that are not in the suite, by theme: for one that flashes more than twice in a second, until vdo has repaired it. Now: none. They are taken
  *  out of the lists before anybody reads them, here and in the worker, so nothing can name them: no choice, no Next, no walk, no stored film. */

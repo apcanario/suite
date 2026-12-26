@@ -40,13 +40,7 @@ Found while the memory was measured, not repaired.
 4. **Effects over a poster.** The effects of vdo lie over any finished picture, so they could lie over a poster too. A change in the repo of vdo first: its pipe has no way in for a picture from outside.
 5. **More themes.** Pixel is in the repo of vdo and not in its list yet. It comes in by itself with a newer take; look then at the panel Theme at 360 px.
 6. **The memory with vdo.** The ten-minute round (`node tests/round.mjs 10`) over six apps was red on the process: +53 MB, the limit is 40 and stays. Heap, listeners and sound nodes were inside their limits. Likely cause: each theme and each effect builds its shaders at its first use, and the round reaches them one by one. For it: vdo alone +6 MB in 5 minutes; with all themes and effects used once first, +4 MB in 38 rounds. Not proved for all six together. Try: let the round use each theme and effect once before its first look. Measured with no graphics card: there the shaders stand in the memory of the machine.
-7. **Play of vdo** (its `src/play/`): the film as an instrument, with banks of scenes, pads, effects that are held, and a tempo that is tapped. It is not in the suite. In vdo it is a page beside the wrapper, with a class, a style sheet and buttons of its own. What the wrapper here would need:
-   - **A place for it.** A third view beside Simple and Advanced, or `Work.full` with controls on it. The contract has neither: a yes for `src/contract.ts`.
-   - **Its controls in the look of the suite.** The pads and the held effects are no kind of control that the contract has: pressing and holding, several fingers at once.
-   - **One hand on the shell.** Play takes the `Shell` of vdo (`doors(shell)`), and the `host` of the film; here the shell is another one, and the sound of rdr, grv or esc must drive it too, with their tempo in the place of the tapped one.
-   - **The take:** `src/play/` whole; now only `hand.ts` is taken, for the themes import it.
-   - **The flash test** of vdo's Play asks what hands do: it must come along.
-   - Its second window for a projector is only for a computer.
+7. **Play of vdo:** done, Play pads (`docs/vdo.md`). Open: the part with two screens, which comes from vdo; `src/mirrors/vdo/play.ts` uses inner parts of its Play (`NEEDS`), and a door in the repo of vdo for one bank more and for sounds more would make that safe.
 
 ## Done
 
@@ -92,7 +86,8 @@ The limits are the ones of before. The listeners and the process also measured t
 
 #### The check on GitHub: 7 min 52 s, target 5
 The page tests take 389 s of it. Measured here with 3 at a time: 204 s for the 113 that may run side by side (561 s of work), 86 s for the 10 that must run alone.
-- **Proposal: two jobs side by side.** Job 1: types, unit tests and `playwright test --workers=2 --grep-invert @alone --shard=1/2`. Job 2: the same with `--shard=2/2`, then the 10 with `@alone`, then `pwa.mjs`. To even them out, `--shard` can be 3 to 2 parts.
+- **Proposal: two jobs side by side.** Job 1: types, unit tests and `playwright test --workers=2 --grep-invert "@alone|@light" --shard=1/2`. Job 2: the same with `--shard=2/2`, then the 5 with `@light` and the 13 with `@alone`, then `pwa.mjs`. To even them out, `--shard` can be 3 to 2 parts.
+- **Smaller, since 26 December:** the page tests need about 11 minutes on a slow machine of GitHub, and a step of the gate has 10. The scripts `page:beside` and `page:quiet` are ready. With these two in `parts` of `.agent/gate.toml` in the place of `page`, each has the ten minutes for itself, in the one job of now. Two machines need the workflow with three jobs too, which guard/install.py of the toolkit writes. Both paths are guarded: they need a yes. Three workers in place of two save nothing at GitHub, and they starve what measures time.
 - Reckoned, not tried: 83 s for the start in each job, and half of 389 s: about 4 min 40 s. It costs about 80 s more of paid minutes for each run.
 - It changes `.github/workflows/gate.yml` and `scripts/release/`, which are guarded: it needs the label and a yes. The required check must then wait for both jobs.
 - The hook at the end of a turn needs `VERIFY_CHROMIUM` in the cloud, else every page test fails for want of a browser.

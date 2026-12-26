@@ -19,3 +19,7 @@ export const MARKS = {
   left: () => line('M4 4v16M21 12H8.5M13 7.5L8.5 12l4.5 4.5'),
   right: () => line('M20 4v16M3 12h12.5M11 7.5l4.5 4.5l-4.5 4.5'),
 };
+/** The way back out of a page that has no wrapper. */
+export const cross = () => line('M5 5l14 14M19 5L5 19');
+/** Eight keys: a mode that is played. */
+export const keys = (): SVGElement => make('svg', { viewBox: '0 0 24 24', width: 22, height: 22, 'aria-hidden': 'true', fill: 'currentColor' }, ...[7, 13.5].flatMap(y => [1.5, 7.3, 13.1, 18.9].map(x => make('rect', { x, y, width: 3.6, height: 3.6 }))));
