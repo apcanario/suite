@@ -40,5 +40,5 @@ Its entry in `apps/lock.json` (`repo`, `take`; `make` and `made` where files are
 - A plain push to `main`, never by force. When `main` moved in between, the next run starts again.
 - No key and no secret. The repos of the apps must be public; one that cannot be read is named in the run, and the others go on.
 - A push by a workflow starts no other workflow. So the job that writes starts `pages.yml` itself, after its push (`actions: write`, in that job only). When nothing was taken, or `main` refused or moved, it starts nothing.
-- When that start fails, the run is red and says so. The take stays in `main`, and the next hour does not try the start again: start `pages.yml` by hand, or it goes with the next take or the next merge of a person.
+- When that start fails, the run is red and says so. The take stays in `main`, and the next hour does not try the start again. Choose "Re-run failed jobs" in that run, or start `pages.yml` by hand; else it goes with the next take or the next merge of a person.
 - Should `main` get a rule (a pull request, a required check), it refuses the push. The sync then says so in the pull request of the app.

@@ -120,7 +120,7 @@ A push by a workflow starts no other workflow, so the live page stayed old after
 
 - **Repair:** `merge` in `tools/sync.mjs` starts `pages.yml` on `main` after its push. The job `merge` got one right more, `actions: write`. The jobs that run code of an app got none.
 - **It starts nothing** when nothing was taken, when a take is red, and when `main` moved or refused the push.
-- **When the start fails,** the run is red and says to start `pages.yml` by hand. The next hour does not try it again.
+- **When the start fails,** the run is red and says to start `pages.yml` by hand. "Re-run failed jobs" does it too. The next hour does not try it again.
 - **Only a real run can prove:** that GitHub accepts the start with this right, and that the new page is then live. Look at the first sync that takes an app after the merge.
 
 ### 08-memory · The process grew round all apps, and one hang (M)

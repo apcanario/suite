@@ -54,7 +54,7 @@ describe('the whole way', () => {
   const git = (dir, ...a) => execFileSync('git', ['-C', dir, ...ME, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   const commit = (dir, files, m = 'x') => { for (const [f, t] of Object.entries(files)) { mkdirSync(join(dir, f, '..'), { recursive: true }); writeFileSync(join(dir, f), t); } git(dir, 'add', '-A'); git(dir, 'commit', '-q', '-m', m); return git(dir, 'rev-parse', 'HEAD'); };
   const repo = (name, files) => { const d = at('repos', `${name}.git`); mkdirSync(d, { recursive: true }); git(d, 'init', '-q', '-b', 'main'); git(d, 'config', 'uploadpack.allowAnySHA1InWant', 'true'); git(d, 'config', 'receive.denyCurrentBranch', 'ignore'); return [d, commit(d, files)]; };
-  const suite = at('repos', 'o/suite.git'), bad = new Set(), gone = new Set(), pulls = [], started = []; let deaf = false, api, url, one, two, start; const calls = [];
+  const suite = at('repos', 'o/suite.git'), bad = new Set(), gone = new Set(), pulls = [], started = []; let deaf = false, mute = false, api, url, one, two, start; const calls = [];
   const log = (d, ref) => { try { return git(d, 'log', '-20', '--format=%H%x00%P%x00%cI%x00%B%x01', ref, '--').split('\x01').filter(x => x.trim()).map(x => { const [sha, p, date, m] = x.trim().split('\0'); return { sha, parents: p.split(' ').filter(Boolean).map(sha => ({ sha })), commit: { message: m.trim(), committer: { date } } }; }); } catch { return null; } };
   function answer(q, u, b) {
     const p = u.pathname, r = /^\/repos\/(o\/\w+)\/(.*)$/.exec(p); if (!r || gone.has(r[1])) return [404, {}]; const d = at('repos', `${r[1]}.git`), rest = r[2]; let m;
@@ -65,7 +65,7 @@ describe('the whole way', () => {
     if (m = /^compare\/(.+)\.\.\.(\w+)$/.exec(rest)) { const is = (a, b) => { try { git(d, 'merge-base', '--is-ancestor', a, b); return true; } catch { return false; } }, a = git(d, 'rev-parse', m[1]); return [200, { status: a === m[2] ? 'identical' : is(a, m[2]) ? 'ahead' : is(m[2], a) ? 'behind' : 'diverged' }]; }
     if (rest === 'actions/workflows/pages.yml/dispatches' && q.method === 'POST') { if (deaf) return [403, {}]; started.push({ ...b, main: git(d, 'rev-parse', 'main') }); return [204, {}]; }
     if (rest === 'pulls') return [200, pulls.filter(x => x.state === u.searchParams.get('state') && `o:${x.head.ref}` === u.searchParams.get('head'))];
-    if (m = /^pulls\/(\d+)$/.exec(rest)) { Object.assign(pulls[m[1] - 1], b); return [200, {}]; }
+    if (m = /^pulls\/(\d+)$/.exec(rest)) { if (mute) return [503, {}]; Object.assign(pulls[m[1] - 1], b); return [200, {}]; }
     return [404, {}];
   }
   beforeAll(async () => {
@@ -135,9 +135,14 @@ describe('the whole way', () => {
     const c2 = commit(two, { 'src/b.js': '7' }), l2 = await sync('look'); expect([l2.app, l2.commit, l2.stale]).toEqual(['two', c2, 'two']); await redTake(c2, { STALE: 'two' }); expect(pulls.at(-1)).toMatchObject({ state: 'open' }); expect((await sync('look')).app).toBe(''); expect((await sync('look')).stale).toBe('');
   });
 
-  test('green after red: the note and its branches go by themselves, also when the site cannot be published: that is red and says what to do', async () => {
-    started.length = 0; deaf = true;
-    const t = await take({ app: 'two', commit: git(two, 'rev-parse', 'HEAD'), round: '2' }), m = await sync('merge', t.env); deaf = false; expect(m.ok).toBe(false); expect(m.text).toMatch(/not published\. Start pages\.yml by hand/); expect(started).toEqual([]); expect(pulls.at(-1).state).toBe('closed'); for (const b of ['sync/two', 'sync-seen/two']) expect(has(`refs/heads/${b}`), b).toBe(false); expect(main()).toBe(t.sha);
+  test('green after red: the note and its branches go by themselves', async () => {
+    const t = await take({ app: 'two', commit: git(two, 'rev-parse', 'HEAD'), round: '2' }), m = await sync('merge', t.env); expect(m.ok, m.text).toBe(true); expect(pulls.at(-1).state).toBe('closed'); for (const b of ['sync/two', 'sync-seen/two']) expect(has(`refs/heads/${b}`), b).toBe(false); expect(main()).toBe(t.sha);
+  });
+
+  test('the site cannot be published: red, it says what to do also when the note cannot be closed, and the same job once more repairs both', async () => {
+    const c = commit(two, { 'src/b.js': '7b' }); await redTake(c); const t = await take({ app: 'two', commit: c, round: '2' }), old = [clone(), clone()]; started.length = 0; deaf = mute = true; const m = await sync('merge', t.env, old[0]); deaf = mute = false;
+    expect(m.ok).toBe(false); expect(m.text).toMatch(/not published\. Start pages\.yml by hand/); expect(main()).toBe(t.sha); expect(started).toEqual([]);
+    const again = await sync('merge', t.env, old[1]); expect(again.ok, again.text).toBe(true); expect(main()).toBe(t.sha); expect(started).toEqual([{ ref: 'main', main: t.sha }]); expect(pulls.at(-1).state).toBe('closed'); expect(has('refs/heads/sync/two')).toBe(false);
   });
 
   test('only what was main of the app is taken: not the commit of a branch, while its merge is red', async () => {
