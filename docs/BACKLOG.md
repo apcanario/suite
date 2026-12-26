@@ -93,14 +93,14 @@ SU-22. Found through a page test that was red at times on GitHub ("the poster is
 `fill` in `src/mirrors/vdo/play.ts` lays the picture of the desk into a window that has none of its size, at once after the touch and before each new picture. Test: "two screens: the other window is never empty". Each of its three parts was red before.
 
 #### 2. The scenes of vdo: open, for the repo of vdo
-The same moment, 8 tries each: 4 had an empty window, up to 102 ms; with this repair, tried in a copy outside the repo, none.
+The same moment, three rounds of 8 tries: 15 of 24 had an empty window, the longest 102, 140 and 201 ms. With this repair, tried in a copy outside the repo, none of 8.
 - `src/play/output.ts`, line 15, in `show`: `resize(c, w, h);` from `./film.ts` in the place of `if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }`. It keeps the picture that is there.
 - `src/play/page.ts`, line 109, in `out`: after `this.output.open(NAME)` gave true, also `const o = this.output.size(); if (o) this.output.show(this.picture, 1, ...o);`.
 
 When the sync has taken it, `fill` here can go: the test of the poster then holds it alone.
 
 #### Not proved
-That the red run on GitHub had late frames and not a held picture: its log does not say it. In 33 comings of the poster, over 17 scenes, the limit held nothing back, so late frames are the likely one. Both leave the window empty in the same way, and both are repaired for the poster.
+That the red run on GitHub had late frames and not a held picture: its log does not say it. A second red run, 51995597530, which stopped the sync of vdo 67a0a58, looks the same; that version changes nothing in Play. In 33 comings of the poster, over 17 scenes, the limit held nothing back, so late frames are the likely one. Both leave the window empty in the same way, and both are repaired for the poster.
 
 ## Ready
 
