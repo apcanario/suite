@@ -151,6 +151,10 @@ From a fresh review by touch of all five, in the order of how much it hurts.
 
 ## Done
 
+### 15-fnt-styles · SU-29 · The styles of fnt (M)
+
+How it stands: `docs/fnt.md`. Shuffle does not choose a drawn style yet: that is a wish for later, and no fault.
+
 ### 14-the-name · SU-27, SU-28 · The name: kuro suite (S)
 
 All names are in small letters. KS before the name of an app is only for the app that is installed alone on a phone: that is for the repo of each app, and not for this one.

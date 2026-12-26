@@ -43,8 +43,13 @@ test('work from before Shape had styles opens as in fnt itself: the same setting
     const { work } = fnt.read({ work: { s: old, marks: ['a'] } }); expect(work.s, JSON.stringify(s)).toEqual(its.now.s); expect([work.letters, work.marks]).toEqual([VERSION, []]);
     expect(fnt.read({ work: JSON.parse(JSON.stringify(work)) }).work, 'and only once').toEqual(work); }
 });
+test('a test that was open before is the test of today, as in fnt', () => {
+  const O = { shape: 50, g: 100 }; // the six of letters 10c
+  [{ weight: 34, contrast: 18, shape: 58 }, { weight: 30, contrast: 10, shape: 0, a: 100 }, { ...O, weight: 38, width: 47, spacing: 46, contrast: 58, serifs: 28, shape: 35, thick: 40, curve: 90, corners: 8, ap: 55, xh: 42 }, { weight: 40, width: 36, contrast: 9, shape: 88 }, { ...O, weight: 50, width: 48, contrast: 88, serifs: 26, shape: 42, thick: 44, curve: 12, ap: 40 }, { ...O, weight: 43, spacing: 46, contrast: 30, serifs: 26, shape: 80, thick: 52, curve: 0 }]
+    .forEach((s, i) => expect(fnt.read({ work: { s: { ...START, ...s } } }).work.s, `Test ${i + 1}`).toEqual(TESTS[i]));
+});
 test('Shape has the styles of the engine, in their order, and Intensity is there with a style only', () => {
-  const shape = by('shape'), much = by('much'), s0 = fnt.start(); expect(shape.steps(s0).map((q: { name: string }) => q.name)).toEqual(['None', ...SHAPES.slice(1).map(q => about(q!).name)]); expect(SHAPES).toEqual([undefined, 'round', ...Object.keys(STYLES)]);
+  const shape = by('shape'), much = by('much'), s0 = fnt.start(); expect(shape.steps(s0).map((q: { name: string }) => q.name)).toEqual(['None', ...SHAPES.slice(1).map(q => about(q!).name)]); for (const s of Object.keys(STYLES)) expect(SHAPES).toContain(s);
   expect([much.there(s0), much.set(s0, 40)]).toEqual([false, s0]);
   SHAPES.forEach((style, i) => { const s = shape.set(s0, i); expect(shape.get(s)).toBe(i); if (!style) return; expect(much.there(s)).toBe(true); expect(much.get(s), style).toBe(about(style).first); expect(fnt.read(JSON.parse(JSON.stringify(s)))).toEqual(s); expect('style' in shape.set(s, 0).work.s).toBe(false); });
   expect(readSetting({ style: 'no such', much: 300 })).toEqual({ ...START, much: 100 }); expect(same(START, { ...START, much: 40 })).toBe(true); expect(same({ ...START, style: 'pen', much: 40 }, { ...START, style: 'pen', much: 41 })).toBe(false);

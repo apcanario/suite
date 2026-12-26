@@ -19,13 +19,14 @@ const sound = read('licences/grv-sound.txt').toString();
 /** The bundle stands in the file packed, and a few lines unpack it into the script `suite-code`: the page runs it, and the worker reads it there. */
 const code = `<script type="text/plain" id="suite-packed">${gzipSync(read(`assets/${js[0]}`), { level: 9 }).toString('base64')}</script>
 <script type="module">const p = document.getElementById('suite-packed'), b = Uint8Array.from(atob(p.textContent), c => c.charCodeAt(0)), s = document.createElement('script'); p.remove();
-s.type = 'module'; s.id = 'suite-code'; s.textContent = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); document.body.append(s);</script>`;
+s.type = 'module'; s.id = 'suite-code'; s.textContent = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); document.body.append(s);</script>
+<script type="module">if (typeof DecompressionStream === 'undefined') document.body.append('This browser is too old for this file.');</script>`;
 const html = read('index.html').toString()
   .replace(/\s*<link rel="(?:manifest|icon|apple-touch-icon|modulepreload|stylesheet)"[^>]*>/g, '').replace(/\s*<script type="module"[^>]*><\/script>/, '')
   .replace('</title>', '</title>\n  <meta name="claude:search" content="A creative app in one page, for a phone or a tablet. A person swipes one huge strip under the thumb and a poster changes with it: mood, colour, layout, type, energy. Shuffle makes a new one, Advanced opens every setting. Dark grey, or light.">')
   .replace('</head>', () => `<style>${css.map(f => read(`assets/${f}`)).join('\n')}</style>\n</head>`)
   .replace('</body>', () => `${packs.map(f => `<script type="text/plain" data-app="${f.slice(0, -4)}" data-pack="packs/${f}">${read(`packs/${f}`).toString('base64')}</script>`).join('\n')}\n<script type="text/plain" id="licences">Fonts under the SIL Open Font License 1.1 or the licence that each one names.\n${safe(holders.join('\n'))}\n\n${safe(ofl)}\n\n${safe(read('licences/paper.txt').toString())}\n\n${safe(sound)}</script>\n${code}\n</body>`);
-const out = html.match(/<(?:script|link|img)[^>]+(?:src|href)="(?!data:)[^"]*"/g);
+const out = `${html}\n${read(`assets/${js[0]}`)}`.match(/<(?:script|link|img)[^>]+(?:src|href)="(?!data:)[^"]*"/g); // also in the code, which is packed
 if (out) throw new Error(`it asks for ${out.join(', ')}`);
 if (Buffer.byteLength(html) > MAX) throw new Error(`${(Buffer.byteLength(html) / 1048576).toFixed(2)} MB: more than 8`);
 writeFileSync(join(DIST, 'suite.html'), html);

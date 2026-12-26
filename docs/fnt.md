@@ -15,7 +15,11 @@ A typeface from sliders, on the real engine of fnt (`apps/fnt/`, commit in `apps
 - **The size stays while a slider moves.** It is found with the letters of the start, with 14 % of room; only letters that need more make it smaller. So Width is seen as width.
 - **A slider has 101 places**, 0 to 100, as the strip has whole numbers. The real app can stand between two of them. The place of the start gives the exact start.
 - **Works when ...:** Serif thickness and Serif curve change no letter without serifs, End cut none past Smooth, the boxes none with serifs. They are closed then, and say why.
-- **Shuffle** is new. It takes only settings inside the limits where the tests of fnt promise that every letter is right (`inside9`).
+- **Shape** is a list: None, then the styles of the engine (`SHAPES`), so a later one comes in by itself with its name and its drawings (`docs/fnt-shape.png`). **Intensity** says how far the letters go to the style. It is there while Shape has a style.
+- **What rests with a style in fnt rests here** (`resting` of the engine): it leaves the strip, and in Advanced it says "Rests with Pen". Weight says when a style is at its thickest or thinnest.
+- **Old work:** `letters` in the work says for which letters its numbers are. Work without it is of letters 10c, and goes once through the two conversions of fnt (`since10c`, `rounded`). A Shape over 50 stays as a number: no control moves it, as in fnt. Marks for other letters are dropped, as in fnt. When fnt changes the meaning of a number again, `readSetting` needs that conversion too: no test can see it by itself.
+- **The drawings** of the styles, 0.6 MB, are in the one bundle (`doors/fnt.ts`), because the worker runs that same file.
+- **Shuffle** is new. It has the numbers of the base letter and Round, not yet the drawn styles. It takes only settings inside the limits where the tests of fnt promise that every letter is right (`inside9`).
 - **The sheet** is new: eight colours, by Shuffle or in the menu. It is no part of the font. Paper and Night are the light and the dark page of the real app.
 - **The file** has the name that the real app gives: `Letter Mine 1` or `Letter Test 1`, and a code of the setting. So the bytes are the same.
 - **Into rstr** the font goes as "My letters". The name stays, so the poster keeps its design when the letters change. When a person comes back to rstr, the wrapper makes the font again if the work in fnt is another one (`ties` in `src/shell/store.ts`).
@@ -33,8 +37,8 @@ All words of the suite are drafts (`words.md`). Those of the decorative group ar
 New drafts outside that group: Shuffle, Even, Circles, Book, Narrow, High contrast, Slab (the six tests), the names of the colours, "Rough Paper", "My letters".
 
 ## Tests
-- `src/mirrors/fnt/setting.test.ts`: the numbers, reading, the boxes, 300 times Shuffle, the lines.
-- `tests/page/fnt.mjs`: 24 settings beside the page of the real app of the same commit, the same bytes in the file and the same letters on the screen; every control changes the letters; the strip while the bench works; the way into rstr by touch.
+- `src/mirrors/fnt/setting.test.ts`: the numbers, reading, the boxes, 300 times Shuffle, the lines, the styles, what rests, and old work beside the conversion of fnt.
+- `tests/page/fnt.mjs`: 24 settings and more than 36 of Shape (each style, on the way, old work) beside the page of the real app of the same commit, the same bytes in the file and the same letters on the screen; every control changes the letters; the strip while the bench works; the way into rstr by touch.
 
 ## Not there, or not seen
 - Not seen on a real phone, in Safari or in Firefox.

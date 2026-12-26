@@ -63,6 +63,7 @@ Where it still feels like five apps, and what else is open: `backlog/07-one-app.
 - The ten-minute round moves by some 20 MB from run to run. rstr alone fills 200 MB in 30 rounds and then stands: a rise before that is no leak. Look at each app alone before you search (`backlog/10-vdo.md`, point 6).
 - A picture from the bench is an ImageBitmap: `spend` it in `src/shell/run.ts` when nobody needs it, else the process grows by hundreds of MB.
 - An app that sounds lives in the page and outlives its picture: `leave` must stop and close all. The frames of a picture stop by themselves when it is not on the page.
+- `dist/suite.html` unpacks its code first, so `suite` is there a moment after `load`: a test waits for `globalThis.suite?.run?.settled`.
 - A file of `apps/` that the page loads by its address: name it in `doors/<app>.ts` inside a function, as esc does with its recordings. At the top of a file such an address breaks the one-file build.
 - Every file of `src/` is loaded in the worker too. A `document` or `window` at the top of a file kills the worker, and the page does all the work itself without a word. Two tests look at it (`bench.at`).
 - One bundle: the worker runs the same file as the page. A dynamic import of an engine breaks the build; name that module in `doors/<app>.ts`.

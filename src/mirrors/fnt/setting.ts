@@ -13,8 +13,11 @@ export const decoOf = (s: Setting): Deco => s.deco ?? { forms: {}, two: false };
 
 /** Up to letters 10c the slider Serifs had other ends, and Shape was a number. */
 const OLD: Partial<Record<SliderKey, [number, number]>> = { serifs: [0, 180] };
+/** Test 3, 5 and 6 as they were in letters 10c, by their place in TESTS. In fnt a kept test is always the test of today. */
+const WERE: Record<number, Partial<Setting>> = { 2: { serifs: 28, shape: 35, thick: 40 }, 4: { serifs: 26, shape: 42, thick: 44 }, 5: { serifs: 26, thick: 52 } };
+const plainOf = ({ style: _, much: __, ...s }: Setting) => s, testOf = (s: Setting) => TESTS.findIndex((t, i) => WERE[i] && same(s, { ...plainOf(t), ...WERE[i] }));
 /** `today`: the numbers are those of letters with styles. Older ones go the way of fnt itself (`unpack` in its settings.ts), so they draw the letters that they draw there. */
-export function readSetting(raw: unknown, today = true): Setting { const s = readNumbers(raw, today); return rounded(today ? s : since10c(s)); }
+export function readSetting(raw: unknown, today = true): Setting { const s = readNumbers(raw, today), i = today ? -1 : testOf(s); return i >= 0 ? { ...TESTS[i] } : rounded(today ? s : since10c(s)); }
 function readNumbers(raw: unknown, today: boolean): Setting {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>, s: Setting = { ...START };
   for (const [k] of ALL) { const v = r[k], [a, b] = !today && OLD[k] || ends(k), step = STOPS[k] ? 100 / (STOPS[k].length - 1) : 1; if (typeof v === 'number' && Number.isFinite(v)) s[k] = Math.max(a, Math.min(b, Math.round(v / step) * step)); }
