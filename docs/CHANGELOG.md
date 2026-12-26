@@ -50,6 +50,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The menu shows the version of each app.
 
 ### Changed
+- grv is the one of 3beefbc, taken by the sync.
 - rdr is the one of 36acc90, taken by the sync.
 - esc is the one of e6ad284, taken by the sync.
 - The shared library is the newest one (toolkit `1b80b05`). When you come back to the page with Back, each control shows its real value. A note that slides in under a finger no longer takes the tap.
