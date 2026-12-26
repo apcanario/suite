@@ -52,7 +52,7 @@ test.describe('vdo, Poster', () => {
     expect(bad).toEqual([]); await end();
   });
 
-  for (const size of [[390, 844], [1180, 820]]) test(`${size[0]}: the finger comes first while the film and its sound run; keys play it too`, async ({ browser }) => {
+  for (const size of [[390, 844], [1180, 820]]) test(`${size[0]}: the finger comes first while the film and its sound run; keys play it too`, { tag: '@alone' }, async ({ browser }) => {
     const { page, h, main, end } = await open(browser, size); await page.locator('.stage canvas').focus(); await page.keyboard.press('Enter'); await expect(main).toHaveText('Stop'); await page.waitForFunction(() => mover.stats.hears); await h.choose('amount');
     await page.evaluate(() => { const l = globalThis.frames = []; let was = performance.now(); const go = t => { l.push(t - was); was = t; requestAnimationFrame(go); }; requestAnimationFrame(go); const d = suite.run.m.work.draw, k = globalThis.cost = []; suite.run.m.work.draw = q => { const t = performance.now(), r = d(q); k.push(performance.now() - t); return r; }; });
     for (let i = 0; i < 4; i++) { await h.swipe(i % 2 ? -160 : 160); await h.still(); } const r = await page.evaluate(() => { const at = (l, p) => [...l].sort((a, b) => a - b)[Math.floor(l.length * p)]; return { n: frames.length, frame: at(frames, .5), late: at(frames, .95), draw: at(cost, .5), slow: at(cost, .95) }; });
