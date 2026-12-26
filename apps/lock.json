@@ -400,7 +400,7 @@
     "package.json"
    ],
    "leave": "\\.test\\.ts$",
-   "commit": "c6791b6b3cc6e4e375fa4b98b815fe3fb6746adb",
+   "commit": "718cb3dfeba43d94dfad7e5f0d5346ef3f2c3800",
    "files": [
     "98cb69bd1d5b32baed40465ad59d2e0910cc3a9c5f3f188c78d8f58d027ff310 engines/lock.json",
     "3c8560b0b21916527965d204ef01eb06a7a7620f3c9eb3ad3dd9522603cb106d engines/random.js",
@@ -439,7 +439,7 @@
     "6db42d9c28f0bfdd58e30847ad5fc602ed02bab3f2408a5399c97b1cab1c6150 lib/toast.guide.json",
     "c2e508ab0f52da22cdc999818b7e388e64f7a0d81856a3534bfdd24a5a3bb2c1 lib/toast.js",
     "ed05eb656acfac2837c6d293b92b0173543de9d5fdbf1c8ce6f64b2ba178a8ed lib/toast.json",
-    "2a70ea62561612af172745e107b12ba0c8f51e886ac99ad544f9163da494a05e package.json",
+    "ebf7d9c22ee24375c623d2542be5c0c5d99bb28d5fa74546204343e16ce89347 package.json",
     "3369c2d8c0b7dad21779b8e89a99c4aa7af0d79300b65d1dc348acd256cf508f public/icon-192.png",
     "a4f579cc62cee49f4ca4bc1f74c527d8b3ee382359f220318dea06be6c3335c9 public/icon-512.png",
     "cd73bd7a751258f6e660a61e16b3b2540171d8f3f7eb9ea13892095f51112e67 public/icon.svg",
@@ -447,6 +447,7 @@
     "f8833a38807922b4652421eb0cf29065400c55abd6f4832b9c3250dae87e1958 public/licences/paper.txt",
     "761663b7fb7667764f42243f9b1b2bcfccf41b158a7ab508bed4961dcf377eab public/licences/space-mono.txt",
     "dd155f463965f9b4d5b28bd99578656307cf596e868d1d04564e27f2456c10ef public/manifest.webmanifest",
+    "4ead786b836e637d8f9ec27f7ad23449ab2f000f74488eb390b5f1c57f4a81a7 public/privacy.html",
     "bd9c73ba381aac2a2fe4e9c5ebbfa2e5d9854f309f907cee9a431eeb6795eeed src/app.css",
     "b440ff7d9e36e0052788277fe0e547f48f06ec839b313b51f0b2414cc7d7943e src/engine/bends.ts",
     "7dad601e6f6b9c5c5a9a15e10e3d29b814a5959fce9a3804efacf8ef2806b4b0 src/engine/deco.ts",

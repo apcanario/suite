@@ -50,6 +50,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The menu shows the version of each app.
 
 ### Changed
+- fnt is the one of 718cb3d, taken by the sync.
 - The gate runs the page tests in two halves, `page:beside` and `page:quiet`, and each has ten minutes for itself. The tests and their limits are the same.
 - rstr is the one of a5e1b6d, taken by the sync.
 - vdo 4a7f160: no scene of Phosphor flashes more than twice in a second in the films that were tried, Sound bars and Star flight are in the choice, and the Tunnel is a new one. A test in the suite measures the flashes.
