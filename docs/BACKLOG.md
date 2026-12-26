@@ -81,6 +81,27 @@ Two errors with two causes, both seen in a browser on 26 December.
 #### Beside it
 Right after the change the nodes of the old engine were still held (about 1300 closed Gain nodes). How long was not looked at.
 
+### 12-empty-second-window · The second window of Play can be empty for a moment (S · waits for vdo: src/play/output.ts and src/play/page.ts give a new window the picture that is there)
+
+SU-22. Found through a page test that was red at times on GitHub ("the poster is there", in `tests/page/play.mjs`). The test was right.
+
+- **What a person sees:** Play, quick presses of Invert, then Output. The new window is black for a moment while the desk has its picture: up to 0.1 s with the poster, up to 0.2 s with a scene of vdo, measured in Chromium. After another size of the window in such a moment the picture is far too dark. On a slow machine the window is empty until the next frame. It fills by itself as soon as pictures come again.
+- **Cause:** `apps/vdo/src/play/output.ts`, line 10: `open` makes an empty canvas. It gets its first picture from `show` in `page.ts`, line 143, so with the next frame. When the limit of the flashes gives nothing of a picture, `show` is not called at all: the desk keeps its last picture, the new window has none. Line 15 empties the canvas at each new size, and a part of a picture then comes over black.
+- **To see it:** let no frame come for 1200 ms from the tap on Output on, then look as the test does. Before: 20 red of 20, the canvas untouched. After: 0 red of 24.
+
+#### 1. The poster of rstr: repaired here
+`fill` in `src/mirrors/vdo/play.ts` lays the picture of the desk into a window that has none of its size, at once after the touch and before each new picture. Test: "two screens: the other window is never empty". Each of its three parts was red before.
+
+#### 2. The scenes of vdo: open, for the repo of vdo
+The same moment, 8 tries each: 4 had an empty window, up to 102 ms; with this repair, tried in a copy outside the repo, none.
+- `src/play/output.ts`, line 15, in `show`: `resize(c, w, h);` from `./film.ts` in the place of `if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }`. It keeps the picture that is there.
+- `src/play/page.ts`, line 109, in `out`: after `this.output.open(NAME)` gave true, also `const o = this.output.size(); if (o) this.output.show(this.picture, 1, ...o);`.
+
+When the sync has taken it, `fill` here can go: the test of the poster then holds it alone.
+
+#### Not proved
+That the red run on GitHub had late frames and not a held picture: its log does not say it. In 33 comings of the poster, over 17 scenes, the limit held nothing back, so late frames are the likely one. Both leave the window empty in the same way, and both are repaired for the poster.
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)

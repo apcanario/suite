@@ -70,6 +70,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - In the contract, `ahead` is in the place of `pic`: the strip has no pictures, the work beside the chosen value is made ahead.
 
 ### Fixed
+- Play with a second window: with the poster, the new window could be black for a moment, or too dark after another size, on a slow machine or after quick presses of Invert. It has the picture of the desk at once. The page test that found it is unchanged.
 - After the sync took a new version of an app, the live page stayed old. The sync now starts the publishing itself, only after a take that reached `main`.
 - grv: an effect that went off just before a change of Audio threw errors after the next Play. The clock of the old engine now stops with it.
 - The films of vdo: as long as they were asked for, "Screen" in the shape of the screen, and no switch for a sound that is not there. The limit of the flashes looks at every picture and counts in the time of the person, for the poster in Play too.
