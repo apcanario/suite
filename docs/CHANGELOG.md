@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- SU-28 · 2026-12-26 · 22:58 to 23:01 UTC · 3 min. All names are in small letters: kuro suite, kuro under the icon, and inside the suite the apps are rdr, grv, esc, rstr, fnt and vdo again, with no KS. `PERIOD` in `src/names.ts` puts a period after each name that stands alone; it is off (`docs/name-period.png`).
 - SU-27 · 2026-12-26 · 21:58 to 22:37 UTC · 39 min. The name: Kuro Suite, "Kuro" under the icon, and the apps are KS RSTR, KS FNT, KS ESC, KS RDR, KS GRV and KS VDO (`docs/name-home.png`, `docs/name-app.png`, `docs/name-tablet.png`). The names stand in `src/names.ts`. The address, the ids and all that is stored are as before. The signs on the first page are the same drawings, 18 % smaller, with a line up to 1.5 times as thick (`docs/icons-home.png`).
 - SU-7 · 2026-12-26 · 20:07 to 21:24 UTC · 77 min. Records only: the ten-minute round is inside its limit for the memory, -1 to +38 MB in five runs, and what fills is rstr up to a ceiling (`backlog/10-vdo.md`, `backlog/13-memory-of-rstr.md`). One of the five was red on the sound nodes, which is open. Waiting: none over 30 minutes.
 - vdo has the whole screen at any time: a square key on the picture, in Simple and in Advanced; the same key, Back and Escape bring the rest back. In Play it is the key Full, and a square key with a sign of sliders brings the keys, in the place of the small box (`docs/play-in-suite.png`).
