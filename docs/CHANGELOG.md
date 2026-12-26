@@ -70,6 +70,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - In the contract, `ahead` is in the place of `pic`: the strip has no pictures, the work beside the chosen value is made ahead.
 
 ### Fixed
+- grv: an effect that went off just before a change of Audio threw errors after the next Play. The clock of the old engine now stops with it.
 - The films of vdo: as long as they were asked for, "Screen" in the shape of the screen, and no switch for a sound that is not there. The limit of the flashes looks at every picture and counts in the time of the person, for the poster in Play too.
 - Back on a phone ends the whole screen first, then Play pads, and then goes to the first page.
 - The signs of rdr and vdo: the needle has clean ends, and the frame is narrower, with the weight of the others.

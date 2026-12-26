@@ -33,7 +33,7 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 - In a closed frame a page may not save a file. The one-file build then shows the picture to hold.
 - The recordings of esc are not in the offline shell: with no network the engine makes those sounds.
 - The ten-minute memory round is red on the process with vdo in it (`backlog/10-vdo.md`, point 6).
-- After a change of Audio, grv can throw (`backlog/09-second-engine-of-grv.md`).
+- After a change of Audio, grv throws when Crush or Shifter goes on. The repair belongs in the repo of groovebox and stands ready in `backlog/09-second-engine-of-grv.md`.
 - `backlog/02-nightly.md` is open.
 
 ## What the reviewers found by touch, and is open

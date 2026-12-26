@@ -64,6 +64,12 @@ test.describe('grv', () => {
     await play(); await on(); await expect(out).toHaveText('Stop'); expect(await page.evaluate(() => suite.run.m.sound.groove.recording())).toBe('recording'); await page.waitForTimeout(800); await out.tap(); await expect(out).toHaveText('Export', { timeout: 6000 }); await expect(main).toHaveText('Stop'); expect(await page.evaluate(() => suite.run.m.sound.groove.take.seconds)).toBeGreaterThan(.5); await end();
   });
 
+  test('an effect goes off and Audio changes at once: nothing of the old engine comes into the new one', async ({ browser }) => {
+    const { page, main, play, live, end } = await open(browser), put = (id, v) => page.evaluate(([id, v]) => { const r = suite.run, c = r.control(id); r.put(s => c.set(s, typeof v === 'string' ? c.steps(s, null).findIndex(x => x.id === v) : v, null)); }, [id, v]);
+    await vibe(page, 'deepHouse'); await put('synth-effect', 'chorus'); await put('synth-slot-on', true); await play(); await page.waitForTimeout(500);
+    await live(() => { const r = suite.run; r.put(s => r.control('synth-slot-on').set(s, false, null)); r.put(s => r.control('audio').set(s, 2, null)); }); await expect(main).toHaveText('Play'); await play(); await page.waitForTimeout(1500); expect((await live(() => hear(800))).loud, 'and it plays').toBeGreaterThan(.01); await end();
+  });
+
   test('Drop, Harmony and Song are played with a finger', async ({ browser }) => {
     const { page, h, play, at, live, end } = await open(browser); await vibe(page, 'deepHouse'); await page.getByRole('button', { name: 'Drop' }).tap(); await expect(page.locator('.toast')).toContainText('Press Play'); await play(); await page.getByRole('button', { name: 'Drop' }).tap(); await page.waitForFunction(() => suite.run.m.sound.groove.drop().phase === 'build'); await page.getByRole('button', { name: 'Cancel' }).tap(); await expect(page.locator('.sf-acts [data-name=second]')).toHaveText('Drop');
     await h.choose('view'); await page.locator('.strip-ruler').focus(); await page.keyboard.press('ArrowRight'); await h.still(); const b = await page.locator('.stage canvas').boundingBox(), was = await live(() => suite.run.s.work.song.sections[0].on.drums); await at(b.width * .32, 80); expect(await live(() => suite.run.s.work.song.sections[0].on.drums)).toBe(!was); await page.locator('.strip-ruler').focus(); await page.keyboard.press('ArrowRight'); await h.still();
