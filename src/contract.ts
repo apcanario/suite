@@ -242,6 +242,9 @@ export interface Mirror<W = any, D = any, N = any> {
   hears?(s: State<W, D>): string | null;
 
   work: Work<State<W, D>, N>;
+  /** A mode of the app that takes the whole page, with keys of its own: an instrument for a stage. The wrapper shows its key, `name`, under the picture and in the row of
+   *  the views, and goes away before `open`. `back` brings the wrapper again: the app calls it when the person leaves the mode. `close`: the wrapper ends it, `back` follows. */
+  alone?: { name: string; open(hand: Hand<State<W, D>, N>, back: () => void): void; close(): void };
   sound?: Sound<State<W, D>>;
   jobs?: Record<string, Job<State<W, D>>>;
   out?: Out<State<W, D>>;

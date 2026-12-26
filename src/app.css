@@ -1,3 +1,4 @@
+@import '../apps/vdo/src/play/play.css';
 /* The wrapper round the strip. Colour belongs to the work: here are only matte greys, square corners, and one point in the accent on what is on. */
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #161618; }
 html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
@@ -128,3 +129,11 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 [data-side=right] .stage, [data-side=left] .stage { padding: 24px; } @media (max-height: 500px) { [data-side=right] .stage, [data-side=left] .stage { padding: 8px; } }
 [data-side=right] .toast, [data-side=left] .toast { left: calc(50% - 168px); top: 24px; } [data-side=left] .toast { left: calc(50% + 168px); }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+/* a mode of an app that has the page: the wrapper is away, and its key is there also on a phone that lies */
+#app[hidden] { display: none; }
+@media (max-height: 500px) { .pass[data-alone=true]:not([hidden]) { display: flex; padding-bottom: 4px; } }
+/* Play of vdo, with what the suite lays into it: one bank more, three sounds more, and the sign that brings the suite back in the place of Watch */
+.play .play-banks { grid-template-columns: repeat(5, 1fr); } .play .play-banks button { font-size: 13px; }
+.play .play-door { display: none; } .play .play-more .play-tap { grid-column: span 2; } .play .play-more:has(.play-out[hidden]) .play-tap { grid-column: span 3; }
+.play .play-home { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); width: 44px; padding: 0; display: grid; place-items: center; transition: opacity .15s, visibility .15s; } .play.away .play-home { opacity: 0; visibility: hidden; } .play .play-note { max-width: calc(100% - 128px); }
+@media (prefers-reduced-motion: reduce) { .play .play-home { transition: none; } }

@@ -127,7 +127,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | This design has no use for it | pairing: when it is not there |  |
 | Style | style | yes |
 | Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus, De Stijl | style: steps |  |
-| Bars, forms, lower case | style: line under it |  |
+| Bars and right angles | style: line under it |  |
 | Dialect | dialect | yes |
 | Only in Swiss, Brutalist, Postmodern and Bauhaus | dialect: when it is not there |  |
 | Graphic tiles | tiles-graphic | yes |
@@ -918,9 +918,9 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Slot on | bass-slot-on | yes |
 | Effect | bass-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | bass-effect: steps |  |
-| Mix | bass-fx-0 | yes |
-| Rate | bass-fx-1 | yes |
-| Depth | bass-fx-2 | yes |
+| Amount | bass-fx-0 | yes |
+| Tone | bass-fx-1 | yes |
+| Mix | bass-fx-2 | yes |
 | Cutoff | bass-cutoff | yes |
 | Resonance | bass-resonance | yes |
 | Delay | bass-delay | yes |
@@ -961,8 +961,8 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Effect | layer1-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | layer1-effect: steps |  |
 | Mix | layer1-fx-0 | yes |
-| Pitch | layer1-fx-1 | yes |
-| Follow | layer1-fx-2 | yes |
+| Rate | layer1-fx-1 | yes |
+| Depth | layer1-fx-2 | yes |
 | Cutoff | layer1-cutoff | yes |
 | Resonance | layer1-resonance | yes |
 | Delay | layer1-delay | yes |
