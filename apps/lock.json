@@ -15,7 +15,7 @@
     "public/packs/rstr-more.bin",
     "public/packs/rstr.bin"
    ],
-   "commit": "59f514bba6d604ffc74fd436a2060d205b5cb63b",
+   "commit": "a5e1b6d0a10d5401b2ffe62cf05a48da133b2091",
    "files": [
     "3c9b79b2b0f32a0fb890942a99bc74d40ea78d373c94cb2ebecaf621e2cbec7e index.html",
     "40e284bc7b0d7cd2c600f9c7641985c351634ca15d3d5428d23ec90b05805188 package.json",
@@ -36,6 +36,7 @@
     "b4b4a0877ce8d65c2c194dec15236e4861d3b3c111b3aa3d54fc4efbe6171027 public/fonts/inter-tight-latin-800-normal.woff2",
     "e6c72ea4702249202bcdd79d3343057e4e25ef1f04e3fcffd8602ab53b40b4cc public/fonts/silkscreen-latin-400-normal.woff2",
     "fe6d4ea7ed9647abf1e100a703786338d7898d56d0bedcdfdbc325e8fb02c834 public/fonts/unbounded-latin-800-normal.woff2",
+    "f4af77f0aaf26949643c166ce318deb307ddf491b7b7b12bb7d8b202eebdcf70 public/privacy.html",
     "666e20247ea4efd00d3d2a794b85395aee7cb83ddf1d5f04ad87ea046fa0ee95 public/sw.js",
     "d0475a4055948a424e8841ac5ad73d1ac5dfa431d21638a8cc711504080bd5d1 src/ahead.ts",
     "d9211a2d55e362a4620b3d57960d98b77aa3cd2648777f037848fb9dc61b62ae src/api.ts",
