@@ -17,6 +17,11 @@ import { frameFor } from '../frame';
 import { basePlan, SIZE_CLASSES, TRANSFORMS, type LayoutPart, type SizeClass, type Transform } from '../types';
 import { layoutPicker, sizeControl, transformControl, type Ranged } from '../../controls';
 import { turnPick } from '../../energy';
+import { secondDraw } from '../shared/second';
+import { VP_LAYOUTS } from '../shared/vapor-lists';
+import { planNow, VP_OPEN } from './vapor-now';
+import { drawsNew } from '../../draws';
+import { jpTitle } from '../shared/vertical';
 
 export const VAPOR_LAYOUTS = ['title-sky', 'title-floor', 'title-window', 'title-band', 'windows', 'tunnel', 'sun-huge', 'orb'];
 /** The layouts with a horizon: the sky gradient above it, the floor below. */
@@ -29,12 +34,14 @@ export const HORIZON_AT = { min: 0.56, max: 0.64 };
 const horizonControl = (): Ranged => ({ kind: 'range', id: 'layout.horizon', label: 'Horizon', where: { at: 'params', key: 'layout.horizon' }, facet: 'layout', min: HORIZON_AT.min, max: HORIZON_AT.max, step: 0.005 });
 
 export const vaporLayout: LayoutPart = {
-  id: 'vapor', layouts: VAPOR_LAYOUTS, margin: 72,
+  id: 'vapor', layouts: [...VP_LAYOUTS], margin: 72,
   // spec 10.3 Layout: the layout, the transform (only a layout without a horizon takes one, spec 8.4), the title size
   // class, and the horizon where there is one (between 56% and 64% of the height; a 9:16 sky title maps it onto the
   // upper part of that range, 60% to 64%, for the story zone above it)
-  controls: ({ scene }) => [layoutPicker(VAPOR_LAYOUTS), ...(HORIZON.includes(scene.frame) ? [horizonControl()] : [transformControl()]), sizeControl()],
+  controls: ({ scene, spec }) => secondDraw(spec, 'layout') ? [layoutPicker(VP_LAYOUTS), ...(VP_OPEN.includes(scene.frame) && scene.frame !== 'void' ? [horizonControl()] : []), sizeControl()] : [layoutPicker(VAPOR_LAYOUTS), ...(HORIZON.includes(scene.frame) ? [horizonControl()] : [transformControl()]), sizeControl()],
   plan(c) {
+    // a design whose layout seed is a new one is a scene of the second draw (spec 8.4)
+    if (secondDraw(c.spec, 'layout')) return planNow(c);
     const { W, H, spec, story } = c, tx = c.tx, prm = spec.params;
     // the layout stream, in a fixed order: layout, transform, tilt angle, size class, horizon, sun x, sun radius,
     // sun height, sun end; then the window side as a candidate decision
@@ -51,6 +58,8 @@ export const vaporLayout: LayoutPart = {
     const horizonL = HORIZON.includes(name);
     let transform: Transform = horizonL ? 'none' : turnPick(['none', 'none', 'none', 'none', 'tilt', 'quarter'], ut, spec);
     if (!horizonL && TRANSFORMS.includes(prm['layout.transform'] as Transform)) transform = prm['layout.transform'] as Transform;
+    // an all-Japanese title of a new design does not lie on its side (item 043), but where the turn is picked by hand
+    else if (transform === 'quarter' && drawsNew(spec, 'layout') && jpTitle(spec)) transform = 'none';
     let size: SizeClass = (['small', 'normal', 'normal', 'normal', 'oversize', 'oversize'] as SizeClass[])[Math.floor(us * 6)];
     if (SIZE_CLASSES.includes(prm['layout.size'] as SizeClass)) size = prm['layout.size'] as SizeClass;
     const sideU = c.cand([0, 1]);

@@ -6,7 +6,7 @@ Recordings for the ambient layers. CC0 files only (no attribution duty).
 2. Name it in `files.json`: `{"rain":"rain.mp3","river":"river.mp3"}`.
 3. Add one row to the table: file, source address, author, licence, date.
 
-The engine loops each file with a 2 s crossfade. A layer with no file plays a synthesised stand-in. Brown noise is always synthesised.
+The engine loops each file with a 2 s crossfade. Until its file is loaded, and with no file, a layer plays a synthesised stand-in; the file fades in over it in 10 s. Brown noise is always synthesised.
 
 | File | Source | Author | Licence | Added |
 |---|---|---|---|---|

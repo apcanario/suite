@@ -43,6 +43,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The menu shows the version of each app.
 
 ### Changed
+- rstr 59f514b (new Vaporwave, warmer Grunge, with its brush script in the fonts of the suite), esc 8541144, rdr 5fdf44b, grv 3f22545, fnt c6791b6.
 - "Open in rstr" is "Use in rstr".
 - One word for one thing: Shuffle in rdr and grv (was Dice), Full in esc (was See), the view Pad in esc (was Play).
 - Advanced on a phone gives the work more room: the groups and Close share one row, and the panel has at most 48 % of the height.

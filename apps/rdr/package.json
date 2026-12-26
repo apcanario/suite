@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node tests/engines.test.mjs && node tests/page.test.mjs && node tests/taken.mjs lib engines && node tests/types.test.mjs && node tools/tokens.mjs",
-    "front": "node tests/front/throw.mjs && node tests/front/front.mjs",
+    "front": "node tests/front/throw.mjs && node tests/front/throw.mjs . open && node tests/front/taps.mjs && node tests/front/front.mjs",
     "gate": "python3 .agent/gate.py run --base origin/main",
     "tokens": "node tools/tokens.mjs --write",
     "build": "node tools/build.mjs",

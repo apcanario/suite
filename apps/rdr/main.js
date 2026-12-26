@@ -11,6 +11,7 @@ import { radar, pad, bloom, face, lay } from './plate.js';   // the parts that l
 import { marksOf } from './lib/instruments/radar.js';
 import { choose } from './lib/instruments/bloom.js';
 import { fingersOf } from './lib/instruments/touch-pad.js';
+import './taps.js';   // a tap that the browser gives no click
 import './lib/tabs.js';   // the toolkit's behaviour library: arrow keys, one Tab stop, named panels (lib/lock.json)
 import { mount, named, set } from './lib/core.js';
 import { buzz as vibrate } from './engines/haptics.js';
@@ -77,7 +78,9 @@ for(const o of document.querySelectorAll('output'))o.setAttribute('aria-live','o
 // The six built-in ones are never changed: editing one makes a copy, and the copy is what plays.
 const MAXST=12,NB=B.PROGRESSIONS.length;
 const okProg=p=>p&&typeof p.name==='string'&&Array.isArray(p.stages)&&p.stages.length>0&&p.stages.length<=MAXST&&p.stages.every(s=>Array.isArray(s)&&s.length===8&&s.every(Number.isFinite))&&(Number.isFinite(p.start)||(Array.isArray(p.start)&&p.start.length===8&&p.start.every(Number.isFinite)));
-try{const m=JSON.parse(localStorage.getItem('rdr.mine')||'[]');if(Array.isArray(m))C.mine=m.filter(okProg);}catch(e){}
+// `low`, beside the stages and as long: 1 where Fine stands at -50, and not there when it stands so nowhere. A tie (62.5) is D4 at +50 or D#4 at -50, the same sound; with no `low`, as in all that is older, it is the lower note at +50.
+const LOW=()=>Array(8).fill(0),okLow=p=>Array.isArray(p.low)&&p.low.length===p.stages.length&&p.low.every(s=>Array.isArray(s)&&s.length===8&&s.every(x=>x===0||x===1));
+try{const m=JSON.parse(localStorage.getItem('rdr.mine')||'[]');if(Array.isArray(m)){C.mine=m.filter(okProg);for(const p of C.mine)if('low' in p&&!okLow(p))delete p.low;}}catch(e){}
 const keep=()=>{try{localStorage.setItem('rdr.mine',JSON.stringify(C.mine));}catch(e){}};
 function fillB(){const s=$('bprog');s.textContent='';opts(s,B.PROGRESSIONS.map(p=>p.name+' · '+p.key),B.PROGRESSIONS.map((_,n)=>n));
   if(C.mine.length){const og=document.createElement('optgroup');og.label='Mine';C.mine.forEach((p,i)=>{const o=document.createElement('option');o.textContent='Mine · '+p.name+' · '+p.key;o.value=String(NB+i);og.append(o);});s.append(og);}}
@@ -87,14 +90,15 @@ function edit(fn,quiet){const P=C.P;if(!C.sel)return;if(!quiet)buzz(10);
     fn(C.mine[P.bProg-NB]);});
   keep();}
 // Cents: a pitch is its nearest half step plus the cents, so 61.75 is D4 at -25. Kept in the stage like any edit.
-const base=p=>Math.ceil(Math.round(p*100)/100-0.5),cents=p=>Math.round((p-base(p))*100);let fining=false;   // a tie (62.5) counts as the lower note at +50
+const base=(p,low)=>{const q=Math.round(p*100)/100;return low?Math.floor(q+0.5):Math.ceil(q-0.5);},cents=(p,low)=>Math.round((p-base(p,low))*100);let fining=false;
+const both=(p,f)=>{f(p.stages);if(p.low)f(p.low);};   // a stage that is copied, added or deleted takes its `low` along
 const step=d=>edit(p=>{const st=p.stages[C.sel.s],m=q=>Math.min(108,Math.max(21,q+d));if(C.sel.v>=0)st[C.sel.v]=m(st[C.sel.v]);else st.forEach((q,k)=>st[k]=m(q));});
 function editUI(){const b=bProgOf(C.P.bProg),len=(typeof b==='object'?b:B.PROGRESSIONS[b]).stages.length,s=C.sel;
   if(s&&s.s>=len)C.sel=null;const on=!!C.sel;
   word($('bsel'),on?'Stage '+(C.sel.s+1)+' of '+len+(C.sel.v>=0?' · Voice '+(C.sel.v+1):''):'Stage · tap the canvas');
   $('bdn').disabled=$('bup').disabled=!on;$('bcopy').disabled=$('badd').disabled=!on||len>=MAXST;$('bdel').disabled=!on||len<=1;
   $('bdn').className=$('bup').className=on?'on':'';
-  const fv=on&&C.sel.v>=0,fi=$('s_fine');fi.disabled=!fv;const c=fv?cents((typeof b==='object'?b:B.PROGRESSIONS[b]).stages[C.sel.s][C.sel.v]):0;
+  const fv=on&&C.sel.v>=0,fi=$('s_fine');fi.disabled=!fv;const p=typeof b==='object'?b:B.PROGRESSIONS[b],c=fv?cents(p.stages[C.sel.s][C.sel.v],p.low?.[C.sel.s][C.sel.v]):0;
   if(!fining)fi.value=String(c);word($('o_fine'),fv?(c>0?'+':'')+c+' ct':'—',fi);}
 // Layout. On a tablet on its side there are two panels, each with its own tabs, so two layers are open at once.
 // A card lives in one place: picking a tab that is open on the other side swaps the two.
@@ -141,11 +145,11 @@ $('scale').onchange=e=>hand(()=>{C.scaleKey=chosen(e)});
 $('prog').onchange=e=>hand(()=>{C.progKey=chosen(e)});
 $('bprog').onchange=e=>{C.sel=null;hand(()=>{C.P.bProg=+chosen(e)});};
 $('bdn').onclick=()=>step(-1);$('bup').onclick=()=>step(1);
-$('bcopy').onclick=()=>edit(p=>{if(p.stages.length>=MAXST)return;p.stages.splice(C.sel.s+1,0,p.stages[C.sel.s].slice());C.sel={s:C.sel.s+1,v:C.sel.v};});
-$('badd').onclick=()=>edit(p=>{if(p.stages.length>=MAXST)return;p.stages.push(p.stages[0].slice());C.sel={s:p.stages.length-1,v:C.sel.v};});
-$('bdel').onclick=()=>edit(p=>{if(p.stages.length<=1)return;p.stages.splice(C.sel.s,1);C.sel={s:Math.min(C.sel.s,p.stages.length-1),v:C.sel.v};});
+$('bcopy').onclick=()=>edit(p=>{if(p.stages.length>=MAXST)return;both(p,a=>a.splice(C.sel.s+1,0,a[C.sel.s].slice()));C.sel={s:C.sel.s+1,v:C.sel.v};});
+$('badd').onclick=()=>edit(p=>{if(p.stages.length>=MAXST)return;both(p,a=>a.push(a[0].slice()));C.sel={s:p.stages.length-1,v:C.sel.v};});
+$('bdel').onclick=()=>edit(p=>{if(p.stages.length<=1)return;both(p,a=>a.splice(C.sel.s,1));C.sel={s:Math.min(C.sel.s,p.stages.length-1),v:C.sel.v};});
 $('s_fine').addEventListener('input',e=>{if(!C.sel||C.sel.v<0)return;const c=+chosen(e);fining=true;
-  edit(p=>{const st=p.stages[C.sel.s],v=C.sel.v;st[v]=Math.min(108,Math.max(21,base(st[v])+c/100));},true);fining=false;});
+  edit(p=>{const {s,v}=C.sel,st=p.stages[s],n=base(st[v],p.low?.[s][v]);if(c===-50)p.low??=p.stages.map(LOW);if(p.low){p.low[s][v]=c===-50?1:0;if(!p.low.flat().includes(1))delete p.low;}st[v]=Math.min(108,Math.max(21,n+c/100));},true);fining=false;});
 $('border').onchange=e=>hand(()=>{C.P.bOrder=chosen(e)});
 $('unison').onclick=()=>{buzz(12);hand(()=>{C.P.unison=C.P.unison?0:1});};
 $('rover').onclick=()=>{buzz(12);C.P.rOver=C.P.rOver?0:1;sync();};
@@ -211,11 +215,13 @@ function letGo(){keysUp();for(const f of [...touches.keys()])pad.firstElementChi
 // The view button cycles Radar, Pad, Bloom. Into or out of the bloom side the pad changes what it follows (chords or stages),
 // so that flip is a hand change: the voices glide from where they are (clock.js). The button names the view that comes next.
 const NEXT={radar:'pad',pad:'bloom',bloom:'radar'},LABEL={radar:'Radar',pad:'Pad',bloom:'Bloom'};
+// Its name for a screen reader begins with the word that it shows.
+const nameView=()=>{const w=LABEL[NEXT[C.view]];$('view').textContent=w;$('view').setAttribute('aria-label',w+': switch between the radar, the touch pad and the bloom side');};nameView();
 $('view').onclick=()=>{buzz(15);const to=NEXT[C.view];
   letGo();
   if(pad.contains(document.activeElement))/** @type {HTMLElement} */(document.activeElement).blur();   // not each browser takes the focus from what is hidden
   if(to==='bloom'||C.view==='bloom')change(()=>{C.view=to});else C.view=to;
-  $('view').textContent=LABEL[NEXT[C.view]];$('view').className=C.view==='radar'?'':'on';render();sync();};
+  nameView();$('view').className=C.view==='radar'?'':'on';render();sync();};
 // Frame after frame while the music plays or a finger is on the pad; the last one is drawn when both have ended.
 const show=stage(cv,{draw(){bendTouches();draw();if(!C.playing&&!touches.size)show.stop();}});
 function kick(){show.start();}
