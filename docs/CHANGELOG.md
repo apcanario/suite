@@ -52,7 +52,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 - vdo is the one of 6b8b425, taken by the sync.
-- grv is the one of 3beefbc, taken by the sync.
+- grv is the one of 016bb56, taken by the sync.
 - rdr is the one of 36acc90, taken by the sync.
 - esc is the one of bbec3e8, taken by the sync.
 - The shared library is the newest one (toolkit `1b80b05`). When you come back to the page with Back, each control shows its real value. A note that slides in under a finger no longer takes the tap.
