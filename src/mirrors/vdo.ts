@@ -131,4 +131,4 @@ export default mirror<Work, Desk, N>({
 /** The tabs of a section of the real app; the first `both` of them are there for the poster too. */
 function own(i: number, both = 0) { return film.sections[i].tabs.map((t, k): Section<St>['tabs'][number] => ({ name: t.name, controls: t.controls, ...(k < both ? {} : { when: FILM.on }) })); }
 /** The tabs of a section of the poster. */
-function tabs(section: string) { return poster.sections.find(q => q.name === section)!.tabs.map(t => ({ ...t, name: t.name === 'Poster' ? APPS.rstr : t.name, controls: t.controls.map(POSTER.id), when: POSTER.on })); }
+function tabs(section: string) { return poster.sections.find(q => q.name === section)!.tabs.map(t => ({ ...t, name: t.name === 'Poster' ? `From ${APPS.rstr}` : t.name, controls: t.controls.map(POSTER.id), when: POSTER.on })); }

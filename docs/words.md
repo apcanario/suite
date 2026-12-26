@@ -1,7 +1,7 @@
 <!-- Made by `node tools/words.mjs`. Do not edit: change src/words.ts or the mirror, and run it again. -->
 # The words
 
-Each word here is a draft. None is approved. The name "Kuro Suite" and the names of the apps are Pedro's: they stand in `src/names.ts`.
+Each word here is a draft. None is approved. The name "kuro suite" and the names of the apps are Pedro's: they stand in `src/names.ts`.
 "In SPEC.md" says that the word stands in the specification of the strip; the others are new.
 
 ## The wrapper
@@ -77,10 +77,10 @@ Each word here is a draft. None is approved. The name "Kuro Suite" and the names
 | … more that this one does not use | notNow |  |
 | Pinch or tap twice to come nearer | zoom |  |
 | Tap the picture to come back | alone |  |
-| Back to Kuro Suite | home |  |
+| Back to kuro suite | home |  |
 | … from … is in use | from |  |
 
-## KS RSTR
+## rstr
 
 | Word | Where | In SPEC.md |
 |---|---|---|
@@ -310,7 +310,7 @@ Each word here is a draft. None is approved. The name "Kuro Suite" and the names
 | Seed | seed | yes |
 | Copy the seed … | seed: steps |  |
 
-## KS FNT
+## fnt
 
 | Word | Where | In SPEC.md |
 |---|---|---|
@@ -400,7 +400,7 @@ Each word here is a draft. None is approved. The name "Kuro Suite" and the names
 | Delete my setting | drop | yes |
 | Delete my setting | drop: steps | yes |
 
-## KS ESC
+## esc
 
 | Word | Where | In SPEC.md |
 |---|---|---|
@@ -455,7 +455,7 @@ Each word here is a draft. None is approved. The name "Kuro Suite" and the names
 | Off, On, 5 s | autohide: steps |  |
 | Fields | fields | yes |
 
-## KS RDR
+## rdr
 
 | Word | Where | In SPEC.md |
 |---|---|---|
@@ -610,7 +610,7 @@ Each word here is a draft. None is approved. The name "Kuro Suite" and the names
 | Delete my chords | mine-delete |  |
 | Delete  | mine-delete: steps | yes |
 
-## KS GRV
+## grv
 
 | Word | Where | In SPEC.md |
 |---|---|---|
@@ -1060,7 +1060,7 @@ Each word here is a draft. None is approved. The name "Kuro Suite" and the names
 | Drums, Bass, Synth, Layer 1, Layer 2 | lanes: steps | yes |
 | Notes | notes | yes |
 
-## KS VDO
+## vdo
 
 | Word | Where | In SPEC.md |
 |---|---|---|
@@ -1076,7 +1076,7 @@ Each word here is a draft. None is approved. The name "Kuro Suite" and the names
 | Motion | tab of Film | yes |
 | Order | tab of Film | yes |
 | Length | tab of Film | yes |
-| KS RSTR | tab of Film | yes |
+| From rstr | tab of Film | yes |
 | Form | section | yes |
 | Form | tab of Form | yes |
 | Format | tab of Form | yes |
@@ -1095,10 +1095,10 @@ Each word here is a draft. None is approved. The name "Kuro Suite" and the names
 | React | tab of Sound | yes |
 | Sound | tab of Sound | yes |
 | Show | show | yes |
-| Own scenes, Poster of KS RSTR | show: steps |  |
-| Pictures that KS VDO makes itself | show: line under it |  |
+| Own scenes, Poster of rstr | show: steps |  |
+| Pictures that vdo makes itself | show: line under it |  |
 | Sound | source | yes |
-| None, Beat, Mic, File, KS RDR, KS GRV, KS ESC | source: steps |  |
+| None, Beat, Mic, File, rdr, grv, esc | source: steps |  |
 | The film goes by its own tempo | source: line under it |  |
 | Theme | theme | yes |
 | Swiss, Phosphor, Brutalist, Liquid | theme: steps |  |
@@ -1184,7 +1184,7 @@ Each word here is a draft. None is approved. The name "Kuro Suite" and the names
 | Who reacts | who | yes |
 | All, Title, Small text, Shapes, Planes | who: steps |  |
 | Sound | poster-source | yes |
-| None, KS RDR, KS GRV, KS ESC | poster-source: steps |  |
+| None, rdr, grv, esc | poster-source: steps |  |
 | Length | poster-seconds | yes |
 | 4 s, 6 s, 8 s, 12 s, 16 s, 24 s, 30 s | poster-seconds: steps |  |
 | Whole bars of the music | poster-seconds: line under it |  |
@@ -1222,8 +1222,8 @@ Each word here is a draft. None is approved. The name "Kuro Suite" and the names
 | A share of Amount | plane-amount: line under it |  |
 | Poster | poster | yes |
 | Take it again | poster: steps |  |
-| A new poster in KS RSTR comes in by itself | poster: line under it |  |
-| Follow KS RSTR | follow | yes |
+| A new poster in rstr comes in by itself | poster: line under it |  |
+| Follow rstr | follow | yes |
 | Frames | out-frames | yes |
 | 30, 60 | out-frames: steps |  |
 | With sound | out-sound | yes |

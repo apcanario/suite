@@ -6,7 +6,7 @@ import VERSIONS from '../../apps/versions.json';
 import { FACES } from '../mirrors/faces.ts';
 import { DOORS, MIRRORS, ORDER } from '../mirrors/index.ts';
 import { COLOURS, FONT, STEP, frame, type Frame, type FrameAct, type Mode, type Option } from '../strip/strip.js';
-import { NAME, W } from '../words.ts';
+import { NAME, titled, W } from '../words.ts';
 import { grid, house, keys, MARKS, sign, square } from './icons.ts';
 import { optionOf, room } from './option.ts';
 import { el, panel, type Panel } from './panel.ts';
@@ -54,7 +54,7 @@ export class Shell {
   private goHome() { const step = (history.state as { home?: boolean } | null)?.home; if (step && location.hash) history.back(); else { this.address('', false); this.front(); } }
   private front() {
     if (this.home) return; if (this.gone) { this.step = false; this.m.alone!.close(); } this.whole.leave(); if (this.run) { this.shut(); this.lend(null); this.m.sound?.leave(); this.run.rest(); store.now(); } const h = this.home = el('div', 'home'), top = el('div', 'home-top'), apps = el('div', 'home-apps');
-    top.append(el('b', '', NAME), this.modes()); for (const t of TILES) { const q = el('button'); q.append(sign(t.id, 72), el('b', '', t.name), el('small', '', t.later ? W.later : FACES[t.id]?.for ?? t.does)); q.dataset.app = t.id; q.disabled = !!t.later; q.addEventListener('click', () => this.go(t.id)); apps.append(q); }
+    top.append(el('b', '', titled(NAME)), this.modes()); for (const t of TILES) { const q = el('button'); q.append(sign(t.id, 72), el('b', '', titled(t.name)), el('small', '', t.later ? W.later : FACES[t.id]?.for ?? t.does)); q.dataset.app = t.id; q.disabled = !!t.later; q.addEventListener('click', () => this.go(t.id)); apps.append(q); }
     h.append(top, el('h1', '', W.start), apps); for (const c of this.root.children) (c as HTMLElement).inert = true; this.root.classList.add('strip-frame'); this.root.append(h); this.toast.classList.remove('on');
     // each sign is cut to its drawing: so all have one height and one top, and begin where their name does
     for (const g of h.querySelectorAll<SVGSVGElement>('.home-apps .sign')) { const q = g.getBBox(); g.setAttribute('viewBox', `${q.x} ${q.y} ${q.width} ${q.height}`); g.style.aspectRatio = `${q.width} / ${q.height}`; }
@@ -101,7 +101,7 @@ export class Shell {
     const w = this.was.get(id); if ((w?.mode ?? mode) === 'advanced') { this.f.setMode('advanced'); if (w && !w.at) this.f.close(); else if (w?.at) { this.f.open(w.at.section, w.at.tab); const b = this.root.querySelector('.sf-body'); if (b) b.scrollTop = w.y; } }
   }
   /** Which app this is: a label, no button. */
-  private lead() { const m = this.run.m, b = el('div', 'sf-name'); b.append(sign(m.id, 22), el('span', '', m.name)); return b; }
+  private lead() { const m = this.run.m, b = el('div', 'sf-name'); b.append(sign(m.id, 22), el('span', '', titled(m.name))); return b; }
   /** The switch of apps, where the thumb is. */
   private foot() { const b = el('button', 'sf-grid'); b.append(grid()); b.dataset.name = 'apps'; b.setAttribute('aria-label', W.apps); b.setAttribute('aria-expanded', 'false'); b.addEventListener('click', () => this.sheet?.dataset.is === 'menu' ? this.shut(true) : this.menu()); return this.gridEl = b; }
   /** What this app makes goes into the next one by one touch, seen under the picture. */
@@ -280,7 +280,7 @@ export class Shell {
   private menu() {
     const r = this.run, b = this.makeSheet('menu', W.apps, this.gridEl), apps = el('div', 'apps'), s = this.sheet!, v = this.veil = el('div', 'veil'), low = this.root.querySelector<HTMLElement>('.sf-acts')!.offsetHeight; this.gridEl.removeAttribute('aria-pressed'); this.gridEl.setAttribute('aria-expanded', 'true'); this.after = () => this.gridEl.focus({ preventScroll: true });
     this.root.style.setProperty('--sf-low', `${low}px`); v.addEventListener('click', () => this.shut(true)); s.before(v); const C = (globalThis as { CloseWatcher?: new () => { onclose: (() => void) | null; destroy(): void } }).CloseWatcher; if (C) { const w = new C(); w.onclose = () => { if (this.sheet === s) this.shut(true); }; this.watch = w; }
-    for (const t of TILES) { const q = el('button'), here = t.id === r.m.id; q.append(sign(t.id, 28), el('b', '', t.name), el('small', '', t.later ? W.later : FACES[t.id]?.for ?? t.does)); q.dataset.app = t.id; q.disabled = !!t.later; if (here) q.setAttribute('aria-current', 'true'); q.addEventListener('click', () => here ? this.shut(true) : this.go(t.id)); apps.append(q); }
+    for (const t of TILES) { const q = el('button'), here = t.id === r.m.id; q.append(sign(t.id, 28), el('b', '', titled(t.name)), el('small', '', t.later ? W.later : FACES[t.id]?.for ?? t.does)); q.dataset.app = t.id; q.disabled = !!t.later; if (here) q.setAttribute('aria-current', 'true'); q.addEventListener('click', () => here ? this.shut(true) : this.go(t.id)); apps.append(q); }
     // the settings of all apps: one line as wide as the fields
     const set = el('div', 'set'), mode = this.modes();
     const hand = (left: boolean) => ({ mark: left ? 'left' as const : 'right' as const, name: left ? W.left : W.right, on: () => this.prefs.left === left, pick: () => { this.prefs.left = left; store.prefs(this.prefs); this.f.setSide('auto', left); } });
