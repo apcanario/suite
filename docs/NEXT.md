@@ -6,6 +6,6 @@ Notes: written for a reader who knows nothing of what came before. The long vers
 
 Works: a first page that asks where to start; six apps on their newest versions of 26 December; the chain font, poster, film, live sound, by touch; Play pads, with the poster and the sound of the others; vdo on the whole screen; all there after a reload; films go out as MP4 with sound; phone and tablet.
 Does not: no real phone, Safari or Firefox was seen; Keep in vdo stores no moment; grv throws after another choice under Audio when Crush or Shifter goes on; the ten-minute memory round is red with vdo, +53 MB with a limit of 40.
-Waits for the owner: the sync cannot open pull requests (Settings, Actions, General).
+Waits for the owner: the sync cannot open pull requests (Settings, Actions, General). After the merge of SU-15, look at the first sync that takes an app: a run of `pages.yml` must follow by itself (`backlog/11-publish-after-sync.md`).
 Next command: `npm ci`, `export VERIFY_CHROMIUM=<path of a Chromium>` where one is there already, `npm run check`.
 Decided: a poster that moves is a choice in vdo, not an app of its own; the sound of another app comes in as the live source of vdo; Play of vdo is its own page over the wrapper (`alone` in the contract).

@@ -43,12 +43,18 @@ describe('what is decided', () => {
   });
 });
 
+test('the workflow: only the job that merges may start another one, and the jobs that run code of an app only read', () => {
+  const flow = readFileSync('.github/workflows/sync.yml', 'utf8'), [top, jobs] = flow.split('\njobs:\n'), rights = Object.fromEntries(jobs.split(/^  (?=\w+:\n)/m).filter(j => /^\w+:\n/.test(j)).map(j => [j.slice(0, j.indexOf(':')), [.../^    permissions:\n((?: {6}.*\n)+)/m.exec(j)[1].matchAll(/^ {6}([\w-]+: \w+)/gm)].map(m => m[1])]));
+  expect(top).toMatch(/^permissions: \{\}$/m); expect(rights).toEqual({ look: ['contents: read', 'pull-requests: read'], take: ['contents: read'], check: ['contents: read'], merge: ['contents: write', 'pull-requests: write', 'actions: write'], note: ['contents: write', 'pull-requests: write'] });
+  expect(readFileSync('.github/workflows/pages.yml', 'utf8'), 'pages.yml can be started').toMatch(/^  workflow_dispatch:/m);
+});
+
 describe('the whole way', () => {
   const TOP = mkdtempSync(join(tmpdir(), 'sync-')), ME = ['-c', 'user.name=t', '-c', 'user.email=t@t.invalid'], at = (...p) => join(TOP, ...p);
   const git = (dir, ...a) => execFileSync('git', ['-C', dir, ...ME, ...a], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   const commit = (dir, files, m = 'x') => { for (const [f, t] of Object.entries(files)) { mkdirSync(join(dir, f, '..'), { recursive: true }); writeFileSync(join(dir, f), t); } git(dir, 'add', '-A'); git(dir, 'commit', '-q', '-m', m); return git(dir, 'rev-parse', 'HEAD'); };
   const repo = (name, files) => { const d = at('repos', `${name}.git`); mkdirSync(d, { recursive: true }); git(d, 'init', '-q', '-b', 'main'); git(d, 'config', 'uploadpack.allowAnySHA1InWant', 'true'); git(d, 'config', 'receive.denyCurrentBranch', 'ignore'); return [d, commit(d, files)]; };
-  const suite = at('repos', 'o/suite.git'), bad = new Set(), gone = new Set(), pulls = []; let api, url, one, two, start; const calls = [];
+  const suite = at('repos', 'o/suite.git'), bad = new Set(), gone = new Set(), pulls = [], started = []; let deaf = false, api, url, one, two, start; const calls = [];
   const log = (d, ref) => { try { return git(d, 'log', '-20', '--format=%H%x00%P%x00%cI%x00%B%x01', ref, '--').split('\x01').filter(x => x.trim()).map(x => { const [sha, p, date, m] = x.trim().split('\0'); return { sha, parents: p.split(' ').filter(Boolean).map(sha => ({ sha })), commit: { message: m.trim(), committer: { date } } }; }); } catch { return null; } };
   function answer(q, u, b) {
     const p = u.pathname, r = /^\/repos\/(o\/\w+)\/(.*)$/.exec(p); if (!r || gone.has(r[1])) return [404, {}]; const d = at('repos', `${r[1]}.git`), rest = r[2]; let m;
@@ -57,6 +63,7 @@ describe('the whole way', () => {
     if (/^commits\/\w+\/pulls$/.test(rest)) return [200, []];
     if (rest === 'pulls' && q.method === 'POST') { pulls.push({ number: pulls.length + 1, state: 'open', ...b, head: { ref: b.head, sha: git(d, 'rev-parse', b.head), repo: { full_name: 'o/suite' } }, user: { login: 'github-actions[bot]' } }); return [201, {}]; }
     if (m = /^compare\/(.+)\.\.\.(\w+)$/.exec(rest)) { const is = (a, b) => { try { git(d, 'merge-base', '--is-ancestor', a, b); return true; } catch { return false; } }, a = git(d, 'rev-parse', m[1]); return [200, { status: a === m[2] ? 'identical' : is(a, m[2]) ? 'ahead' : is(m[2], a) ? 'behind' : 'diverged' }]; }
+    if (rest === 'actions/workflows/pages.yml/dispatches' && q.method === 'POST') { if (deaf) return [403, {}]; started.push({ ...b, main: git(d, 'rev-parse', 'main') }); return [204, {}]; }
     if (rest === 'pulls') return [200, pulls.filter(x => x.state === u.searchParams.get('state') && `o:${x.head.ref}` === u.searchParams.get('head'))];
     if (m = /^pulls\/(\d+)$/.exec(rest)) { Object.assign(pulls[m[1] - 1], b); return [200, {}]; }
     return [404, {}];
@@ -76,11 +83,11 @@ describe('the whole way', () => {
   const take = async l => { const env = { APP: l.app, COMMIT: l.commit, ROUND: l.round, SYNC_DIR: at(`art${++n}`) }, t = await sync('take', env); return { ...t, env: { ...env, SHA: t.sha } }; };
   const main = () => git(suite, 'rev-parse', 'refs/heads/main'), show = (ref, f) => git(suite, 'show', `${ref}:${f}`), has = ref => git(suite, 'for-each-ref', '--format=%(refname)', ref) !== '';
 
-  test('nothing new: it ends, and writes nothing', async () => { calls.length = 0; const l = await sync('look'); expect(l.ok, l.text).toBe(true); expect([l.app, l.commit, l.stale]).toEqual(['', '', '']); expect(main()).toBe(start); expect(calls.filter(c => !c.startsWith('GET'))).toEqual([]); });
+  test('nothing new: it ends, and writes nothing', async () => { calls.length = 0; const l = await sync('look'); expect(l.ok, l.text).toBe(true); expect([l.app, l.commit, l.stale]).toEqual(['', '', '']); expect(main()).toBe(start); expect(calls.filter(c => !c.startsWith('GET'))).toEqual([]); expect(started).toEqual([]); });
 
   test('green: exactly the commit that was tested goes into main, with the made files', async () => {
     const c = commit(one, { 'src/a.js': '2', 'src/new.js': 'n', 'secret/x': 'no', 'own/tool.sh': 'echo made 2', 'package.json': '{"version":"1.1.0"}' }, '$(touch /tmp/no) `x` @someone'), l = await sync('look'); expect([l.app, l.commit, l.round, l.main]).toEqual(['one', c, '1', start]);
-    const t = await take(l); expect(t.ok, t.text).toBe(true); expect(git(t.dir, 'status', '--porcelain')).toBe(''); const m = await sync('merge', t.env); expect(m.ok, m.text).toBe(true); expect(main()).toBe(t.sha);
+    const t = await take(l); expect(t.ok, t.text).toBe(true); expect(git(t.dir, 'status', '--porcelain')).toBe(''); const m = await sync('merge', t.env); expect(m.ok, m.text).toBe(true); expect(main()).toBe(t.sha); expect(started, 'the site is published once, after the push').toEqual([{ ref: 'main', main: t.sha }]);
     expect(show('main', 'apps/one/src/new.js')).toBe('n'); expect(show('main', 'docs/words.md'), 'the made file, and its tool did not see the files of the workflow').toBe('words 2'); expect(show('main', 'public/made.bin')).toBe('made 2'); expect(JSON.parse(show('main', 'apps/versions.json')).one).toBe(`1.1.0, ${c.slice(0, 7)}`); expect(git(suite, 'log', '-1', '--format=%B', 'main')).not.toContain('someone'); expect(git(suite, 'ls-tree', '-r', '--name-only', 'main')).not.toContain('secret'); expect((await sync('look')).app).toBe('');
   });
 
@@ -99,8 +106,9 @@ describe('the whole way', () => {
   });
 
   test('main moved: nothing is written, and the run is no error', async () => {
+    started.length = 0;
     const l = { app: 'one', commit: git(one, 'rev-parse', 'HEAD'), round: '1' }, t = await take(l), old = clone(), d = clone(), moved = commit(d, { 'README.md': 'hello' }); git(d, 'push', '-q', 'origin', 'main'); const m = await sync('merge', t.env, old); expect(m.ok, m.text).toBe(true); expect(m.text).toMatch(/main moved/); expect(main()).toBe(moved);
-    const late = await sync('merge', t.env); expect(late.ok, 'a take on another main is no take').toBe(false); expect(late.text).toMatch(/does not stand on this main/); expect(main()).toBe(moved);
+    const late = await sync('merge', t.env); expect(late.ok, 'a take on another main is no take').toBe(false); expect(late.text).toMatch(/does not stand on this main/); expect(main()).toBe(moved); expect(started, 'nothing taken, nothing published').toEqual([]);
   });
 
   test('a commit with more than the take in it never comes to main', async () => {
@@ -127,8 +135,9 @@ describe('the whole way', () => {
     const c2 = commit(two, { 'src/b.js': '7' }), l2 = await sync('look'); expect([l2.app, l2.commit, l2.stale]).toEqual(['two', c2, 'two']); await redTake(c2, { STALE: 'two' }); expect(pulls.at(-1)).toMatchObject({ state: 'open' }); expect((await sync('look')).app).toBe(''); expect((await sync('look')).stale).toBe('');
   });
 
-  test('green after red: the note and its branches go by themselves', async () => {
-    const t = await take({ app: 'two', commit: git(two, 'rev-parse', 'HEAD'), round: '2' }), m = await sync('merge', t.env); expect(m.ok, m.text).toBe(true); expect(pulls.at(-1).state).toBe('closed'); for (const b of ['sync/two', 'sync-seen/two']) expect(has(`refs/heads/${b}`), b).toBe(false); expect(main()).toBe(t.sha);
+  test('green after red: the note and its branches go by themselves, also when the site cannot be published: that is red and says what to do', async () => {
+    started.length = 0; deaf = true;
+    const t = await take({ app: 'two', commit: git(two, 'rev-parse', 'HEAD'), round: '2' }), m = await sync('merge', t.env); deaf = false; expect(m.ok).toBe(false); expect(m.text).toMatch(/not published\. Start pages\.yml by hand/); expect(started).toEqual([]); expect(pulls.at(-1).state).toBe('closed'); for (const b of ['sync/two', 'sync-seen/two']) expect(has(`refs/heads/${b}`), b).toBe(false); expect(main()).toBe(t.sha);
   });
 
   test('only what was main of the app is taken: not the commit of a branch, while its merge is red', async () => {
@@ -141,7 +150,7 @@ describe('the whole way', () => {
 
   test('main refuses the push: one note, and not the whole check again each hour', async () => {
     const hook = join(suite, '.git/hooks/pre-receive'); mkdirSync(join(hook, '..'), { recursive: true }); writeFileSync(hook, '#!/bin/sh\nwhile read a b ref; do [ "$ref" != refs/heads/main ] || { echo "a rule protects main" >&2; exit 1; }; done\n', { mode: 0o755 });
-    const was = main(), c = commit(two, { 'src/b.js': '8' }), t = await take({ app: 'two', commit: c, round: '1' }), m = await sync('merge', t.env); expect(m.ok).toBe(false); expect(main()).toBe(was); expect(pulls.at(-1)).toMatchObject({ state: 'open' }); expect(pulls.at(-1).body).toMatch(/a rule protects main/); expect((await sync('look')).app).toBe(''); rmSync(hook);
+    started.length = 0; const was = main(), c = commit(two, { 'src/b.js': '8' }), t = await take({ app: 'two', commit: c, round: '1' }), m = await sync('merge', t.env); expect(m.ok).toBe(false); expect(main()).toBe(was); expect(started).toEqual([]); expect(pulls.at(-1)).toMatchObject({ state: 'open' }); expect(pulls.at(-1).body).toMatch(/a rule protects main/); expect((await sync('look')).app).toBe(''); rmSync(hook);
   });
 
   test('a repo that cannot be read says so; one that lost a folder gets its note, once', async () => {

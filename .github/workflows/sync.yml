@@ -139,6 +139,7 @@ jobs:
     permissions:
       contents: write # the commit on main, and the branches of an old note go
       pull-requests: write # an old note is closed; a new one, when main refuses the push
+      actions: write # starts pages.yml after the push: a push from here starts nothing
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
