@@ -27,6 +27,17 @@ const one = async (id, i) => {
   await p.evaluate(id => suite.go(id), id); await p.evaluate(i => { const r = suite.run, l = suite.m.strip(r.s, false).map(k => r.control(k)).filter(c => c.kind === 'range' || c.kind === 'steps'), c = l[i % l.length], n = c.kind === 'range' ? c.max : c.steps(r.s, r.n).length - 1; r.begin(); for (let k = 0; k < 6; k++) r.put(s => c.set(s, Math.round((c.min ?? 0) + (n - (c.min ?? 0)) * ((i * 7 + k * 3) % 11) / 10), r.n)); r.end(); }, i);
   await p.locator('.sf-acts .main').tap(); await p.waitForTimeout(500); await p.evaluate(() => { suite.f.setMode('advanced'); suite.f.open(suite.m.sections[1].name); }); await p.locator('.views button', { hasText: 'Full' }).tap(); await p.waitForTimeout(200); await p.keyboard.press('Escape'); await p.evaluate(() => suite.f.setMode('simple')); await p.waitForTimeout(300);
 };
+// what is made at its first use and then kept is there before the first look: fonts, shaders, canvases, recordings, about 200 MB for six apps. One round reaches one control of a
+// strip, so without this the first looks fall into the filling, and it reads as a leak. The values are those that the rounds choose. The state of before comes back.
+const fill = async id => {
+  const was = await p.evaluate(id => { suite.go(id); return suite.run.s; }, id); let used = 0;
+  for (const k of await p.evaluate(() => suite.m.strip(suite.run.s, false))) for (let v = 10; v >= 0; v--) {
+    const put = await p.evaluate(([k, v]) => { const r = suite.run, c = r.control(k); if (!c || !r.there(c) || (c.kind !== 'range' && c.kind !== 'steps')) return false; const a = c.min ?? 0, n = c.kind === 'range' ? c.max : c.steps(r.s, r.n).length - 1, was = r.s; r.put(s => c.set(s, Math.round(a + (n - a) * v / 10), r.n)); return r.s !== was; }, [k, v]);
+    if (put) { used++; await p.waitForFunction(() => suite.run.settled); }
+  }
+  await p.evaluate(s => { suite.run.put(() => s); }, was); if (used < 20) throw new Error(`${id}: only ${used} values were used before the first look`);
+};
+const empty = await size(); for (const id of apps) await fill(id); console.log(`filled: ${empty} MB to ${await size()} MB`);
 // what is kept on purpose is full before the first look: 60 steps of Undo in each app. Else they fill for as many rounds, and read as a leak
 for (const id of apps) await p.evaluate(id => { suite.go(id); const r = suite.run; for (let i = 0; i < 70; i++) { const l = suite.m.strip(r.s, false).map(k => r.control(k)).filter(c => c.kind === 'range' || c.kind === 'steps'); for (const c of l) { const n = c.kind === 'range' ? c.max : c.steps(r.s, r.n).length - 1, a = c.min ?? 0, s = c.set(r.s, a + (i + 1) % (n - a + 1), r.n); if (s.work !== r.s.work) { r.put(() => s); break; } } } if (r.undo.length < 60) throw new Error(`${id}: Undo has ${r.undo.length} steps`); }, id);
 const song = apps.includes('grv') ? await p.evaluate(() => suite.runs.get('grv').s) : null;
