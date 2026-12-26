@@ -73,6 +73,8 @@ for(const [k,label,min,max,step,fmt,tab,glides,head,show] of DEF){
  const fr=document.createElement('div');fr.className='sl';const fl=document.createElement('label');fl.textContent='Fine';fl.htmlFor='s_fine';
  const fi=document.createElement('input');Object.assign(fi,{type:'range',id:'s_fine',min:-50,max:50,step:1});const fo=document.createElement('output');fo.id='o_fine';fr.append(fl,fi,fo);
  g3.append(hd,r3,fr);$('t_bloom').insertBefore(g3,$('t_bloom').children[1]);}
+// Google Play asks for a way to the privacy page inside the app: the last line of the last tab. In the APK the address is not the app's own, so Capacitor gives it to the browser of the phone.
+$('t_drum').append(Object.assign(document.createElement('a'),{id:'privacy',href:'https://apcanario.github.io/rdr/privacy.html',target:'_blank',rel:'noopener',textContent:'Privacy policy'}));
 for(const o of document.querySelectorAll('output'))o.setAttribute('aria-live','off');   // the range says the word: not a second time
 // "Mine": edited progressions, kept on the phone. If storage fails they live until the app closes.
 // The six built-in ones are never changed: editing one makes a copy, and the copy is what plays.
@@ -80,15 +82,18 @@ const MAXST=12,NB=B.PROGRESSIONS.length;
 const okProg=p=>p&&typeof p.name==='string'&&Array.isArray(p.stages)&&p.stages.length>0&&p.stages.length<=MAXST&&p.stages.every(s=>Array.isArray(s)&&s.length===8&&s.every(Number.isFinite))&&(Number.isFinite(p.start)||(Array.isArray(p.start)&&p.start.length===8&&p.start.every(Number.isFinite)));
 // `low`, beside the stages and as long: 1 where Fine stands at -50, and not there when it stands so nowhere. A tie (62.5) is D4 at +50 or D#4 at -50, the same sound; with no `low`, as in all that is older, it is the lower note at +50.
 const LOW=()=>Array(8).fill(0),okLow=p=>Array.isArray(p.low)&&p.low.length===p.stages.length&&p.low.every(s=>Array.isArray(s)&&s.length===8&&s.every(x=>x===0||x===1));
-try{const m=JSON.parse(localStorage.getItem('rdr.mine')||'[]');if(Array.isArray(m)){C.mine=m.filter(okProg);for(const p of C.mine)if('low' in p&&!okLow(p))delete p.low;}}catch(e){}
+try{const m=JSON.parse(localStorage.getItem('rdr.mine')||'[]');if(Array.isArray(m)){C.mine=m.filter(okProg);for(const p of C.mine)if('low' in p&&!okLow(p))delete p.low;const n=C.mine.findIndex(p=>p.open===1);if(n>=0)C.P.bProg=NB+n;}}catch(e){}
 const keep=()=>{try{localStorage.setItem('rdr.mine',JSON.stringify(C.mine));}catch(e){}};
+// `open`: 1 in the one of Mine that is chosen, so that the page opens on it again; in none when a built-in one is. A choice writes only this mark, into what is stored now: another page may have saved more since.
+const mark=list=>{const n=C.mine[C.P.bProg-NB]?.name;for(const p of list)if(okProg(p)){if(p.name===n)p.open=1;else delete p.open;}return list;};
+const chose=()=>{try{const m=localStorage.getItem('rdr.mine');if(m)localStorage.setItem('rdr.mine',JSON.stringify(mark(JSON.parse(m))));}catch(e){}};
 function fillB(){const s=$('bprog');s.textContent='';opts(s,B.PROGRESSIONS.map(p=>p.name+' · '+p.key),B.PROGRESSIONS.map((_,n)=>n));
   if(C.mine.length){const og=document.createElement('optgroup');og.label='Mine';C.mine.forEach((p,i)=>{const o=document.createElement('option');o.textContent='Mine · '+p.name+' · '+p.key;o.value=String(NB+i);og.append(o);});s.append(og);}}
 function edit(fn,quiet){const P=C.P;if(!C.sel)return;if(!quiet)buzz(10);
   hand(()=>{if(P.bProg<NB){const o=B.PROGRESSIONS[P.bProg],n=C.mine.filter(p=>p.name===o.name||p.name.startsWith(o.name+' ')).length;
       C.mine.push({name:n?o.name+' '+(n+1):o.name,key:o.key,start:Array.isArray(o.start)?o.start.slice():o.start,stages:o.stages.map(s=>s.slice())});P.bProg=NB+C.mine.length-1;fillB();}
     fn(C.mine[P.bProg-NB]);});
-  keep();}
+  mark(C.mine);keep();}
 // Cents: a pitch is its nearest half step plus the cents, so 61.75 is D4 at -25. Kept in the stage like any edit.
 const base=(p,low)=>{const q=Math.round(p*100)/100;return low?Math.floor(q+0.5):Math.ceil(q-0.5);},cents=(p,low)=>Math.round((p-base(p,low))*100);let fining=false;
 const both=(p,f)=>{f(p.stages);if(p.low)f(p.low);};   // a stage that is copied, added or deleted takes its `low` along
@@ -143,7 +148,7 @@ const hand=apply=>{change(apply);sync();};   // a Harmony change made by hand gl
 $('root').onchange=e=>hand(()=>{C.P.root=+chosen(e)});
 $('scale').onchange=e=>hand(()=>{C.scaleKey=chosen(e)});
 $('prog').onchange=e=>hand(()=>{C.progKey=chosen(e)});
-$('bprog').onchange=e=>{C.sel=null;hand(()=>{C.P.bProg=+chosen(e)});};
+$('bprog').onchange=e=>{C.sel=null;hand(()=>{C.P.bProg=+chosen(e)});chose();};
 $('bdn').onclick=()=>step(-1);$('bup').onclick=()=>step(1);
 $('bcopy').onclick=()=>edit(p=>{if(p.stages.length>=MAXST)return;both(p,a=>a.splice(C.sel.s+1,0,a[C.sel.s].slice()));C.sel={s:C.sel.s+1,v:C.sel.v};});
 $('badd').onclick=()=>edit(p=>{if(p.stages.length>=MAXST)return;both(p,a=>a.push(a[0].slice()));C.sel={s:p.stages.length-1,v:C.sel.v};});
@@ -161,7 +166,7 @@ function play(){start();
   $('play').textContent='Stop';kick();}
 function halt(){stop();awake(false);$('play').textContent='Play';draw();}
 $('play').onclick=()=>{buzz(C.playing?15:25);try{C.playing?halt():play()}catch(e){$('play').textContent='Audio blocked'}};
-$('reset').onclick=()=>{buzz(40);keysUp();reset();C.sel=null;sync();};
+$('reset').onclick=()=>{buzz(40);keysUp();reset();C.sel=null;sync();chose();};
 $('dice').onclick=()=>{buzz(25);C.P.seed=1+Math.floor(Math.random()*9999);draw();};
 // The rim of the radar: a tap turns the nearest of the eight on or off. On the bloom side a tap picks the stage under the finger, and the voice if it lands on a line.
 // The parts hear the finger, the keys and a screen reader (plate.js), and say it here in the same task.
