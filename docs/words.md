@@ -129,10 +129,11 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Look | finish | yes |
 | None, Grain, Grunge, VHS, Glitch | finish: steps |  |
 | Type | pairing | yes |
+| Inter Tight, Inter, DM Sans, Archivo, Archivo Narrow, Instrument Sans, Geist, Hanken Grotesk, Schibsted Grotesk, Work Sans, IBM Plex Sans, Space Grotesk, Inter / Alegreya, Franklin / Baskerville, Work Sans / Taviraj, Archivo / Instrument Serif, Chivo, Host Grotesk, Public Sans, Albert Sans, Onest, Golos Text, Radio Canada Big, Be Vietnam Pro, Rethink Sans, Reddit Sans, Barlow, Sofia Sans, Mona Sans, Hubot Sans, Archivo widths, Arimo | pairing: steps |  |
 | This design has no use for it | pairing: when it is not there |  |
 | Style | style | yes |
 | Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus, De Stijl | style: steps |  |
-| Flat tiles, one thing in each | style: line under it |  |
+| Grid, one accent | style: line under it |  |
 | Dialect | dialect | yes |
 | Only in Swiss, Brutalist, Postmodern and Bauhaus | dialect: when it is not there |  |
 | Graphic tiles | tiles-graphic | yes |
@@ -221,6 +222,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Add a font | fonts: steps |  |
 | TTF, OTF, WOFF or WOFF2. They stay on this phone | fonts: line under it |  |
 | Palette | palette | yes |
+| Paper, Signal, Night, Yellow, Cobalt, Pine, Orange, Magenta, Mono, Vermilion, Black, Riso, Teal, Ultramarine | palette: steps |  |
 | Ground | mode | yes |
 | Light, Dark | mode: steps | yes |
 | New | new-palettes | yes |
@@ -251,6 +253,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Which photo | slot |  |
 | 1, empty | slot: steps |  |
 | Photo | photo | yes |
+| Add a photo, Remove, New crop | photo: steps |  |
 | It stays on this phone | photo: line under it |  |
 | Role | role | yes |
 | Add a photo first | role: when it is not there |  |
@@ -265,6 +268,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Focus down | focus-y |  |
 | Only in Tiles | focus-y: when it is not there |  |
 | Treatment | treatment | yes |
+| Colour, Mono, Duotone, Halftone, Threshold, Posterise, Dither | treatment: steps |  |
 | Add a photo first | treatment: when it is not there |  |
 | Two colours | duo | yes |
 | Add a photo first | duo: when it is not there |  |
@@ -761,7 +765,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Lead, Arp, Pad, Drone | layer1-mode: steps |  |
 | New notes | layer1-notes | yes |
 | New notes, Notes before | layer1-notes: steps |  |
-| Only a Lead, or an Arp in random order, has notes of its own | layer1-notes: line under it |  |
 | Lead style | layer1-style | yes |
 | Hook, Phrase, Roll, Drift, Pulse | layer1-style: steps |  |
 | Only in Lead | layer1-style: when it is not there |  |
@@ -910,9 +913,9 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Slot on | drums-slot-on | yes |
 | Effect | drums-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | drums-effect: steps |  |
-| Depth | drums-fx-0 | yes |
-| Rate | drums-fx-1 | yes |
-| Shape | drums-fx-2 | yes |
+| Mix | drums-fx-0 | yes |
+| Time | drums-fx-1 | yes |
+| Feedback | drums-fx-2 |  |
 | Cutoff | drums-cutoff | yes |
 | Resonance | drums-resonance | yes |
 | Delay | drums-delay | yes |
@@ -920,13 +923,12 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Drums level | mix-drums | yes |
 | On | bass-on | yes |
 | Slot | bass-slot | yes |
-| 1 Chorus, 2 Fuzz | bass-slot: steps |  |
 | Slot on | bass-slot-on | yes |
 | Effect | bass-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | bass-effect: steps |  |
-| Mix | bass-fx-0 | yes |
-| Rate | bass-fx-1 | yes |
-| Depth | bass-fx-2 | yes |
+| Amount | bass-fx-0 | yes |
+| Tone | bass-fx-1 | yes |
+| Mix | bass-fx-2 | yes |
 | Cutoff | bass-cutoff | yes |
 | Resonance | bass-resonance | yes |
 | Delay | bass-delay | yes |
@@ -942,7 +944,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Drift time | bass-driftRate | yes |
 | On | synth-on | yes |
 | Slot | synth-slot | yes |
-| 1 Echo, 2 Chorus | synth-slot: steps |  |
 | Slot on | synth-slot-on | yes |
 | Effect | synth-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | synth-effect: steps |  |
@@ -968,8 +969,8 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Effect | layer1-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | layer1-effect: steps |  |
 | Mix | layer1-fx-0 | yes |
-| Time | layer1-fx-1 | yes |
-| Feedback | layer1-fx-2 |  |
+| Rate | layer1-fx-1 | yes |
+| Depth | layer1-fx-2 | yes |
 | Cutoff | layer1-cutoff | yes |
 | Resonance | layer1-resonance | yes |
 | Delay | layer1-delay | yes |
@@ -989,8 +990,8 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Effect | layer2-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | layer2-effect: steps |  |
 | Mix | layer2-fx-0 | yes |
-| Rate | layer2-fx-1 | yes |
-| Depth | layer2-fx-2 | yes |
+| Vowel | layer2-fx-1 |  |
+| Rate | layer2-fx-2 | yes |
 | Cutoff | layer2-cutoff | yes |
 | Resonance | layer2-resonance | yes |
 | Delay | layer2-delay | yes |
@@ -1011,7 +1012,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Key step | key-step | yes |
 | Lower, Higher | key-step: steps | yes |
 | Add chord | chord-add | yes |
-| Am, Bdim, C, Dm, Em, F, G | chord-add: steps |  |
 | It comes at the end of the row | chord-add: line under it |  |
 | Selected | chord-row | yes |
 | The number is its length in bars | chord-row: line under it |  |
@@ -1022,6 +1022,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Key | key | yes |
 | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | key: steps |  |
 | Colour | colour | yes |
+| Dark, Sad | colour: steps |  |
 | From darker to brighter, on the next bar | colour: line under it |  |
 | Follow the pad | follow | yes |
 | Lead, Arp, Synth, Pad | follow: steps |  |
