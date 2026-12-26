@@ -1,4 +1,4 @@
-# The state of Kuro Suite
+# The state of kuro suite
 
 For a reader who knows nothing of what came before. The next step stands in `docs/NEXT.md`.
 

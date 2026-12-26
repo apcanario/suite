@@ -151,14 +151,13 @@ From a fresh review by touch of all five, in the order of how much it hurts.
 
 ## Done
 
-### 14-the-name · SU-27 · The name: Kuro Suite (S)
+### 14-the-name · SU-27, SU-28 · The name: kuro suite (S)
 
+All names are in small letters. KS before the name of an app is only for the app that is installed alone on a phone: that is for the repo of each app, and not for this one.
 The names stand in `src/names.ts`. The ids, the address, the storage and the taken files are as before.
 
 An old name is left here, on purpose:
-- in files that go out: `rstr-….png`, `vdo-….mp4`, and `grv` for a take of a song without a name; the engines make these names;
-- in the small marks that a poster can have at its edge: the engine of rstr writes RSTR there;
-- in the pictures for Google Play (`docs/play/`): `shots.mjs` does not run since the first page is there;
+- in the small marks that a poster can have at its edge: the engine of rstr writes RSTR there, in capitals;
 - in `.copier-answers.yml` (Suite), which only the template writes, and in `design/look.toml`, which no person sees in the app.
 
 The signs on the first page are a little smaller and thicker (`--sign` and `--line` in `src/app.css`), as the owner asked. The small ones in the switch of apps and beside a name are as before: they share the drawing, not the size, and at 22 to 28 px a thicker line would close their gaps.

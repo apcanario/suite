@@ -10,7 +10,7 @@
 
 The process is defined in the vault, `system/pipeline/`. This repo holds only what is special to it.
 
-# Kuro Suite — rules of this repo
+# kuro suite — rules of this repo
 
 One wrapper and one look for a set of creative apps, with the engines of the real apps inside.
 
@@ -37,7 +37,7 @@ TypeScript, Vite, no framework: native elements in `index.html`, code and CSS in
 - The wrapper (`src/shell/`, `src/bench/`, `src/strip/`) has no word about any app.
 - The finger never waits: what takes longer than 8 ms runs on the bench. A test measures it.
 - Every row of `docs/start/strip/SPEC.md`, section 10, has a control. `npm test` names those that are missing.
-- All words are drafts until Pedro says otherwise. `docs/words.md` is made by `node tools/words.mjs`. The names of the suite and of the apps stand in `src/names.ts`; an id (`rstr`, `#rstr`, a key of the storage) never changes.
+- All words are drafts until Pedro says otherwise. `docs/words.md` is made by `node tools/words.mjs`. The names of the suite and of the apps stand in `src/names.ts`, all in small letters, and no style turns them into capitals; an id (`rstr`, `#rstr`, a key of the storage) never changes.
 - `dist/suite.html` is one file under 8 MB that asks no host for anything.
 - The repo can become public: nothing private, no address of a session, no name of a model in any file.
 - `public/packs/` holds the fonts of rstr; `node tools/apps.mjs make rstr` makes them again after a new take of rstr.

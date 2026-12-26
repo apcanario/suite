@@ -1,6 +1,6 @@
-# Kuro Suite on Google Play
+# kuro suite on Google Play
 
-> **Do not upload this app yet.** The app is called Kuro Suite. That the store page has the same name is not said yet: the Play store name was tbd (Pedro, 26 December 2026), and with it the package name, which can never change after the first upload.
+> **Do not upload this app yet.** The app is called kuro suite. That the store page has the same name is not said yet: the Play store name was tbd (Pedro, 26 December 2026), and with it the package name, which can never change after the first upload.
 
 Everything that the store page needs, and what is missing. State of 26 December 2026.
 
@@ -18,7 +18,7 @@ Everything that the store page needs, and what is missing. State of 26 December 
 The pictures again: `npm run build && node docs/play/shots.mjs`. Phone pictures are 9:16: Play refuses a side that is more than twice the other, so 1080 x 2400 would not go in.
 
 ## Missing
-- **The pictures show the old names of the apps.** `shots.mjs` starts at the first page now and waits for an app there, so it has to be repaired before it makes them again.
+- **`shots.mjs` does not run.** It starts at the first page now and waits for an app there, so it has to be repaired before it makes the pictures again.
 - **The Play store name: tbd.** Until it is there: no app in the Play Console, no title, no package name.
 - **The icon is a placeholder.** `public/icon.svg` came with the template, and fnt has the same one. It is here so that the form can be tried; it must not go to the store.
 - The app has been seen in a browser of this size, and not on a phone.

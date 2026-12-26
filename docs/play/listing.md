@@ -1,10 +1,10 @@
-# Kuro Suite: the store listing
+# kuro suite: the store listing
 
 All words are drafts for Pedro. English (United Kingdom), `en-GB`. Play Console: **Grow users > Store presence > Store listings**.
 
 **App name** (30 at most)
 
-**Play store name: tbd.** The app is called Kuro Suite since 26 December 2026. Before that Pedro wrote "play store name tbd", and nobody has said yet that the store has the same name. The text below does not use a name, so it fits any.
+**Play store name: tbd.** The app is called kuro suite since 26 December 2026. Before that Pedro wrote "play store name tbd", and nobody has said yet that the store has the same name. The text below does not use a name, so it fits any.
 
 **Short description** (80 at most, 79 used)
 
@@ -12,29 +12,29 @@ All words are drafts for Pedro. English (United Kingdom), `en-GB`. Play Console:
 Make letters, a poster with them, and a film of the poster with your own sound.
 ```
 
-**Full description** (4,000 at most, 1330 used)
+**Full description** (4,000 at most, 1312 used)
 
 ```
 This is six small tools in one app, and what you make in one goes into the next.
 
 Make your own letters with sliders, and use them in a poster. Shuffle the poster until you like it. Then make it move, and give it a sound that you made here too. You never have to save a file and open it somewhere else.
 
-KS FNT: LETTERS
+fnt: LETTERS
 Weight, width, contrast, serifs and more, each one a slider. Take the font out as a file.
 
-KS RSTR: POSTERS
+rstr: POSTERS
 Pick a mood or a style, type your words, shuffle. You can put in a photo.
 
-KS VDO: MOVING PICTURES
+vdo: MOVING PICTURES
 Scenes that go on for minutes, or your poster, moving with the sound.
 
-KS GRV: BEATS
+grv: BEATS
 Pick a vibe and it plays drums, bass, chords and two layers. You turn things until you like it.
 
-KS RDR: RINGS
+rdr: RINGS
 Rings turn at their own pace, and each dot plays a note when it crosses the line.
 
-KS ESC: A CALM PLACE
+esc: A CALM PLACE
 A pan to touch, slow music and a scene behind it.
 
 ONE WAY TO USE ALL SIX

@@ -1,4 +1,4 @@
-# Kuro Suite: the idea
+# kuro suite: the idea
 
 ## 1. Idea in one sentence
 One wrapper and one look for a set of creative apps, with the engines of the real apps inside.

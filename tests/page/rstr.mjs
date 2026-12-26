@@ -116,7 +116,7 @@ test.describe('rstr', () => { test.describe.configure({ mode: 'parallel' });
     const { runnerImport } = await import('vite'), { module } = await runnerImport('./tests/real/font.ts', { logLevel: 'error' }), file = Buffer.from(module.font('Rivers', { weight: 90, serifs: 70 })).toString('base64');
     const { page, h, c } = await open(browser), before = await page.evaluate(() => suite.run.n.scene.pairing);
     await page.evaluate(b64 => { const s = atob(b64), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return suite.receive(suite.m, { kind: 'font', from: 'fnt', name: 'Rivers', files: [{ name: 'Rivers.ttf', bytes: b.buffer }] }); }, file);
-    await h.drawn(); expect((await h.word()).k).toBe('pairing'); expect((await h.word()).said).toContain('Rivers'); expect(before).not.toContain('Rivers'); await expect(page.locator('.toast')).toHaveText('Rivers from KS FNT is in use');
+    await h.drawn(); expect((await h.word()).k).toBe('pairing'); expect((await h.word()).said).toContain('Rivers'); expect(before).not.toContain('Rivers'); await expect(page.locator('.toast')).toHaveText('Rivers from fnt is in use');
     const used = () => page.evaluate(() => [suite.run.n.scene.pairing, suite.run.n.note, suite.run.n.scene.items.filter(i => i.kind === 'text' && i.slot === 'title').some(i => i.font.family.includes('Rivers'))]); expect(await used()).toEqual(['own:Rivers', '', true]);
     await page.evaluate(() => dispatchEvent(new Event('pagehide'))); await page.reload(); await page.waitForFunction(() => suite.run.settled); expect(await used()).toEqual(['own:Rivers', '', true]);
     // the databases have names of the suite: the ones of the real app are not touched
