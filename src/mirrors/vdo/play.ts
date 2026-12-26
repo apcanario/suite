@@ -42,16 +42,16 @@ export interface Stage { lent: Lent; voice(id: string): Other['sound'] | undefin
 /** The film of vdo and the poster as one: a pad of one of them waits for the bar and takes the place of the other. */
 export class PosterFilm {
   /** The way that is on, or null: a scene of vdo is. */ front: Way | null = null; cue: Cue | null = null; got: Loaded | null = null;
-  private f: PlayFilm; private in: InnerFilm; private s: PosterSt; private stage: Stage; private say: (t: string) => void; /** The canvas of Play, or null while a second window has to get each picture too. */ private screen: (w: number, h: number) => Pen | null; private asked: Promise<void> | null = null; private ear = new Follower(); private pos = 0; private owe = 0; private since = -9; private calm = new Calm(); private seen = -9; private c = document.createElement('canvas'); private light = new Light();
-  constructor(f: PlayFilm, stage: Stage, say: (t: string) => void, screen: (w: number, h: number) => Pen | null, front: boolean) {
-    this.screen = screen; this.f = f; this.in = f as unknown as InnerFilm; this.stage = stage; this.say = say; this.s = stage.poster(); if (front) { this.front = this.s.work.way; void this.load(); } const q = this.in, was = { call: f.call.bind(f), warm: f.warm.bind(f), tick: f.tick.bind(f), draw: f.draw.bind(f), at: q.at.bind(f), hear: f.ear.hear.bind(f.ear) }, proto = Object.getPrototypeOf(f) as object, own = (k: 'on' | 'waiting') => Object.getOwnPropertyDescriptor(proto, k)!.get!.bind(f) as () => Pad & { at: number; told: boolean };
+  private f: PlayFilm; private in: InnerFilm; private s: PosterSt; private stage: Stage; private say: (t: string) => void; /** The canvas of Play, or null while a second window has to get each picture too. */ private screen: (w: number, h: number) => Pen | null; /** The second window gets what is on the desk, where it has nothing yet. */ private fill: () => void; private asked: Promise<void> | null = null; private ear = new Follower(); private pos = 0; private owe = 0; private since = -9; private calm = new Calm(); private seen = -9; private c = document.createElement('canvas'); private light = new Light();
+  constructor(f: PlayFilm, stage: Stage, say: (t: string) => void, screen: (w: number, h: number) => Pen | null, fill: () => void, front: boolean) {
+    this.screen = screen; this.fill = fill; this.f = f; this.in = f as unknown as InnerFilm; this.stage = stage; this.say = say; this.s = stage.poster(); if (front) { this.front = this.s.work.way; void this.load(); } const q = this.in, was = { call: f.call.bind(f), warm: f.warm.bind(f), tick: f.tick.bind(f), draw: f.draw.bind(f), at: q.at.bind(f), hear: f.ear.hear.bind(f.ear) }, proto = Object.getPrototypeOf(f) as object, own = (k: 'on' | 'waiting') => Object.getOwnPropertyDescriptor(proto, k)!.get!.bind(f) as () => Pad & { at: number; told: boolean };
     Object.defineProperties(f, { on: { get: () => this.front ? { theme: POSTER.id, scene: this.front } : own('on')() }, waiting: { get: () => this.cue ? { ...this.cue, at: this.cue.with ? (this.cue.with as { at?: number }).at ?? this.cue.at : this.cue.at, told: false } : own('waiting')() } });
     f.call = (theme, scene) => this.call({ theme, scene }, p => was.call(p.theme, p.scene), own('on'), own('waiting')); f.warm = t => { if (t === POSTER.id) void this.load(); else was.warm(t); };
     // the bar stands at another place: what waits waits for its own
     q.at = beat => { was.at(beat); if (this.cue && !this.cue.with) this.cue.at = nextBar(beat, 0); };
     f.ear.hear = (t, low) => this.tempo(t) ?? was.hear(t, low);
     f.tick = (dt, b, w, h) => { this.watch(); if (!this.front) was.tick(dt, b, w, h); else { const m = Math.min(w, h); q.place = [w, h]; f.fingers.w = w / m / 2; f.fingers.h = h / m / 2; q.go(dt, b); } const had = this.front; this.turn(); if (this.front) { host.pipe.live = null; this.move(dt, b); this.gone += dt; } /* the picture that vdo made last is old by now */ else if (had) q.made = f.frame(); };
-    f.draw = less => { if (this.front) this.draw(...q.place); else was.draw(less); };
+    f.draw = less => { if (this.front) { this.fill(); this.draw(...q.place); } else was.draw(less); };
   }
   /** Seconds since the last picture of the poster. */ private gone = 0;
   /** The clock by which flashes are counted: the one of the person, but in a test that takes its own steps. */ private get clock() { return this.f.seen ? performance.now() / 1000 : this.f.t; }
@@ -132,7 +132,7 @@ export class Pads {
     this.stage = stage;
     const p = this.play = among(() => new Play({
       box: document.body, state: () => this.from!.film,
-      open: () => { this.both = new PosterFilm(p.film!, stage, t => this.in.say(t), (w, h) => this.screen(w, h), this.from!.poster); },
+      open: () => { this.both = new PosterFilm(p.film!, stage, t => this.in.say(t), (w, h) => this.screen(w, h), () => this.fill(), this.from!.poster); },
       close: work => { const poster = this.both!.end, done = this.done!; this.both = null; this.done = null; document.removeEventListener('visibilitychange', this.away); done({ work, lent: this.lent, poster }); },
     })), q = this.in = p as unknown as Inner, was = { names: q.names.bind(p), paint: q.paint.bind(p), listen: q.listen.bind(p) };
     q.names = () => among(was.names); this.mic = q.sources.get('mic')!; q.sources.delete('mic'); q.paint = () => { was.paint(); this.paint(); }; q.listen = async s => { if (s === 'mic') this.quiet(); await was.listen(s); if (host.sounds.on !== 'mic') this.quiet(); q.paint(); };
@@ -143,13 +143,16 @@ export class Pads {
   open(from: Begin, done: (e: End) => void) { if (this.play.film) return; this.from = from; this.done = done; this.name(from.lent); document.addEventListener('visibilitychange', this.away); this.play.open(); }
   close() { this.play.close(); }
   private screen(w: number, h: number): Pen | null { if (this.play.output.on) return null; const c = this.in.picture; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c.getContext('2d', { alpha: false }); }
+  /** A window that has just opened, or has another size, has an empty canvas until the next picture: late on a slow machine, and longer while the limit of the flashes holds pictures back. So it gets the one of the desk at once, and a part of a new one comes over that and not over black. For the poster only: the scenes are vdo's own (backlog/12-empty-second-window.md). */
+  private fill() { const o = this.play.output, s = this.both?.front && o.on ? o.size() : null, c = (o as unknown as { c: HTMLCanvasElement | null }).c; if (s && c && (c.width !== s[0] || c.height !== s[1])) o.show(this.in.picture, 1, ...s); }
   private name(id: string | null) { this.lent = id; this.stage.lent.lender = id ? () => this.stage.voice(id) : null; }
   /** The other app is silent, and Mic is a microphone again. */
   private quiet() { const id = this.lent; if (!id) return; if (host.sounds.on === 'mic') host.sounds.stop(); this.stage.voice(id)?.stop(); this.name(null); }
   private async lend(id: string) { const f = this.play.film; if (!f) return; const off = this.lent === id && host.sounds.on === 'mic'; this.quiet(); if (off) await this.in.source('none'); else { this.name(id); await this.in.source('mic'); } this.in.paint(); }
   /** The page is away: another app does not play on there, and it begins again only by a touch. */
   private away = () => { const f = this.play.film; if (!document.hidden || !f || !this.lent) return; this.quiet(); f.s = { ...f.s, work: { ...f.s.work, source: 'none' } }; };
-  private paint() { const on = host.sounds.on === 'mic', set = (b: HTMLButtonElement, v: boolean) => { const t = String(v); if (b.getAttribute('aria-pressed') !== t) b.setAttribute('aria-pressed', t); }; set(this.mic, on && !this.lent); for (const [id, b] of this.keys) set(b, on && this.lent === id); }
+  /** Play calls it with each step, and at once after a touch on Output. */
+  private paint() { this.fill(); const on = host.sounds.on === 'mic', set = (b: HTMLButtonElement, v: boolean) => { const t = String(v); if (b.getAttribute('aria-pressed') !== t) b.setAttribute('aria-pressed', t); }; set(this.mic, on && !this.lent); for (const [id, b] of this.keys) set(b, on && this.lent === id); }
 }
 /** For the test: the poster never stands among the themes that vdo chooses from. */
 export const themes = () => THEMES.map(t => t.id);
