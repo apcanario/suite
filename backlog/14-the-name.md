@@ -20,3 +20,5 @@ An old name is left here, on purpose:
 - in the small marks that a poster can have at its edge: the engine of rstr writes RSTR there;
 - in the pictures for Google Play (`docs/play/`): `shots.mjs` does not run since the first page is there;
 - in `.copier-answers.yml` (Suite), which only the template writes, and in `design/look.toml`, which no person sees in the app.
+
+The signs on the first page are a little smaller and thicker (`--sign` and `--line` in `src/app.css`), as the owner asked. The small ones in the switch of apps and beside a name are as before: they share the drawing, not the size, and at 22 to 28 px a thicker line would close their gaps.
