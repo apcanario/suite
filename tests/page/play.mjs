@@ -48,7 +48,7 @@ test.describe('Play in the suite', () => {
     console.log('the poster in Play, share of the pixels that change: ' + Object.entries(r).map(([k, v]) => `${k} ${(v * 100).toFixed(1)} %`).join(', ')); for (const k of ['still', 'after', 'back', 'end']) expect(r[k], k).toBeLessThan(.003); for (const k of ['finger', 'two', 'glitch', 'zoom', 'moves']) expect(r[k], k).toBeGreaterThan(.01); expect(r.invert).toBeGreaterThan(.8); await end();
   });
 
-  test('rdr, grv and esc: one plays at a time, the tempo is its own, the poster and the scenes hear it, and it plays on in the suite', { tag: '@alone' }, async ({ browser }) => {
+  test('rdr, grv and esc: one plays at a time, the tempo is its own, the poster and the scenes hear it, and it plays on in the suite', async ({ browser }) => {
     test.setTimeout(60000); const { page, sign, home, bank, way, end } = await open(browser), loud = () => page.evaluate(() => ['rdr', 'grv', 'esc'].filter(id => suite.runs.get(id)?.m.sound.playing())), k = id => page.locator(`[data-lends=${id}]`), pressed = () => page.locator('.play-more [aria-pressed=true]').allTextContents(); await bank(); await way(2); await sign();
     for (const id of ['rdr', 'grv', 'esc']) { await k(id).tap(); await expect.poll(loud, id).toEqual([id]); await expect.poll(pressed).toEqual([id]); await page.waitForFunction(() => pads.both.ear.ears.all > .05); const b = await page.evaluate(id => suite.runs.get(id).m.sound.beat()?.long ?? null, id); if (b) await expect.poll(() => page.evaluate(b => Math.abs(pads.play.film.long - b) < .005, b), `${id}: ${b} s`).toBe(true); }
     // once more: silence. A sound of vdo itself ends the other app
