@@ -1,5 +1,4 @@
 // The wrapper with a toy in the place of the apps: sound, views, a picture that is played, the second picture under the thumb.
-import { titled } from '../../src/names.ts';
 import { join, resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { build } from 'vite';
@@ -22,7 +21,7 @@ test.describe('the wrapper with a toy', () => {
     await log(); await page.locator('.stage canvas').tap(); expect((await log()).filter(l => !l.startsWith('follow'))).toEqual(['finger 0.50 0.50', 'lift']);
     await page.getByRole('radio', { name: 'Advanced' }).tap(); await expect(page.locator('.views button')).toHaveText(['Rings', 'Pad', 'Kept', 'Full']); await page.locator('.views button', { hasText: 'Rings' }).tap(); expect((await h.state()).desk.view).toBe(0); await expect(page.locator('.views button').first()).toHaveAttribute('aria-pressed', 'true');
     await page.evaluate(() => suite.f.open('Melody', 'Play')); await log(); await page.locator('canvas.surface').tap(); expect((await log()).filter(l => !l.startsWith('follow'))).toEqual(['down 0.50 0.50', 'up']);
-    await page.getByRole('radio', { name: 'Simple' }).tap(); await page.locator('.sf-grid').tap(); await log(); await page.locator('[data-app=other]').tap(); expect(await log()).toContain('leave'); await expect(page.locator('.sf-name span')).toHaveText(titled('other')); await expect(main).toHaveText('Next'); await main.tap(); await end();
+    await page.getByRole('radio', { name: 'Simple' }).tap(); await page.locator('.sf-grid').tap(); await log(); await page.locator('[data-app=other]').tap(); expect(await log()).toContain('leave'); await expect(page.locator('.sf-name span')).toHaveText('other'); await expect(main).toHaveText('Next'); await main.tap(); await end();
   });
 
   test('a picture that lives: Full takes its own canvas, it moves on and is played there; a sound that ends by itself turns the button', async ({ browser }) => {

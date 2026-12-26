@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { MIRRORS } from '../src/mirrors/index.ts';
-import { APPS, NAME, PERIOD, SHORT, titled } from '../src/names.ts';
+import { APPS, NAME, SHORT } from '../src/names.ts';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 
@@ -14,6 +14,5 @@ test('the product is kuro suite, in the title, the meta tags, the manifest and t
 
 test('each app has its name in small letters, and its id is the one of before: the storage and the address go by it', () => {
   expect(APPS).toEqual({ rstr: 'rstr', fnt: 'fnt', esc: 'esc', rdr: 'rdr', grv: 'grv', vdo: 'vdo' });
-  expect(titled('rdr')).toBe(PERIOD ? 'rdr.' : 'rdr');
   expect(MIRRORS.map(m => [m.id, m.name])).toEqual(['rstr', 'fnt', 'esc', 'rdr', 'grv', 'vdo'].map(id => [id, APPS[id]]));
 });

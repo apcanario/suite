@@ -1,7 +1,6 @@
 // The first page: it asks where to start. Nothing of an app runs behind it, one touch opens an app, and all ways lead back to it.
 import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
-import { titled } from '../../src/names.ts';
 import { hand, same } from './hand.mjs';
 
 const APPS = ['rdr', 'grv', 'esc', 'rstr', 'fnt', 'vdo'], SIZES = { small: [360, 640], phone: [390, 844], pixel: [412, 915], lies: [844, 390], side: [1024, 768], wide: [1180, 820] };
@@ -22,8 +21,8 @@ test.describe('the first page', () => {
   });
 
   test('the names: kuro suite in the title and at the top, small letters on each app, whole on phones and tablets, and a screen reader hears them', async ({ browser }) => {
-    const { page, home, app, stands, end } = await open(browser, SIZES.small), names = APPS.map(titled), whole = l => l.evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(e); return r.left >= 0 && r.right <= innerWidth && e.scrollWidth <= e.clientWidth + 1 && t.getClientRects().length === 1; }));
-    await expect(page).toHaveTitle('kuro suite'); await expect(home.locator('.home-top b')).toHaveText(titled('kuro suite')); await expect(home.locator('.home-apps b')).toHaveText(names); expect(await home.locator('b').evaluateAll(l => l.map(e => getComputedStyle(e).textTransform + e.innerText).filter(t => !/^none[a-z .]+$/.test(t))), 'small letters').toEqual([]); for (const n of names) await expect(home.getByRole('button', { name: n })).toHaveCount(1);
+    const { page, home, app, stands, end } = await open(browser, SIZES.small), names = APPS, whole = l => l.evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(e); return r.left >= 0 && r.right <= innerWidth && e.scrollWidth <= e.clientWidth + 1 && t.getClientRects().length === 1; }));
+    await expect(page).toHaveTitle('kuro suite'); await expect(home.locator('.home-top b')).toHaveText('kuro suite'); await expect(home.locator('.home-apps b')).toHaveText(names); expect(await home.locator('b').evaluateAll(l => l.map(e => getComputedStyle(e).textTransform + e.innerText).filter(t => !/^none[a-z ]+$/.test(t))), 'small letters').toEqual([]); for (const n of names) await expect(home.getByRole('button', { name: n })).toHaveCount(1);
     for (const width of [360, 390]) { await page.setViewportSize({ width, height: 780 }); expect(await whole(home.locator('.home-top b, .home-apps b')), `${width}`).toEqual(Array(7).fill(true)); }
     await app('rstr').tap(); await stands('rstr'); for (const [i, id] of APPS.entries()) { await page.evaluate(id => suite.go(id), id); await stands(id); for (const mode of ['simple', 'advanced']) { await page.evaluate(m => suite.f.setMode(m), mode); for (const [width, height] of [[360, 780], [390, 780], [844, 390], [1024, 768], [1180, 820]]) { await page.setViewportSize({ width, height }); await expect(page.locator('.sf-name')).toHaveText(names[i]); await expect(page.locator('.sf-name span')).toHaveCSS('text-transform', 'none'); expect(await whole(page.locator('.sf-name span')), `${id}, ${mode}, ${width}`).toEqual([true]); expect(await page.evaluate(() => { const l = [...document.querySelector('.sf-top').children].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()); return l.every((r, k) => r.right <= innerWidth && (!k || r.left >= l[k - 1].right - .5)) && [...document.querySelectorAll('.sf-top button')].filter(e => e.offsetWidth).every(e => { const g = document.createRange(); g.selectNodeContents(e); return g.getBoundingClientRect().width <= e.clientWidth - 8 && g.getClientRects().length === 1; }); }), `${id}, ${mode}, ${width}: the top`).toBe(true); } } }
     // the longest row of tabs, beside Close; and the top while an export runs
@@ -63,6 +62,6 @@ test.describe('the first page', () => {
 
   test('in a closed frame, which has no address of its own, it works the same', async ({ browser }) => {
     const { page, end } = await open(browser); await page.evaluate(() => { const f = document.createElement('iframe'); f.setAttribute('sandbox', 'allow-scripts'); f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99'; f.src = '/suite.html'; document.body.append(f); }); const f = page.frameLocator('iframe');
-    await f.locator('.home [data-app=rstr]').tap(); await expect(f.locator('.sf-name')).toHaveText(titled('rstr')); await expect(f.locator('.home')).toHaveCount(0); await f.locator('.sf-grid').tap(); await f.locator('.first').tap(); await expect(f.locator('.home')).toBeVisible(); await f.locator('.home [data-app=fnt]').tap(); await expect(f.locator('.sf-name')).toHaveText(titled('fnt')); await end();
+    await f.locator('.home [data-app=rstr]').tap(); await expect(f.locator('.sf-name')).toHaveText('rstr'); await expect(f.locator('.home')).toHaveCount(0); await f.locator('.sf-grid').tap(); await f.locator('.first').tap(); await expect(f.locator('.home')).toBeVisible(); await f.locator('.home [data-app=fnt]').tap(); await expect(f.locator('.sf-name')).toHaveText('fnt'); await end();
   });
 });

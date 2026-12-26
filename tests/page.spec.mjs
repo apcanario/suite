@@ -1,5 +1,4 @@
 // The built suite in Chromium: what a person does, with real touches, at the sizes of a phone and of a tablet on its side.
-import { titled } from '../src/names.ts';
 import { expect, test } from '@playwright/test';
 import { RULE_NAMES, serve, verifySite } from 'toolkit/verify';
 import { hand, same } from './page/hand.mjs';
@@ -73,14 +72,14 @@ test('the strip goes to the left side by hand, at once', async ({ browser }) => 
 
 for (const [name, size] of Object.entries({ narrow: [360, 640], ...SIZES, pixel: [412, 915] })) test(`${name}: the switch of apps: a grid under the thumb opens six fields, all seen at once; one touch opens an app, four ways close it`, async ({ browser }) => {
   const { page, h, end } = await open(browser, size), grid = page.getByRole('button', { name: 'Apps', exact: true }), fields = page.locator('.apps button'), sheet = page.locator('.sheet'), side = size[0] > size[1];
-  const g = await grid.boundingBox(), hand = await page.locator('.sf-hand').boundingBox(); expect(Math.min(g.width, g.height)).toBeGreaterThanOrEqual(48); expect(g.y).toBeGreaterThan(size[1] - 60); if (!side) expect(g.x).toBe(0); await expect(page.locator('.sf-name')).toHaveText(titled('rstr')); expect(await page.evaluate(() => document.querySelector('.sf-name').tagName)).toBe('DIV');
+  const g = await grid.boundingBox(), hand = await page.locator('.sf-hand').boundingBox(); expect(Math.min(g.width, g.height)).toBeGreaterThanOrEqual(48); expect(g.y).toBeGreaterThan(size[1] - 60); if (!side) expect(g.x).toBe(0); await expect(page.locator('.sf-name')).toHaveText('rstr'); expect(await page.evaluate(() => document.querySelector('.sf-name').tagName)).toBe('DIV');
   await grid.tap(); await expect(fields).toHaveCount(6); for (const b of await fields.all()) { const r = await b.boundingBox(); expect(r.height).toBeGreaterThanOrEqual(48); expect(r.x).toBeGreaterThanOrEqual(0); expect(r.x + r.width).toBeLessThanOrEqual(size[0]); expect(r.y).toBeGreaterThanOrEqual(0); expect(r.y + r.height, 'over the bar').toBeLessThanOrEqual(side ? size[1] : g.y); if (side) expect(r.x + r.width, 'beside the hand').toBeLessThanOrEqual(hand.x); }
   expect(await fields.evaluateAll(l => new Set(l.map(b => getComputedStyle(b.querySelector('.sign')).color)).size)).toBe(6); expect(await fields.evaluateAll(l => new Set(l.map(b => b.querySelector('small').textContent)).size)).toBe(6); await expect(page.locator('.apps [aria-current]')).toHaveAttribute('data-app', 'rstr');
   // the settings: one line as wide as the fields; the side of the strip only where the strip has one
   const line = await page.evaluate(() => { const q = e => document.querySelector(e).getBoundingClientRect(), a = q('.apps'), s = q('.set'), c = q('.sheet .sf-head button'), t = document.createRange(); t.selectNodeContents(document.querySelector('.sheet h2')); const p = [...document.querySelectorAll('.pair')].map(e => e.getBoundingClientRect()); return { edges: [s.left - a.left, s.right - a.right, c.right - a.right, t.getBoundingClientRect().left - a.left, p.at(-1).right - a.right].map(Math.round), pairs: p.map(r => r.height), first: Math.round(p[0].left - a.left) }; });
   expect(line.edges.every(v => Math.abs(v) <= 1), String(line.edges)).toBe(true); expect(line.pairs).toEqual(side ? [48, 48] : [48]); if (side) expect(line.first).toBe(0); await expect(sheet.getByRole('button', { name: /^(Light|Dark)$/ })).toHaveCount(2); await expect(sheet.getByRole('button', { name: /^Strip on the/ })).toHaveCount(side ? 2 : 0);
   await grid.tap(); await expect(sheet).toHaveCount(0); await grid.tap(); await page.keyboard.press('Escape'); await expect(sheet).toHaveCount(0); await grid.tap(); await sheet.getByRole('button', { name: 'Close' }).tap(); await expect(sheet).toHaveCount(0); await grid.tap(); await page.touchscreen.tap(20, 60); await expect(sheet).toHaveCount(0);
-  for (const id of ['vdo', 'fnt', 'grv']) { await grid.tap(); await page.locator(`[data-app=${id}]`).tap(); await expect(page.locator('.sf-name')).toHaveText(titled(id)); await expect(sheet).toHaveCount(0); } await h.still(); await end();
+  for (const id of ['vdo', 'fnt', 'grv']) { await grid.tap(); await page.locator(`[data-app=${id}]`).tap(); await expect(page.locator('.sf-name')).toHaveText(id); await expect(sheet).toHaveCount(0); } await h.still(); await end();
 });
 
 test('Simple and Advanced: the option and its value stay, and the focus comes back', async ({ browser }) => {

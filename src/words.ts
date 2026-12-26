@@ -1,6 +1,6 @@
 // The words of the wrapper. Each is a draft: docs/words.md lists them, made by `node tools/words.mjs`. The words of an app stand in its mirror.
-import { NAME, SHORT, titled } from './names.ts';
-export { NAME, SHORT, titled };
+import { NAME, SHORT } from './names.ts';
+export { NAME, SHORT };
 export const W = {
   simple: 'Simple', advanced: 'Advanced', mode: 'Simple or Advanced', sections: 'Sections', tabs: 'Groups', words: 'What the strip sets', views: 'View',
   export: 'Export', undo: 'Undo', keep: 'Keep', lock: 'Lock', locked: 'Locked', play: 'Play', stop: 'Stop', stopped: (n: string) => `${n} has stopped`, back: 'Back', close: 'Close', done: 'Done', auto: 'Auto', full: 'Full', whole: 'The whole screen', controls: 'Show the controls',
