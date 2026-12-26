@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- A first page: "Where do you want to start today?", and a large field for each app with its sign, its name and what it is for (`docs/home.png`, `docs/home-light.png`). No app runs before the touch. The address names the app (`#rdr`): a link opens it, a reload stays there, and Back on a phone goes to the first page, as Home in the switch of apps does.
 - The page tests that measure light (`@light`) have a round of their own, and one more that measures time runs alone. `page:beside` and `page:quiet` are the two halves of `npm run page`.
 - Play pads, in vdo: the page of the real app for a stage takes the whole screen, the suite goes away, and one cross brings it back (`docs/play-in-suite.png`). The poster of rstr is one bank more on the pads, its eight ways to move; rdr, grv and esc stand beside Beat, Mic and File, and give their tempo.
 - The contract: `alone`, a mode of an app that has the page, with keys of its own.

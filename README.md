@@ -4,6 +4,7 @@ One wrapper and one look for a set of creative apps, with the engines of the rea
 
 It is a test beside the apps, not in their place. The real apps stay as they are, in their own repos, and nothing goes from here into them.
 
+- **The first page** asks where to start: a field for each app (`docs/home.png`). An address such as `#rdr` opens that app at once.
 - **Simple:** one huge strip under the thumb. Words slide above it and choose what it sets; the work changes in the same frame. Nothing opens over it.
 - **Advanced:** every option of the real app, in sections, one tap away.
 - On a tablet on its side the strip stands upright under one thumb, and the work stands beside it.

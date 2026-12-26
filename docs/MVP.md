@@ -4,7 +4,7 @@ One wrapper, one look, one strip under the thumb. Inside it are mirrors of six r
 
 ## Try it in 5 minutes
 Open https://apcanario.github.io/suite/ on a phone, held upright, sound on. (Or make `dist/suite.html` with `npm run build`.)
-1. **A font.** The nine points, bottom left, open the six apps: **fnt**. Swipe the big number: Weight. Slide the words above it for Width and the others.
+1. **A font.** The first page asks where to start: touch **fnt**. The nine points, bottom left, bring the other apps and Home. Swipe the big number: Weight. Slide the words above it for Width and the others.
 2. **Into a poster.** Touch **Use in rstr**, under the picture. The poster has your letters. **Shuffle** gives another poster and leaves the letters.
 3. **Into a film.** Touch **Use in vdo**, then **Play**. The poster moves to the beat of grv. Slide to Motion: Wave, Build, Slice. **Next** gives another way.
 4. **Another sound.** Slide the words to **Sound**: rdr, grv or esc. Go to that app, change something, come back: the film hears it.
