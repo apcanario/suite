@@ -1,5 +1,6 @@
 // The controls of the film. Seven stand on the strip: those that change the movement the most. The rest is about one kind of parts, or about time.
 import type { Act, Control, Range, Steps, Switch } from '../../../contract.ts';
+import { APPS } from '../../../names.ts';
 import { host } from './host.ts';
 import { EARS, LENGTHS, ORDERS, SOURCES, WAYS, WHO, type Ear, type Own, type Role, type Seen, type St, type Way, type Work } from './types.ts';
 
@@ -18,7 +19,7 @@ const part = (r: Role, ear: Ear): Control<St, Seen>[] => {
     { id: `${r}-amount`, name: 'How much', rows: [`${row}: how much`], kind: 'range', min: 0, max: 100, home: 100, get: s => s.work.parts[r].amount, set: (s, amount) => own(s, r, { amount }), hint: () => 'A share of Amount' } satisfies Range<St, Seen>,
   ];
 };
-const poster: Act<St, Seen> = { id: 'poster', name: 'Poster', rows: ['Poster'], kind: 'act', acts: s => [{ id: 'take', name: s.desk.follow ? 'Take it again' : 'Take the one in rstr' }], run: async (_, hand) => { if (await host.take()) hand.say('The poster of rstr is in the film'); }, hint: s => s.desk.follow ? 'A new poster in rstr comes in by itself' : 'The film keeps its poster' };
+const poster: Act<St, Seen> = { id: 'poster', name: 'Poster', rows: ['Poster'], kind: 'act', acts: s => [{ id: 'take', name: s.desk.follow ? 'Take it again' : `Take the one in ${APPS.rstr}` }], run: async (_, hand) => { if (await host.take()) hand.say(`The poster of ${APPS.rstr} is in the film`); }, hint: s => s.desk.follow ? `A new poster in ${APPS.rstr} comes in by itself` : 'The film keeps its poster' };
 
 export const controls: Control<St, Seen>[] = [
   { id: 'way', name: 'Motion', rows: ['Motion'], kind: 'steps', steps: () => list(WAYS, w => WAY[w]), get: s => WAYS.indexOf(s.work.way), set: (s, i) => work(s, { way: WAYS[i] }) },
@@ -26,12 +27,12 @@ export const controls: Control<St, Seen>[] = [
   { id: 'pace', name: 'Pace', rows: ['Pace'], kind: 'range', min: 1, max: 8, home: 5, get: s => s.work.pace, set: (s, pace) => work(s, { pace }), hint: () => 'Never more than two moves in a second' },
   range('pull', 'React', ['React'], 'pull', 60, 'How much the sound moves it'),
   { id: 'who', name: 'Who reacts', rows: ['Who reacts'], kind: 'steps', steps: () => list(WHO, w => w === 'every' ? 'All' : PART[w], w => w === 'small' ? 'Small' : undefined), get: s => WHO.indexOf(s.work.who), set: (s, i) => work(s, { who: WHO[i] }) },
-  { id: 'source', name: 'Sound', rows: ['Sound'], kind: 'steps', steps: () => SOURCES.map(id => ({ id, name: id === 'none' ? 'None' : id, ...(host.can(id) ? {} : { off: true }) })), get: s => SOURCES.indexOf(s.work.source), set: (s, i) => work(s, { source: SOURCES[i] }) },
+  { id: 'source', name: 'Sound', rows: ['Sound'], kind: 'steps', steps: () => SOURCES.map(id => ({ id, name: id === 'none' ? 'None' : APPS[id], ...(host.can(id) ? {} : { off: true }) })), get: s => SOURCES.indexOf(s.work.source), set: (s, i) => work(s, { source: SOURCES[i] }) },
   { id: 'seconds', name: 'Length', rows: ['Length'], kind: 'steps', steps: () => list(LENGTHS, n => `${n} s`), get: s => LENGTHS.indexOf(s.work.seconds as 8), set: (s, i) => work(s, { seconds: LENGTHS[i] }), hint: (_, n: N) => n?.ready ? `${n.seconds} s now: whole bars of the music` : 'Whole bars of the music' },
   { id: 'order', name: 'Order', rows: ['Order'], kind: 'steps', steps: () => list(ORDERS, o => ({ across: 'Along the title', down: 'Line by line', out: 'From the middle', mixed: 'Mixed' })[o]), get: s => ORDERS.indexOf(s.work.order), set: (s, i) => work(s, { order: ORDERS[i] }) },
   range('spread', 'Apart', ['Apart'], 'spread', 50, 'How much later each part begins'), range('snap', 'Snap', ['Snap'], 'snap', 60, 'From soft to hard'), range('hold', 'Afterglow', ['Afterglow'], 'hold', 35, 'How long a sound is seen'),
   ...part('title', 'middle'), ...part('small', 'none'), ...part('shape', 'beat'), ...part('plane', 'bass'),
-  poster, { id: 'follow', name: 'Follow rstr', rows: ['Follow rstr'], kind: 'switch', get: s => s.desk.follow, set: (s, follow) => ({ ...s, desk: { ...s.desk, follow } }) } satisfies Switch<St, Seen>,
+  poster, { id: 'follow', name: `Follow ${APPS.rstr}`, rows: ['Follow rstr'], kind: 'switch', get: s => s.desk.follow, set: (s, follow) => ({ ...s, desk: { ...s.desk, follow } }) } satisfies Switch<St, Seen>,
   { id: 'out-frames', name: 'Frames', rows: ['Frames'], kind: 'steps', steps: () => [{ id: '30', name: '30' }, { id: '60', name: '60' }], get: s => +(s.desk.frames === 60), set: (s, i) => ({ ...s, desk: { ...s.desk, frames: i ? 60 : 30 } }) },
   { id: 'out-sound', name: 'With sound', rows: ['With sound'], kind: 'switch', get: s => s.desk.sound, set: (s, sound) => ({ ...s, desk: { ...s.desk, sound } }) },
 ];

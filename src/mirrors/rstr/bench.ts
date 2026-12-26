@@ -1,6 +1,7 @@
 // The half of rstr that runs on the bench: fonts, the drawing, the jobs, the files. All the drawing is the engine's.
 import * as R from '#rstr';
 import type { Draw, Gift, Kit, Job, Made } from '../../contract.ts';
+import { APPS, NAME } from '../../names.ts';
 import { doors } from './doors.ts';
 import { parts } from './parts.ts';
 import type { Desk, Seen, St } from './types.ts';
@@ -17,8 +18,8 @@ async function fontOf(s: Spec): Promise<{ use: { pairing: string }; note: string
   const want = R.choosePairing(s), def = R.defaultPairing(s.style), ok = R.available(want) || await R.ensure(want);
   const latin = !ok && R.facesOf(want).every(R.isLoaded), own = R.ownName(s.pick.pairing), gone = !!own && (want.id !== R.ownId(R.ownFamily(own)?.name ?? '') || (!ok && !latin)), out: string[] = [];
   if (gone) out.push(`${R.shortName(own!)} is not on this phone: ${(ok || latin ? want : def).name} in its place`);
-  if (latin) out.push('No Japanese font in the suite: the phone draws those letters');
-  else if (!ok && !gone) out.push(`${want.name} is not in the suite: ${def.name} in its place`);
+  if (latin) out.push(`No Japanese font in ${NAME}: the phone draws those letters`);
+  else if (!ok && !gone) out.push(`${want.name} is not in ${NAME}: ${def.name} in its place`);
   return { use: { pairing: ok || latin ? want.id : def.id }, note: out.join('. ') };
 }
 const pictures = (s: Spec) => Promise.all([...R.drawnPhotoIdsOf(s).map(R.ensurePhoto), R.ensureLogo(s.logo?.id)]);
@@ -90,10 +91,10 @@ export const nearSeed = (seed: number, i: number, a = 0) => i === 3 ? seed : (Ma
 export const nearKey = (s: Spec): string => JSON.stringify([s.style, s.format, s.mode, s.pick.mood, s.pick.dialect, s.seeds.graphic, s.seeds.type]);
 export const layoutAt = (s: Spec, seed: number): Spec => R.markDraws(s, { ...s, seeds: { ...s.seeds, layout: seed }, pick: { ...s.pick, layout: null } });
 
-const why: Record<string, string> = { notfont: 'It is not a font that rstr can read', damaged: 'The font file is damaged', large: 'The font file is too large', offline: 'This font needs the network' };
+const why: Record<string, string> = { notfont: `It is not a font that ${APPS.rstr} can read`, damaged: 'The font file is damaged', large: 'The font file is too large', offline: 'This font needs the network' };
 async function takeFonts(s: St, files: File[]) {
   const r = await R.addFonts(files), no = r.refused[0], one = r.added[0];
-  return { ...(one ? { s: set(s, R.withOwnFont(s.work, one.family)) } : {}), say: no ? `${why[no.why] ?? 'Not added'}: ${no.file}` : r.kept ? `${one.family} is in use` : `${one.family} is here until you close the suite`, always: true };
+  return { ...(one ? { s: set(s, R.withOwnFont(s.work, one.family)) } : {}), say: no ? `${why[no.why] ?? 'Not added'}: ${no.file}` : r.kept ? `${one.family} is in use` : `${one.family} is here until you close ${NAME}`, always: true };
 }
 const logoWhy: Record<string, string> = { large: 'The logo is too large', deep: 'The logo is nested too deep' };
 
@@ -102,11 +103,11 @@ export const jobs: Record<string, Job<St>> = {
   fonts: (s, files: File[]) => takeFonts(s, files),
   dropFont: async (s, name: string) => { const ok = await R.removeFont(name); return ok ? { s: { ...s, work: R.ownName(s.work.pick.pairing) === name ? { ...s.work, pick: { ...s.work.pick, pairing: null } } : s.work }, say: `${name} is gone`, always: true } : { say: `The phone did not remove ${name}` }; },
   photo: async (s, { file, slot }: { file: File; slot: number }) => {
-    let id; try { id = await R.addPhoto(file); } catch { return { say: 'The suite cannot read that photo' }; }
+    let id; try { id = await R.addPhoto(file); } catch { return { say: `${NAME} cannot read that photo` }; }
     const n = R.photosOf(s.work).length, tiles = s.work.style === 'tiles';
     return { s: set(s, tiles && slot >= n ? R.state.addPhotoSlot(s.work, id, last?.sc.modules ?? null) : slot ? R.state.setPhotoAt(s.work, slot, id) : R.state.withPhoto(s.work, id)), always: true };
   },
-  logo: async (s, file: File) => { try { const id = await R.addLogo(file); return { s: set(s, R.state.withLogo(s.work, id)), always: true }; } catch (e) { return { say: logoWhy[(e as { why?: string }).why ?? ''] ?? 'It is not a PNG or SVG that rstr can read' }; } },
+  logo: async (s, file: File) => { try { const id = await R.addLogo(file); return { s: set(s, R.state.withLogo(s.work, id)), always: true }; } catch (e) { return { say: logoWhy[(e as { why?: string }).why ?? ''] ?? `It is not a PNG or SVG that ${APPS.rstr} can read` }; } },
 };
 export const takeFont: Job<St> = (s, gift: Extract<Gift, { kind: 'font' }>) => takeFonts(s, gift.files.map(f => new File([f.bytes], f.name)));
 

@@ -1,4 +1,4 @@
-# Suite: the idea
+# Kuro Suite: the idea
 
 ## 1. Idea in one sentence
 One wrapper and one look for a set of creative apps, with the engines of the real apps inside.
@@ -31,7 +31,7 @@ Dark grey first, off-white as the light mode. Colour belongs to the work. The en
 A coloured strip: coloured things on it did not stand out.
 
 ## 11. Open questions
-The name. All words. Whether the repo becomes public.
+All words. Whether the repo becomes public.
 
 ## 12. Status
 go

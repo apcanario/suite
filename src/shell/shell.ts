@@ -326,7 +326,7 @@ export class Shell {
     const t = this.prefs.ties[r.m.id], m = t && MIRRORS.find(x => x.id === t.from); if (!m?.gives?.font) return; const from = this.runOf(m), of = sum(from.s.work); if (of === t.of) return;
     try { await r.renew(await from.give('font')); if (this.prefs.ties[r.m.id] === t) { t.of = of; store.prefs(this.prefs); } } catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); }
   }
-  async receive(m: Mirror, gift: Gift) { const go = m.takes![gift.kind]!.go; this.go(m.id); await this.run.take(gift); this.goControl(go); this.say(W.from(gift.name, gift.from)); }
+  async receive(m: Mirror, gift: Gift) { const go = m.takes![gift.kind]!.go; this.go(m.id); await this.run.take(gift); this.goControl(go); this.say(W.from(gift.name, MIRRORS.find(q => q.id === gift.from)?.name ?? gift.from)); }
 
   // ---- a finger on the picture, and words ----
   private fingers(r: Run, c: HTMLCanvasElement) {

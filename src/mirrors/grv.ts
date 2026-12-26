@@ -1,4 +1,5 @@
 // grv in the suite: the groovebox. The engine is apps/grv/, pinned in apps/lock.json; this file says where it goes in the wrapper.
+import { APPS } from '../names.ts';
 import { createRng, DRUM_VOICES, INSTRUMENTS, migrateSong, STYLES, TOP_IDS, validateSong, vibeStart, type Inst, type Song } from '#grv';
 import { mirror, type State } from '../contract.ts';
 import { controls, jam, JAMS } from './grv/controls.ts';
@@ -19,7 +20,7 @@ const layers = (l: 'layer1' | 'layer2', n: string) => ({ name: n, tabs: [
 const mod = (i: Inst) => ({ name: 'Mod', controls: ['wave', 'fmRatio', 'fmIndex', 'lfoRate', 'lfoDepth', 'drift', 'driftRate'].map(k => `${i}-${k}`) }), effects = (i: Inst) => ({ name: 'Effects', controls: ['slot', 'slot-on', 'effect', 'fx-0', 'fx-1', 'fx-2'].map(k => `${i}-${k}`) }), filter = (i: Inst) => ({ name: 'Filter', controls: ['cutoff', 'resonance', 'delay', 'reverb'].map(k => `${i}-${k}`) });
 
 export default mirror<Work, Desk, null>({
-  id: 'grv', name: 'grv', does: 'Beats and layers', engine: 'grv',
+  id: 'grv', name: APPS.grv, does: 'Beats and layers', engine: 'grv',
   start: begin,
   read(raw) {
     const r = (raw ?? {}) as Partial<State<Work, Desk>>, w = (r.work ?? {}) as Partial<Work>, q = (r.desk ?? {}) as Partial<Desk>; let song: Song | null = null;

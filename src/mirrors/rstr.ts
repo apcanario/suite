@@ -1,4 +1,5 @@
 // rstr in the suite: posters. The engine is apps/rstr/, pinned in apps/lock.json; this file says where it goes in the wrapper.
+import { APPS } from '../names.ts';
 import { defaultSpec, FACETS, FORMATS, LEVELS, migrate, setOwnFaces, state } from '#rstr';
 import { mirror, type State } from '../contract.ts';
 import { draw, fileName, jobs, make, open, picture, pieces, sizeFor, takeFont } from './rstr/bench.ts';
@@ -9,7 +10,7 @@ type Work = ReturnType<typeof defaultSpec>;
 const desk = (): Desk => ({ locks: { layout: false, colour: false, graphic: false, type: false }, near: null, any: false, shelf: null, tune: 0, layer: null, add: 'body', slot: 0, from: 0, out: { formats: [], size: '1x', bleed: false, kind: 'jpeg' } });
 
 export default mirror<Work, Desk, Seen>({
-  id: 'rstr', name: 'rstr', does: 'Posters', engine: 'rstr',
+  id: 'rstr', name: APPS.rstr, does: 'Posters', engine: 'rstr',
   // the real app begins with Clean; here the first poster has a shape and a colour to play with
   start: () => ({ work: state.withMood(state.newDesign(), 'geometric'), desk: desk() }),
   read(raw) {
