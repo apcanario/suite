@@ -5,8 +5,6 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 #app { height: 100dvh; padding-top: env(safe-area-inset-top); -webkit-user-select: none; user-select: none; }
 #app p, #app h2, #app h3 { margin: 0; }
 .sf-name { display: flex; align-items: center; gap: 7px; min-height: 44px; font-weight: 700; padding: 0 4px 0 2px; } .sf-name span { white-space: nowrap; }
-/* beside a tablet the top is 336 px wide: the name keeps one line, and the words of the switch keep their room */
-[data-side=right] .sf-top, [data-side=left] .sf-top { gap: 4px; padding: 2px 6px; }
 .sign { flex: none; color: var(--sign-dark, currentColor); } [data-theme=light] .sign { color: var(--sign-light, currentColor); }
 /* the acts: the switch of apps first, then each button as wide as its word asks for */
 #app .sf-acts button { padding: 0 5px; } #app[data-side=no] .sf-acts button { flex: 1 1 auto; } #app[data-side=no] .sf-acts .main { flex: 2.2 1 auto; } #app[data-side] .sf-acts .sf-grid { flex: none; width: 52px; display: grid; place-items: center; } .sf-grid[aria-expanded=true] { background: var(--strip-key); }
@@ -15,6 +13,9 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 #app .sf-out { background: var(--strip-key); padding: 0 12px; }
 /* a recording runs: the button has the point, and one tap ends it */
 #app .sf-out { min-width: 72px; } .sf-out.busy::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 7px 1px 0; background: var(--strip-accent); clip-path: circle(50%); }
+/* the top is narrow on a small phone, and beside the work of a tablet (336 px): the name keeps one line and Export stays whole, in a wide font too */
+[data-side=right] .sf-top, [data-side=left] .sf-top { gap: 4px; padding: 2px 6px; } [data-side=right] .sf-name, [data-side=left] .sf-name { gap: 5px; padding: 0 2px; font-size: 16px; } #app[data-side=right] .sf-out, #app[data-side=left] .sf-out { min-width: 66px; padding: 0 8px; } #app[data-side=right] .sf-out.busy, #app[data-side=left] .sf-out.busy { padding: 0 5px; }
+@media (max-width: 380px) { .sf-tabs:has(button:nth-child(5)) button { padding: 0 3px; font-size: 13px; } #app .sf-name { gap: 5px; padding: 0 2px; font-size: 16px; } #app .sf-out.busy { padding: 0 5px; } }
 /* the longer word has the wider half: a wide font on a tablet cuts nothing */
 #app .sf-switch button { flex: 1 1 auto; padding: 0 4px; }
 #app .sf-top > [aria-pressed=true] { background: var(--strip-main); color: var(--strip-on-main); }
