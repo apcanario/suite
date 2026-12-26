@@ -7,7 +7,7 @@ import { hand, same } from './hand.mjs';
 test.describe('vdo, Poster', () => {
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site?.close());
   const open = async (browser, [width, height] = [390, 844], more = {}) => {
-    const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', acceptDownloads: true, ...more }), page = await c.newPage(), bad = []; page.setDefaultTimeout(9000); page.on('pageerror', e => bad.push(e.message)); await same(page); await page.goto(site.origin); await page.waitForFunction(() => suite.run.settled);
+    const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', acceptDownloads: true, ...more }), page = await c.newPage(), bad = []; page.setDefaultTimeout(9000); page.on('pageerror', e => bad.push(e.message)); await same(page); await page.goto(`${site.origin}/#rstr`); await page.waitForFunction(() => suite.run.settled);
     const h = await hand(page), here = () => page.waitForFunction(() => suite.run.m.id === 'vdo' && suite.run.n?.ready); await page.evaluate(() => { suite.go('vdo'); suite.run.put(s => ({ ...s, work: { ...s.work, show: 'poster', poster: { ...s.work.poster, source: 'rdr' } } })); suite.run.undo.length = 0; }); await here(); return { page, h, here, main: page.locator('.sf-acts .main'), end: async () => { expect(bad).toEqual([]); await c.close(); } };
   };
   /** The picture as a few numbers. */

@@ -10,7 +10,7 @@ test.describe('fnt', () => { test.describe.configure({ mode: 'parallel' });
   let site, real; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => { site.close(); real?.close(); });
   const open = async (browser, [width, height] = SIZES.phone, o = {}) => {
     const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', acceptDownloads: true, ...o }), page = await c.newPage(), bad = []; page.setDefaultTimeout(8000); page.on('pageerror', e => bad.push(e.message)); page.on('request', r => { if (!r.url().startsWith(site.origin) && !r.url().startsWith('blob:')) bad.push(`asks ${r.url()}`); });
-    await same(page); await page.goto(site.origin); await page.evaluate(() => suite.go('fnt')); await page.waitForFunction(() => suite.run.settled); return { page, c, h: await hand(page), view: (view, letter) => page.evaluate(([view, letter]) => suite.run.put(s => ({ ...s, desk: { ...s.desk, view, ...(letter ? { letter } : {}) } })), [view, letter]), end: async () => { expect(bad).toEqual([]); await c.close(); } };
+    await same(page); await page.goto(`${site.origin}/#rstr`); await page.evaluate(() => suite.go('fnt')); await page.waitForFunction(() => suite.run.settled); return { page, c, h: await hand(page), view: (view, letter) => page.evaluate(([view, letter]) => suite.run.put(s => ({ ...s, desk: { ...s.desk, view, ...(letter ? { letter } : {}) } })), [view, letter]), end: async () => { expect(bad).toEqual([]); await c.close(); } };
   };
 
   test('the same settings give the same font file as the real app, byte for byte, and the same letters on the screen', async ({ browser }) => {

@@ -48,6 +48,7 @@ Where it still feels like five apps, and what else is open: `backlog/07-one-app.
 - `.gitleaksignore` holds two false alarms: sums of public files in the first shape of the lock.
 
 ## Traps
+- The suite begins on the first page, where `suite.run` is not there yet. A test names its app in the address: `goto(`${site.origin}/#rstr`)`. A page that goes home keeps its frame and its run behind the first page, so what comes late has a place.
 - A new kind of face in a design of rstr (`DATA_ROLES` in its `src/data/pairings.ts`) must stand in `ROLES` of `tools/fonts.py` too, else its font is not in the pack and the phone draws another one.
 - `run.settled` says that the picture of this state stands on the screen. vdo plays by itself, so do not wait for a moment with no next frame.
 - A half of vdo that is not in front must not change the work: a poster of rstr can arrive late (`handOf` in `src/mirrors/vdo/half.ts`).

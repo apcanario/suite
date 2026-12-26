@@ -10,7 +10,7 @@ const STYLES = readFileSync('apps/rstr/src/engine/spec.ts', 'utf8').match(/^expo
 
 test.describe('rstr', () => { test.describe.configure({ mode: 'parallel' });
   let site, real; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => { site.close(); real?.close(); });
-  const open = async (browser, o = {}) => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', acceptDownloads: true, ...o }), page = await c.newPage(); await same(page); await page.goto(site.origin); await page.waitForFunction(() => suite.run.settled); return { page, h: await hand(page), c }; };
+  const open = async (browser, o = {}) => { const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', acceptDownloads: true, ...o }), page = await c.newPage(); await same(page); await page.goto(`${site.origin}/#rstr`); await page.waitForFunction(() => suite.run.settled); return { page, h: await hand(page), c }; };
 
   test('the same settings give the same poster and the same file as the real app, byte for byte', async ({ browser }) => {
     test.setTimeout(90000); real = await realRstr();
@@ -132,6 +132,6 @@ test.describe('rstr', () => { test.describe.configure({ mode: 'parallel' });
     const bytes = readFileSync('dist/suite.html'); expect(bytes.length).toBeLessThan(8 * 1024 * 1024);
     const shut = await serve('dist', {}, { 'content-security-policy': "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; connect-src 'none'" }), c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true }), page = await c.newPage(), asks = [], bad = [];
     page.on('request', r => { if (!r.url().startsWith('blob:')) asks.push(r.url()); }); page.on('pageerror', e => bad.push(e.message)); page.on('console', m => { if (m.type() === 'error') bad.push(m.text()); });
-    await page.goto(`${shut.origin}/suite.html`); await page.waitForFunction(() => suite.run.settled, null, { timeout: 15000 }); const h = await hand(page); expect(await page.evaluate(() => suite.run.bench.at)).toBe('worker'); await page.locator('.sf-acts .main').tap(); await page.waitForFunction(() => suite.run.undo.length === 1); await h.drawn(); expect(await h.colours()).toBeGreaterThan(2); expect(asks.filter(u => !u.endsWith('/suite.html') && !u.endsWith('/favicon.ico'))).toEqual([]); expect(bad).toEqual([]); await c.close(); shut.close();
+    await page.goto(`${shut.origin}/suite.html#rstr`); await page.waitForFunction(() => suite.run.settled, null, { timeout: 15000 }); const h = await hand(page); expect(await page.evaluate(() => suite.run.bench.at)).toBe('worker'); await page.locator('.sf-acts .main').tap(); await page.waitForFunction(() => suite.run.undo.length === 1); await h.drawn(); expect(await h.colours()).toBeGreaterThan(2); expect(asks.filter(u => !u.endsWith('/suite.html') && !u.endsWith('/favicon.ico'))).toEqual([]); expect(bad).toEqual([]); await c.close(); shut.close();
   });
 });

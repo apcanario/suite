@@ -2,6 +2,7 @@
 import { expect, test } from '@playwright/test';
 import { RULE_NAMES, serve, verifySite } from 'toolkit/verify';
 import { hand, same } from './page/hand.mjs';
+import './page/home.mjs';
 import './page/fnt.mjs';
 import './page/esc.mjs';
 import './page/rdr.mjs';
@@ -18,16 +19,16 @@ import './page/shared.mjs';
 // The rule pack of the toolkit, in both modes. `allowEmpty`: rules that find nothing to read here. dist/suite.html has a test of its own.
 // Not in it: `motion`. It takes two pictures of the screen right after the start, and then the posters still come from the bench. The test
 // "less motion" below asks the same when they are there.
-verifySite({ base: 'dist', rules: RULE_NAMES.filter(r => r !== 'motion'), pages: ['/index.html'], widths: [360, 390, 1024, 1180], allowEmpty: ['images', 'diagram', 'shots', 'cover', 'measure', 'words', 'collide', 'rhythm'] });
+verifySite({ base: 'dist', rules: RULE_NAMES.filter(r => r !== 'motion'), pages: ['/index.html', '/index.html#rstr'], widths: [360, 390, 1024, 1180], allowEmpty: ['images', 'diagram', 'shots', 'cover', 'measure', 'words', 'collide', 'rhythm'] });
 
 let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site.close());
 export const SIZES = { small: [360, 640], phone: [390, 844], side: [1024, 768], wide: [1180, 820] };
-const open = async (browser, [width, height], more = {}) => { const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', ...more }), page = await c.newPage(), bad = []; page.setDefaultTimeout(6000); page.on('pageerror', e => bad.push(e.message)); page.on('request', r => { if (!r.url().startsWith(site.origin) && !r.url().startsWith('blob:')) bad.push(`asks ${r.url()}`); }); await same(page); await page.goto(site.origin); await page.waitForFunction(() => suite.run.settled); const h = await hand(page); return { page, h, bad, end: async () => { expect(bad).toEqual([]); await c.close(); } }; };
+const open = async (browser, [width, height], more = {}) => { const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', ...more }), page = await c.newPage(), bad = []; page.setDefaultTimeout(6000); page.on('pageerror', e => bad.push(e.message)); page.on('request', r => { if (!r.url().startsWith(site.origin) && !r.url().startsWith('blob:')) bad.push(`asks ${r.url()}`); }); await same(page); await page.goto(`${site.origin}/#rstr`); await page.waitForFunction(() => suite.run.settled); const h = await hand(page); return { page, h, bad, end: async () => { expect(bad).toEqual([]); await c.close(); } }; };
 
 for (const colorScheme of ['light', 'dark']) test(`${colorScheme}: each file is in the build, and a start with no network gives the same page`, async ({ browser }) => {
   const own = await serve('dist'), context = await browser.newContext({ viewport: { width: 360, height: 740 }, colorScheme }), page = await context.newPage(), bad = [];
   page.on('response', r => { if (r.status() >= 400) bad.push(`${r.url()}: ${r.status()}`); }); page.on('pageerror', e => bad.push(e.message));
-  await page.goto(own.origin, { waitUntil: 'networkidle' }); await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForFunction(() => suite.run.settled); await page.evaluate(() => suite.say(''));
+  await page.goto(`${own.origin}/#rstr`, { waitUntil: 'networkidle' }); await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForFunction(() => suite.run.settled); await page.evaluate(() => suite.say(''));
   const words = await page.locator('.sf-top').innerText(); expect(bad).toEqual([]); own.close(); await context.setOffline(true); await page.reload({ waitUntil: 'networkidle' });
   await page.waitForFunction(() => suite.run.settled); expect(await page.locator('.sf-top').innerText()).toBe(words); expect(bad, 'with no network').toEqual([]); await context.close();
 });

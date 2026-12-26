@@ -8,7 +8,7 @@ test.describe('one app', () => { test.describe.configure({ mode: 'parallel' });
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site.close());
   const open = async (browser, [width, height] = SIZES.phone, first = () => {}) => {
     const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block' }), page = await c.newPage(), bad = []; page.setDefaultTimeout(8000); page.on('pageerror', e => bad.push(e.message)); page.on('request', r => { if (!r.url().startsWith(site.origin) && !r.url().startsWith('blob:')) bad.push(`asks ${r.url()}`); });
-    await same(page); await page.addInitScript(first); await page.goto(site.origin); await page.waitForFunction(() => suite.run.settled); const h = await hand(page);
+    await same(page); await page.addInitScript(first); await page.goto(`${site.origin}/#rstr`); await page.waitForFunction(() => suite.run.settled); const h = await hand(page);
     return { page, h, c, go: async id => { await page.evaluate(id => suite.go(id), id); await page.waitForFunction(() => suite.run.settled); }, end: async () => { expect(bad).toEqual([]); await c.close(); } };
   };
   /** Every app that is there: by a tap on it in the menu of Advanced. */

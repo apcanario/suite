@@ -164,8 +164,9 @@ Work passes as data, in memory; the wrapper keeps it. In Export the strip has a 
 - **One sound at a time.** Leaving rdr does not stop it by itself. The wrapper decides: stop it, except when vdo uses it.
 
 ### 9.5 The doors
+The suite begins on a first page: one question, and a large field for each app with its sign, its name and what it is for, two in a row, on its side three. Light and dark stand at the top. One touch opens the app; nothing of an app runs before it. The address names the app that is open (`#rdr`), and with no name, or one that nobody knows, the first page stands there. Home, under the fields of the switch of apps, and Back on a phone go to it; the sound stops then, and each app stays as it was left.
 The switch of apps is a grid of nine points at the left end of the acts (on a tablet: at the foot of the hand). It opens a field for each app, two in a row, right above it: the sign in its colour, the name, what it is for. One touch opens the app; the one that is open has the point. A second touch on the grid, Close, Back or a touch on the picture closes it. Under the fields stand the settings: these tables call that place "Menu of the app name". At the top left stand only the sign and the name. An app that is not there yet has a field that says Later and cannot be touched.
-Colour stands on these signs, on the work, and nowhere else.
+Colour stands on these signs, here and on the first page, on the work, and nowhere else.
 
 ### 9.6 Checks
 - **Seen working** in a desktop Chromium, from the three git dependencies above, built with Vite 8.4.5: the build; a font made in fnt on a poster of rstr, in about 0.4 s; the sound of rdr taken by `tapSound`; no storage written.
