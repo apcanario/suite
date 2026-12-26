@@ -7,11 +7,12 @@ import { FACES } from '../mirrors/faces.ts';
 import { DOORS, MIRRORS, ORDER } from '../mirrors/index.ts';
 import { COLOURS, FONT, STEP, frame, type Frame, type FrameAct, type Mode, type Option } from '../strip/strip.js';
 import { NAME, W } from '../words.ts';
-import { grid, house, keys, MARKS, sign } from './icons.ts';
+import { grid, house, keys, MARKS, sign, square } from './icons.ts';
 import { optionOf, room } from './option.ts';
 import { el, panel, type Panel } from './panel.ts';
 import { Run, spend, type Stored } from './run.ts';
 import { store, type Prefs } from './store.ts';
+import { Whole } from './whole.ts';
 
 type Extra = null | 'export';
 interface Tile { id: string; name: string; does: string; later?: string; mirror?: Mirror }
@@ -28,10 +29,10 @@ export class Shell {
 
   constructor(root: HTMLElement) {
     this.root = root; this.prefs = store.prefs(); this.toast.setAttribute('role', 'status'); this.note.setAttribute('role', 'status');
-    this.body.append(this.views, this.place, this.over, this.note, this.pass); this.small.append(this.smallCv); this.over.hidden = true; this.note.hidden = true;
+    this.body.append(this.views, this.place, this.over, this.note, this.pass); this.wide.type = 'button'; this.wide.addEventListener('click', () => { if (this.whole.on) this.whole.leave(); else { this.shut(); this.whole.enter(() => { this.wider(); this.wide.focus({ preventScroll: true }); }); this.wider(); } }); this.wider(); this.small.append(this.smallCv); this.over.hidden = true; this.note.hidden = true;
     this.theme(); this.route(); addEventListener('popstate', () => this.route()); addEventListener('hashchange', () => this.route());
     new ResizeObserver(() => { if (this.away) return; if (!this.run.fits) this.run.draw(); this.beside(); }).observe(this.place);
-    addEventListener('keydown', e => { if (this.away) return; if (e.key === 'Escape') { if (this.sheet?.classList.contains('bare')) this.back(true); else if (this.sheet || this.line) this.shut(true); else if (this.extra) this.setExtra(null); else if (!this.simple && this.panel) { this.panel.destroy(); this.panel = null; this.f.close(); } } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
+    addEventListener('keydown', e => { if (this.away) return; if (this.whole.on) { if (e.key === 'Escape') { e.preventDefault(); this.whole.leave(); } return; } if (e.key === 'Escape') { if (this.sheet?.classList.contains('bare')) this.back(true); else if (this.sheet || this.line) this.shut(true); else if (this.extra) this.setExtra(null); else if (!this.simple && this.panel) { this.panel.destroy(); this.panel = null; this.f.close(); } } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
     // a browser sends no click for a second finger: while one hand plays the picture, the other can still press a button
     const down = new Map<number, Element>(); root.addEventListener('pointerdown', e => { const b = (e.target as Element).closest('button'); if (b && !e.isPrimary && e.pointerType === 'touch') down.set(e.pointerId, b); }, true);
     root.addEventListener('pointerup', e => { const b = down.get(e.pointerId) as HTMLButtonElement | undefined; down.delete(e.pointerId); if (b && !b.closest('.strip') && b.contains(document.elementFromPoint(e.clientX, e.clientY))) b.click(); }, true); root.addEventListener('pointercancel', e => { down.delete(e.pointerId); }, true);
@@ -46,13 +47,13 @@ export class Shell {
   /** It asks where to start. Nothing of an app runs behind it: the first one is made by the touch that opens it. */
   private home: HTMLElement | null = null;
   /** The address says what stands there: `#rdr` an app, nothing the first page. So a link opens an app, a reload stays, and Back on a phone goes home. */
-  private route() { let id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* it cannot be read: the first page */ } if (!MIRRORS.some(m => m.id === id)) this.front(); else if (this.home || this.run?.m.id !== id) this.go(id); }
+  private route() { if (this.gone && !(history.state as { alone?: boolean } | null)?.alone) { this.step = false; this.m.alone!.close(); } let id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* it cannot be read: the first page */ } if (!MIRRORS.some(m => m.id === id)) this.front(); else if (this.home || this.run?.m.id !== id) this.go(id); }
   /** `on`: one step more for Back. A closed frame may refuse: then the page works without an address. */
   private address(id: string, on: boolean): boolean { const to = `${location.pathname}${location.search}${id && `#${id}`}`; try { if (on) history.pushState({ home: true }, '', to); else history.replaceState(history.state, '', to); return true; } catch { return false; } }
   /** From the switch of apps. When the person came from the first page, it is one step back, so Back does not collect steps. */
   private goHome() { const step = (history.state as { home?: boolean } | null)?.home; if (step && location.hash) history.back(); else { this.address('', false); this.front(); } }
   private front() {
-    if (this.home) return; if (this.gone) this.m.alone!.close(); if (this.run) { this.shut(); this.lend(null); this.m.sound?.leave(); this.run.rest(); store.now(); } const h = this.home = el('div', 'home'), top = el('div', 'home-top'), apps = el('div', 'home-apps');
+    if (this.home) return; if (this.gone) { this.step = false; this.m.alone!.close(); } this.whole.leave(); if (this.run) { this.shut(); this.lend(null); this.m.sound?.leave(); this.run.rest(); store.now(); } const h = this.home = el('div', 'home'), top = el('div', 'home-top'), apps = el('div', 'home-apps');
     top.append(el('b', '', NAME), this.modes()); for (const t of TILES) { const q = el('button'); q.append(sign(t.id, 72), el('b', '', t.name), el('small', '', t.later ? W.later : FACES[t.id]?.for ?? t.does)); q.dataset.app = t.id; q.disabled = !!t.later; q.addEventListener('click', () => this.go(t.id)); apps.append(q); }
     h.append(top, el('h1', '', W.start), apps); for (const c of this.root.children) (c as HTMLElement).inert = true; this.root.classList.add('strip-frame'); this.root.append(h); this.toast.classList.remove('on');
     // each sign is cut to its drawing: so all have one height and one top, and begin where their name does
@@ -78,12 +79,12 @@ export class Shell {
   /** Where the person was in each app: Simple or Advanced, the panel, and how far it was moved. */
   private was = new Map<string, { mode: Mode; at: { section: string; tab?: string } | null; y: number }>();
   go(id: string, word?: string) {
-    const m = MIRRORS.find(x => x.id === id); if (!m) return; if (this.gone) this.m.alone!.close(); const old = this.run as Run | undefined, mode = this.f?.mode ?? 'simple';
+    const m = MIRRORS.find(x => x.id === id); if (!m) return; if (this.gone) { this.step = false; this.m.alone!.close(); } const old = this.run as Run | undefined, mode = this.f?.mode ?? 'simple';
     if (old && this.f) this.was.set(old.m.id, { mode, at: mode === 'advanced' && this.panel ? this.at : null, y: this.root.querySelector('.sf-body')?.scrollTop ?? 0 });
     let quiet = ''; if (old && old.m !== m) { const hears = m.hears?.(this.runOf(m).s) ?? null, goes = hears === old.m.id || this.lent === m.id; if (old.m.sound?.playing() && !goes) quiet = old.m.name; if (hears === old.m.id) this.lent = hears; else old.m.sound?.leave(); if (this.lent === m.id) this.lent = null; this.lend(hears); old.rest(); }
     this.address(id, !!this.home && !location.hash); this.home = null; this.toast.inert = false;
     this.shut(); this.extra = null; this.view = 'work'; this.panel?.destroy(); this.panel = null; this.at = null; this.f?.destroy(); this.f = undefined as unknown as Frame; this.run = this.runOf(m); this.alone = !!m.work.full?.(this.run.s);
-    this.place.replaceChildren(this.run.stage); this.over.hidden = true; this.views.hidden = true; const first = word ?? this.word.get(id) ?? m.first;
+    this.place.replaceChildren(this.run.stage); if (m.work.wide) this.place.after(this.wide); else this.wide.remove(); this.over.hidden = true; this.views.hidden = true; const first = word ?? this.word.get(id) ?? m.first;
     const tabs = (s: Section) => s.tabs.filter(t => t.when?.(this.run.s) ?? true).map(t => ({ name: t.name, fill: (box: HTMLElement) => { this.at = { section: s.name, tab: t.name }; this.fill([{ box, list: t.controls }]); } }));
     const all = (s: Section, box: HTMLElement) => { this.at = { section: s.name }; this.fill(s.tabs.filter(t => t.when?.(this.run.s) ?? true).map(t => { const one = this.run.control(t.controls[0]), h = el('h3', one && this.run.name(one) === t.name ? 'sr' : '', t.name), q = el('div', 'group'); h.dataset.tab = t.name; box.append(h, q); return { box: q, list: t.controls }; })); };
     this.f = frame(this.root, {
@@ -109,14 +110,17 @@ export class Shell {
     if (this.pass.dataset.of !== k) { this.pass.dataset.of = k; const bs = (on ? l : []).map(t => { const b = el('button'); b.append(el('span', '', t.act), sign(t.app!, 22)); b.addEventListener('click', () => void t.go()); return b; }); if (on && a) bs.unshift(this.aloneKey()); this.pass.replaceChildren(...bs); }
     for (const b of this.pass.querySelectorAll('button')) b.disabled = this.busy;
   }
-  /** A mode of the app has the page, and the wrapper is not there. */ private gone = false;
+  /** The picture alone on the screen, by the square key on it (`Work.wide`). */
+  private whole = new Whole(); private wide = el('button', 'square');
+  private wider() { const on = this.whole.on; this.wide.replaceChildren(on ? square.controls() : square.whole()); this.wide.setAttribute('aria-label', on ? W.controls : W.whole); this.root.classList.toggle('whole', on); }
+  /** A mode of the app has the page, and the wrapper is not there. */ private gone = false; /** Back on a phone ends it: one step of the history is its own. */ private step = false;
   private aloneKey() { const b = el('button'); b.dataset.name = 'alone'; b.append(keys(), el('span', '', this.m.alone!.name)); b.addEventListener('click', () => this.lone(b.parentElement!)); return b; }
   /** `from`: the row in which its key stands; the key can be a new one when the person comes back. */
   private lone(from: HTMLElement) {
-    if (this.gone || this.busy) return; const q = this.m.alone!; let w: { destroy(): void } | null = null; this.shut(); this.gone = true; this.root.hidden = true;
-    const back = () => { if (!this.gone) return; this.gone = false; w?.destroy(); this.root.hidden = false; this.f.refresh(); this.passes(); this.run.draw(); this.beside(); from.querySelector<HTMLElement>('[data-name=alone]')?.focus({ preventScroll: true }); };
-    // the back button of a phone goes back to the wrapper, and does not leave the page
-    try { q.open(this.run.hand, back); const C = (globalThis as { CloseWatcher?: new () => { onclose: (() => void) | null; destroy(): void } }).CloseWatcher; if (C && this.gone) { const c = new C(); c.onclose = () => q.close(); w = c; } } catch (e) { back(); this.say(e instanceof Error && e.message ? e.message : W.wrong); }
+    if (this.gone || this.busy) return; const q = this.m.alone!; this.shut(); this.gone = true; this.root.hidden = true;
+    const back = () => { if (!this.gone) return; this.gone = false; if (this.step) { this.step = false; history.back(); } this.root.hidden = false; this.f.refresh(); this.passes(); this.run.draw(); this.beside(); from.querySelector<HTMLElement>('[data-name=alone]')?.focus({ preventScroll: true }); };
+    try { history.pushState({ ...history.state, alone: true }, ''); this.step = true; } catch { /* a closed frame has no history */ }
+    try { q.open(this.run.hand, back); } catch (e) { back(); this.say(e instanceof Error && e.message ? e.message : W.wrong); }
   }
   private out() { const b = el('button', 'sf-out', W.export); b.dataset.name = 'out'; b.hidden = !this.run.m.out; b.addEventListener('click', () => this.run.m.out?.busy?.on(this.run.s) ? (this.run.m.out.busy.stop(this.run.s), this.run.draw()) : this.simple ? this.setExtra(this.extra === 'export' ? null : 'export') : this.sheet?.dataset.is === 'export' ? this.shut(true) : this.exports()); return this.outEl = b; }
   /** While something is recorded the Export button shows it and stops it. What started it closes, so Play is in reach. */

@@ -37,8 +37,8 @@ test.describe('the first page', () => {
     const n = await page.evaluate(() => suite.run.undo.length); expect(n).toBeGreaterThan(0); await page.keyboard.press('Control+z'); expect(await page.evaluate(() => suite.run.undo.length)).toBe(n); for (let i = 0; i < 12; i++) { await page.keyboard.press('Tab'); expect(await page.evaluate(() => document.activeElement === document.body || !!document.activeElement.closest('.home'))).toBe(true); }
     await app('rdr').tap(); await stands('rdr'); expect((await h.state()).work).toEqual(work); await menu('[data-app=esc]'); await stands('esc'); expect(await where(page)).toBe('#esc'); await menu('[data-app=grv]'); await stands('grv'); await page.goBack(); await expect(home).toBeVisible(); expect(await where(page)).toBe('');
     for (let i = 0; i < 3; i++) { await app('vdo').tap(); await stands('vdo'); await menu('.first'); await expect(home).toBeVisible(); } expect(await page.evaluate(() => history.length)).toBeLessThanOrEqual(steps + 1);
-    // Back also ends a mode that has the page
-    await app('vdo').tap(); await stands('vdo'); await page.locator('[data-name=alone]').tap(); await page.waitForFunction(() => pads.play.film?.stats.shown > 1); await page.evaluate(() => history.back()); await expect(home).toBeVisible(); await expect(page.locator('.play')).toHaveCount(0); expect(await page.evaluate(() => suite.root.hidden)).toBe(false); await end();
+    // Back ends a mode that has the page first, and then goes home
+    await app('vdo').tap(); await stands('vdo'); await page.locator('[data-name=alone]').tap(); await page.waitForFunction(() => pads.play.film?.stats.shown > 1); await page.evaluate(() => history.back()); await expect(page.locator('.play')).toHaveCount(0); expect(await where(page)).toBe('#vdo'); await expect(home).toHaveCount(0); await page.evaluate(() => history.back()); await expect(home).toBeVisible(); expect(await page.evaluate(() => suite.root.hidden)).toBe(false); await end();
   });
 
   test('an address opens its app, a reload stays there with the work, and an address that nobody knows opens the first page', async ({ browser }) => {

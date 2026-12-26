@@ -28,6 +28,8 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Done | done |  |
 | Auto | auto | yes |
 | Full | full | yes |
+| The whole screen | whole | yes |
+| Show the controls | controls |  |
 | Open … | open |  |
 | Later | later | yes |
 | Send to | sendTo | yes |
@@ -130,7 +132,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | This design has no use for it | pairing: when it is not there |  |
 | Style | style | yes |
 | Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus, De Stijl | style: steps |  |
-| Bars and right angles | style: line under it |  |
+| Grid, one accent | style: line under it |  |
 | Dialect | dialect | yes |
 | Only in Swiss, Brutalist, Postmodern and Bauhaus | dialect: when it is not there |  |
 | Graphic tiles | tiles-graphic | yes |
@@ -225,6 +227,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | New palettes | new-palettes: steps | yes |
 | Any style | any | yes |
 | Shelf | shelf | yes |
+| All, House | shelf: steps |  |
 | Ground colour | colour-ground | yes |
 | Ink colour | colour-ink | yes |
 | Accent colour | accents | yes |
@@ -760,7 +763,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Lead, Arp, Pad, Drone | layer1-mode: steps |  |
 | New notes | layer1-notes | yes |
 | New notes, Notes before | layer1-notes: steps |  |
-| Only a Lead, or an Arp in random order, has notes of its own | layer1-notes: line under it |  |
 | Lead style | layer1-style | yes |
 | Hook, Phrase, Roll, Drift, Pulse | layer1-style: steps |  |
 | Only in Lead | layer1-style: when it is not there |  |
@@ -961,12 +963,11 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Drift time | synth-driftRate | yes |
 | On | layer1-on | yes |
 | Slot | layer1-slot | yes |
-| 1 Echo, 2 Flanger | layer1-slot: steps |  |
 | Slot on | layer1-slot-on | yes |
 | Effect | layer1-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | layer1-effect: steps |  |
 | Mix | layer1-fx-0 | yes |
-| Time | layer1-fx-1 | yes |
+| Shift | layer1-fx-1 |  |
 | Feedback | layer1-fx-2 |  |
 | Cutoff | layer1-cutoff | yes |
 | Resonance | layer1-resonance | yes |
@@ -1019,7 +1020,6 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Key | key | yes |
 | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | key: steps |  |
 | Colour | colour | yes |
-| Dark, Sad, Deep | colour: steps |  |
 | From darker to brighter, on the next bar | colour: line under it |  |
 | Follow the pad | follow | yes |
 | Lead, Arp, Synth, Pad | follow: steps |  |
@@ -1165,12 +1165,13 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Screen, 9:16, 4:5, 1:1, 16:9 | format: steps |  |
 | Length | seconds | yes |
 | 8 s, 15 s, 30 s, 60 s | seconds: steps |  |
-| The film has 16 s: a loop needs whole rounds | seconds: line under it |  |
+| Beat 4 % faster, so the loop is clean | seconds: line under it |  |
 | Ending | closed | yes |
 | The end is the beginning | closed: line under it |  |
 | Frames | frames | yes |
 | 30, 60 | frames: steps |  |
 | With sound | with | yes |
+| No sound in this film | with: when it is not there |  |
 | Motion | way | yes |
 | Drift, Swell, Wave, Stretch, Build, Step, Turn, Slice | way: steps |  |
 | Amount | amount | yes |
