@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- The kit for Google Play in `docs/play/`: icon (a placeholder), feature graphic, thirteen pictures, the listing as a draft without a name, the answers for the forms, and what the Android project needs. A privacy page, `privacy.html`. The app is unchanged.
 - vdo, the sixth app: the mirror of the real one with its four themes, effects, scenes and export, pinned to a commit. Two scenes of Phosphor are left out until vdo has repaired their flashes. A poster of rstr is one theme more, and the live sound of rdr, grv or esc drives every theme.
 - `docs/MVP.md`: what the suite does, what it does not do yet, and how to try it in 5 minutes.
 - The switch of apps stands at the bottom: a grid of nine points opens a field for each app, with a sign in its own colour, the name and what it is for (`docs/chooser.png`). Under them stand light and dark, and on a tablet the side of the strip, as signs in one line.
