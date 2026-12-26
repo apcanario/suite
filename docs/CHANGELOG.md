@@ -62,6 +62,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - In the contract, `ahead` is in the place of `pic`: the strip has no pictures, the work beside the chosen value is made ahead.
 
 ### Fixed
+- The signs of rdr and vdo: the needle has clean ends, and the frame is narrower, with the weight of the others.
 - On a tablet a section opens at its top, and the frame stays where it is: Layout in rstr opened far down, or moved the whole page up.
 - No word or figure of the strip is cut at an edge of a phone, all words of one strip have one size, and a figure keeps its distance from the value.
 - grv held every song that a change had made, for ever.
