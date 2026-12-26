@@ -2,8 +2,12 @@
 // of them, so any scene becomes any state when each element goes to its new place. Lengths are in shorter sides of the picture at a depth of 1;
 // the eye is at 0 and looks along z.
 /** vec4 of numbers, and the elements: COLS along a row, ROWS rows. */
+import { HANDS } from '../../engine/feel.ts';
 import { AIR, BOTH, SPACE } from './space.ts';
-export const SIZE = 11, COLS = 96, ROWS = 48;
+import { MADE, PAINT, PLACE, RINGS, SIDES } from './tunnel.ts';
+import { FEEL } from './feel.ts';
+/** The first row for the hand of Play (touch.ts). */ export const HAND = 11;
+export const SIZE = HAND + HANDS, COLS = 96, ROWS = 48;
 /** What an order is called in the numbers. 1 to 3 are the states that scenes share; 0 is away. */
 export const KIND = { away: 0, one: 1, dots: 2, lines: 3, shaft: 10, dunes: 11, ribbon: 12, meter: 13, drift: 14, script: 15, orb: 16, whirl: 17, cable: 18, passage: 19, haze: 20, chart: 21, swarm: 22 } as const;
 /* 0: scene, state, from one to the other, the order in which they go  1: bass, middle, high, beat  2: seconds since the beat, density, size, beats since home
@@ -22,6 +26,7 @@ const NAMES = /* glsl */`
 #define THICK pow(4.,L[2].z-.5)
 #define LARGE pow(1.8,L[2].z-.5)
 float bump(float x){return exp(-x*x);}
+vec2 turn(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
 #define LIFE L[9].x
 #define FULL L[9].y
 // the slow drives (src/engine/life.ts has the same ones): from -1 to 1 and back in p seconds; and a list of six, where it rests at each number and goes on to the next
@@ -35,7 +40,6 @@ export const ELEMENT = /* glsl */`
 ${NAMES}const float C=${COLS}.,R=${ROWS}.;
 struct E{vec3 p,q;float w,t,b,s;};
 float rnd(int a,int b){uint n=uint(a+911)*1597334673u^uint(b+77)*3812015801u;n^=n>>15;n*=2146121005u;n^=n>>13;n*=1597334677u;n^=n>>16;return float(n>>8)/16777216.;}
-vec2 turn(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
 // fewer rows when Density is low: every other one goes first, then every other one of the rest
 float rank(int j){return j%8==0?0.:j%4==0?.25:j%2==0?.5:.8;}
 float there(int j){return clamp((L[2].y-rank(j))/.2+1.,0.,1.);}
@@ -129,7 +133,9 @@ E order(int kind,int i,int j){
     // points of light on their way past the eye: spread out, then in arms, then in a tube or a sheet; the way itself bends
     float arms=among(vec3(3,5,2),vec3(4,1,6),59.,.1,0.),group=smoothstep(.15,.9,.5+.5*W(59.,-.25)),tube=smoothstep(.3,.9,.5+.5*W(83.,.62)),flat_=smoothstep(.45,.95,.5+.5*W(101.,.45));a=mix(a,(floor(a/TAU*arms)+.5+.16*sin(a*7.))*TAU/arms,group*.93);r=mix(r,.62+.14*(rnd(i+7,j+3)-.5)+.12*sin(z*2.+LIFE*.6),tube);
     a+=LIFE*.14+z*(1.1*W(71.,L[3].x)*(.35+FULL)+.3*MID);
-    vec2 way2=vec2(W(29.,0.),W(37.,.3))*(.02+.05*FULL);float tip=LIFE*.05;vec2 pp=vec2(cos(a)*r,sin(a)*r);pp.y*=mix(1.,.34,flat_);pp.y-=.08*flat_;pp=turn(pp,tip*flat_+.5*W(43.,.1));e.p=vec3(pp+way2*z*z,z+.1);float long_=(.02+.16*FULL+.30*BASS+.16*g)*fast;e.q=vec3(pp+way2*(z+long_)*(z+long_),z+.1+long_);e.w=(.0028+.009*big)*THICK;e.t=rnd(i+5,j+5)*.34+z*.10;e.b=smoothstep(5.,2.6,z)*smoothstep(0.,.25,z)*(.75+.8*big+.9*glint(i,j))+1.2*g*smoothstep(0.,.3,z);}
+    vec2 way2=vec2(W(29.,0.),W(37.,.3))*(.02+.05*FULL);float tip=LIFE*.05;vec2 pp=vec2(cos(a)*r,sin(a)*r);pp.y*=mix(1.,.34,flat_);pp.y-=.08*flat_;pp=turn(pp,tip*flat_+.5*W(43.,.1));e.p=vec3(pp+way2*z*z,z+.1);float long_=(.02+.16*FULL+.30*BASS+.16*g)*fast;e.q=vec3(pp+way2*(z+long_)*(z+long_),z+.1+long_);e.w=(.0028+.009*big)*THICK;e.t=rnd(i+5,j+5)*.34+z*.10;e.b=smoothstep(5.,2.6,z)*smoothstep(0.,.25,z)*(.75+.8*big+.9*glint(i,j))+1.2*g*smoothstep(0.,.3,z);
+    // a streak that the bass draws out spreads its light: with more light too, each blow would be a flash
+    e.b*=1.-.6*smoothstep(.1,.6,BASS);}
   else if(kind==15){
     int g4=i/24,k=i%24,col=j+g4*48;float a=rnd(col,3),z=.62+2.9*fract(a*7.+float(g4)*.25),pitch=.074,x=(rnd(col,11)-.5)*2.*(L[4].x*z+.12),run=rnd(col,5)<.3?2.:1.,tall=2.*L[4].y*z+24.*pitch,y=(.5-fract(rnd(col,8)+LOOP*run))*tall,lead=float(k)/23.;
     vec3 p=vec3(x,y+(float(k)-11.5)*pitch,z);float yaw=.62*W(53.,L[3].x*.4)*(.35+FULL)+.2*MID*W(7.,0.);
@@ -143,6 +149,7 @@ E order(int kind,int i,int j){
     float y=(rnd(i+3,n+60)-.5)*(.10+.12*FULL)*exp(-r*2.)+.10*FULL*sin(r*11.-LIFE*.9)*r+.12*W(53.,0.)*r*sin(a+LIFE*.2)+.16*g+.05*MID*sin(a*float(arms)+r*14.)*r;vec3 p=vec3(cos(a)*r,y,sin(a)*r)*1.05;p.yz=turn(p.yz,-.92+.44*W(73.,L[3].z*.25+.05));p.xy=turn(p.xy,(L[3].w-.5)*1.4+.9*W(89.,0.));p.xy+=vec2(.14*W(59.,.3)*L[4].x,.22*W(101.,.7)*L[4].y);p.z+=1.05;
     float big=pow(rnd(i+9,n+31),10.);e.p=e.q=p;e.w=(.0025+.0065*big)*THICK;e.t=r*.85+.05*a0;e.b=.48+.85*exp(-r*4.5)+.5*big+1.1*glint(i,n)+1.3*g;}
   return e;}
+${FEEL(HAND)}
 void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign){
   int i=ELEMENT%${COLS},j=ELEMENT/${COLS};float go=L[0].z,way=L[0].w,shown=there(j)*L[4].z;
   // the arms of the spiral are the same row again and again, so there it is the columns that go
@@ -160,6 +167,7 @@ void element(out vec3 p,out vec3 q,out float wide,out vec3 col,out float sign){
   }
   p=a.p;q=a.q;wide=a.w*(1.+.8*max(0.,1.-L[2].y*2.));sign=a.s;float c=.5-.5*cos(TAU*(a.t+DRIFT*(1.-min(1.,go))));vec3 ink=mix(L[5].rgb,L[6].rgb,c);// more and thicker strokes lie over each other: each gives less, so the picture does not burn out
   float light=a.b*shown*(1.+(.5-L[2].y)*.8)*pow(THICK,-.45)*(1.+.6*max(0.,1.-L[6].w*2.));col=ink*min(light,1.15)+vec3(.55)*max(0.,light-1.15);
+  feel(p,q,col);
 }`;
 /** The echo: the last picture comes back larger, turned, moved and weaker, and its light goes over to the other colour. */
 export const ECHO = /* glsl */`
@@ -168,3 +176,5 @@ vec2 echo(vec2 p,float k){float a=-L[7].y*k,c=cos(a),s=sin(a);return vec2(p.x*c-
 vec3 fade(vec3 c,float k){float d=min(.62+.31*L[6].w,L[6].w*20.);vec3 to=mix(vec3(dot(c,vec3(.33))),L[6].rgb*dot(c,vec3(.42)),.8);return max(vec3(0),mix(c,to,.05*k)*pow(d,k)-.0025*k);}`;
 /** The smoke. What stays of it from step to step is in the echo, so each step adds only a part. */
 export const SMOKE = `${NAMES}${AIR}`;
+/** The skins of the tunnel. */
+export const SKIN = { rings: RINGS, sides: SIDES, layers: 2, place: `${NAMES}${PLACE}`, paint: `${NAMES}${PAINT}`, made: MADE, on: (n: Float32Array) => n[0] === KIND.passage && n[2] < 1 };

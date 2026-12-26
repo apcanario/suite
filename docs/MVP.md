@@ -26,7 +26,6 @@ Open https://apcanario.github.io/suite/ on a phone, held upright, sound on. (Or 
 - Nobody has tried it on a real phone, in Safari or in Firefox, and nobody has listened to it: all was seen in Chromium on a desktop, with real touch events. How fast the films are on a phone is not known.
 - A poster in motion has no finish (grain, glitch) and no effects.
 - The films of Swiss, Phosphor, Brutalist and Liquid hear each hit, but go by their own tempo.
-- Two scenes of Phosphor in vdo, Sound bars and Star flight, are left out: with some settings they flash more than twice a second. They come back when vdo has repaired them.
 - Keep in vdo stores the settings, and not the very moment on the screen.
 - An export needs the length of the film to record the sound, and then the time to draw it. It is slower without a graphics card.
 - After ten minutes round all six apps the memory of the page has grown by 53 MB; the limit is 40 (`backlog/10-vdo.md`).
