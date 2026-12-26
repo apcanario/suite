@@ -55,8 +55,8 @@ export class Shell {
     if (this.home) return; if (this.gone) this.m.alone!.close(); if (this.run) { this.shut(); this.lend(null); this.m.sound?.leave(); this.run.rest(); store.now(); } const h = this.home = el('div', 'home'), top = el('div', 'home-top'), apps = el('div', 'home-apps');
     top.append(el('b', '', NAME), this.modes()); for (const t of TILES) { const q = el('button'); q.append(sign(t.id, 72), el('b', '', t.name), el('small', '', t.later ? W.later : FACES[t.id]?.for ?? t.does)); q.dataset.app = t.id; q.disabled = !!t.later; q.addEventListener('click', () => this.go(t.id)); apps.append(q); }
     h.append(top, el('h1', '', W.start), apps); for (const c of this.root.children) (c as HTMLElement).inert = true; this.root.classList.add('strip-frame'); this.root.append(h); this.toast.classList.remove('on');
-    // each sign begins where its name does, also a narrow one
-    for (const s of h.querySelectorAll<SVGSVGElement>('.home-apps .sign')) s.setAttribute('viewBox', `${s.getBBox().x - .6} 0 24 24`);
+    // each sign is cut to its drawing: so all have one height and one top, and begin where their name does
+    for (const g of h.querySelectorAll<SVGSVGElement>('.home-apps .sign')) { const q = g.getBBox(); g.setAttribute('viewBox', `${q.x} ${q.y} ${q.width} ${q.height}`); g.style.aspectRatio = `${q.width} / ${q.height}`; }
     if (this.run) apps.querySelector<HTMLElement>(`[data-app="${this.run.m.id}"]`)?.focus({ preventScroll: true });
   }
 
