@@ -50,7 +50,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The menu shows the version of each app.
 
 ### Changed
-- The shared library is the newest one (toolkit `29442da`). When you come back to the page with Back, each control shows its real value. A note that slides in under a finger no longer takes the tap.
+- The shared library is the newest one (toolkit `1b80b05`). When you come back to the page with Back, each control shows its real value. A note that slides in under a finger no longer takes the tap.
 - fnt is the one of 718cb3d, taken by the sync.
 - The gate runs the page tests in two halves, `page:beside` and `page:quiet`, and each has ten minutes for itself. The tests and their limits are the same.
 - rstr is the one of a5e1b6d, taken by the sync.
