@@ -23,21 +23,15 @@ const same = async () => {
     for (let k = 0; k < 3; k++) { await cdp.send('HeapProfiler.collectGarbage'); await p.waitForTimeout(300); }
   }
 };
-const hand = i => { const r = suite.run, l = suite.m.strip(r.s, false).map(k => r.control(k)).filter(c => c.kind === 'range' || c.kind === 'steps'), c = l[i % l.length], n = c.kind === 'range' ? c.max : c.steps(r.s, r.n).length - 1; r.begin(); for (let k = 0; k < 6; k++) r.put(s => c.set(s, Math.round((c.min ?? 0) + (n - (c.min ?? 0)) * ((i * 7 + k * 3) % 11) / 10), r.n)); r.end(); };
 const one = async (id, i) => {
-  await p.evaluate(id => suite.go(id), id); await p.evaluate(hand, i);
+  await p.evaluate(id => suite.go(id), id); await p.evaluate(i => { const r = suite.run, l = suite.m.strip(r.s, false).map(k => r.control(k)).filter(c => c.kind === 'range' || c.kind === 'steps'), c = l[i % l.length], n = c.kind === 'range' ? c.max : c.steps(r.s, r.n).length - 1; r.begin(); for (let k = 0; k < 6; k++) r.put(s => c.set(s, Math.round((c.min ?? 0) + (n - (c.min ?? 0)) * ((i * 7 + k * 3) % 11) / 10), r.n)); r.end(); }, i);
   await p.locator('.sf-acts .main').tap(); await p.waitForTimeout(500); await p.evaluate(() => { suite.f.setMode('advanced'); suite.f.open(suite.m.sections[1].name); }); await p.locator('.views button', { hasText: 'Full' }).tap(); await p.waitForTimeout(200); await p.keyboard.press('Escape'); await p.evaluate(() => suite.f.setMode('simple')); await p.waitForTimeout(300);
 };
-// what an engine makes at its first use and then keeps, up to a ceiling, is there before the first look: rstr alone has 200 MB of it (fonts, canvases, and the two tables of its solid
-// things), and the rounds reach it only after 20 to 30 of them. So the hands of the first 60 rounds go over each app once, with no waits; then its state is the one of before. What
-// grows with each round still grows after it: with the recordings of esc loaded at each visit again, this run is red
-const empty = await size(); for (const id of apps) { const was = await p.evaluate(id => { suite.go(id); return suite.run.s; }, id); for (let i = 0; i < 60; i++) { await p.evaluate(hand, i); await p.waitForFunction(() => suite.run.settled); } await p.evaluate(s => suite.run.put(() => s), was); } console.log(`filled: ${empty} MB to ${await size()} MB`);
 // what is kept on purpose is full before the first look: 60 steps of Undo in each app. Else they fill for as many rounds, and read as a leak
 for (const id of apps) await p.evaluate(id => { suite.go(id); const r = suite.run; for (let i = 0; i < 70; i++) { const l = suite.m.strip(r.s, false).map(k => r.control(k)).filter(c => c.kind === 'range' || c.kind === 'steps'); for (const c of l) { const n = c.kind === 'range' ? c.max : c.steps(r.s, r.n).length - 1, a = c.min ?? 0, s = c.set(r.s, a + (i + 1) % (n - a + 1), r.n); if (s.work !== r.s.work) { r.put(() => s); break; } } } if (r.undo.length < 60) throw new Error(`${id}: Undo has ${r.undo.length} steps`); }, id);
-const poster = await p.evaluate(() => { suite.go('rstr'); return suite.run.s; }); // each look is on this one: from poster to poster the process moves by 100 MB
 const song = apps.includes('grv') ? await p.evaluate(() => suite.runs.get('grv').s) : null;
 const out = [], t0 = Date.now(), at = () => (Date.now() - t0) / 6e4; let i = 0;
-while (at() < minutes) { for (const id of apps) await one(id, i); i++; if (at() >= (out.length + 1) * minutes / 10) { await same(); const was = await p.evaluate(s => { suite.go('rstr'); const r = suite.run, was = r.s; r.put(() => s); return was; }, poster); await p.waitForTimeout(1500); await p.waitForFunction(() => suite.run.settled); out.push(await look()); await p.evaluate(s => suite.run.put(() => s), was); console.log(`${at().toFixed(1)} min, ${i} rounds`, JSON.stringify(out.at(-1))); } }
+while (at() < minutes) { for (const id of apps) await one(id, i); i++; if (at() >= (out.length + 1) * minutes / 10) { await same(); await p.evaluate(() => suite.go('rstr')); await p.waitForTimeout(1500); out.push(await look()); console.log(`${at().toFixed(1)} min, ${i} rounds`, JSON.stringify(out.at(-1))); } }
 // what a browser cleans by itself goes up and down: a leak lifts the lowest point. The first two tenths fill the pictures beside the strip and what the browser keeps for itself
 if (out.length < 10) bad.push(`only ${out.length} looks: too short a run to say that it is steady`);
 const low = (l, k) => Math.min(...l.map(q => q[k])), a = out.slice(2, 6), z = out.slice(-4), grown = Object.fromEntries(Object.keys(out[0]).map(k => [k, +(low(z, k) - low(a, k)).toFixed(1)]));

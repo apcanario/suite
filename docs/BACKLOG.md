@@ -102,6 +102,15 @@ When the sync has taken it, `fill` here can go: the test of the poster then hold
 #### Not proved
 That the red run on GitHub had late frames and not a held picture: its log does not say it. A second red run, 51995597530, which stopped the sync of vdo 67a0a58, looks the same; that version changes nothing in Play. In 33 comings of the poster, over 17 scenes, the limit held nothing back, so late frames are the likely one. Both leave the window empty in the same way, and both are repaired for the poster.
 
+### 13-memory-of-rstr · rstr keeps 40 to 50 MB of tables for the rest of the visit (S · waits for rstr: src/engine/graphics/solid/raster.ts gives its two tables back after a large picture)
+
+SU-7. Found while the ten-minute round was measured. It is no leak: it has a ceiling. On a phone it is still much memory for nothing.
+
+- **Where:** `apps/rstr/src/engine/graphics/solid/raster.ts`, lines 25 and 75. `zs` and `ts` have four places for each point of the picture, 8 bytes for each. They grow to the largest solid thing that was drawn, up to 50 MB for a sheet of 1080 x 1440, and are never given back.
+- **The proof:** a snapshot of the heap of the worker after 40 rounds: 82 MB in all, and 40 MB of it are these two, held by `zs` and `ts` themselves. After the first round they are not there.
+- **Beside it, in the same engine, each with a ceiling:** 16 drawn solids (`raster.ts`, lines 24 and 47), 24 meshes (`bodies.ts`, line 20), 23 more fonts in 40 rounds.
+- **The repair, for the repo of rstr:** as the last line of `raster`, after line 133: `if (n > 1 << 20) { zs = new Float32Array(0); ts = new Int32Array(0); }`. Tried in a copy outside the repo: the heap of the worker after 40 rounds is 41 MB in the place of 82. The time of a drawing and the pictures were not compared.
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -130,8 +139,15 @@ From a fresh review by touch of all five, in the order of how much it hurts.
 3. **The themes of the real app do not know the tempo** of rdr and grv. They hear each hit. To go by the bar, the engine must be able to take a tempo from outside: a change in the repo of vdo.
 4. **Effects over a poster.** The effects of vdo lie over any finished picture, so they could lie over a poster too. A change in the repo of vdo first: its pipe has no way in for a picture from outside.
 5. **More themes.** Pixel is in the repo of vdo and not in its list yet. It comes in by itself with a newer take; look then at the panel Theme at 360 px.
-6. **The memory with vdo.** The ten-minute round (`node tests/round.mjs 10`) over six apps was red on the process: +53 MB, the limit is 40 and stays. Heap, listeners and sound nodes were inside their limits. Likely cause: each theme and each effect builds its shaders at its first use, and the round reaches them one by one. For it: vdo alone +6 MB in 5 minutes; with all themes and effects used once first, +4 MB in 38 rounds. Not proved for all six together. Try: let the round use each theme and effect once before its first look. Measured with no graphics card: there the shaders stand in the memory of the machine.
+6. **The memory with vdo:** measured again (SU-7). No leak, and nothing in the suite to repair. `node tests/round.mjs 10`, unchanged, on main of 26 December: the process grew by -1, +15, +20, +38 and +6 MB. The limit is 40 and stays. In the first four runs, two or three stood beside each other on one machine; the last was alone. **But that last run was red on the sound nodes** (point 8).
+   - **Which app, now:** each app alone for 40 rounds. vdo stands at 380 to 411 MB from round 5 on; esc, rdr and fnt are flat or nearly so. grv is flat too. rstr goes from 257 to 480 MB in 30 rounds and then stands between 468 and 535, up to round 75.
+   - **What it is:** what the engine of rstr makes at its first use and keeps, up to a ceiling: fonts, canvases, meshes, and two tables of 40 MB together (`backlog/13-memory-of-rstr.md`). The part of vdo is its drawing contexts, one for each theme in the page and in the worker: 24 to 33 MB until round 17, then flat.
+   - **The +53:** the commit that wrote it (`359320c`) gave +26 when it was run again, so the +53 itself was not seen. In that run the contexts of vdo came one by one until round 52, 16 to 44 MB, and the canvases rose by 20. That is a filling which falls between the first looks and the last ones, and it has a ceiling too: four themes.
+   - **How sure the green is:** the looks of one run differ by up to 110 MB, so the figure moves by some 20 MB from run to run, and +38 is near the limit. One red run is no proof of a leak: run it again, then each app alone (`node tests/round.mjs 10 rstr,vdo`).
+   - **Tried in the test and dropped:** the hands of 60 rounds before the first look, and the same poster at each look. +13, +26 and +30 MB, so no gain.
+   - Not looked at: a real phone, a machine with a graphics card.
 7. **Play of vdo:** done, Play pads (`docs/vdo.md`). Open: the TV on the cable of a phone, which needs the native part and the poster on its page; `src/mirrors/vdo/play.ts` uses inner parts of its Play (`NEEDS`), and a door in the repo of vdo for one bank more and for sounds more would make that safe.
+8. **The sound nodes in the ten-minute round:** open, cause not known. With the unchanged test on main one run of five was red: +340, the limit is 60. The count goes up one time by some 500 and then stands (1653, then 1958, 1958, 2099, 1993, 2165, 2003); in the other four runs the lowest of the last looks was 1447 to 1574. The heap stayed inside its limit. In runs of the test with another beginning it came too (+494, +81). grv alone for 40 rounds came back to 1394 and stood. Likely, not proved: voices of a synth of grv that still ring when the look takes them back. Try: print the voices of each synth (`same` in `tests/round.mjs`) and compare a high look with a low one.
 
 ## Done
 

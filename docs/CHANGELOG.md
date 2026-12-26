@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- SU-7 · 2026-12-26 · 20:07 to 21:24 UTC · 77 min. Records only: the ten-minute round is inside its limit for the memory, -1 to +38 MB in five runs, and what fills is rstr up to a ceiling (`backlog/10-vdo.md`, `backlog/13-memory-of-rstr.md`). One of the five was red on the sound nodes, which is open. Waiting: none over 30 minutes.
 - vdo has the whole screen at any time: a square key on the picture, in Simple and in Advanced; the same key, Back and Escape bring the rest back. In Play it is the key Full, and a square key with a sign of sliders brings the keys, in the place of the small box (`docs/play-in-suite.png`).
 - Play with a second window is a desk: all keys large on this screen, the picture on the other one, with the poster of rstr and the sound of rdr, grv and esc.
 - A first page: "Where do you want to start today?", and a large field for each app with its sign, its name and what it is for (`docs/home.png`, `docs/home-light.png`). No app runs before the touch. The address names the app (`#rdr`): a link opens it, a reload stays there, and Back on a phone goes to the first page, as Home in the switch of apps does.

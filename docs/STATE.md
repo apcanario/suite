@@ -32,7 +32,8 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 - The Japanese fonts of rstr (21 MB) are not in the suite: the phone draws those letters, and a line says so.
 - In a closed frame a page may not save a file. The one-file build then shows the picture to hold.
 - The recordings of esc are not in the offline shell: with no network the engine makes those sounds.
-- The ten-minute memory round is red on the process with vdo in it (`backlog/10-vdo.md`, point 6).
+- The ten-minute round is inside its limit for the memory, five runs of five; one of them was red on the sound nodes, and why is not known (`backlog/10-vdo.md`, points 6 and 8).
+- rstr keeps two tables of up to 50 MB after a large solid thing was drawn. The repair is for the repo of rstr and stands in `backlog/13-memory-of-rstr.md`.
 - After a change of Audio, grv throws when Crush or Shifter goes on. The repair belongs in the repo of groovebox and stands ready in `backlog/09-second-engine-of-grv.md`.
 - `backlog/02-nightly.md` is open.
 
@@ -58,6 +59,7 @@ Where it still feels like five apps, and what else is open: `backlog/07-one-app.
 - Tone's clock can stand for ever on a glide between two tempos that differ only in the last digits: `doors/tempo.ts`. Keep it with a newer Tone until its own formula is right.
 - In a worker never name a font before it is loaded, not even to measure: it draws with the stand-in from then on. `form` in `src/mirrors/rstr/bench.ts` shows the way, and a test draws after each of fourteen shuffles beside the real app.
 - An engine that needs a thing of the browser at its start gets it at the door: Tone, under grv, opened an audio context when the page was loaded (`doors/still.ts`).
+- The ten-minute round moves by some 20 MB from run to run. rstr alone fills 200 MB in 30 rounds and then stands: a rise before that is no leak. Look at each app alone before you search (`backlog/10-vdo.md`, point 6).
 - A picture from the bench is an ImageBitmap: `spend` it in `src/shell/run.ts` when nobody needs it, else the process grows by hundreds of MB.
 - An app that sounds lives in the page and outlives its picture: `leave` must stop and close all. The frames of a picture stop by themselves when it is not on the page.
 - A file of `apps/` that the page loads by its address: name it in `doors/<app>.ts` inside a function, as esc does with its recordings. At the top of a file such an address breaks the one-file build.

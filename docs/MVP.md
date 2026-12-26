@@ -30,6 +30,5 @@ Open https://apcanario.github.io/suite/ on a phone, held upright, sound on. (Or 
 - The films of Swiss, Phosphor, Brutalist and Liquid hear each hit, but go by their own tempo.
 - Keep in vdo stores the settings, and not the very moment on the screen.
 - An export needs the length of the film to record the sound, and then the time to draw it. It is slower without a graphics card.
-- After ten minutes round all six apps the memory of the page has grown by 53 MB; the limit is 40 (`backlog/10-vdo.md`).
 - grv can stop with an error after another choice under Audio, when a song then uses Crush or Shifter. Load the page again (`backlog/09-second-engine-of-grv.md`).
 - No name, no public address, no store: left out on purpose.
