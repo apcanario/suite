@@ -88,3 +88,4 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Type keeps its place on the strip through a Shuffle. Undo brings back a deleted kept poster, and is there after a new start. Kept shows the poster at the point.
 - Simple says how many files it saves, and has Bleed for Print.
 - The strip goes to the left side at once. A phone on its side has the strip beside the work. The poster is sharper while the finger moves.
+- Project template updated to v0.27.0-799-g29442dac.
