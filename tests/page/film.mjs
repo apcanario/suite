@@ -50,7 +50,7 @@ test.describe('vdo', () => {
   // The limit of vdo, asked again in the suite: here its film is drawn from the suite's own bundle. Phosphor with a hard beat, the controls at their ends and, for each second film, all
   // effects at 100. A flash: the light of the picture, or of a quarter of it, goes up and down by a tenth and more. SEED=1000 takes other films.
   // Alone: with no graphics card it takes every processor, and the tests beside it run out of their time.
-  for (const part of [0, 1]) test(`Phosphor never flashes more than twice in a second, over several seeds, with all effects and without, part ${part + 1} @alone`, async ({ browser }) => {
+  for (const part of [0, 1]) test(`Phosphor never flashes more than twice in a second, over several seeds, with all effects and without, part ${part + 1} @light`, async ({ browser }) => {
     test.setTimeout(150000); const { page, end } = await open(browser); await set(page, 'theme', 'phosphor'); const r = await page.evaluate(async ([part, more]) => {
       film.stop(); const { Walk, Follower, rules, themeOf, visit } = film.parts, w = 36, h = 52, fps = 30, S = 6, W0 = w * fps, lin = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }), whole = suite.run.s, base = { work: whole.work.film, desk: whole.desk.film }, t = themeOf(base.work), ends = [[50, 50], [100, 100], [0, 100], [100, 50], [50, 100], [0, 0]], all = []; let worst = 0;
       const films = [...['drift', 'meter'].flatMap(id => [0, 1, 2, 3, 4, 5, 6, 7].map(k => [id, k])), ...t.scenes.map(q => q.id).filter(id => id !== 'drift' && id !== 'meter').map((id, i) => [id, i])].filter((_, i) => i % 2 === part);

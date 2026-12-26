@@ -54,7 +54,7 @@ The limits are the ones of before. The listeners and the process also measured t
 
 ## The check on GitHub: 7 min 52 s, target 5
 The page tests take 389 s of it. Measured here with 3 at a time: 204 s for the 113 that may run side by side (561 s of work), 86 s for the 10 that must run alone.
-- **Proposal: two jobs side by side.** Job 1: types, unit tests and `playwright test --workers=2 --grep-invert @alone --shard=1/2`. Job 2: the same with `--shard=2/2`, then the 10 with `@alone`, then `pwa.mjs`. To even them out, `--shard` can be 3 to 2 parts.
+- **Proposal: two jobs side by side.** Job 1: types, unit tests and `playwright test --workers=3 --grep-invert "@alone|@light" --shard=1/2`. Job 2: the same with `--shard=2/2`, then the 5 with `@light` and the 12 with `@alone`, then `pwa.mjs`. To even them out, `--shard` can be 3 to 2 parts.
 - Reckoned, not tried: 83 s for the start in each job, and half of 389 s: about 4 min 40 s. It costs about 80 s more of paid minutes for each run.
 - It changes `.github/workflows/gate.yml` and `scripts/release/`, which are guarded: it needs the label and a yes. The required check must then wait for both jobs.
 - The hook at the end of a turn needs `VERIFY_CHROMIUM` in the cloud, else every page test fails for want of a browser.
