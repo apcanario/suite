@@ -1,4 +1,4 @@
-# suite: the answers for the forms of Google Play
+# Kuro Suite: the answers for the forms of Google Play
 
 Play Console: **Monitor and improve > Policy and programs > App content**. The words of a form can differ from these; the facts stay the same.
 

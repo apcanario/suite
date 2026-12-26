@@ -1,6 +1,6 @@
-# Suite
+# Kuro Suite
 
-One wrapper and one look for a set of creative apps, with the engines of the real apps inside. "Suite" is a working name.
+One wrapper and one look for a set of creative apps, with the engines of the real apps inside. The apps in it are KS RSTR, KS FNT, KS ESC, KS RDR, KS GRV and KS VDO; in the code, the address and the commands they keep their ids (`rstr`, `#rstr`).
 
 It is a test beside the apps, not in their place. The real apps stay as they are, in their own repos, and nothing goes from here into them.
 
@@ -16,12 +16,12 @@ What to try first, in 5 minutes: `docs/MVP.md`.
 
 | App | State |
 |---|---|
-| rstr, posters | the whole app: Simple, Advanced, export |
-| esc, a place to listen to | the whole app: the pan, the ring, the scenes, the sounds |
-| rdr, rings that play | the whole app with its sound: Rings, Pad, Bloom (`docs/rdr.md`) |
-| fnt, your own typeface | the whole app: letter, word, page, the font file, and the way into rstr (`docs/fnt.md`) |
-| grv, groovebox | the whole app with its sound: Simple, Advanced, takes as WAV (`docs/grv.md`) |
-| vdo, pictures that move | the whole app: four themes, effects, sound, export; and a poster of rstr as one theme more. The sound of rdr, grv or esc drives all of them (`docs/vdo.md`) |
+| KS RSTR, posters | the whole app: Simple, Advanced, export |
+| KS ESC, a place to listen to | the whole app: the pan, the ring, the scenes, the sounds |
+| KS RDR, rings that play | the whole app with its sound: Rings, Pad, Bloom (`docs/rdr.md`) |
+| KS FNT, your own typeface | the whole app: letter, word, page, the font file, and the way into KS RSTR (`docs/fnt.md`) |
+| KS GRV, groovebox | the whole app with its sound: Simple, Advanced, takes as WAV (`docs/grv.md`) |
+| KS VDO, pictures that move | the whole app: four themes, effects, sound, export; and a poster of KS RSTR as one theme more. The sound of KS RDR, KS GRV or KS ESC drives all of them (`docs/vdo.md`) |
 
 ## Work on it
 
