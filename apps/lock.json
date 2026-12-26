@@ -1019,7 +1019,7 @@
     "engines/file-out.js"
    ],
    "leave": "\\.test\\.ts$",
-   "commit": "6b8b4258516536693adcd151c90080b2e34b82f2",
+   "commit": "67a0a5888a9101a9b055b1c15f21c7e31cb14f30",
    "files": [
     "14f8dfd5f2fb1cfe07f4d53acd8ab2c494d4689981d46f9fb21002fa8ac8ddd6 engines/file-out.js",
     "9b2525a22f5b0bcb76803d75e6ebbe28fa45b23681cf638d5a3185785f500b62 lib/core.js",
@@ -1071,7 +1071,7 @@
     "084fd1a439063aba95f42c14912dce043810e0ee87222cfb549d988529e3be7b src/shell/option.ts",
     "748461fd4998d79a6ec34bf0196515348aafa0a2a0968fdf792be9f6236b1e1c src/shell/panel.ts",
     "3e08fa348b680a74a2c908c469bd4855a9ec44c76f3297a3a86a1d3475fcc892 src/shell/run.ts",
-    "a6c98da56c103694da55db605e8999baee5b8b4ada36564e139f56857908405b src/shell/shell.ts",
+    "ac26b51721b1666b7d361998c60d4aabdb5e4a2df58c1929e4b4601e8ce5f5db src/shell/shell.ts",
     "624c72daa955744026b52c78d97e98c2978594e708ac3437ab796f9e862c57b9 src/shell/store.ts",
     "0698ca3738505824164ae922bfddbf8d79d2f02d8da1299a6b2e32c95b0b3271 src/strip/strip.css",
     "7d6627a6f0a0876b663cd3c142cb6cd6814b2ec0a8021d76fc35c35161c74795 src/strip/strip.d.ts",
@@ -1120,7 +1120,7 @@
     "8a0001214be5a20afeb4501802fc97fa3365403a122bc94db54ae59d3344e06b src/themes/swiss/scenes.ts",
     "03d0a817d065455a8c470fc47ab0e6a46ad55056e8f2d7b14b0474ebc3cba449 src/themes/swiss/shader.ts",
     "5264cde257f6666f2820c36a31ac711db53963a67f9aeb6cf90e509d84d27adc src/themes/swiss/touch.ts",
-    "352cea7686ac00fb453506aff583a1765b6e462b10702795fadc34c8703e7151 src/words.ts"
+    "caad4ff30fbb0d7fd50e35e0617a7ffed06e9f97eb12c3e23b0c55c98d149734 src/words.ts"
    ]
   }
  }

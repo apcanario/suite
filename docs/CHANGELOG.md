@@ -50,7 +50,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The menu shows the version of each app.
 
 ### Changed
-- vdo is the one of 6b8b425, taken by the sync.
+- vdo is the one of 67a0a58, taken by the sync.
 - grv is the one of 3beefbc, taken by the sync.
 - rdr is the one of 36acc90, taken by the sync.
 - esc is the one of e6ad284, taken by the sync.
