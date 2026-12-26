@@ -17,7 +17,7 @@ test.describe('the chain', () => {
     await send(page, h, FILM); await page.waitForFunction(() => mover.stats.posters > 0); expect(await page.evaluate(() => JSON.stringify(suite.run.s.work.poster.poster))).toBe(poster); await h.wait(300); await shot('3-film');
     // a sound of each app that has one
     for (const id of ['rdr', 'grv', 'esc']) {
-      await h.choose('poster-source'); await page.evaluate(id => { const w = suite.f.strip.word, i = Array.from({ length: w.max + 1 }, (_, i) => w.say(i)).indexOf(id); suite.f.strip.word.set(i); }, id); await h.still(); if ((await main.innerText()) === 'Play') await main.tap();
+      await h.choose('poster-source'); await page.evaluate(id => { const w = suite.f.strip.word, i = Array.from({ length: w.max + 1 }, (_, i) => w.say(i)).indexOf(`KS ${id.toUpperCase()}`); suite.f.strip.word.set(i); }, id); await h.still(); if ((await main.innerText()) === 'Play') await main.tap();
       await page.waitForFunction(id => suite.runs.get(id)?.m.sound.playing() && mover.stats.hears && mover.stats.ears.all > .05, id); const a = await page.evaluate(() => suite.run.stage.toDataURL()); await h.wait(600); expect(await page.evaluate(() => suite.run.stage.toDataURL()), `it moves to ${id}`).not.toBe(a); await shot(`4-${id}`);
     }
     await main.tap(); await expect(main).toHaveText('Play'); await h.wait(500); await page.reload(); await page.waitForFunction(() => suite.run.settled && mover.stats.posters > 0); expect(await page.evaluate(() => [suite.run.m.name, suite.run.s.work.poster.source, JSON.stringify(suite.run.s.work.poster.poster)])).toEqual([FILM, 'esc', poster]); await h.wait(300); await shot('5-reload'); expect(bad).toEqual([]); await c.close();
