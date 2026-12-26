@@ -18,8 +18,8 @@ export function faults(m: Mirror, rows: Row[], differ: Record<string, string> = 
   for (const c of m.controls) { if (ids.has(c.id)) say(`two controls with the id ${c.id}`); ids.set(c.id, c); }
   const s = m.start(), again = m.read(JSON.parse(JSON.stringify(s))); if (JSON.stringify(again) !== JSON.stringify(s)) say('read(what start() gave) is not the same state');
   for (const raw of [null, undefined, 7, 'x', [], {}, { work: 3, desk: 'q' }]) try { m.read(raw); } catch (e) { say(`read throws for ${JSON.stringify(raw)}: ${e}`); }
-  // the strip can be another one in each view
-  const v = m.controls.find(c => c.id === m.views), views = v?.kind === 'steps' ? v.steps(s, null).map((_, i) => v.set(s, i, null)) : [s];
+  // the strip can be another one in each view, and for each step of the control that stands first
+  const v = m.controls.find(c => c.id === m.views), each = (c?: Control) => c?.kind === 'steps' && (c.there?.(s, null) ?? true) ? c.steps(s, null).map((_, i) => c.set(s, i, null)) : [], views = [s, ...each(v), ...each(m.controls.find(c => c.id === m.first))];
   const strip = new Set(views.flatMap(q => [...m.strip(q, false), ...m.strip(q, true)])), panels = m.sections.flatMap(q => q.tabs.flatMap(t => t.controls)), out = m.out?.controls ?? [];
   for (const [where, l] of [['the strip', strip], ['a section', panels], ['the menu', m.menu], ['the export', out]] as const) for (const id of l) if (!ids.has(id)) say(`${where} names ${id}, and there is no such control`);
   for (const id of strip) if (['text', 'act', 'group', 'colour'].includes(ids.get(id)?.kind ?? '')) say(`${id} is ${ids.get(id)!.kind}: it cannot stand on the strip`);

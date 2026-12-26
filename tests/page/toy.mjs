@@ -21,7 +21,7 @@ test.describe('the wrapper with a toy', () => {
     await log(); await page.locator('.stage canvas').tap(); expect((await log()).filter(l => !l.startsWith('follow'))).toEqual(['finger 0.50 0.50', 'lift']);
     await page.getByRole('radio', { name: 'Advanced' }).tap(); await expect(page.locator('.views button')).toHaveText(['Rings', 'Pad', 'Kept', 'Full']); await page.locator('.views button', { hasText: 'Rings' }).tap(); expect((await h.state()).desk.view).toBe(0); await expect(page.locator('.views button').first()).toHaveAttribute('aria-pressed', 'true');
     await page.evaluate(() => suite.f.open('Melody', 'Play')); await log(); await page.locator('canvas.surface').tap(); expect((await log()).filter(l => !l.startsWith('follow'))).toEqual(['down 0.50 0.50', 'up']);
-    await page.getByRole('radio', { name: 'Simple' }).tap(); await page.locator('.sf-name').tap(); await page.locator('.strip-ruler').focus(); await page.keyboard.press('ArrowRight'); await h.still(); await log(); await page.getByRole('button', { name: 'Open other' }).tap(); expect(await log()).toContain('leave'); await expect(page.locator('.sf-name')).toHaveText('other'); await expect(main).toHaveText('Next'); await main.tap(); await end();
+    await page.getByRole('radio', { name: 'Simple' }).tap(); await page.locator('.sf-grid').tap(); await log(); await page.locator('[data-app=other]').tap(); expect(await log()).toContain('leave'); await expect(page.locator('.sf-name span')).toHaveText('other'); await expect(main).toHaveText('Next'); await main.tap(); await end();
   });
 
   test('a picture that lives: Full takes its own canvas, it moves on and is played there; a sound that ends by itself turns the button', async ({ browser }) => {

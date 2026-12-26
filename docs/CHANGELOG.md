@@ -5,6 +5,16 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- vdo, the sixth app: the mirror of the real one with its four themes, effects, scenes and export, pinned to a commit. Two scenes of Phosphor are left out until vdo has repaired their flashes. A poster of rstr is one theme more, and the live sound of rdr, grv or esc drives every theme.
+- `docs/MVP.md`: what the suite does, what it does not do yet, and how to try it in 5 minutes.
+- The switch of apps stands at the bottom: a grid of nine points opens a field for each app, with a sign in its own colour, the name and what it is for (`docs/chooser.png`). Under them stand light and dark, and on a tablet the side of the strip, as signs in one line.
+- One touch under the picture sends a font to rstr and a poster to vdo. In vdo the first word of the strip, Show, chooses between its own scenes and the poster of rstr.
+- Each poster goes into a film, also one with a giant letter; in Stretch the letters of a title stand beside each other; a film that is shown fits its sheet.
+- A test for the shared public address: what the real apps have stored there is neither read nor changed.
+- "Use in vdo" in the export of rstr: the poster goes into the film. One test walks the whole chain by touch: font, poster, film, sound, reload.
+- A poster that moves: a poster of rstr moves in eight ways with the live sound of rdr, grv or esc, and a loop of it goes out as an MP4 with its sound.
+- The contract: an app can be listened to while another one is in front (`listen`, `beat`, `hears`, `meet`), and a poster can go to another app as its parts.
+- An export says how many seconds it still takes.
 - The repo from the project template, and the start: the strip as code, its specification and the source of the trial page.
 - The engines of rstr, rdr and fnt in `apps/`, each pinned to a commit, with one command that takes a newer one and a check that nobody edited the copy.
 - The contract of a mirror (`src/contract.ts`, `docs/CONTRACT.md`) and a test that reads the table of SPEC.md and names each control that is missing.
@@ -47,6 +57,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - No word or figure of the strip is cut at an edge of a phone, all words of one strip have one size, and a figure keeps its distance from the value.
 - grv held every song that a change had made, for ever.
 - The page could stand for ever when a song of grv was loaded while its own tempo still glided: the clock of the sound library went on in steps of 0 seconds (`doors/tempo.ts`).
+- `tests/round.mjs` looks at the same song each time, with silent voices and clean workers: before, it measured the moment too. Its limits are the same.
 - esc loaded its recordings again on each visit, and the browser kept the bytes of every load.
 - The echo of esc stayed in memory after each visit, 30 MB each time, for up to 15 seconds and longer.
 - Quick taps on the strip were lost: five taps are five steps now.

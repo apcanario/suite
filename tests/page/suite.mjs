@@ -12,7 +12,7 @@ test.describe('one app', () => { test.describe.configure({ mode: 'parallel' });
     return { page, h, c, go: async id => { await page.evaluate(id => suite.go(id), id); await page.waitForFunction(() => suite.run.settled); }, end: async () => { expect(bad).toEqual([]); await c.close(); } };
   };
   /** Every app that is there: by a tap on it in the menu of Advanced. */
-  const apps = page => page.evaluate(() => { suite.f.setMode('advanced'); suite.leadEl.click(); const l = [...document.querySelectorAll('.apps button')].filter(b => !/Later/.test(b.textContent)).map(b => b.querySelector('canvas').dataset.sign); suite.shut(); suite.f.setMode('simple'); return l; });
+  const apps = page => page.evaluate(() => { suite.f.setMode('advanced'); suite.gridEl.click(); const l = [...document.querySelectorAll('.apps button:not(:disabled)')].map(b => b.dataset.app); suite.shut(); suite.f.setMode('simple'); return l; });
 
   test('a font from fnt stays in the poster through Shuffle, until the person takes another one; then Shuffle never puts it back', async ({ browser }) => {
     const { page, h, go, end } = await open(browser), main = page.locator('.sf-acts .main'), type = () => page.evaluate(() => suite.run.s.work.pick.pairing), shuffle = async () => { const n = await page.evaluate(() => JSON.stringify(suite.run.s.work.seeds)); await main.tap(); await page.waitForFunction(n => JSON.stringify(suite.run.s.work.seeds) !== n, n); };
@@ -79,6 +79,7 @@ test.describe('one app', () => { test.describe.configure({ mode: 'parallel' });
   });
 
   test('a section opens at its top, also when a group of it has nothing for now', async ({ browser }) => {
+    test.setTimeout(90000); // it goes through every word of every app: about 5 s for each app
     const { page, h, go, end } = await open(browser, SIZES.wide), bad = []; for (const id of await apps(page)) { await go(id); await page.evaluate(() => suite.f.setMode('advanced')); for (const s of await page.evaluate(() => suite.m.sections.map(s => s.name))) { await page.evaluate(s => suite.f.open(s), s); await page.waitForTimeout(120); const y = await page.evaluate(() => document.querySelector('.sf-body').scrollTop); if (y) bad.push(`${id} ${s}: ${y} px down`); }
       // from each option of the strip: the panel may go to a group, the frame round it never moves
       for (const k of await page.evaluate(() => { suite.f.setMode('simple'); return suite.f.strip.words.map(w => w.k); })) { await h.choose(k); await page.evaluate(() => suite.f.setMode('advanced')); await page.waitForTimeout(60); const at = await page.evaluate(() => [document.querySelector('.sf-top').getBoundingClientRect().top, document.querySelector('.sf-acts').getBoundingClientRect().bottom - innerHeight]); if (at.some(Boolean)) bad.push(`${id}, from ${k}: the frame moved ${at}`); await page.evaluate(() => suite.f.setMode('simple')); } } expect(bad).toEqual([]); await end();

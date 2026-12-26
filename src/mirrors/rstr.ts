@@ -1,7 +1,7 @@
 // rstr in the suite: posters. The engine is apps/rstr/, pinned in apps/lock.json; this file says where it goes in the wrapper.
 import { defaultSpec, FACETS, FORMATS, LEVELS, migrate, setOwnFaces, state } from '#rstr';
 import { mirror, type State } from '../contract.ts';
-import { draw, fileName, jobs, make, open, picture, sizeFor, takeFont } from './rstr/bench.ts';
+import { draw, fileName, jobs, make, open, picture, pieces, sizeFor, takeFont } from './rstr/bench.ts';
 import { controls } from './rstr/controls.ts';
 import type { Desk, Seen } from './rstr/types.ts';
 
@@ -50,6 +50,6 @@ export default mirror<Work, Desk, Seen>({
   jobs,
   out: { controls: ['out-formats', 'out-size', 'out-bleed', 'out-kind'], simple: ['out-size', 'out-bleed', 'out-kind'], make,
     line: ({ work: w, desk: { out: o } }) => (o.formats.length ? o.formats : [w.format]).map(f => fileName(w, f, sizeFor(f, o.size), o.bleed, o.kind)).join(', ') },
-  gives: { picture },
+  gives: { picture, parts: pieces },
   takes: { font: { job: takeFont, go: 'pairing' } },
 });

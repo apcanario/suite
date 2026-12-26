@@ -18,7 +18,7 @@ Rings that play, a pad and Bloom, on the engine of the real app (`apps/rdr/`, co
 - A change of key, scale, chords or view glides, by the rule of the real app (`change` in its `clock.js`).
 
 ## Another app can listen
-`rdr.sound.listen((ctx, out) => { ... })`. It calls back at once when the sound is there, else when it comes. `out` is an `AudioNode` with all sound of rdr: connect a recorder, an analyser or a `MediaStreamAudioDestinationNode` to it, and take away only your own connection. The function gives back what ends the wait. It stands beside the contract, not in it. Two things are for the contract when the video app comes: a name for this in `Sound`, and a rule for `leave` (the wrapper stops the sound when rdr goes to the back; the video app will want it to play on).
+`sound.listen((ctx, out) => { ... })`. It calls back at once when the sound is there, else when it comes. `out` is an `AudioNode` with all sound of rdr: connect a recorder, an analyser or a `MediaStreamAudioDestinationNode` to it, and take away only your own connection. The function gives back what ends the wait. `beat()` says the tempo: a lap is the bar.
 
 ## Other than in the real app, on purpose
 - Speed is laps a minute (1.5 to 30); the real app has seconds. A loop that is a whole number of seconds there can be between two steps here.

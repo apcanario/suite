@@ -92,7 +92,8 @@ export class Run {
     const p = this.jobs.then(go); this.jobs = p; return p;
   }
   make(tell: (d: number, n: number) => void): Promise<Made[]> { return this.bench.ask({ do: 'make', s: this.s }, 2, undefined, tell); }
-  give(kind: Gift['kind']): Promise<Gift> { return this.bench.ask({ do: 'give', kind, s: this.s }, 2); }
+  /** `work`: of another work than the one of now. */
+  give(kind: Gift['kind'], work?: unknown): Promise<Gift> { return this.bench.ask({ do: 'give', kind, s: work === undefined ? this.s : { ...this.s, work } }, 2); }
 
   // ---- the picture ----
   /** The size of the picture in its place: css px, and the px that it is drawn with. */
@@ -101,8 +102,10 @@ export class Run {
     if (!shape) return { w: bw, h: bh, W: Math.round(bw * d), H: Math.round(bh * d) };
     const k = Math.min(bw / shape[0], bh / shape[1]), z = Math.min(1, k * d); return { w: shape[0] * k, h: shape[1] * k, W: Math.round(shape[0] * z), H: Math.round(shape[1] * z) };
   }
-  /** The sharp picture of this very state stands on the screen. */
-  get settled() { return this.sharp === this.made && !this.frame; }
+  /** The sharp picture of this very state stands on the screen. While something plays the next frame always waits: that is no reason against it. */
+  get settled() { return this.sharp === this.made && (!this.frame || !!this.m.sound?.playing()); }
+  /** The sharp picture stands there in the very size of its place: a place that says it has changed has no need of another one. */
+  get fits() { const f = this.fit(), c = this.stage; return !!f && this.settled && c.width === f.W && c.height === f.H && c.style.width === `${f.w}px`; }
   /** The picture of the page has another place: it stands there in the same frame, in its new size. */
   settle() { cancelAnimationFrame(this.frame); this.frame = 0; this.made++; void this.now(); }
   draw() { this.made++; if (!this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; void this.now(); }); }
@@ -131,7 +134,7 @@ export class Run {
     const own = this.m.work.shape(s), here = this.m.work.at === 'page', f = own || here ? null : this.fit(); if (here && why !== 'kept') return null;
     const shape = own ?? (here ? [4, 3] : why === 'kept' || !f ? [900, 1200] : [f.W, f.H]), key = this.look(s) + (own ? '' : `${shape[0]}x${shape[1]}`), had = this.pictures[why], p = had.get(key); if (p !== undefined) return p;
     if (had.size > (why === 'kept' ? SMALL : AHEAD)) { const old = had.keys().next().value!; spend(had.get(old)); had.delete(old); }
-    if (here) { const c = document.createElement('canvas'); c.height = Math.round(this.house.small(why)); c.width = Math.round(c.height * shape[0] / shape[1]); void this.m.work.draw({ g: c.getContext('2d')!, w: c.width, h: c.height, s, for: why, ink: this.house.ink(), t: 0 }); had.set(key, c); return c; }
+    if (here) { const c = document.createElement('canvas'); c.height = Math.round(this.house.small(why)); c.width = Math.round(c.height * shape[0] / shape[1]); const q = this.m.work.draw({ g: c.getContext('2d')!, w: c.width, h: c.height, s, for: why, ink: this.house.ink(), t: 0 }); if (!(q instanceof Promise)) { had.set(key, c); return c; } had.set(key, null); q.then(() => { had.set(key, c); this.house.changed('picture'); }, () => { had.delete(key); }); return null; }
     had.set(key, null); const h = Math.min(shape[1], Math.round(this.house.small(why))), w = Math.round(h * shape[0] / shape[1]);
     this.bench.ask({ do: 'draw', s, w, h, for: why, ink: this.house.ink() }, why === 'kept' ? 6 : 5, `small ${why} ${key}`).then(r => { if (had.get(key) !== null) { spend(r.picture); return; } had.set(key, r.picture); this.house.changed('picture'); }, () => { had.delete(key); });
     return null;

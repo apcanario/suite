@@ -38,6 +38,7 @@
       "default": "./doors/rstr.ts"
     },
     "#fnt": "./doors/fnt.ts",
+    "#vdo": "./doors/vdo.ts",
     "#esc": {
       "types": "./doors/esc.d.ts",
       "default": "./doors/esc.ts"

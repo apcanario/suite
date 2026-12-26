@@ -1,7 +1,7 @@
 # The suite: one new app with a mirror of each app
 
 One wrapper, one look, one strip. Inside it are mirrors of the apps, on the engines of the real apps. **The real apps stay exactly as they are, on their own, with their own look: nothing here goes into their repositories.**
-**State:** rstr, fnt, esc, rdr and grv work. The video app is a door (9.5).
+**State:** all six apps work.
 Start with section 9 for the wrapper; sections 1 to 8 are the strip that all mirrors share.
 
 # The strip
@@ -10,7 +10,7 @@ One huge slider under the thumb. Words slide above it and choose what it sets. S
 The part is `src/strip/strip.js` with `strip.css` in this repo; `tests/page.spec.mjs` tests the rules below. `engines.ts` in this folder is a sketch of how the engines are called; the code of the suite is `doors/` and `src/mirrors/` (section 9). No dependency at run time.
 
 ## 1. The two modes
-- **Simple:** top line, the work, the words, the strip, the acts. Nothing opens over the work: a choice from a list is steps on the strip, export and the change of app also use the strip, own text goes into one line at the top and the work follows each letter.
+- **Simple:** top line, the work, the words, the strip, the acts. Nothing opens over the work: a choice from a list is steps on the strip, export also uses the strip, the switch of apps opens above the acts, own text goes into one line at the top and the work follows each letter.
 - **Advanced:** a row of sections in the place of the strip. A tap on a section opens its panel above the row; tabs in the panel hold groups of at most about seven controls. A second tap, Close or Escape closes it. On a phone the groups and Close share one row (six groups and more take the whole row), and the panel has at most 48 % of the height: the rest is for the work. On a tablet on its side a panel is always open, and the groups of a section stand under each other, each with its heading.
 - **One switch.** The chosen option and its value stay. Advanced opens the panel in which that option is; Simple comes back to an option of the open panel, else to the last one.
 - An app opens in Simple. When a person comes back to it, it stands as it was left: the mode, the option or the panel, the place in the panel.
@@ -82,7 +82,7 @@ Flat, matte and calm, as on the front of a good device: greys near each other, f
 | Accent | #ff6b6b | #c9342f |
 | Main act | #f2f2f0, words #161618 | #1a1a1d, words #f6f5f1 |
 
-- **It starts in dark grey, on every device.** Light is a choice by a button: beside the change of app, and in the menu.
+- **It starts in dark grey, on every device.** Light is a choice by a button: in the switch of apps.
 - The accent is only the point over a chosen value. A section, tab or view that is open is white, with a fine white line. **Colour belongs to the work.**
 - The rule: 4.5 to 1 for words, 3 for marks. A test measures both modes.
 - The colours are custom properties (`--strip-plane` and so on); call `strip.paint()` after a change. The mode is `data-theme` on `:root`.
@@ -155,21 +155,22 @@ Work passes as data, in memory; the wrapper keeps it. In Export the strip has a 
 | From, to | What passes | How |
 |---|---|---|
 | fnt to rstr | the setting and a name | `fontFile(setting, name)` gives the file; `readFont` reads its letters; `setOwnFaces` tells rstr; a `FontFace` with the name `ownFamily(name).css` is loaded; then `pick.pairing = ownId(name)` |
-| rdr to video, later | the settings (made again, exact) or the sound | settings as data; sound with `engines.tapSound()`, called once before the first sound: all sound of rdr then also runs to `out(ctx)` |
-| rstr to video, later | the design, which is data | drawn by the same `render` at each size |
+| rdr to vdo | the settings (made again, exact) or the sound | settings as data; sound with `engines.tapSound()`, called once before the first sound: all sound of rdr then also runs to `out(ctx)` |
+| rstr to vdo | the design, which is data | drawn by the same `render` at each size |
 
 - **Load the font before you draw.** rstr draws with a fallback, without an error, when a face is not there: `loadCoreFonts()` first, and `ensure(pairing)` for a pairing that is not in the bundle. That one comes from the font service, so it needs a network.
 - When the font changes in fnt, rstr takes the new one under the same name. `engines.rstr.own` does this with two weights; the poster keeps its design.
 - A name can be long or odd: `cleanName` of rstr makes it fit.
-- **One sound at a time.** Leaving rdr does not stop it by itself. The wrapper decides: stop it, except when the video app uses it.
+- **One sound at a time.** Leaving rdr does not stop it by itself. The wrapper decides: stop it, except when vdo uses it.
 
 ### 9.5 The doors
-The change of app has six steps. Five open a mirror. The video app shows a quiet page in the look of the suite: the sign, the name, one line, and that it comes later. A door shows no controls that do nothing.
+The switch of apps is a grid of nine points at the left end of the acts (on a tablet: at the foot of the hand). It opens a field for each app, two in a row, right above it: the sign in its colour, the name, what it is for. One touch opens the app; the one that is open has the point. A second touch on the grid, Close, Back or a touch on the picture closes it. Under the fields stand the settings: these tables call that place "Menu of the app name". At the top left stand only the sign and the name. An app that is not there yet has a field that says Later and cannot be touched.
+Colour stands on these signs, on the work, and nowhere else.
 
 ### 9.6 Checks
 - **Seen working** in a desktop Chromium, from the three git dependencies above, built with Vite 8.4.5: the build; a font made in fnt on a poster of rstr, in about 0.4 s; the sound of rdr taken by `tapSound`; no storage written.
 - **Size:** about 800 kB of script (280 kB packed), 316 kB more for the clean font file, loaded only when needed. Load each mirror when it is first opened.
-- **Not seen:** a phone, Safari, the video app, the engines of grv and esc in the wrapper.
+- **Not seen:** a phone, Safari, the engines of grv and esc in the wrapper.
 - For each new version of an app: the same poster from the same data as before (compare the pictures), the same letters, rdr starts and stops, no storage written.
 
 ## 10. Every control of today and its place
@@ -182,6 +183,7 @@ The change of app has six steps. Five open a mirror. The video app shows a quiet
 | fnt | 33 | 11 | 33 |
 | grv | 239 | 14 | 239 |
 | esc | 19 | 12 | 19 |
+| vdo | 68 | 28 | 68 |
 
 ### rdr
 
@@ -668,3 +670,80 @@ Sections in Advanced: Melody, Sounds, Look, Touch, Timer.
 | Play starts | - | Timer, Timer: Play starts | steps |
 | Motion | - | Look, Scene: Motion | steps |
 | Auto-hide in See | - | Look, Scene: Auto-hide in See | steps |
+
+### vdo
+
+The mirror of the real app, and beside it the poster of rstr, in motion. Show chooses between them. The rows of the poster begin with "Poster:".
+On the strip, in this order: Show, Theme, Scene, Evolve, Effect, Strength (only with an effect), Speed, Density, Size, Echo (only in a theme of light), Colour, Ground, Sound. With the poster: Show, Motion, Amount, Pace, React, Who reacts, Sound, Length.
+Sections in Advanced: Film, Form, Colour, Effects, Sound. Sound has the ones of the real app, and rdr, grv and esc.
+
+| Today | Simple | Advanced | Kind |
+|---|---|---|---|
+| Play | Main act | Main act | act |
+| Next | Second act | Second act | act |
+| Keep | Last act | Last act | act |
+| Show | Strip: Show | Film, Show: Show | steps |
+| Theme | Strip: Theme | Film, Theme: Theme | steps |
+| Scene | Strip: Scene | Film, Scene: Scene | steps |
+| Next scenes | - | Film, Scene: Next scenes | any mix |
+| Another film | - | Film, Scene: Another film | act |
+| Evolve | Strip: Evolve | Film, Evolve: Evolve | range 0 to 100 |
+| Hold | The act on the picture | Film, Evolve: Hold | switch |
+| Speed | Strip: Speed | Form, Form: Speed | range 0 to 100 |
+| Density | Strip: Density | Form, Form: Density | range 0 to 100 |
+| Size | Strip: Size | Form, Form: Size | range 0 to 100 |
+| Echo | - | Form, Form: Echo | range 0 to 100 |
+| Format | - | Form, Format: Format | steps |
+| Colour | Strip: Colour | Colour, Colour: Colour | steps |
+| Colour drift | - | Colour, Colour: Colour drift | range 0 to 100 |
+| Inks | - | Colour, Colour: Inks | steps |
+| New colours | - | Colour, Colour: New colours | switch |
+| Ground | Strip: Ground | Colour, Ground: Ground | steps |
+| Effect | Strip: Effect | Effects, Single: Effect | steps |
+| Strength | - | Effects, Single: Strength | range 0 to 100 |
+| Trigger | - | Effects, Single: Trigger | range 0 to 100 |
+| Grain | - | Effects, Mix: Grain | range 0 to 100 |
+| Glitch | - | Effects, Mix: Glitch | range 0 to 100 |
+| Bokeh | - | Effects, Mix: Bokeh | range 0 to 100 |
+| Old film | - | Effects, Mix: Old film | range 0 to 100 |
+| Tape | - | Effects, Mix: Tape | range 0 to 100 |
+| Print | - | Effects, Mix: Print | range 0 to 100 |
+| Glow | - | Effects, Mix: Glow | range 0 to 100 |
+| Sound | Strip: Sound | Sound, Source: Sound | steps |
+| Sound file | The act on the picture | Sound, Source: File | act |
+| React | - | Sound, React: React | range 0 to 100 |
+| Bass | - | Sound, React: Bass | range 0 to 100 |
+| Middle | - | Sound, React: Middle | range 0 to 100 |
+| High | - | Sound, React: High | range 0 to 100 |
+| Afterglow | - | Sound, React: Afterglow | range 0 to 100 |
+| Ending | Export | Export: Ending | switch |
+| Length | Export | Export: Length | steps |
+| Frames | - | Export: Frames | steps |
+| With sound | Export | Export: With sound | switch |
+| Poster: Motion | Strip: Motion | Film, Motion: Motion | steps |
+| Poster: Amount | Strip: Amount | Film, Motion: Amount | range 0 to 100 |
+| Poster: Pace | Strip: Pace | Film, Motion: Pace | range 1 to 8 |
+| Poster: React | Strip: React | Sound, Sound: React | range 0 to 100 |
+| Poster: Who reacts | Strip: Who reacts | Sound, Sound: Who reacts | steps |
+| Poster: Sound | Strip: Sound | Sound, Sound: Sound | steps |
+| Poster: Length | Strip: Length | Film, Length: Length | steps |
+| Poster: Order | - | Film, Order: Order | steps |
+| Poster: Apart | - | Film, Order: Apart | range 0 to 100 |
+| Poster: Snap | - | Film, Order: Snap | range 0 to 100 |
+| Poster: Afterglow | - | Sound, Sound: Afterglow | range 0 to 100 |
+| Poster: Title: moves | - | Form, Title: Moves | steps |
+| Poster: Title: hears | - | Form, Title: Hears | steps |
+| Poster: Title: how much | - | Form, Title: How much | range 0 to 100 |
+| Poster: Small text: moves | - | Form, Small text: Moves | steps |
+| Poster: Small text: hears | - | Form, Small text: Hears | steps |
+| Poster: Small text: how much | - | Form, Small text: How much | range 0 to 100 |
+| Poster: Shapes: moves | - | Form, Shapes: Moves | steps |
+| Poster: Shapes: hears | - | Form, Shapes: Hears | steps |
+| Poster: Shapes: how much | - | Form, Shapes: How much | range 0 to 100 |
+| Poster: Planes: moves | - | Form, Planes: Moves | steps |
+| Poster: Planes: hears | - | Form, Planes: Hears | steps |
+| Poster: Planes: how much | - | Form, Planes: How much | range 0 to 100 |
+| Poster: Poster | - | Film, From rstr: Poster | act |
+| Poster: Follow rstr | - | Film, From rstr: Follow rstr | switch |
+| Poster: Frames | Export | Export: Frames | steps |
+| Poster: With sound | Export | Export: With sound | switch |

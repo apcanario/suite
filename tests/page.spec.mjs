@@ -9,6 +9,10 @@ import './page/grv.mjs';
 import './page/rstr.mjs';
 import './page/toy.mjs';
 import './page/suite.mjs';
+import './page/vdo.mjs';
+import './page/film.mjs';
+import './page/chain.mjs';
+import './page/shared.mjs';
 
 // The rule pack of the toolkit, in both modes. `allowEmpty`: rules that find nothing to read here. dist/suite.html has a test of its own.
 // Not in it: `motion`. It takes two pictures of the screen right after the start, and then the posters still come from the bench. The test
@@ -50,10 +54,10 @@ for (const [name, size] of Object.entries(SIZES)) test(`${name}: the numbers of 
 for (const [name, size] of Object.entries(SIZES)) test(`${name}: every button is 44 px, whole and on the screen, in all panels`, async ({ browser }) => {
   const { page, h, end } = await open(browser, size), bad = [];
   const look = async where => bad.push(...(await page.evaluate(() => [...document.querySelectorAll('#app button, #app input, #app summary')].filter(e => !e.closest('.strip-words') && e.offsetParent && getComputedStyle(e).visibility !== 'hidden').map(e => [e.textContent || e.getAttribute('aria-labelledby') || e.type, e.getBoundingClientRect(), e.tagName === 'BUTTON' ? e.scrollWidth - e.clientWidth : 0]).filter(([, q, o]) => q.width < 43.9 || q.height < 43.9 || q.left < -.5 || q.right > innerWidth + .5 || o > 1).map(([t, q, o]) => `${t} ${Math.round(q.width)}x${Math.round(q.height)}${o > 1 ? ' cut' : ''}`))).map(x => `${where}: ${x}`));
-  await look('simple'); await page.locator('.sf-out').tap(); await h.still(); await look('export, simple'); await page.getByRole('button', { name: 'Back' }).tap(); await page.locator('.sf-name').tap(); await h.still(); await look('apps, simple'); await page.getByRole('button', { name: 'Back' }).tap();
+  await look('simple'); await page.locator('.sf-out').tap(); await h.still(); await look('export, simple'); await page.getByRole('button', { name: 'Back' }).tap(); await page.locator('.sf-grid').tap(); await h.still(); await look('apps, simple'); await page.locator('.sf-grid').tap(); await expect(page.locator('.sheet')).toHaveCount(0);
   await page.getByRole('radio', { name: 'Advanced' }).tap();
   for (const [s, tabs] of await page.evaluate(() => suite.m.sections.map(s => [s.name, s.tabs.map(t => t.name)]))) for (const t of tabs) { await page.evaluate(([s, t]) => suite.f.open(s, t), [s, t]); await page.evaluate(() => document.querySelectorAll('.rest').forEach(d => { d.open = true; })); await look(`${s}, ${t}`); const stage = await page.locator('.stage canvas').boundingBox(); if (stage.height < 60) bad.push(`${s}, ${t}: the work is ${Math.round(stage.height)} px high`); }
-  await page.locator('.sf-name').tap(); await look('menu'); await page.locator('.sheet .sf-head button').tap(); await page.locator('.sf-out').tap(); await look('export'); expect(bad).toEqual([]); await end();
+  await page.locator('.sf-grid').tap(); await look('menu'); await page.locator('.sheet .sf-head button').tap(); await page.locator('.sf-out').tap(); await look('export'); expect(bad).toEqual([]); await end();
 });
 
 test('a phone on its side: the strip stands beside the work, which has the height', async ({ browser }) => {
@@ -61,13 +65,19 @@ test('a phone on its side: the strip stands beside the work, which has the heigh
 });
 
 test('the strip goes to the left side by hand, at once', async ({ browser }) => {
-  const { page, h, end } = await open(browser, SIZES.wide), x = async () => (await page.locator('.sf-hand').boundingBox()).x; expect(await x()).toBe(844); await page.locator('.sf-name').tap(); await h.still(); await h.choose('suite:side'); await h.swipe(90); await h.still(); await page.waitForFunction(() => document.querySelector('.sf-hand').getBoundingClientRect().x === 0); expect((await h.word()).said).toBe('Left'); await page.getByRole('button', { name: 'Back' }).tap(); expect(await x()).toBe(0); await end();
+  const { page, h, end } = await open(browser, SIZES.wide), x = async () => (await page.locator('.sf-hand').boundingBox()).x; expect(await x()).toBe(844); await page.locator('.sf-grid').tap(); await page.locator('.sheet').getByRole('button', { name: 'Strip on the left' }).tap(); await page.waitForFunction(() => document.querySelector('.sf-hand').getBoundingClientRect().x === 0); await page.locator('.sf-grid').tap(); expect(await x()).toBe(0); await end();
 });
 
-test('the change of app, and the doors that say later', async ({ browser }) => {
-  const { page, h, end } = await open(browser, SIZES.phone); await page.locator('.sf-name').tap(); await h.still(); const at = (await h.word()).said; expect(at).toBe('rstr');
-  const doors = await page.evaluate(() => suite.f.strip.words[0].max + 1); expect(doors).toBe(6); await page.locator('.strip-ruler').focus(); await page.keyboard.press('End'); await h.still(); await expect(page.locator('.door')).toContainText('comes later'); await expect(page.locator('.sf-acts .main')).toBeDisabled();
-  await page.getByRole('button', { name: 'Back' }).tap(); await expect(page.locator('.door')).toBeHidden(); expect((await h.word()).k).toBe('mood'); await end();
+for (const [name, size] of Object.entries({ narrow: [360, 640], ...SIZES, pixel: [412, 915] })) test(`${name}: the switch of apps: a grid under the thumb opens six fields, all seen at once; one touch opens an app, four ways close it`, async ({ browser }) => {
+  const { page, h, end } = await open(browser, size), grid = page.getByRole('button', { name: 'Apps', exact: true }), fields = page.locator('.apps button'), sheet = page.locator('.sheet'), side = size[0] > size[1];
+  const g = await grid.boundingBox(), hand = await page.locator('.sf-hand').boundingBox(); expect(Math.min(g.width, g.height)).toBeGreaterThanOrEqual(48); expect(g.y).toBeGreaterThan(size[1] - 60); if (!side) expect(g.x).toBe(0); await expect(page.locator('.sf-name')).toHaveText('rstr'); expect(await page.evaluate(() => document.querySelector('.sf-name').tagName)).toBe('DIV');
+  await grid.tap(); await expect(fields).toHaveCount(6); for (const b of await fields.all()) { const r = await b.boundingBox(); expect(r.height).toBeGreaterThanOrEqual(48); expect(r.x).toBeGreaterThanOrEqual(0); expect(r.x + r.width).toBeLessThanOrEqual(size[0]); expect(r.y).toBeGreaterThanOrEqual(0); expect(r.y + r.height, 'over the bar').toBeLessThanOrEqual(side ? size[1] : g.y); if (side) expect(r.x + r.width, 'beside the hand').toBeLessThanOrEqual(hand.x); }
+  expect(await fields.evaluateAll(l => new Set(l.map(b => getComputedStyle(b.querySelector('.sign')).color)).size)).toBe(6); expect(await fields.evaluateAll(l => new Set(l.map(b => b.querySelector('small').textContent)).size)).toBe(6); await expect(page.locator('.apps [aria-current]')).toHaveAttribute('data-app', 'rstr');
+  // the settings: one line as wide as the fields; the side of the strip only where the strip has one
+  const line = await page.evaluate(() => { const q = e => document.querySelector(e).getBoundingClientRect(), a = q('.apps'), s = q('.set'), c = q('.sheet .sf-head button'), t = document.createRange(); t.selectNodeContents(document.querySelector('.sheet h2')); const p = [...document.querySelectorAll('.pair')].map(e => e.getBoundingClientRect()); return { edges: [s.left - a.left, s.right - a.right, c.right - a.right, t.getBoundingClientRect().left - a.left, p.at(-1).right - a.right].map(Math.round), pairs: p.map(r => r.height), first: Math.round(p[0].left - a.left) }; });
+  expect(line.edges.every(v => Math.abs(v) <= 1), String(line.edges)).toBe(true); expect(line.pairs).toEqual(side ? [48, 48] : [48]); if (side) expect(line.first).toBe(0); await expect(sheet.getByRole('button', { name: /^(Light|Dark)$/ })).toHaveCount(2); await expect(sheet.getByRole('button', { name: /^Strip on the/ })).toHaveCount(side ? 2 : 0);
+  await grid.tap(); await expect(sheet).toHaveCount(0); await grid.tap(); await page.keyboard.press('Escape'); await expect(sheet).toHaveCount(0); await grid.tap(); await sheet.getByRole('button', { name: 'Close' }).tap(); await expect(sheet).toHaveCount(0); await grid.tap(); await page.touchscreen.tap(20, 60); await expect(sheet).toHaveCount(0);
+  for (const id of ['vdo', 'fnt', 'grv']) { await grid.tap(); await page.locator(`[data-app=${id}]`).tap(); await expect(page.locator('.sf-name')).toHaveText(id); await expect(sheet).toHaveCount(0); } await h.still(); await end();
 });
 
 test('Simple and Advanced: the option and its value stay, and the focus comes back', async ({ browser }) => {
@@ -92,7 +102,7 @@ test('less motion: nothing moves by itself, and the value is there at once', asy
 
 test('the look: dark grey is the start on every device, light is a choice that stays; the colours of SPEC.md with enough contrast', async ({ browser }) => {
   const { page, h, end } = await open(browser, SIZES.phone, { colorScheme: 'light' }), read = () => page.evaluate(() => { const g = e => getComputedStyle(suite.root).getPropertyValue(`--strip-${e}`).trim(), L = h => { const q = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * q[0] + .7152 * q[1] + .0722 * q[2]; }, R = (a, b) => { const [x, y] = [L(g(a)), L(g(b))].sort((p, q) => q - p); return (x + .05) / (y + .05); }; return { col: [g('page'), g('plane'), g('accent'), suite.f.strip.col.plane], words: Math.min(R('ink', 'page'), R('ink', 'hand'), R('ink', 'key'), R('on-main', 'main'), R('mark', 'plane'), R('soft', 'plane'), R('soft', 'page'), R('soft', 'hand'), R('soft', 'key')), marks: Math.min(R('accent', 'plane'), R('accent', 'page'), R('accent', 'hand'), R('accent', 'key')) }; });
-  const dark = await read(); expect(dark.col).toEqual(['#161618', '#2c2c31', '#ff6b6b', '#2c2c31']); await page.locator('.sf-name').tap(); await page.getByRole('button', { name: 'Light' }).tap(); const light = await read(); expect(light.col).toEqual(['#e4e3df', '#f6f5f1', '#c9342f', '#f6f5f1']);
+  const dark = await read(); expect(dark.col).toEqual(['#161618', '#2c2c31', '#ff6b6b', '#2c2c31']); await page.locator('.sf-grid').tap(); await page.getByRole('button', { name: 'Light' }).tap(); const light = await read(); expect(light.col).toEqual(['#e4e3df', '#f6f5f1', '#c9342f', '#f6f5f1']);
   for (const m of [dark, light]) { expect(m.words).toBeGreaterThanOrEqual(4.5); expect(m.marks).toBeGreaterThanOrEqual(3); } await page.reload(); await page.waitForFunction(() => suite.run.settled); expect((await read()).col).toEqual(light.col); await h.still(); await end();
 });
 
@@ -104,5 +114,5 @@ test('the look: every corner is square, nothing has a shadow, and the only colou
   for (const k of ['mood', 'offer', 'near', 'finish']) { await h.choose(k); await h.wait(300); const c = await colour(); if (c.n < 10 || c.wide > 24 || c.mid > 2) bad.push(`${k}: colour on the strip ${JSON.stringify(c)}`); }
   await look('simple'); await page.locator('.stage canvas').tap(); await look('words'); await page.keyboard.press('Enter'); await page.getByRole('button', { name: 'Keep' }).tap(); await page.getByRole('radio', { name: 'Advanced' }).tap();
   for (const [s, tabs] of await page.evaluate(() => suite.m.sections.map(s => [s.name, s.tabs.map(t => t.name)]))) for (const t of tabs) { await page.evaluate(([s, t]) => suite.f.open(s, t), [s, t]); await look(`${s}, ${t}`); }
-  await page.locator('.views button', { hasText: 'Kept' }).tap(); await look('kept'); await page.locator('.sf-name').tap(); await look('menu'); await page.locator('.sheet .sf-head button').tap(); await page.locator('.sf-out').tap(); await look('export'); expect([...new Set(bad)]).toEqual([]); await end();
+  await page.locator('.views button', { hasText: 'Kept' }).tap(); await look('kept'); await page.locator('.sf-grid').tap(); await look('menu'); await page.locator('.sheet .sf-head button').tap(); await page.locator('.sf-out').tap(); await look('export'); expect([...new Set(bad)]).toEqual([]); await end();
 });

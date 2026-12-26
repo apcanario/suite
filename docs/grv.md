@@ -31,14 +31,14 @@ The groovebox, on its real engine: `apps/grv/`, commit `43d4649` of `apcanario/g
 - The screen stays on while it plays, as in the real app. Else the phone would go dark, and the sound would stop with the page.
 - The numbers of the strip rise when things get more or faster. LFO rate and FM ratio have places: 1 is the slowest. Drift time is a time, so more is longer.
 
-## For another mirror (the video app)
+## For another mirror (vdo)
 ```ts
 import { groove } from './grv/groove.ts';
 groove.context();            // its audio context, or null before the first Play
 const stop = groove.listen(node);   // all that is heard goes into `node` too, a node of that context; stop() ends it
 groove.now();                // { playing, bpm, section, bar, at, notes, on }: the bar as notes for each part, `at` in sixteenths
 ```
-`gives.sound` gives the last take as a WAV file. The wrapper stops grv when another app opens: an app that wants its live sound has to change that first (SPEC.md, 9.4, "One sound at a time").
+`gives.sound` gives the last take as a WAV file. For an app of the suite there is `sound.listen` and `sound.beat` of the contract: the sound crosses as a stream into a context of the browser, because the library of the engine wraps its own.
 
 ## Not as in the table of SPEC.md, or not in it
 - Eight sections, as the table says. The test allowed seven; now it allows eight, and at 360 px each has 44 px.

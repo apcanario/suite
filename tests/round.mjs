@@ -7,7 +7,7 @@ import { serve } from './real/serve.mjs';
 
 const minutes = +(process.argv[2] ?? 10), site = await serve('dist'), b = await chromium.launch({ executablePath: process.env.VERIFY_CHROMIUM || undefined, args: ['--autoplay-policy=no-user-gesture-required', '--js-flags=--expose-gc'] }), c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, serviceWorkers: 'block' }), p = await c.newPage(), cdp = await c.newCDPSession(p), top = await b.newBrowserCDPSession(), bad = [];
 p.on('pageerror', e => bad.push(e.message)); await p.goto(site.origin); await p.waitForFunction(() => suite.run.settled); await cdp.send('Performance.enable');
-const apps = process.argv[3]?.split(',') ?? await p.evaluate(() => { suite.f.setMode('advanced'); suite.leadEl.click(); const l = [...document.querySelectorAll('.apps button')].filter(b => !/Later/.test(b.textContent)).map(b => b.querySelector('canvas').dataset.sign); suite.shut(); suite.f.setMode('simple'); return l; });
+const apps = process.argv[3]?.split(',') ?? await p.evaluate(() => { suite.f.setMode('advanced'); suite.gridEl.click(); const l = [...document.querySelectorAll('.apps button:not(:disabled)')].map(b => b.dataset.app); suite.shut(); suite.f.setMode('simple'); return l; });
 const size = async () => { const { processInfo } = await top.send('SystemInfo.getProcessInfo'); return Math.round(Math.max(...processInfo.filter(q => q.type === 'renderer').map(q => { try { return +readFileSync(`/proc/${q.id}/status`, 'utf8').match(/VmRSS:\s+(\d+)/)[1] / 1024; } catch { return 0; } }))); };
 const look = async () => { for (let i = 0; i < 2; i++) for (const w of p.workers()) await w.evaluate(() => gc()); for (let i = 0; i < 3; i++) await cdp.send('HeapProfiler.collectGarbage'); const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(q => [q.name, q.value])); return { heap: +(m.JSHeapUsedSize / 1e6).toFixed(1), nodes: m.Nodes, listeners: m.JSEventListeners, audio: m.AudioHandlers, process: await size() }; };
 // Each look is on the same song of grv, else it measures which song stands. A synth of its library makes voices up to a ceiling when chords ask for them,
@@ -16,7 +16,7 @@ const look = async () => { for (let i = 0; i < 2; i++) for (const w of p.workers
 const same = async () => {
   if (!apps.includes('grv')) return; await p.evaluate(s => { suite.go('grv'); suite.run.put(() => s); }, song); const main = p.locator('.sf-acts .main');
   for (let i = 0; i < 2; i++) {
-    if (await main.textContent() === 'Play') await main.tap(); await p.waitForTimeout(2500); await main.tap(); await p.waitForTimeout(1500);
+    if (await main.textContent() === 'Play') await main.tap(); await p.waitForTimeout(2500); await main.tap(); await p.waitForTimeout(i ? 6000 : 1500); // a voice that still rings is not taken back
     const synths = await p.evaluate(() => { const seen = new Set(), out = [], walk = (x, d) => { if (!x || typeof x !== 'object' || seen.has(x) || d > 5) return; seen.add(x); if (typeof x._collectGarbage === 'function') { out.push(x._voices.length); for (let i = 0; i < 200; i++) x._collectGarbage(); } else for (const k of Object.keys(x)) if (!/^_?context$/.test(k)) walk(x[k], d + 1); }; walk(suite.run.m.sound.groove.live.graph.instruments, 0); return out; });
     if (!synths.length) throw new Error('no synth of grv was found: this look measures nothing');
     // the browser takes sound nodes away only while the sound runs, and it sleeps as soon as grv is left

@@ -35,7 +35,7 @@ Its entry in `apps/lock.json` (`repo`, `take`; `make` and `made` where files are
 
 ## What keeps it safe
 - The jobs that run code of an app have no token that can write. The job that writes runs none of that code: it takes the app a second time, and compares byte for byte. Only the made files come from the first job: the words, and those that `apps/lock.json` names.
-- The word green comes from a job in which the tests run code of the app. So the sync trusts the five apps, as the suite does when it loads them.
+- The word green comes from a job in which the tests run code of the app. So the sync trusts the apps, as the suite does when it loads them.
 - `sync-seen/<app>` is the memory of the sync, one commit for a red app. Leave it alone; it goes by itself.
 - A plain push to `main`, never by force. When `main` moved in between, the next run starts again.
 - No key and no secret. The repos of the apps must be public; one that cannot be read is named in the run, and the others go on.
