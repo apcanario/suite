@@ -6,7 +6,7 @@
 1. A change goes into `main` of the app, as always.
 2. Once an hour the suite looks (`.github/workflows/sync.yml`). It takes the newest commit of `main` whose own checks, or those of its pull request, are green. A commit that is red, still runs or has no check waits.
 3. It puts the new files into `apps/`, makes again what is made from it (`docs/words.md`, the fonts of rstr, the notes that the real esc plays), writes a line in the changelog, and runs the whole check: the same one as for a pull request. With the same settings the app and the suite must give the same picture and the same notes.
-4. **Green:** that very commit goes into `main` of the suite. Nobody is asked.
+4. **Green:** that very commit goes into `main` of the suite, and the site is published (`pages.yml`). Nobody is asked.
 5. **Red:** the suite keeps the old version and works on. One pull request, "The suite cannot take ... yet", says what broke.
 
 One app in each run, in turns. A red app does not hold up another. Nothing new: the run ends in seconds and writes nothing. To start one by hand: Actions, sync, Run workflow.
@@ -39,5 +39,6 @@ Its entry in `apps/lock.json` (`repo`, `take`; `make` and `made` where files are
 - `sync-seen/<app>` is the memory of the sync, one commit for a red app. Leave it alone; it goes by itself.
 - A plain push to `main`, never by force. When `main` moved in between, the next run starts again.
 - No key and no secret. The repos of the apps must be public; one that cannot be read is named in the run, and the others go on.
-- A push by a workflow starts no other workflow. So `pages.yml` does not publish after a sync: start it by hand, or it goes with the next merge of a person.
+- A push by a workflow starts no other workflow. So the job that writes starts `pages.yml` itself, after its push (`actions: write`, in that job only). When nothing was taken, or `main` refused or moved, it starts nothing.
+- When that start fails, the run is red and says so. The take stays in `main`, and the next hour does not try the start again. Choose "Re-run failed jobs" in that run, or start `pages.yml` by hand; else it goes with the next take or the next merge of a person.
 - Should `main` get a rule (a pull request, a required check), it refuses the push. The sync then says so in the pull request of the app.

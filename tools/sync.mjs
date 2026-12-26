@@ -3,7 +3,7 @@
 //   take     that commit in apps/, the made files, all as one commit on main; a bundle      no token: here code of the apps runs
 //   place    puts that commit, proved, into a clean checkout, for the check                 no token: the check runs code of the apps
 //   report   what broke, out of the output of the check                                     no token
-//   merge    makes the take again, compares, and puts that same commit on main              a token that writes; no code of an app runs
+//   merge    makes the take again, compares, puts that same commit on main, starts pages.yml  a token that writes; no code of an app runs
 //   note     the one pull request of an app that is red; closes one that is no longer true  the same
 // The branch sync/<app> has the red take, for a person to repair. sync-seen/<app> is the memory of the sync: nobody works there.
 // Nothing that an app wrote (a message, the name of a branch, the output of a test) goes into a shell or decides what is written where.
@@ -194,15 +194,21 @@ async function tell(j, sha, lines) {
   catch (e) { put('GITHUB_STEP_SUMMARY', text); throw new Error(`${e.message}\nThe note stands in the summary of this run. If GitHub does not permit the pull request: Settings, Actions, General, "Allow GitHub Actions to create and approve pull requests".`); }
   say(`${j.app}: ${j.commit.slice(0, 7)} is not taken, the note says why`);
 }
+/** Publishes the site: a push by a workflow starts no other workflow, but this call does. Gives the error back, so that the notes are tidied all the same. */
+async function publish() {
+  try { await api(`/repos/${SELF}/actions/workflows/pages.yml/dispatches`, { method: 'POST', body: { ref: 'main' } }); say('pages.yml is started: it publishes the site'); return null; }
+  catch (e) { return new Error(`main has the take, but the site is not published. Start pages.yml by hand: Actions, Deploy to GitHub Pages, Run workflow.\n${e.message}`); }
+}
 async function merge() {
   const j = job(), { sha, main, fits } = proved(j); if (!fits) throw new Error('there is nothing to merge');
-  if (remote('refs/heads/main') !== main) { say('main moved in the meantime. The next run starts again'); return; }
+  // main can have this very commit: the job runs once more after a failed start, or git lost the answer to its push. Then only the rest is done
+  const at = remote('refs/heads/main'); if (at !== main && at !== sha) { say('main moved in the meantime. The next run starts again'); return; }
   // a plain push: when main moves in this very moment, git refuses it
-  try { sign('push', '-q', 'origin', `${sha}:refs/heads/main`); } catch (e) {
-    if (remote('refs/heads/main') !== main) { say('main moved in the meantime. The next run starts again'); return; }
-    await tell(j, sha, ['Every check is green, but main did not let the sync push. Does a rule protect main?', ...String(e.stderr ?? '').split('\n').filter(l => l.trim()).slice(0, 8)]); throw new Error('main did not let the sync push');
+  if (at !== sha) try { sign('push', '-q', 'origin', `${sha}:refs/heads/main`); } catch (e) {
+    const now = remote('refs/heads/main'); if (now !== main && now !== sha) { say('main moved in the meantime. The next run starts again'); return; }
+    if (now !== sha) { await tell(j, sha, ['Every check is green, but main did not let the sync push. Does a rule protect main?', ...String(e.stderr ?? '').split('\n').filter(l => l.trim()).slice(0, 8)]); throw new Error('main did not let the sync push'); }
   }
-  say(`${j.app}: main has ${j.commit}`); await tidy(j.app);
+  say(`${j.app}: main has ${j.commit}`); const failed = await publish(); if (failed) say(failed.message); await tidy(j.app); if (failed) throw failed;
 }
 async function note() {
   for (const app of (process.env.STALE ?? '').split(' ').filter(Boolean)) if (lockAt('HEAD')[app]) await tidy(app);
