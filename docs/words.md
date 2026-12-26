@@ -57,6 +57,8 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Ready. Tap Share again | ready |  |
 | This browser does not share files. Use Save | noShare |  |
 | No file came? Hold the picture to save it | hold |  |
+| Where do you want to start today? | start |  |
+| Home | first | yes |
 | Apps | apps | yes |
 | Mode | look | yes |
 | Versions | versions |  |

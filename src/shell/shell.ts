@@ -6,8 +6,8 @@ import VERSIONS from '../../apps/versions.json';
 import { FACES } from '../mirrors/faces.ts';
 import { DOORS, MIRRORS, ORDER } from '../mirrors/index.ts';
 import { COLOURS, FONT, STEP, frame, type Frame, type FrameAct, type Mode, type Option } from '../strip/strip.js';
-import { W } from '../words.ts';
-import { grid, keys, MARKS, sign } from './icons.ts';
+import { NAME, W } from '../words.ts';
+import { grid, house, keys, MARKS, sign } from './icons.ts';
 import { optionOf, room } from './option.ts';
 import { el, panel, type Panel } from './panel.ts';
 import { Run, spend, type Stored } from './run.ts';
@@ -29,16 +29,36 @@ export class Shell {
   constructor(root: HTMLElement) {
     this.root = root; this.prefs = store.prefs(); this.toast.setAttribute('role', 'status'); this.note.setAttribute('role', 'status');
     this.body.append(this.views, this.place, this.over, this.note, this.pass); this.small.append(this.smallCv); this.over.hidden = true; this.note.hidden = true;
-    this.theme(); this.go(MIRRORS.some(m => m.id === this.prefs.app) ? this.prefs.app! : MIRRORS[0].id);
-    new ResizeObserver(() => { if (this.gone) return; if (!this.run.fits) this.run.draw(); this.beside(); }).observe(this.place);
-    addEventListener('keydown', e => { if (this.gone) return; if (e.key === 'Escape') { if (this.sheet?.classList.contains('bare')) this.back(true); else if (this.sheet || this.line) this.shut(true); else if (this.extra) this.setExtra(null); else if (!this.simple && this.panel) { this.panel.destroy(); this.panel = null; this.f.close(); } } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
+    this.theme(); this.route(); addEventListener('popstate', () => this.route()); addEventListener('hashchange', () => this.route());
+    new ResizeObserver(() => { if (this.away) return; if (!this.run.fits) this.run.draw(); this.beside(); }).observe(this.place);
+    addEventListener('keydown', e => { if (this.away) return; if (e.key === 'Escape') { if (this.sheet?.classList.contains('bare')) this.back(true); else if (this.sheet || this.line) this.shut(true); else if (this.extra) this.setExtra(null); else if (!this.simple && this.panel) { this.panel.destroy(); this.panel = null; this.f.close(); } } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
     // a browser sends no click for a second finger: while one hand plays the picture, the other can still press a button
     const down = new Map<number, Element>(); root.addEventListener('pointerdown', e => { const b = (e.target as Element).closest('button'); if (b && !e.isPrimary && e.pointerType === 'touch') down.set(e.pointerId, b); }, true);
     root.addEventListener('pointerup', e => { const b = down.get(e.pointerId) as HTMLButtonElement | undefined; down.delete(e.pointerId); if (b && !b.closest('.strip') && b.contains(document.elementFromPoint(e.clientX, e.clientY))) b.click(); }, true); root.addEventListener('pointercancel', e => { down.delete(e.pointerId); }, true);
-    addEventListener('pagehide', () => store.now()); document.addEventListener('visibilitychange', () => { if (document.hidden) { store.now(); if (this.m.sound) { this.m.sound.leave(); const l = this.lent; this.lend(null); this.lent = l; this.repaintActs(); } } });
+    addEventListener('pagehide', () => store.now()); document.addEventListener('visibilitychange', () => { if (document.hidden) { store.now(); if (this.run && this.m.sound) { this.m.sound.leave(); const l = this.lent; this.lend(null); this.lent = l; this.repaintActs(); } } });
   }
   get m(): Mirror { return this.run.m; }
+  /** The frame of the app is not on the screen: another page lies over it, or no app was opened yet. */
+  private get away() { return this.gone || !!this.home; }
   get simple() { return this.f?.mode !== 'advanced'; }
+
+  // ---- the first page ----
+  /** It asks where to start. Nothing of an app runs behind it: the first one is made by the touch that opens it. */
+  private home: HTMLElement | null = null;
+  /** The address says what stands there: `#rdr` an app, nothing the first page. So a link opens an app, a reload stays, and Back on a phone goes home. */
+  private route() { let id = ''; try { id = decodeURIComponent(location.hash.slice(1)); } catch { /* it cannot be read: the first page */ } if (!MIRRORS.some(m => m.id === id)) this.front(); else if (this.home || this.run?.m.id !== id) this.go(id); }
+  /** `on`: one step more for Back. A closed frame may refuse: then the page works without an address. */
+  private address(id: string, on: boolean): boolean { const to = `${location.pathname}${location.search}${id && `#${id}`}`; try { if (on) history.pushState({ home: true }, '', to); else history.replaceState(history.state, '', to); return true; } catch { return false; } }
+  /** From the switch of apps. When the person came from the first page, it is one step back, so Back does not collect steps. */
+  private goHome() { const step = (history.state as { home?: boolean } | null)?.home; if (step && location.hash) history.back(); else { this.address('', false); this.front(); } }
+  private front() {
+    if (this.home) return; if (this.gone) this.m.alone!.close(); if (this.run) { this.shut(); this.lend(null); this.m.sound?.leave(); this.run.rest(); store.now(); } const h = this.home = el('div', 'home'), top = el('div', 'home-top'), apps = el('div', 'home-apps');
+    top.append(el('b', '', NAME), this.modes()); for (const t of TILES) { const q = el('button'); q.append(sign(t.id, 72), el('b', '', t.name), el('small', '', t.later ? W.later : FACES[t.id]?.for ?? t.does)); q.dataset.app = t.id; q.disabled = !!t.later; q.addEventListener('click', () => this.go(t.id)); apps.append(q); }
+    h.append(top, el('h1', '', W.start), apps); for (const c of this.root.children) (c as HTMLElement).inert = true; this.root.classList.add('strip-frame'); this.root.append(h); this.toast.classList.remove('on');
+    // each sign begins where its name does, also a narrow one
+    for (const s of h.querySelectorAll<SVGSVGElement>('.home-apps .sign')) s.setAttribute('viewBox', `${s.getBBox().x - .6} 0 24 24`);
+    if (this.run) apps.querySelector<HTMLElement>(`[data-app="${this.run.m.id}"]`)?.focus({ preventScroll: true });
+  }
 
   // ---- one app ----
   private runOf(m: Mirror): Run {
@@ -61,7 +81,8 @@ export class Shell {
     const m = MIRRORS.find(x => x.id === id); if (!m) return; if (this.gone) this.m.alone!.close(); const old = this.run as Run | undefined, mode = this.f?.mode ?? 'simple';
     if (old && this.f) this.was.set(old.m.id, { mode, at: mode === 'advanced' && this.panel ? this.at : null, y: this.root.querySelector('.sf-body')?.scrollTop ?? 0 });
     let quiet = ''; if (old && old.m !== m) { const hears = m.hears?.(this.runOf(m).s) ?? null, goes = hears === old.m.id || this.lent === m.id; if (old.m.sound?.playing() && !goes) quiet = old.m.name; if (hears === old.m.id) this.lent = hears; else old.m.sound?.leave(); if (this.lent === m.id) this.lent = null; this.lend(hears); old.rest(); }
-    this.shut(); this.extra = null; this.view = 'work'; this.panel?.destroy(); this.panel = null; this.at = null; this.f?.destroy(); this.f = undefined as unknown as Frame; this.run = this.runOf(m); this.alone = !!m.work.full?.(this.run.s); this.prefs.app = id; store.prefs(this.prefs);
+    this.address(id, !!this.home && !location.hash); this.home = null; this.toast.inert = false;
+    this.shut(); this.extra = null; this.view = 'work'; this.panel?.destroy(); this.panel = null; this.at = null; this.f?.destroy(); this.f = undefined as unknown as Frame; this.run = this.runOf(m); this.alone = !!m.work.full?.(this.run.s);
     this.place.replaceChildren(this.run.stage); this.over.hidden = true; this.views.hidden = true; const first = word ?? this.word.get(id) ?? m.first;
     const tabs = (s: Section) => s.tabs.filter(t => t.when?.(this.run.s) ?? true).map(t => ({ name: t.name, fill: (box: HTMLElement) => { this.at = { section: s.name, tab: t.name }; this.fill([{ box, list: t.controls }]); } }));
     const all = (s: Section, box: HTMLElement) => { this.at = { section: s.name }; this.fill(s.tabs.filter(t => t.when?.(this.run.s) ?? true).map(t => { const one = this.run.control(t.controls[0]), h = el('h3', one && this.run.name(one) === t.name ? 'sr' : '', t.name), q = el('div', 'group'); h.dataset.tab = t.name; box.append(h, q); return { box: q, list: t.controls }; })); };
@@ -245,21 +266,24 @@ export class Shell {
   private after: (() => void) | null = null;
   private makeSheet(is: string, title: string, from: HTMLElement) { this.shut(); const s = el('section', 'sheet'), h = el('div', 'sf-head'), x = el('button', '', W.close); s.dataset.is = is; s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', title); h.append(el('h2', '', title), x); x.addEventListener('click', () => this.shut(true)); s.append(h); this.root.append(s); this.sheet = s; from.setAttribute('aria-pressed', 'true'); this.after = () => { from.setAttribute('aria-pressed', 'false'); from.focus({ preventScroll: true }); }; const body = el('div', 'sheet-body'); s.append(body); x.focus({ preventScroll: true }); return body; }
   /** Closes what lies over the frame. `focus`: the focus goes back to what opened it. */
-  private shut(focus = false) { this.sheetPanel?.destroy(); this.sheetPanel = null; const s = this.sheet, f = this.after; this.sheet = null; this.after = null; if (s?.contains(this.run.stage)) { this.place.replaceChildren(this.run.stage); this.run.settle(); } s?.remove(); this.veil?.remove(); this.veil = null; this.watch?.destroy(); this.watch = null; if (s?.dataset.is === 'full') this.toast.classList.remove('on'); if (s) { this.gridEl?.setAttribute('aria-expanded', 'false'); this.outEl?.setAttribute('aria-pressed', 'false'); } if (this.line) this.unwrite(); if (s && focus) f?.(); }
+  private shut(focus = false) { this.sheetPanel?.destroy(); this.sheetPanel = null; const s = this.sheet, f = this.after; this.sheet = null; this.after = null; if (s?.contains(this.run?.stage)) { this.place.replaceChildren(this.run.stage); this.run.settle(); } s?.remove(); this.veil?.remove(); this.veil = null; this.watch?.destroy(); this.watch = null; if (s?.dataset.is === 'full') this.toast.classList.remove('on'); if (s) { this.gridEl?.setAttribute('aria-expanded', 'false'); this.outEl?.setAttribute('aria-pressed', 'false'); } if (this.line) this.unwrite(); if (s && focus) f?.(); }
   /** What closes the switch of apps beside its own button: a touch on what lies behind it, and Back on a phone. */
   private veil: HTMLElement | null = null; private watch: { destroy(): void } | null = null;
+  /** Two signs of which one is on. */
+  private pair(all: string, l: { mark: keyof typeof MARKS; name: string; on: () => boolean; pick: () => void }[]) { const g = el('div', 'pair'), bs = l.map(q => { const x = el('button'); x.append(MARKS[q.mark]()); x.setAttribute('aria-label', q.name); x.title = q.name; x.addEventListener('click', () => { q.pick(); now(); }); return x; }), now = () => bs.forEach((x, i) => x.setAttribute('aria-pressed', String(l[i].on()))); g.setAttribute('role', 'group'); g.setAttribute('aria-label', all); g.append(...bs); now(); return g; }
+  private modes() { return this.pair(W.look, [{ mark: 'light', name: W.light, on: () => this.prefs.theme === 'light', pick: () => this.setTheme('light') }, { mark: 'dark', name: W.dark, on: () => this.prefs.theme === 'dark', pick: () => this.setTheme('dark') }]); }
   /** The switch of apps, right above the bar: a field for each app, one touch opens it. Under them the settings. */
   private menu() {
     const r = this.run, b = this.makeSheet('menu', W.apps, this.gridEl), apps = el('div', 'apps'), s = this.sheet!, v = this.veil = el('div', 'veil'), low = this.root.querySelector<HTMLElement>('.sf-acts')!.offsetHeight; this.gridEl.removeAttribute('aria-pressed'); this.gridEl.setAttribute('aria-expanded', 'true'); this.after = () => this.gridEl.focus({ preventScroll: true });
     this.root.style.setProperty('--sf-low', `${low}px`); v.addEventListener('click', () => this.shut(true)); s.before(v); const C = (globalThis as { CloseWatcher?: new () => { onclose: (() => void) | null; destroy(): void } }).CloseWatcher; if (C) { const w = new C(); w.onclose = () => { if (this.sheet === s) this.shut(true); }; this.watch = w; }
     for (const t of TILES) { const q = el('button'), here = t.id === r.m.id; q.append(sign(t.id, 28), el('b', '', t.name), el('small', '', t.later ? W.later : FACES[t.id]?.for ?? t.does)); q.dataset.app = t.id; q.disabled = !!t.later; if (here) q.setAttribute('aria-current', 'true'); q.addEventListener('click', () => here ? this.shut(true) : this.go(t.id)); apps.append(q); }
     // the settings of all apps: one line as wide as the fields
-    const pair = (all: string, l: { mark: keyof typeof MARKS; name: string; on: () => boolean; pick: () => void }[]) => { const g = el('div', 'pair'), bs = l.map(q => { const x = el('button'); x.append(MARKS[q.mark]()); x.setAttribute('aria-label', q.name); x.title = q.name; x.addEventListener('click', () => { q.pick(); now(); }); return x; }), now = () => bs.forEach((x, i) => x.setAttribute('aria-pressed', String(l[i].on()))); g.setAttribute('role', 'group'); g.setAttribute('aria-label', all); g.append(...bs); now(); return g; };
-    const set = el('div', 'set'), mode = pair(W.look, [{ mark: 'light', name: W.light, on: () => this.prefs.theme === 'light', pick: () => this.setTheme('light') }, { mark: 'dark', name: W.dark, on: () => this.prefs.theme === 'dark', pick: () => this.setTheme('dark') }]);
+    const set = el('div', 'set'), mode = this.modes();
     const hand = (left: boolean) => ({ mark: left ? 'left' as const : 'right' as const, name: left ? W.left : W.right, on: () => this.prefs.left === left, pick: () => { this.prefs.left = left; store.prefs(this.prefs); this.f.setSide('auto', left); } });
     // the strip has a side only where it stands upright
-    if (this.f.strip.V || this.root.dataset.side !== 'no') set.append(mode, pair(W.hand, [hand(true), hand(false)])); else set.append(el('span', 'l', W.look), mode);
-    b.append(apps, set); if (!this.simple) { const own = el('div'); b.append(el('h3', '', W.only(r.m.name)), own); this.sheetPanel = panel(r, own, r.m.menu); }
+    if (this.f.strip.V || this.root.dataset.side !== 'no') set.append(mode, this.pair(W.hand, [hand(true), hand(false)])); else set.append(el('span', 'l', W.look), mode);
+    const first = el('button', 'first'); first.append(house(), el('span', '', W.first)); first.addEventListener('click', () => this.goHome());
+    b.append(apps, first, set); if (!this.simple) { const own = el('div'); b.append(el('h3', '', W.only(r.m.name)), own); this.sheetPanel = panel(r, own, r.m.menu); }
     const acts = el('div', 'chips acts'); if (r.m.keep) { const k = el('button', '', `${r.m.keep.name}: ${r.kept.length}`); k.disabled = !r.kept.length; k.addEventListener('click', () => { this.shut(); this.f.setMode('advanced'); this.view = 'kept'; this.keptView(); this.viewRow(); }); acts.append(k); }
     const f = el('button', '', W.fresh); f.addEventListener('click', () => { r.fresh(); this.shut(true); this.say(W.freshDone); }); acts.append(f); if (!this.simple) b.append(acts);
     if (!this.simple) b.append(el('p', 'files', `${W.versions}: ${MIRRORS.map(m => `${m.name} ${(VERSIONS as Record<string, string>)[m.engine]}`).join('; ')}`));

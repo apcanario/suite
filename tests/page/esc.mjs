@@ -10,7 +10,7 @@ test.describe('esc', () => { test.describe.configure({ mode: 'parallel' });
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site.close());
   const open = async (browser, size = SIZES.phone, o = {}, before) => {
     const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', ...o }), page = await c.newPage(), bad = [], asked = []; page.setDefaultTimeout(6000); page.on('pageerror', e => bad.push(e.message)); page.on('request', r => { asked.push(r.url().split('/').at(-1)); if (!r.url().startsWith(site.origin) && !r.url().startsWith('blob:')) bad.push(`asks ${r.url()}`); });
-    await before?.(page); await page.goto(site.origin); await page.waitForFunction(() => globalThis.suite); await page.evaluate(() => suite.go('esc')); await page.waitForFunction(() => suite.run.settled);
+    await before?.(page); await page.goto(`${site.origin}/#rstr`); await page.waitForFunction(() => globalThis.suite); await page.evaluate(() => suite.go('esc')); await page.waitForFunction(() => suite.run.settled);
     const set = (part, more) => page.evaluate(([part, more]) => suite.run.put(s => ({ ...s, [part]: { ...s[part], ...more } })), [part, more]), main = page.locator('.sf-acts .main'), stage = page.locator('.stage canvas');
     /** The middle of a field of the pan on the page: -1 the low note, 0 to 7 the others. */
     const at = async n => { const b = await stage.boundingBox(), d = Math.min(b.width, b.height) * .9, a = (Math.floor(n / 2) + .5) / 8 * (n % 2 ? 1 : -1) * 2 * Math.PI; return n < 0 ? [b.x + b.width / 2, b.y + b.height / 2] : [b.x + b.width / 2 + d * .35 * Math.sin(a), b.y + b.height / 2 + d * .35 * Math.cos(a)]; };
@@ -130,6 +130,6 @@ test.describe('esc', () => { test.describe.configure({ mode: 'parallel' });
   });
 
   test('the one file: esc plays there with the made sounds, and asks for nothing', async ({ browser }) => {
-    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'block' }), page = await c.newPage(), asks = [], bad = []; page.on('pageerror', e => bad.push(e.message)); await page.goto(`${site.origin}/suite.html`); page.on('request', r => asks.push(r.url())); await page.evaluate(() => suite.go('esc')); await page.locator('.sf-acts .main').tap(); await page.waitForFunction(() => escHost.stats.made.length === 2); await page.waitForTimeout(1500); expect(await page.evaluate(() => escHost.playing())).toBe(true); expect(asks.filter(u => !u.startsWith('blob:'))).toEqual([]); expect(bad).toEqual([]); await c.close();
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'block' }), page = await c.newPage(), asks = [], bad = []; page.on('pageerror', e => bad.push(e.message)); await page.goto(`${site.origin}/suite.html#rstr`); page.on('request', r => asks.push(r.url())); await page.evaluate(() => suite.go('esc')); await page.locator('.sf-acts .main').tap(); await page.waitForFunction(() => escHost.stats.made.length === 2); await page.waitForTimeout(1500); expect(await page.evaluate(() => escHost.playing())).toBe(true); expect(asks.filter(u => !u.startsWith('blob:'))).toEqual([]); expect(bad).toEqual([]); await c.close();
   });
 });

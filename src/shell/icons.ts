@@ -11,6 +11,8 @@ export function sign(id: string, px: number): SVGElement {
 }
 /** Nine points: all apps. */
 export const grid = (): SVGElement => make('svg', { viewBox: '0 0 24 24', width: 24, height: 24, 'aria-hidden': 'true', fill: 'currentColor' }, ...[4, 10.5, 17].flatMap(y => [4, 10.5, 17].map(x => make('rect', { x, y, width: 3.5, height: 3.5 }))));
+/** The page on which the suite begins. */
+export const house = () => line('M4 11.5L12 4.5l8 7V20h-5.5v-5.5h-5V20H4z');
 const line = (d: string): SVGElement => make('svg', { viewBox: '0 0 24 24', width: 24, height: 24, 'aria-hidden': 'true', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.75 }, make('path', { d }));
 /** The settings, in the line weight of the signs: the sun and the moon, and an arrow to the side where the strip stands. */
 export const MARKS = {

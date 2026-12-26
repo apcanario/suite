@@ -4,7 +4,7 @@ import { chromium } from '@playwright/test';
 import { serve } from './serve.mjs';
 
 const min = +(process.argv[2] ?? 10), exe = process.env.VERIFY_CHROMIUM, site = await serve(process.argv[3] ?? 'dist'), browser = await chromium.launch({ ...(exe ? { executablePath: exe } : {}), args: ['--autoplay-policy=user-gesture-required'] }), page = await (await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, serviceWorkers: 'block' })).newPage(), cdp = await page.context().newCDPSession(page), bad = []; page.on('pageerror', e => bad.push(e.message));
-await page.goto(site.origin); await page.waitForFunction(() => globalThis.suite); await page.evaluate(() => suite.go('esc')); await page.locator('.sf-acts .main').tap(); await cdp.send('Performance.enable'); const t0 = Date.now(), rows = []; let i = 0;
+await page.goto(`${site.origin}/#rstr`); await page.waitForFunction(() => globalThis.suite); await page.evaluate(() => suite.go('esc')); await page.locator('.sf-acts .main').tap(); await cdp.send('Performance.enable'); const t0 = Date.now(), rows = []; let i = 0;
 while (Date.now() - t0 < min * 60000) {
   // a hand: the pan, another mood, scene and volume, now and then the ring
   for (let k = 0; k < 6; k++) { await page.touchscreen.tap(120 + 25 * (i * 3 + k * 2 & 7), 260 + 20 * (i + k * 3 & 7)); await page.waitForTimeout(400); }
