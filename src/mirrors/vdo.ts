@@ -7,6 +7,7 @@ import { handOf, whole, type Half } from './vdo/half.ts';
 import { Lent } from './vdo/lent.ts';
 import { Pads } from './vdo/play.ts';
 import { cross } from '../shell/icons.ts';
+import { W } from '../words.ts';
 import poster from './vdo/poster.ts';
 import type { Desk as PosterDesk, Seen as PosterSeen, Work as PosterWork } from './vdo/poster/types.ts';
 
@@ -78,7 +79,7 @@ let pads: Pads | null = null;
 /** Play takes over the film as it stands, or the poster, with the sound of now; what it gives back is one step of undo. */
 function perform(h: Hand<St, N>, back: () => void) {
   if (!met) { met = true; drawWith(address()); film.meet!([], handOf(h, FILM)); } const s = h.s, id = lender(s), f = FILM.of(s), p = s.work.show === 'poster'; if (p) poster.sound!.leave();
-  pads ??= new Pads({ lent, voice, others: () => others, poster: () => POSTER.of(hand!.s) }, LENDERS, cross()); Object.assign(globalThis, { pads }); // for the tests
+  pads ??= new Pads({ lent, voice, others: () => others, poster: () => POSTER.of(hand!.s) }, LENDERS, cross(), W.home); Object.assign(globalThis, { pads }); // for the tests
   pads.open({ film: p ? { ...f, work: { ...f.work, source: id ? 'mic' : 'none' } } : f, poster: p, lent: id }, e => {
     const id = e.lent as Lender | null, q = e.poster; if (q) host.sounds.stop();
     h.put(s => ({ work: { ...s.work, show: q ? 'poster' : 'film', film: e.work, lent: id, poster: q ? { ...s.work.poster, poster: q.poster, way: q.way, source: id ?? 'none' } : s.work.poster }, desk: q ? { ...s.desk, poster: { ...s.desk.poster, mark: q.mark } } : s.desk }));

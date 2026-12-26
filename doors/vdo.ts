@@ -17,7 +17,7 @@ export { EFFECTS } from '../apps/vdo/src/effects/index.ts';
 export { nextBar } from '../apps/vdo/src/play/beat.ts';
 export { Calm } from '../apps/vdo/src/engine/calm.ts';
 export { among, POSTER } from './vdo-pads.ts';
-export type { PlayFilm } from '../apps/vdo/src/play/film.ts';
+export { PlayFilm } from '../apps/vdo/src/play/film.ts';
 export { host, Play, THEMES };
 loaded();
 

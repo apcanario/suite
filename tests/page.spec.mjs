@@ -11,6 +11,7 @@ import './page/toy.mjs';
 import './page/suite.mjs';
 import './page/vdo.mjs';
 import './page/film.mjs';
+import './page/play.mjs';
 import './page/chain.mjs';
 import './page/shared.mjs';
 

@@ -35,6 +35,7 @@ The types are the contract: `src/contract.ts`. This page says how to use them. I
 | `second`, `keep`, `undo`, `locks` | the other buttons |
 | `work` | how it draws. `at: 'bench'`: in the worker, the picture comes later. `at: 'page'`: in the page, in each frame while it sounds. Also what a tap on the picture does, and `small`: for which controls the picture stands a second time under the thumb |
 | `work.full` | while it says true, the picture has the whole screen: for a picture that a person looks at with nothing round it. It opens when it turns from false to true. A tap on the picture, Enter and Escape call `tap` and always bring the wrapper back, and a change of app ends it. The app's own way into it is its `second` button, and that has the word of the wrapper for it, Full. In Advanced the word Full in the row of views does the same, as in every app. When `second` changes nothing, the wrapper shows the picture as it is on the whole screen, with Close |
+| `alone` | a mode that takes the whole page and has keys of its own, such as Play pads of vdo. The wrapper shows its key under the picture and in the row of the views, goes away, keeps still, and comes back when the app calls `back`; a change of app and the back button of a phone call `close` |
 | `jobs` | what takes time and gives a new state |
 | `out` | the files, and the controls of their options. `busy`: a recording runs; the Export button then shows it and stops it |
 | `gives`, `takes` | what goes to another app: a font, a picture, a sound |

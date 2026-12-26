@@ -9,7 +9,7 @@ export function rowsOf(spec: string, app: string): Row[] {
 }
 /** What the wrapper does itself for every app: no control of the mirror stands for it. */
 const OWN: [RegExp, (m: Mirror) => boolean][] = [
-  [/^Main act$/, m => !!(m.main || m.sound)], [/^Undo$/, m => m.undo], [/^Last act$/, m => !!m.keep], [/^Second act/, m => !!m.second], [/^Strip: Kept, once one is kept$/, m => !!m.keep], [/^View Kept$/, m => !!m.keep], [/^Menu of the app name: Kept/, m => !!m.keep],
+  [/^Main act$/, m => !!(m.main || m.sound)], [/^Undo$/, m => m.undo], [/^Last act$/, m => !!m.keep], [/^Second act/, m => !!m.second], [/^The key under the picture$|^The row of the views$/, m => !!m.alone], [/^Strip: Kept, once one is kept$/, m => !!m.keep], [/^View Kept$/, m => !!m.keep], [/^Menu of the app name: Kept/, m => !!m.keep],
   [/^Menu of the app name: Reset/, () => true], [/^Menu of the app name: Start again/, () => true], [/^Full, in the row of views$/, () => true], [/^The row of views$/, m => !!m.views], [/^Export$/, m => !!m.out],
 ];
 /** `differ`: rows whose place in the suite is another one than in the table, each with its reason. */

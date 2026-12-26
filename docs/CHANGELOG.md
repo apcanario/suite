@@ -5,6 +5,8 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- Play pads, in vdo: the page of the real app for a stage takes the whole screen, the suite goes away, and one cross brings it back (`docs/play-in-suite.png`). The poster of rstr is one bank more on the pads, its eight ways to move; rdr, grv and esc stand beside Beat, Mic and File, and give their tempo.
+- The contract: `alone`, a mode of an app that has the page, with keys of its own.
 - The kit for Google Play in `docs/play/`: icon (a placeholder), feature graphic, thirteen pictures, the listing as a draft without a name, the answers for the forms, and what the Android project needs. A privacy page, `privacy.html`. The app is unchanged.
 - vdo, the sixth app: the mirror of the real one with its four themes, effects, scenes and export, pinned to a commit. A poster of rstr is one theme more, and the live sound of rdr, grv or esc drives every theme.
 - `docs/MVP.md`: what the suite does, what it does not do yet, and how to try it in 5 minutes.

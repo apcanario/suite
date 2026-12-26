@@ -73,6 +73,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | … more that this one does not use | notNow |  |
 | Pinch or tap twice to come nearer | zoom |  |
 | Tap the picture to come back | alone |  |
+| Back to the suite | home |  |
 | … from … is in use | from |  |
 
 ## rstr
@@ -757,6 +758,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Lead, Arp, Pad, Drone | layer1-mode: steps |  |
 | New notes | layer1-notes | yes |
 | New notes, Notes before | layer1-notes: steps |  |
+| Only a Lead, or an Arp in random order, has notes of its own | layer1-notes: line under it |  |
 | Lead style | layer1-style | yes |
 | Hook, Phrase, Roll, Drift, Pulse | layer1-style: steps |  |
 | Only in Lead | layer1-style: when it is not there |  |
@@ -905,9 +907,9 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Slot on | drums-slot-on | yes |
 | Effect | drums-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | drums-effect: steps |  |
-| Mix | drums-fx-0 | yes |
-| Time | drums-fx-1 | yes |
-| Feedback | drums-fx-2 |  |
+| Depth | drums-fx-0 | yes |
+| Rate | drums-fx-1 | yes |
+| Shape | drums-fx-2 | yes |
 | Cutoff | drums-cutoff | yes |
 | Resonance | drums-resonance | yes |
 | Delay | drums-delay | yes |
@@ -918,9 +920,9 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Slot on | bass-slot-on | yes |
 | Effect | bass-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | bass-effect: steps |  |
-| Amount | bass-fx-0 | yes |
-| Tone | bass-fx-1 | yes |
-| Mix | bass-fx-2 | yes |
+| Mix | bass-fx-0 | yes |
+| Rate | bass-fx-1 | yes |
+| Depth | bass-fx-2 | yes |
 | Cutoff | bass-cutoff | yes |
 | Resonance | bass-resonance | yes |
 | Delay | bass-delay | yes |
@@ -957,12 +959,13 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Drift time | synth-driftRate | yes |
 | On | layer1-on | yes |
 | Slot | layer1-slot | yes |
+| 1 Echo, 2 Flanger | layer1-slot: steps |  |
 | Slot on | layer1-slot-on | yes |
 | Effect | layer1-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | layer1-effect: steps |  |
 | Mix | layer1-fx-0 | yes |
-| Rate | layer1-fx-1 | yes |
-| Depth | layer1-fx-2 | yes |
+| Time | layer1-fx-1 | yes |
+| Feedback | layer1-fx-2 |  |
 | Cutoff | layer1-cutoff | yes |
 | Resonance | layer1-resonance | yes |
 | Delay | layer1-delay | yes |
@@ -982,8 +985,8 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Effect | layer2-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | layer2-effect: steps |  |
 | Mix | layer2-fx-0 | yes |
-| Vowel | layer2-fx-1 |  |
-| Rate | layer2-fx-2 | yes |
+| Rate | layer2-fx-1 | yes |
+| Depth | layer2-fx-2 | yes |
 | Cutoff | layer2-cutoff | yes |
 | Resonance | layer2-resonance | yes |
 | Delay | layer2-delay | yes |
@@ -1014,6 +1017,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Key | key | yes |
 | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | key: steps |  |
 | Colour | colour | yes |
+| Dark, Sad, Deep | colour: steps |  |
 | From darker to brighter, on the next bar | colour: line under it |  |
 | Follow the pad | follow | yes |
 | Lead, Arp, Synth, Pad | follow: steps |  |
@@ -1059,6 +1063,7 @@ Each word here is a draft. None is approved. The name "Suite" is a working name:
 | Pictures that move | what it does |  |
 | Film | the work | yes |
 | Next | second act | yes |
+| Play pads | a mode that has the page |  |
 | Film | section | yes |
 | Show | tab of Film | yes |
 | Theme | tab of Film | yes |

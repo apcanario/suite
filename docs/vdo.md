@@ -12,6 +12,7 @@ It has two halves, and Show, the first word on the strip, chooses between them:
 | `src/mirrors/vdo/half.ts` | turns a control of one half into one of the whole |
 | `src/mirrors/vdo/lent.ts` | the sound of another app, as a live source of vdo |
 | `doors/vdo.ts` | what the suite uses of the real app |
+| `src/mirrors/vdo/play.ts`, `doors/vdo-pads.ts` | Play pads: what the suite lays into the Play of vdo |
 | `src/mirrors/rstr/parts.ts` | takes a poster apart, on the bench of rstr |
 | `src/mirrors/vdo/poster.ts` | the half Poster: strip, sections, Next, what a tap does |
 | `src/mirrors/vdo/poster/` | `types.ts` the state, `ways.ts` the eight ways to move, `film.ts` one frame, `ear.ts` what is heard, `host.ts` which poster and which sound, `out.ts` and `mp4.ts` the export |
@@ -21,9 +22,21 @@ vdo has one source that it does not make itself: the microphone. It listens to i
 The themes of the real app go by their own tempo, Speed, and not by the one of rdr or grv; a hit is still seen when it is heard. Poster follows the tempo.
 
 ## What is another one here than in the real app
-- **Play**, the film as an instrument, is a page of its own in vdo and not in the suite yet (`backlog/10-vdo.md`, point 7).
+- **Play** has the poster and the other apps beside what vdo has (the next part), and a cross at the top in the place of its button Watch.
 - **Keep** stores the settings, and not the very moment on the screen: a kept film begins at the start of its scene. The real app has `now` in its contract for it; here that wants a yes (`backlog/10-vdo.md`).
 - The film goes on when the person comes back to the app, when it has no sound. With a sound it waits for Play, unless that sound is on.
+
+## Play pads
+![vdo, the pads, the poster on them, a tablet and a phone on its side](play-in-suite.png)
+
+The key stands under the picture, in Advanced in the row of the views. The page is the one of vdo (`apps/vdo/src/play/`, as it came; its `docs/play.md` tells how it is played). The suite lays two things into it:
+- **The poster of rstr is the fifth bank.** Its pads are the eight ways to move. A pad waits for the bar, to a scene of vdo and back too. A finger pushes the parts of the poster away, two turn it and bring it nearer; Glitch, Zoom, Invert and Freeze work on it. What was set for the poster in vdo (Amount, Pace, React) counts here too.
+- **rdr, grv and esc stand under Beat, Mic and File.** One plays at a time. Its tempo and its bar are taken from it and not guessed; esc has none, there vdo listens. A tap on the tempo wins until another sound is chosen.
+
+What Play began with comes from vdo, and what stood at the end goes back, scene or poster, sound and all: one step of undo. When the page is hidden, the other app stops and begins again only by a touch.
+How it is done: vdo reads its banks from its list of themes when its file is loaded. The poster stands in that list only for this moment, and while Play is built or names its pads (`doors/vdo-pads.ts`). `PosterFilm` takes the calls that are about the poster and lets all others through. It uses some inner parts of Play; `NEEDS` lists their names, and a unit test finds one that a newer vdo no longer has.
+Light: the limit of vdo works in its worker. The poster is drawn in the page and goes through the same rule (`calm.ts`), on a small picture of its own; around a change between the two, the pictures of vdo go through it too. Three tests with the hardest hands found at most 2 flashes in a second, without the limit 5 to 8. A step takes 4 ms, 95 % under 7, at 390 px in Chromium with no graphics card.
+Left for later: the second window (Output) is vdo's own and works on a computer; the poster is in it too. The part with two screens comes from vdo.
 
 ## Flashes
 vdo holds its limit of two flashes in a second by itself, and the suite asks again: `tests/page/film.mjs` draws films of Phosphor from the bundle of the suite, with a hard beat, the controls at their ends, and with all effects. At vdo `4a7f160`: at most 1.5 in the films of four values of `SEED` (0, 1000, 5000, 9000). The same test on the vdo of before (`862afc2`) finds 2.5: in Star flight and Sound bars, which the suite had left out for that, and in Smoke, which was public. It is a sample, no proof for every film. A scene that goes over the limit can be left out by its name: `OUT` in `doors/vdo.ts`.
