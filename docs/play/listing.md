@@ -12,7 +12,7 @@ All words are drafts for Pedro. English (United Kingdom), `en-GB`. Play Console:
 Make letters, a poster with them, and a film of the poster with your own sound.
 ```
 
-**Full description** (4,000 at most, 1330 used)
+**Full description** (4,000 at most, 1312 used)
 
 ```
 This is six small tools in one app, and what you make in one goes into the next.
