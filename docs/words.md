@@ -375,7 +375,6 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | One storey, Two storeys | a: steps |  |
 | Letter g | g | yes |
 | One storey, Two storeys | g: steps |  |
-| Auto: two storeys when there are serifs | g: line under it |  |
 | Change capitals | boxes | yes |
 | Closed tops, A slash through, Raised on a line, Notched stem, Feet, Bars, no stem, Dot inside, Arches, One cut, Filled, Plain and changed in one word | boxes: steps |  |
 | Works when Serifs is 0 | boxes: when it is not there |  |

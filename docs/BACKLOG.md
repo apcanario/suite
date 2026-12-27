@@ -210,6 +210,12 @@ A product with its own slices has no item that carries this. In the repo: `pytho
 
 ## Done
 
+### 17-one-g-in-simple · One g in Simple (S · closed 2026-12-27)
+
+SU-30. fnt gets the rule that no slider changes the form of g (its row FN-29, pull request 37 there). The suite has the rule already, so its sync can take that fnt. Picture: `docs/one-g.png`. The look and the reading "one storey" are the planner's; Pedro asked that one is the default and stays.
+
+Not changed: a drawn style of Shape has its own g from Intensity 50 on, and in Pen that one has two storeys, in Simple too. This is the engine of fnt.
+
 ### 16-store-pictures · STORE · The pictures of the store page (S)
 
 `npm run store` makes all of them, and `docs/play/sheet.png` shows them at one look. What is on each one and its caption: `docs/play/states.mjs`. The frame: `docs/play/look.mjs`. The limits of Play: `tests/store.test.mjs`.

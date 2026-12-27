@@ -1,5 +1,5 @@
 // The setting of fnt as plain data: what a person sees of it, how it is read back, its name in a file, and Shuffle.
-import { ALL, ends, faded, FAMILIES, FORMS, gOf, inside, inside9, known, rounded, shown, since10c, START, STOPS, TESTS, type Deco, type Form, type Setting, type SliderKey } from '#fnt';
+import { about, ALL, ends, faded, FAMILIES, FORMS, gOf, inside, inside9, known, resting, rounded, shown, since10c, START, STOPS, TESTS, type Deco, type Form, type Setting, type SliderKey } from '#fnt';
 import type { St } from './types.ts';
 import { SHEETS } from './types.ts';
 
@@ -18,11 +18,18 @@ const WERE: Record<number, Partial<Setting>> = { 2: { serifs: 28, shape: 35, thi
 const plainOf = ({ style: _, much: __, ...s }: Setting) => s, testOf = (s: Setting) => TESTS.findIndex((t, i) => WERE[i] && same(s, { ...plainOf(t), ...WERE[i] }));
 /** `today`: the numbers are those of letters with styles. Older ones go the way of fnt itself (`unpack` in its settings.ts), so they draw the letters that they draw there. */
 export function readSetting(raw: unknown, today = true): Setting { const s = readNumbers(raw, today), i = today ? -1 : testOf(s); return i >= 0 ? { ...TESTS[i] } : rounded(today ? s : since10c(s)); }
+/** The form of g that work was drawn with. While nobody had chosen it (null), any serif gave two storeys up to letters 10c, and Serifs from 35 on after that, once a drawn style
+ *  on its way had made them smaller; where g rests in a style, the style says it. 35 is written out: it is how it was, whatever the engine does later. Now a number always stands there. */
+function gThen(s: Setting, today: boolean): number {
+  if (s.g !== null) return s.g; if (!today) return s.serifs > 0 ? 100 : 0;
+  return resting(s, 'g') ? about(s.style!).rest.g ?? 0 : faded(s).serifs >= 35 ? 100 : 0;
+}
 function readNumbers(raw: unknown, today: boolean): Setting {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>, s: Setting = { ...START };
   for (const [k] of ALL) { const v = r[k], [a, b] = !today && OLD[k] || ends(k), step = STOPS[k] ? 100 / (STOPS[k].length - 1) : 1; if (typeof v === 'number' && Number.isFinite(v)) s[k] = Math.max(a, Math.min(b, Math.round(v / step) * step)); }
   s.a = r.a === 100 ? 100 : 0; s.g = r.g === 0 || r.g === 100 ? r.g : null;
   if (typeof r.style === 'string' && known(r.style)) s.style = r.style; if (typeof r.much === 'number' && Number.isFinite(r.much)) s.much = Math.max(0, Math.min(100, Math.round(r.much)));
+  s.g = gThen(s, today);
   const d = r.deco as Partial<Deco> | undefined; if (!d || typeof d !== 'object') return s;
   return withDeco(s, { forms: Object.fromEntries(Object.entries(d.forms ?? {}).filter(([c, f]) => Object.hasOwn(FORMS, c) && FORMS[c].includes(f))), two: d.two === true });
 }
@@ -36,19 +43,19 @@ export function family(all: Setting): string {
 
 // ---- Shuffle ----
 const R = Math.random, some = (a: number, b: number) => Math.round(a + (b - a) * R()), one = <T>(l: readonly T[]): T => l[Math.floor(R() * l.length)], often = (p: number) => R() < p;
-/** A typeface of one of four kinds. Each is tried until it lies where the engine promises that every letter is right. */
-function letters(text: string): Setting {
+/** A typeface of one of four kinds. Each is tried until it lies where the engine promises that every letter is right. The form of g stays: only a person chooses it. */
+function letters(text: string, g: number): Setting {
   const kind = one(['sans', 'sans', 'serif', 'serif', 'cut', 'show']), caps = FAMILIES.filter(f => [...f.of].some(c => text.includes(c)));
   for (let i = 0; i < 24; i++) {
-    const s: Setting = { ...START, weight: often(.3) ? some(4, 20) : some(28, 92), width: some(8, 92), contrast: some(0, 30), shape: some(0, 100), ap: some(20, 90), xh: some(20, 85), asc: some(25, 75), capw: some(20, 90), cut: one([0, 50, 50, 100]), a: often(.35) ? 100 : 0, g: one([null, null, 0, 100]), corners: often(.25) ? some(30, 100) : 0, point: often(.2) ? 100 : 0 };
+    const s: Setting = { ...START, weight: often(.3) ? some(4, 20) : some(28, 92), width: some(8, 92), contrast: some(0, 30), shape: some(0, 100), ap: some(20, 90), xh: some(20, 85), asc: some(25, 75), capw: some(20, 90), cut: one([0, 50, 50, 100]), a: often(.35) ? 100 : 0, g, corners: often(.25) ? some(30, 100) : 0, point: often(.2) ? 100 : 0 };
     if (kind === 'serif') Object.assign(s, { serifs: some(25, 60), thick: some(20, 100), curve: one([0, 0, 40, 90]), contrast: some(5, 90), print: often(.2) ? some(20, 70) : 0, a: 0 });
     if (kind === 'cut') Object.assign(s, { bends: one([25, 50, 75, 100]), weight: some(30, 95) });
     if (kind === 'show' && caps.length) { const f = one(caps), form: Form = f.form; s.weight = some(30, 90); s.deco = { forms: Object.fromEntries([...f.of].map(c => [c, form])), two: false }; }
     if (inside9(s)) return rounded(s);
   }
-  return one(TESTS.filter(t => inside9(faded(t))));
+  return { ...one(TESTS.filter(t => inside9(faded(t)))), g };
 }
 export function shuffle(st: St): St {
   const { work: w } = st, sheets = SHEETS.map((_, i) => i).filter(i => i !== w.sheet && i < 6);
-  return { work: { ...w, s: letters(`${w.text} ${w.title}`), sheet: one(sheets), marks: [] }, desk: { ...st.desk, was: {} } };
+  return { work: { ...w, s: letters(`${w.text} ${w.title}`, w.s.g ?? 0), sheet: one(sheets), marks: [] }, desk: { ...st.desk, was: {} } };
 }
