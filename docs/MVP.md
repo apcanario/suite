@@ -29,5 +29,4 @@ Open https://apcanario.github.io/suite/ on a phone, held upright, sound on. (Or 
 - A poster in motion has the finish of the poster, but not the effects of vdo, nor the copier layer of the photocopy style.
 - The films of Swiss, Phosphor, Brutalist and Liquid hear each hit, but go by their own tempo.
 - An export needs the length of the film to record the sound, and then the time to draw it. It is slower without a graphics card.
-- grv can stop with an error after another choice under Audio, when a song then uses Crush or Shifter. Load the page again (`backlog/09-second-engine-of-grv.md`).
 - No store: left out on purpose.

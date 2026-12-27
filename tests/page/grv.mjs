@@ -70,6 +70,14 @@ test.describe('grv', () => {
     await live(() => { const r = suite.run; r.put(s => r.control('synth-slot-on').set(s, false, null)); r.put(s => r.control('audio').set(s, 2, null)); }); await expect(main).toHaveText('Play'); await play(); await page.waitForTimeout(1500); expect((await live(() => hear(800))).loud, 'and it plays').toBeGreaterThan(.01); await end();
   });
 
+  test('another choice under Audio: Crush and Shifter still sound, with no error', async ({ browser }) => {
+    const { page, main, play, live, end } = await open(browser), fx = (i, effect) => page.evaluate(([i, effect]) => { const r = suite.run, k = `${i}-effect`; r.put(s => { const c = r.control(k); return c.set(s, c.steps(s, null).findIndex(x => x.id === effect), null); }); r.put(s => r.control(`${i}-slot-on`).set(s, true, null)); }, [i, effect]), nodes = () => live(() => suite.run.m.sound.groove.live.fxState().worklets);
+    await vibe(page, 'deepHouse'); await play(); for (const audio of [2, 0]) {
+      await page.evaluate(a => { const r = suite.run; for (const i of ['drums', 'synth']) r.put(s => r.control(`${i}-slot-on`).set(s, false, null)); r.put(s => r.control('audio').set(s, a, null)); }, audio); await expect(main).toHaveText('Play'); await play(); const was = await nodes();
+      await fx('drums', 'crush'); await fx('synth', 'shifter'); await page.waitForTimeout(700); expect(await nodes(), 'one worklet for each effect').toBe(was + 2); expect((await live(() => hear(1500))).loud).toBeGreaterThan(.01);
+    } await end();
+  });
+
   test('Drop, Harmony and Song are played with a finger', async ({ browser }) => {
     const { page, h, play, at, live, end } = await open(browser); await vibe(page, 'deepHouse'); await page.getByRole('button', { name: 'Drop' }).tap(); await expect(page.locator('.toast')).toContainText('Press Play'); await play(); await page.getByRole('button', { name: 'Drop' }).tap(); await page.waitForFunction(() => suite.run.m.sound.groove.drop().phase === 'build'); await page.getByRole('button', { name: 'Cancel' }).tap(); await expect(page.locator('.sf-acts [data-name=second]')).toHaveText('Drop');
     await h.choose('view'); await page.locator('.strip-ruler').focus(); await page.keyboard.press('ArrowRight'); await h.still(); const b = await page.locator('.stage canvas').boundingBox(), was = await live(() => suite.run.s.work.song.sections[0].on.drums); await at(b.width * .32, 80); expect(await live(() => suite.run.s.work.song.sections[0].on.drums)).toBe(!was); await page.locator('.strip-ruler').focus(); await page.keyboard.press('ArrowRight'); await h.still();
