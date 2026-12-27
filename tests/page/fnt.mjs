@@ -46,7 +46,7 @@ test.describe('fnt', () => { test.describe.configure({ mode: 'parallel' });
         for (const d of [.5, .25]) for (const [i, k] of [[1, d], [2, d], [0, d / (A.x1 - A.x0) * size]]) for (const way of [-k, k]) { const at = [...best.at]; at[i] += way; if (!i) at[1] -= way / size * (A.x1 - A.x0) / 2; const q = differ(...at); if (q.n < best.n) best = q; }
         const { n, B } = best; let all = 0; for (const p of A.o) all += p; return { box: Math.max(Math.abs(A.y0 - B.y0), Math.abs(A.x1 - B.x1)), edge: n / (A.x1 - A.x0) / 7, all };
       }, [font, i, s]);
-      expect(off.all, 'there is ink').toBeGreaterThan(5000); expect(off.box, `setting ${i}: the same width and height ${JSON.stringify(off)}`).toBeLessThanOrEqual(2); expect(off.edge, `setting ${i}: ${JSON.stringify(off)}`).toBeLessThan(.5);
+      expect(off.all, 'there is ink').toBeGreaterThan(5000); expect(off.box, `setting ${i}: the same width and height ${JSON.stringify(off)}`).toBeLessThanOrEqual(2); expect(off.edge, `setting ${i}: ${JSON.stringify(off)}`).toBeLessThan(.3);
     } }));
     expect(wrong).toEqual([]); await c.close(); await end();
   });

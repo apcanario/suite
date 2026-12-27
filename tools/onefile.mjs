@@ -16,11 +16,17 @@ const safe = t => t.replaceAll('</script', '<\\/script').replaceAll('<!--', '<\\
 const text = read('licences/rstr-fonts.txt').toString(), holders = [...new Set(text.match(/^Copyright.*$/gm))], ofl = text.slice(text.indexOf('SIL OPEN FONT LICENSE Version 1.1')).split(/\n={10,}/)[0].split('\n---\n')[0].slice(0, 5000);
 /** The libraries under the sound of grv. */
 const sound = read('licences/grv-sound.txt').toString();
-/** The bundle stands in the file packed, and a few lines unpack it into the script `suite-code`: the page runs it, and the worker reads it there. */
+/** The bundle stands in the file packed, and a few lines unpack it into the script `suite-code`: the page runs it, and the worker reads it there. They are plain old
+ *  code, so that an old browser still reads them, and says in words why nothing comes. */
 const code = `<script type="text/plain" id="suite-packed">${gzipSync(read(`assets/${js[0]}`), { level: 9 }).toString('base64')}</script>
-<script type="module">const p = document.getElementById('suite-packed'), b = Uint8Array.from(atob(p.textContent), c => c.charCodeAt(0)), s = document.createElement('script'); p.remove();
-s.type = 'module'; s.id = 'suite-code'; s.textContent = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); document.body.append(s);</script>
-<script type="module">if (typeof DecompressionStream === 'undefined') document.body.append('This browser is too old for this file.');</script>`;
+<script>(function () {
+  function say(t) { var p = document.createElement('p'); p.style.cssText = 'padding:24px;font:18px/1.5 sans-serif;color:#f2f2f0'; p.textContent = t; document.getElementById('app').appendChild(p); }
+  if (typeof DecompressionStream === 'undefined') return say('This browser is too old for this file.');
+  var p = document.getElementById('suite-packed'), t = p.textContent; p.remove();
+  Promise.resolve().then(function () { return new Response(new Blob([Uint8Array.from(atob(t), function (c) { return c.charCodeAt(0); })]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }).then(function (t) {
+    var s = document.createElement('script'); s.type = 'module'; s.id = 'suite-code'; s.textContent = t; document.body.appendChild(s);
+  }).catch(function () { say('This file is damaged. Get it again.'); });
+})();</script>`;
 const html = read('index.html').toString()
   .replace(/\s*<link rel="(?:manifest|icon|apple-touch-icon|modulepreload|stylesheet)"[^>]*>/g, '').replace(/\s*<script type="module"[^>]*><\/script>/, '')
   .replace('</title>', '</title>\n  <meta name="claude:search" content="A creative app in one page, for a phone or a tablet. A person swipes one huge strip under the thumb and a poster changes with it: mood, colour, layout, type, energy. Shuffle makes a new one, Advanced opens every setting. Dark grey, or light.">')
