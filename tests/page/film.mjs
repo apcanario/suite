@@ -120,6 +120,14 @@ test.describe('vdo', () => {
     const { page, share, count, toast, end } = await sharing(browser, ['NotAllowedError', 'NotAllowedError', 'DataError']); await share.tap(); await expect(toast).toHaveText('Ready. Tap Share again');
     const come = page.waitForEvent('download'); await share.tap(); expect((await come).suggestedFilename()).toBe('film.mp4'); await expect(toast).toHaveText('Saved: film.mp4'); expect(await count()).toEqual([1, 2]); await share.tap(); await expect(toast).toHaveText('That did not work'); await end();
   });
+  for (const [width, height] of [[360, 640], [390, 844], [844, 390], [1024, 768]]) test(`how long an export takes stands on one line, also at its longest, and inside its part of the page: ${width} x ${height}`, async ({ browser }) => {
+    const { page, end } = await open(browser, [width, height]); for (const mode of ['Simple', 'Advanced']) {
+      await page.getByRole('radio', { name: mode }).tap(); for (const left of [98, 290, 599940]) {
+        const r = await page.evaluate(async left => { const now = performance.now.bind(performance); let more = 0; performance.now = () => now() + more; suite.run.make = async tell => { more = 990000; tell(990000, 990000 + left * 1000); return []; }; await suite.files(); performance.now = now; const t = document.querySelector('.toast'), q = document.createRange(); q.selectNodeContents(t); const b = t.getBoundingClientRect(), hand = document.querySelector('.sf-hand').getBoundingClientRect(), side = suite.f.strip.V; return { text: t.textContent, lines: new Set([...q.getClientRects()].map(x => Math.round(x.y))).size, left: b.x, right: b.right, end: side ? hand.x : innerWidth }; }, left);
+        expect(r.text).toMatch(left < 100 ? / s to go$/ : / min to go$/); expect(r.lines, `${mode}: ${r.text}`).toBe(1); expect(r.left).toBeGreaterThanOrEqual(0); expect(r.right, `${mode}: ${r.text}`).toBeLessThanOrEqual(r.end);
+      }
+    } await end();
+  });
   test('what takes minutes is said in minutes', async ({ browser }) => {
     const { page, end } = await open(browser), said = left => page.evaluate(async left => { const now = performance.now.bind(performance); let more = 0; performance.now = () => now() + more; suite.run.make = async tell => { more = 10000; tell(10000, 10000 + left * 1000); return []; }; await suite.files(); performance.now = now; return document.querySelector('.toast').textContent; }, left);
     expect(await said(50)).toMatch(/^Making 17 %, 5\d s to go$/); expect(await said(290)).toMatch(/^Making 3 %, 5 min to go$/); await end();
