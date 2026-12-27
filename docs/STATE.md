@@ -15,7 +15,7 @@ npm run build                                   # dist/, and dist/suite.html: al
 Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the mirrors, 10 every control), then `docs/CONTRACT.md`. The example of a mirror is `src/mirrors/rstr.ts`.
 
 ## What works
-- The sync (`docs/sync.md`): once an hour the newest green version of an app comes into main by itself, or one pull request says what broke. Then it starts `pages.yml`, so the site is published. Takes on GitHub were seen on 26 December. Not seen yet: that the sync starts `pages.yml` there.
+- The sync (`docs/sync.md`): once an hour, when GitHub starts it, the newest green version of an app comes into main by itself, or one pull request says what broke. Then it starts `pages.yml`, so the site is published. It also starts the next run of itself, until nothing is new (SU-33; not seen on GitHub yet). Takes on GitHub were seen on 26 December. Not seen yet: that the sync starts `pages.yml` there.
 - Six apps in one wrapper: rstr, fnt, esc, rdr, grv, vdo, each on its real engine with all its controls (`docs/<app>.md`; rstr is the example in `docs/CONTRACT.md`).
 - The chain, by touch: a font of fnt, a poster of rstr, a film of vdo, the live sound of rdr, grv or esc, an MP4 with its sound (`tests/page/chain.mjs`, `docs/vdo.md`).
 - The wrapper has no word about any app: Simple with one strip, Advanced with sections and panels, the change of app, Undo, Keep, Full, Export, dark and light, the tablet on its side with the strip at the right or the left.

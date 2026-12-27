@@ -1,9 +1,9 @@
-// Takes what is new in the apps, one app in a run (docs/sync.md). The workflow .github/workflows/sync.yml calls it, each command in a job of its own:
+// Takes what is new in the apps, one app in a run; a run that took one starts the next (docs/sync.md). The workflow .github/workflows/sync.yml calls it, each command in a job of its own:
 //   look     which app has a newer commit whose own checks are green                       a token that reads
 //   take     that commit in apps/, the made files, all as one commit on main; a bundle      no token: here code of the apps runs
 //   place    puts that commit, proved, into a clean checkout, for the check                 no token: the check runs code of the apps
 //   report   what broke, out of the output of the check                                     no token
-//   merge    makes the take again, compares, puts that same commit on main, starts pages.yml  a token that writes; no code of an app runs
+//   merge    makes the take again, compares, puts that same commit on main, starts pages.yml and the next run  a token that writes; no code of an app runs
 //   note     the one pull request of an app that is red; closes one that is no longer true  the same
 // The branch sync/<app> has the red take, for a person to repair. sync-seen/<app> is the memory of the sync: nobody works there.
 // Nothing that an app wrote (a message, the name of a branch, the output of a test) goes into a shell or decides what is written where.
@@ -46,10 +46,11 @@ export function line(commits, was) {
   while (c && c.sha !== was) { out.push(c.sha); c = by.get(c.parents[0]?.sha); }
   return out;
 }
-/** One app in a run. The apps take turns by the hour, so a busy one holds up nobody. */
+/** One app in a run. The apps take turns by the hour, so a busy one holds up nobody. One that was red with this very commit (`known`) goes after the
+ *  others: a red run starts no other run, so it would end the chain before them. */
 export function choose(found, hour) {
   const n = found.length, turn = found.map((_, i) => found[(i + hour) % n]).filter(f => f.round);
-  return turn.find(f => f.round === 1) ?? turn[0] ?? null;
+  return turn.find(f => f.round === 1 && !f.known) ?? turn.find(f => f.round === 1) ?? turn[0] ?? null;
 }
 const plain = t => t.replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, '');
 /** The changelog with one line for what the sync took: an app has one place in it, with its newest commit. */
@@ -126,7 +127,7 @@ async function look() {
   for (const [app, one] of Object.entries(lock)) {
     const { red, free } = await stateOf(app); if (!free) { say(`${app}: a person works on sync/${app}, the sync waits for it`); continue; }
     if (red && red.was !== one.commit) stale.push(app);
-    try { const f = await newest(app, one); if (!f.commit) { say(f.say); continue; } const n = round(red, f.commit, main, Date.now()); if (!n) say(`${app}: ${f.commit.slice(0, 7)} was red here, and nothing changed since`); found.push({ ...f, round: n }); }
+    try { const f = await newest(app, one); if (!f.commit) { say(f.say); continue; } const n = round(red, f.commit, main, Date.now()); if (!n) say(`${app}: ${f.commit.slice(0, 7)} was red here, and nothing changed since`); found.push({ ...f, round: n, known: red?.commit === f.commit }); }
     // one repo that cannot be read, or that answers badly, does not hold up the others
     catch (e) { console.log(`::warning title=sync::${app} cannot be read (${e.status ?? 'no answer'})`); say(`${app}: ${one.repo} cannot be read. ${e.status === 404 ? 'Is it private?' : clean(String(e.message))}`); }
   }
@@ -194,11 +195,15 @@ async function tell(j, sha, lines) {
   catch (e) { put('GITHUB_STEP_SUMMARY', text); throw new Error(`${e.message}\nThe note stands in the summary of this run. If GitHub does not permit the pull request: Settings, Actions, General, "Allow GitHub Actions to create and approve pull requests".`); }
   say(`${j.app}: ${j.commit.slice(0, 7)} is not taken, the note says why`);
 }
-/** Publishes the site: a push by a workflow starts no other workflow, but this call does. Gives the error back, so that the notes are tidied all the same. */
-async function publish() {
-  try { await api(`/repos/${SELF}/actions/workflows/pages.yml/dispatches`, { method: 'POST', body: { ref: 'main' } }); say('pages.yml is started: it publishes the site'); return null; }
-  catch (e) { return new Error(`main has the take, but the site is not published. Start pages.yml by hand: Actions, Deploy to GitHub Pages, Run workflow.\n${e.message}`); }
+/** Starts a workflow on main: a push by a workflow starts no other one, but this call does. Says what happened and gives '' or what failed: one
+ *  start that fails holds up neither the other one nor the notes. */
+async function begin(file, good, bad) {
+  try { await api(`/repos/${SELF}/actions/workflows/${file}/dispatches`, { method: 'POST', body: { ref: 'main' } }); say(`${file} is started: ${good}`); return ''; }
+  catch (e) { const t = `main has the take, but ${bad}\n${e.message}`; say(t); return t; }
 }
+const publish = () => begin('pages.yml', 'it publishes the site', 'the site is not published. Start pages.yml by hand: Actions, Deploy to GitHub Pages, Run workflow.');
+/** The next app that waits. The new run waits until this one is over (`concurrency` in sync.yml). It ends the chain when it finds nothing new, or a red app. */
+const onward = () => begin('sync.yml', 'it takes the next app, if one waits', 'the next run is not started. The next hour that GitHub starts takes the apps that wait. Or start sync.yml by hand: Actions, sync, Run workflow.');
 async function merge() {
   const j = job(), { sha, main, fits } = proved(j); if (!fits) throw new Error('there is nothing to merge');
   // main can have this very commit: the job runs once more after a failed start, or git lost the answer to its push. Then only the rest is done
@@ -208,7 +213,7 @@ async function merge() {
     const now = remote('refs/heads/main'); if (now !== main && now !== sha) { say('main moved in the meantime. The next run starts again'); return; }
     if (now !== sha) { await tell(j, sha, ['Every check is green, but main did not let the sync push. Does a rule protect main?', ...String(e.stderr ?? '').split('\n').filter(l => l.trim()).slice(0, 8)]); throw new Error('main did not let the sync push'); }
   }
-  say(`${j.app}: main has ${j.commit}`); const failed = await publish(); if (failed) say(failed.message); await tidy(j.app); if (failed) throw failed;
+  say(`${j.app}: main has ${j.commit}`); const failed = [await publish(), await onward()].filter(Boolean); await tidy(j.app); if (failed.length) throw new Error(failed.join('\n'));
 }
 async function note() {
   for (const app of (process.env.STALE ?? '').split(' ').filter(Boolean)) if (lockAt('HEAD')[app]) await tidy(app);
