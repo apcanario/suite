@@ -7,7 +7,7 @@ import { field, greysOf, hold, kindsOf, shifts, smear, stamp, tone, under, type 
 const VERT = `#version 300 es
 void main() { gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0, 1); }`;
 const FRAG = `#version 300 es
-precision highp float; precision highp int; precision highp sampler2DArray; precision highp isampler2D;
+precision highp float; precision highp int; precision highp sampler2D; precision highp sampler2DArray; precision highp isampler2D;
 uniform sampler2D film, big, small, tones; uniform sampler2DArray fields; uniform isampler2D rows; uniform vec2 size, page; uniform vec3 to; /* px of the sheet for one of the picture, and where the picture begins on it */
 uniform int n, kinds, over; uniform float knots[5]; uniform ivec3 from, till; uniform float much, ghost, faint, stamped, rim, spare; out vec4 colour;
 const vec3 L = vec3(.299, .587, .114);
@@ -42,7 +42,7 @@ void main() {
 const NAMES = ['film', 'big', 'small', 'tones', 'fields', 'rows', 'size', 'page', 'to', 'n', 'kinds', 'over', 'knots', 'from', 'till', 'much', 'ghost', 'faint', 'stamped', 'rim', 'spare'] as const;
 
 export type ToSheet = { do: 'poster'; of: number; parts: Parts; recipe: Recipe } | { do: 'part'; of: number; part: Part } | { do: 'make' | 'gone'; of: number } | { do: 'draw'; of: number; n: number; shot: Shot };
-export type FromSheet = { made: number } | { none: true } | { n: number; picture: ImageBitmap | null };
+export type FromSheet = { made: number } | /* this browser cannot */ { none: true } | /* the card was taken away: another worker can */ { lost: true } | { n: number; picture: ImageBitmap | null };
 
 interface Made { fields: WebGLTexture; tones: WebGLTexture; rows: WebGLTexture; knots: Float32Array; smear: ReturnType<typeof smear> }
 interface One { parts: Parts; r: Recipe; made: Made | null }
@@ -55,7 +55,7 @@ class Sheets {
     const p = gl.createProgram(); for (const [type, text] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]] as const) { const s = gl.createShader(type)!; gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s); gl.deleteShader(s); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) ?? 'no program');
     gl.useProgram(p); for (const n of NAMES) this.at[n] = gl.getUniformLocation(p, n); (['film', 'big', 'small', 'fields', 'tones', 'rows'] as const).forEach((n, i) => gl.uniform1i(this.at[n], i)); this.inks = [0, 1, 2].map(i => this.texture(i, gl.TEXTURE_2D, i ? gl.LINEAR_MIPMAP_NEAREST : gl.LINEAR));
   }
-  /** The card was taken away: the page begins with a new worker. */ lost(f: () => void) { this.c.addEventListener('webglcontextlost', f); }
+  lost(f: () => void) { this.c.addEventListener('webglcontextlost', f); } get gone() { return this.gl.isContextLost(); }
   private texture(unit: number, of: number, how: number) { const gl = this.gl, t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(of, t); gl.texParameteri(of, gl.TEXTURE_MIN_FILTER, how); gl.texParameteri(of, gl.TEXTURE_MAG_FILTER, how === gl.NEAREST ? how : gl.LINEAR); gl.texParameteri(of, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(of, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; }
 
   /** The sheet of a finish. `on` says whether it is still wanted. */
@@ -88,14 +88,14 @@ class Sheets {
 }
 /** The worker's own name: the bundle is one, and the bench and vdo have workers of it too. */ export const NAME = 'finish';
 export function serveSheets() {
-  const say = (m: FromSheet, l: Transferable[] = []) => (postMessage as (m: FromSheet, l: Transferable[]) => void)(m, l), all = new Map<number, One>(); let s: Sheets | null = null; const none = () => say({ none: true });
+  const say = (m: FromSheet, l: Transferable[] = []) => (postMessage as (m: FromSheet, l: Transferable[]) => void)(m, l), all = new Map<number, One>(); let s: Sheets | null = null; const lost = () => say({ lost: true });
   addEventListener('message', async (e: MessageEvent<ToSheet>) => {
     const q = e.data, one = all.get(q.of);
     try {
       if (q.do === 'poster') all.set(q.of, { parts: q.parts, r: q.recipe, made: null }); else if (q.do === 'part') one?.parts.parts.push(q.part);
-      else if (q.do === 'make' && one) { if (!s) { s = new Sheets(); s.lost(none); } const m = await s.make(one.r, () => all.has(q.of)); if (m) { one.made = m; say({ made: q.of }); } }
+      else if (q.do === 'make' && one) { if (!s) { s = new Sheets(); s.lost(lost); } const m = await s.make(one.r, () => all.has(q.of)); if (m) { one.made = m; say({ made: q.of }); } }
       else if (q.do === 'gone' && one) { all.delete(q.of); if (one.made) s!.drop(one.made); for (const p of one.parts.parts) if (p.picture instanceof ImageBitmap) p.picture.close(); }
-      else if (q.do === 'draw') { const p = one?.made ? s!.lay(one, one.made, q.shot) : null; say({ n: q.n, picture: p }, p ? [p] : []); }
-    } catch { none(); }
+      else if (q.do === 'draw') { const p = one?.made ? s!.lay(one, one.made, q.shot) : null; if (s?.gone) { p?.close(); lost(); return; } say({ n: q.n, picture: p }, p ? [p] : []); }
+    } catch { if (s?.gone) lost(); else say({ none: true }); }
   });
 }

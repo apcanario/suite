@@ -82,7 +82,9 @@ export class PosterFilm {
   }
   private take(q: Saved) { Object.assign(this, q.plain); Object.assign(this.ear, q.ear); const c = q.cue; this.cue = c && { ...c, with: c.with === 'cue' ? this.in.cue : c.with === 'after' ? this.in.after : c.with }; }
   /** The same film goes on in a new one of vdo: the light that was seen last counts there too, and so does a poster that is on its way. */
-  after(o: PosterFilm) { this.got = o.got; this.calm = o.calm; this.seen = o.seen; if (this.has === 1) this.fetch(); return this; }
+  after(o: PosterFilm) { this.got = o.got; this.calm = o.calm; this.seen = o.seen; this.seat = o.seat; if (this.has === 1) this.fetch(); return this; }
+
+  /** Play is closed. */ leave() { this.seat.leave(); }
 
   // ---- the pads ----
   private call(p: Pad, film: (p: Pad) => void, on: () => Pad, waits: () => (Pad & { at: number }) | null) {
@@ -167,7 +169,7 @@ export class Pads {
     const p = this.play = among(() => new Play({
       box: document.body, state: () => this.from!.film,
       open: () => { this.poster = stage.poster(); this.both = this.lay(this.from!.poster); },
-      close: work => { const poster = this.both!.end, done = this.done!; this.both = null; this.done = null; document.removeEventListener('visibilitychange', this.away); done({ work, lent: this.lent, poster }); },
+      close: work => { const poster = this.both!.end, done = this.done!; this.both!.leave(); this.both = null; this.done = null; document.removeEventListener('visibilitychange', this.away); done({ work, lent: this.lent, poster }); },
     })), q = this.in = p as unknown as Inner, d = p.display, { begin } = d, step = d.step.bind(d), was = { names: q.names.bind(p), paint: q.paint.bind(p), listen: q.listen.bind(p) };
     q.names = () => among(was.names); this.mic = q.sources.get('mic')!; q.sources.delete('mic'); q.paint = () => { was.paint(); this.paint(); }; q.listen = async s => { if (s === 'mic') this.quiet(); await was.listen(s); if (host.sounds.on !== 'mic') this.quiet(); q.paint(); };
     // a TV on the cable (tv.ts): the film begins anew on both sides, and with it the poster; what the suite does goes with the steps

@@ -73,7 +73,7 @@ test.describe('vdo, Poster', () => {
   });
 
   test('the finish is in the file that goes out, and it goes from the memory when nobody looks at the film', async ({ browser }) => {
-    test.setTimeout(90000); const { page, h, end } = await open(browser), data = await page.evaluate(async () => {
+    test.setTimeout(150000); const { page, h, end } = await open(browser), data = await page.evaluate(async () => {
       suite.run.put(s => ({ ...s, work: { ...s.work, poster: { ...s.work.poster, source: 'none', seconds: 4, way: 'drift', poster: { ...s.work.poster.poster, format: '3:4', finish: 'glitch' } } }, desk: { ...s.desk, poster: { ...s.desk.poster, sound: false } } }));
       const file = (await suite.m.out.make(suite.run.s, () => {}))[0].bytes, v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(file); await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error(v.error.message)); }); await new Promise(ok => { v.onseeked = ok; v.currentTime = .01; });
       const W = 1080, H = 1440, px = p => { const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d'); g.drawImage(p, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; }, rstr = suite.runs.get('rstr'), work = suite.run.s.work.poster.poster, of = async f => px(await createImageBitmap(new Blob([(await rstr.give('picture', { ...work, finish: f })).bytes])));
@@ -82,13 +82,29 @@ test.describe('vdo, Poster', () => {
     await page.evaluate(() => suite.go('fnt')); await h.wait(300); expect(await page.evaluate(() => mover.sheets)).toEqual({ made: 0, on: false }); await page.evaluate(() => suite.go('vdo')); await expect.poll(() => page.evaluate(() => mover.sheets.made), { timeout: 20000 }).toBe(1); await end();
   });
 
+  test('many kept posters with a finish: each gets its picture, and none is made after the person has left', async ({ browser }) => {
+    test.setTimeout(60000); const { page, h, end } = await open(browser), draw = () => page.evaluate(async () => { const s = suite.run.s, c = suite.runs.get('rstr'); return (await Promise.allSettled([0, 1, 2, 3, 4, 5, 6].map(i => { const q = Object.assign(document.createElement('canvas'), { width: 90, height: 120 }), g = q.getContext('2d'); return Promise.resolve(suite.m.work.draw({ g, w: 90, h: 120, s: { ...s, work: { ...s.work, poster: { ...s.work.poster, at: null, poster: { ...c.s.work, format: '3:4', finish: ['grain', 'glitch'][i % 2], seeds: { ...c.s.work.seeds, colour: i * 7 + 1 } } } } }, for: 'kept', ink: null, t: 0 })).then(() => new Set(new Uint32Array(g.getImageData(0, 0, 90, 120).data.buffer)).size); }))).map(r => r.value ?? r.reason.message); });
+    const all = await draw(); expect(all).toHaveLength(7); for (const n of all) expect(n, 'colours, as a finish gives them').toBeGreaterThan(200);
+    const late = draw(); await h.wait(500); await page.evaluate(() => suite.go('fnt')); expect((await late).some(v => typeof v === 'string'), 'the rest is asked for again another time').toBe(true); await h.wait(500); expect(await page.evaluate(() => mover.sheets)).toEqual({ made: 0, on: false }); await end();
+  });
+
+  test('a file keeps its finish from the first picture to the last, also when the person goes away and when the card is taken away', async ({ browser }) => {
+    test.setTimeout(150000); const { page, end } = await open(browser), r = await page.evaluate(async () => {
+      suite.run.put(s => ({ ...s, work: { ...s.work, poster: { ...s.work.poster, source: 'none', seconds: 4, poster: { ...s.work.poster.poster, format: '1:1', finish: 'grunge' } } }, desk: { ...s.desk, poster: { ...s.desk.poster, sound: false } } }));
+      // each picture that goes into the file, as its darkest places: grunge has none that is black, and the poster has
+      const Real = VideoFrame, black = [], say = Worker.prototype.postMessage; let w = null, n = 0, hired = 0; Worker.prototype.postMessage = function (m, ...a) { if (m?.do === 'draw') { n++; if (w !== this) hired++; w = this; } return say.call(this, m, ...a); };
+      const small = Object.assign(document.createElement('canvas'), { width: 90, height: 90 }), g = small.getContext('2d', { willReadFrequently: true }); globalThis.VideoFrame = class { constructor(c, o) { g.imageSmoothingEnabled = false; g.drawImage(c, 0, 0, 90, 90); const d = g.getImageData(0, 0, 90, 90).data, s = new Set(); for (let i = 0; i < d.length; i += 4) s.add(d[i] << 16 | d[i + 1] << 8 | d[i + 2]); black.push(s.size); if (black.length === 20) suite.go('fnt'); if (black.length === 40) w.dispatchEvent(new MessageEvent('message', { data: { lost: true } })); return new Real(c, o); } };
+      const m = suite.m, s = suite.run.s, file = (await m.out.make(s, () => {}))[0]; await new Promise(r => setTimeout(r, 300)); return { size: file.bytes.size, pictures: black.length, least: Math.min(...black), most: Math.max(...black), hired, after: mover.sheets };
+    }); console.log(`a file of ${r.pictures} pictures: ${r.least} to ${r.most} colours in each, ${r.hired} workers`); expect(r.pictures).toBeGreaterThan(100); expect(r.least, 'none without the finish').toBeGreaterThan(r.most * .5); expect(r.hired, 'a new worker went on').toBeGreaterThan(1); expect(r.after, 'then the memory goes back').toEqual({ made: 0, on: false }); await end();
+  });
+
   for (const finish of ['grain', 'grunge', 'vhs', 'glitch']) test(`the finger never waits for the finish ${finish}, not while its sheet is made and not while the film runs`, { tag: '@alone' }, async ({ browser }) => {
     test.setTimeout(60000); const { page, end } = await open(browser), r = await page.evaluate(async finish => {
       const d = suite.run.m.work.draw, cost = [], frames = [], wait = n => new Promise(r => setTimeout(r, n)), at = (l, p) => [...l].sort((a, b) => a - b)[Math.floor(l.length * p)]; let was = 0; const go = t => { if (was) frames.push(t - was); was = t; requestAnimationFrame(go); }; requestAnimationFrame(go); suite.run.m.work.draw = q => { const t = performance.now(), r = d(q); cost.push(performance.now() - t); return r; };
-      await wait(300); frames.length = 0; suite.run.put(s => ({ ...s, work: { ...s.work, poster: { ...s.work.poster, source: 'none', poster: { ...s.work.poster.poster, finish } } } })); for (let i = 0; i < 400 && !mover.sheets.made; i++) await wait(25); const make = at(frames, .95); document.querySelector('.sf-acts .main').click(); await wait(400); cost.length = frames.length = 0; await wait(2500);
-      return { made: mover.sheets.made, make, n: cost.length, draw: at(cost, .5), slow: at(cost, .95), frame: at(frames, .5) };
-    }, finish); console.log(`the finish ${finish}: while its sheet is made 95 % of the frames under ${r.make.toFixed(1)} ms; the drawing ${r.draw.toFixed(1)} ms, 95 % under ${r.slow.toFixed(1)}, a frame ${r.frame.toFixed(1)}`);
-    expect(r.made).toBe(1); expect(r.make, 'a frame while the sheet is made').toBeLessThan(40); expect(r.n).toBeGreaterThan(60); expect(r.slow, 'the drawing').toBeLessThan(8); expect(r.frame).toBeLessThan(18); await end();
+      await wait(300); frames.length = 0; suite.run.put(s => ({ ...s, work: { ...s.work, poster: { ...s.work.poster, source: 'none', poster: { ...s.work.poster.poster, finish } } } })); for (let i = 0; i < 400 && !mover.sheets.made; i++) await wait(25); const make = at(frames, .95); document.querySelector('.sf-acts .main').click(); await wait(400); cost.length = frames.length = 0; const n0 = mover.pictures; await wait(2500);
+      return { rate: (mover.pictures - n0) / 2.5, made: mover.sheets.made, make, n: cost.length, draw: at(cost, .5), slow: at(cost, .95), frame: at(frames, .5) };
+    }, finish); console.log(`the finish ${finish}: while its sheet is made 95 % of the frames under ${r.make.toFixed(1)} ms; the drawing ${r.draw.toFixed(1)} ms, 95 % under ${r.slow.toFixed(1)}, a frame ${r.frame.toFixed(1)}; ${r.rate.toFixed(0)} new pictures in a second`);
+    expect(r.rate, 'the film moves, with no graphics card too').toBeGreaterThan(8); expect(r.made).toBe(1); expect(r.make, 'a frame while the sheet is made').toBeLessThan(40); expect(r.n).toBeGreaterThan(60); expect(r.slow, 'the drawing').toBeLessThan(8); expect(r.frame).toBeLessThan(18); await end();
   });
 
   test('less motion: a still picture, and the film only on Play', async ({ browser }) => {
