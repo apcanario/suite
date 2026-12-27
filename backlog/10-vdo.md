@@ -15,7 +15,9 @@ claim:
 # vdo in the suite: what is open
 
 1. **The hourly sync.** The repo of vdo is public now, so the sync can read it with no token. Not seen yet: a run on GitHub that takes vdo.
-2. **Keep stores the settings, not the moment.** The real app gives the state as it is on the screen (`now` in its contract). Here it is one line in `src/contract.ts` and one in `src/shell/run.ts`; the contract wants a yes.
+2. **Keep stores the moment:** done (SU-3), for the own scenes and for the poster (`docs/vdo.md`). The contract has two optional lines for it, `now` and `opened`: a ruling of the conductor, not of the owner. Two repairs would make it simpler, both in the repo of vdo, at the version in `apps/lock.json`; the suite does not wait for them:
+   - `src/mirrors/vdo/host.ts`, line 68, in `follow`: when `from` is a new one that is not null, begin there, as `change()` and `set(s)` do, and not `this.next(...)`, which walks to the scene. Beside it a public call for "again at the moment of the state". Then `begin` in `doors/vdo.ts` can go.
+   - `src/engine/past.ts`, line 27, `behind`: join pieces that are equal and not only the same object. `before` (line 16) makes a new piece for each mark, so a film of Phosphor that is kept in its first seconds takes 10,000 letters in place of 2,000. Then the joining in `src/mirrors/vdo/moment.ts` can go.
 3. **The themes of the real app do not know the tempo** of rdr and grv. They hear each hit. To go by the bar, the engine must be able to take a tempo from outside: a change in the repo of vdo.
 4. **Effects over a poster.** The effects of vdo lie over any finished picture, so they could lie over a poster too. A change in the repo of vdo first: its pipe has no way in for a picture from outside.
 5. **More themes.** Pixel is in the repo of vdo and not in its list yet. It comes in by itself with a newer take; look then at the panel Theme at 360 px.

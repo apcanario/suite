@@ -90,7 +90,7 @@ export class Shell {
     this.f = frame(this.root, {
       name: m.name, work: this.body, first, lead: this.lead(), foot: this.foot(), top: [this.out()],
       options: () => this.options(), acts: () => this.acts(),
-      before: w => { this.byHand = true; if (!w.k.startsWith('suite:') || w.k === KEPT) this.run.begin(); this.run.bench.hold = true; },
+      before: w => { this.byHand = true; this.run.left = w.k === KEPT; if (!w.k.startsWith('suite:') || w.k === KEPT) this.run.begin(); this.run.bench.hold = true; },
       after: w => { this.run.bench.hold = false; if (!w.k.startsWith('suite:') || w.k === KEPT) this.run.end(); this.run.bench.go(); this.refill(w); if (this.byHand && w.k === KEPT && !this.run.shows) this.again(); this.byHand = false; },
       chosen: w => { if (!this.extra) { this.word.set(this.m.id, w.k); this.prepare(w.k); if (w.k === KEPT && !this.run.shows) this.again(); } this.beside(); },
       sections: m.sections.map(s => ({ name: s.name, get tabs() { return tabs(s); }, all: (box: HTMLElement) => all(s, box) })),
@@ -167,7 +167,7 @@ export class Shell {
   private prepare(id: string) { const c = this.run.control(id); if (c?.kind === 'steps' && c.prepare && !c.prepare.ready(this.run.s)) { const r = this.run, p = c.prepare; clearTimeout(this.tick); this.tick = window.setTimeout(() => { if (this.run === r && !this.f.strip.busy && !p.ready(r.s)) void r.job(p.job); }, 350); } }
   private keptOption(): Option { const r = this.run; return { ...STEP, k: KEPT, name: r.m.keep!.name, fig: true, min: 0, get max() { return Math.max(0, r.kept.length - 1); }, get: () => r.keptAt, set: v => r.openKept(v), say: v => String(v + 1), seen: v => { if (r.kept[v] !== undefined) r.ahead({ ...r.s, work: r.kept[v] }); } } as Option; }
   /** The kept one at the point comes back, as it was when it was kept. */
-  private again() { this.run.openKept(this.run.keptAt); this.say(W.opened); }
+  private again() { if (this.run.openKept(this.run.keptAt)) this.say(W.opened); }
   private byHand = false;
   private setExtra(x: Extra) {
     this.shut(); this.extra = x; this.to = 0; this.outEl.setAttribute('aria-pressed', String(x === 'export'));

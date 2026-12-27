@@ -236,6 +236,10 @@ export interface Mirror<W = any, D = any, N = any> {
   second?: 'lock' | { name: string; run(s: State<W, D>, hand: Hand<State<W, D>, N>): State<W, D> | string };
   /** Keep: whole things that a person comes back to. `name`: the word on the strip and in the views. */
   keep?: { name: string };
+  /** The state as it is seen now, where an app goes on by itself. Keep stores this one. Without it: the state itself. */
+  now?(s: State<W, D>): State<W, D>;
+  /** A kept one has been opened, also the one that is in the state already: an app with `now` begins again at its moment. */
+  opened?(s: State<W, D>): void;
   undo: boolean;
 
   /** The app comes to the front: this is what the others lend it. */
