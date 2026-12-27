@@ -210,6 +210,14 @@ A product with its own slices has no item that carries this. In the repo: `pytho
 
 ## Done
 
+### 18-all-apps-that-wait · The sync takes all apps that wait (S · closed 2026-12-27)
+
+SU-33. The sync takes one app in a run, and GitHub started only 3 of the hourly runs in 13 hours on 27 December. So four apps with a green `main` waited.
+
+- **Repair:** `merge` in `tools/sync.mjs` starts `sync.yml` again after `pages.yml`. `docs/sync.md`, "One app in each run", says when the chain ends and what a failed start means.
+- **The order:** an app that was red with the same commit goes after the others. Each take moves `main`, and so gives a red app one more try; before the others, that try would end the chain.
+- **Only a real run can prove:** that GitHub starts the next run, and that it waits for the one before. Look at the first take after the merge: a second run of sync, started by `github-actions`, must follow.
+
 ### 17-one-g-in-simple · One g in Simple (S · closed 2026-12-27)
 
 SU-30. fnt gets the rule that no slider changes the form of g (its row FN-29, pull request 37 there). The suite has the rule already, so its sync can take that fnt. Picture: `docs/one-g.png`. The look and the reading "one storey" are the planner's; Pedro asked that one is the default and stays.
@@ -245,6 +253,7 @@ A push by a workflow starts no other workflow, so the live page stayed old after
 - **Repair:** `merge` in `tools/sync.mjs` starts `pages.yml` on `main` after its push. The job `merge` got one right more, `actions: write`. The jobs that run code of an app got none.
 - **It starts nothing** when nothing was taken, when a take is red, and when `main` moved or refused the push.
 - **When the start fails,** the run is red and says to start `pages.yml` by hand. "Re-run failed jobs" does it too. The next hour does not try it again.
+- **SU-33** starts the next run of the sync in the same way: `backlog/18-all-apps-that-wait.md`.
 - **Only a real run can prove:** that GitHub accepts the start with this right, and that the new page is then live. Look at the first sync that takes an app after the merge.
 
 ### 08-memory · The process grew round all apps, and one hang (M)
