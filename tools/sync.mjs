@@ -203,7 +203,7 @@ async function begin(file, good, bad) {
 }
 const publish = () => begin('pages.yml', 'it publishes the site', 'the site is not published. Start pages.yml by hand: Actions, Deploy to GitHub Pages, Run workflow.');
 /** The next app that waits. The new run waits until this one is over (`concurrency` in sync.yml). It ends the chain when it finds nothing new, or a red app. */
-const onward = () => begin('sync.yml', 'it takes the next app, if one waits', 'the next run is not started. The next hour takes the apps that wait. Or start sync.yml by hand: Actions, sync, Run workflow.');
+const onward = () => begin('sync.yml', 'it takes the next app, if one waits', 'the next run is not started. The next hour that GitHub starts takes the apps that wait. Or start sync.yml by hand: Actions, sync, Run workflow.');
 async function merge() {
   const j = job(), { sha, main, fits } = proved(j); if (!fits) throw new Error('there is nothing to merge');
   // main can have this very commit: the job runs once more after a failed start, or git lost the answer to its push. Then only the rest is done

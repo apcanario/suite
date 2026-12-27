@@ -4,7 +4,7 @@
 
 ## From an app to the suite
 1. A change goes into `main` of the app, as always.
-2. Once an hour the suite looks (`.github/workflows/sync.yml`). It takes the newest commit of `main` whose own checks, or those of its pull request, are green. A commit that is red, still runs or has no check waits.
+2. The suite looks once an hour, when GitHub starts the run, and again after each take (`.github/workflows/sync.yml`). It takes the newest commit of `main` whose own checks, or those of its pull request, are green. A commit that is red, still runs or has no check waits.
 3. It puts the new files into `apps/`, makes again what is made from it (`docs/words.md`, the fonts of rstr, the notes that the real esc plays), writes a line in the changelog, and runs the whole check: the same one as for a pull request. With the same settings the app and the suite must give the same picture and the same notes.
 4. **Green:** that very commit goes into `main` of the suite, the site is published (`pages.yml`), and the next run starts at once. Nobody is asked.
 5. **Red:** the suite keeps the old version and works on. One pull request, "The suite cannot take ... yet", says what broke.
@@ -12,8 +12,8 @@
 Nothing new: the run ends in seconds and writes nothing. To start one by hand: Actions, sync, Run workflow.
 
 ## One app in each run, and a chain of runs
-- **What starts the next run:** a take that reached `main`. It starts `sync.yml` again, so all apps that wait come in one after the other, in turns. The clock of GitHub leaves out many hours, so the chain does not need it: one run is enough.
-- **When the chain ends:** at the run that finds nothing new, at a red app, at a run that fails before its take is in `main`, and when `main` moved or refused the push. None of these starts a run. What still waits then comes with the next hour that GitHub starts.
+- **What starts the next run:** a take that reached `main`. It starts `sync.yml` again, so all apps that wait come in one after the other, in turns. The clock of GitHub leaves out many hours, so one run is enough when no app is red and nothing fails.
+- **When the chain ends:** at the run that finds nothing new, at a red app, at a run that fails before its take is in `main`, when `main` moved or refused the push, and when the start of the next run fails. What still waits then comes with the next hour that GitHub starts.
 - **A red app cannot make an endless chain.** A new `main` gives it one more try, but a try that is red starts nothing. An app that was red with this same commit goes after the others, so it does not end the chain before them.
 - **Two runs never go at the same time** (`concurrency` in `sync.yml`): the next one waits until this one is over, and stops nothing. GitHub keeps only one that waits; that is enough, because each run looks at all apps.
 - **When the start fails:** see the last part of this page.
@@ -49,5 +49,5 @@ Its entry in `apps/lock.json` (`repo`, `take`; `make` and `made` where files are
 - A push by a workflow starts no other workflow. So the job that writes starts `pages.yml` and then `sync.yml` itself, after its push (`actions: write`, in that job only). When nothing was taken, or `main` refused or moved, it starts nothing.
 - When one of the two starts fails, the other is made all the same, the take stays in `main`, and the run is red and says which one failed. "Re-run failed jobs" in that run makes both starts again, and takes nothing twice. When `main` moved since, it does nothing: then start by hand what is missing.
   - `pages.yml` failed: the next hour does not try it again. Re-run, or start `pages.yml` by hand; else it goes with the next take or the next merge of a person.
-  - `sync.yml` failed: nothing is lost. The next hour takes the apps that wait. To have them now: re-run, or start `sync.yml` by hand (Actions, sync, Run workflow).
+  - `sync.yml` failed: nothing is lost. The next hour that GitHub starts takes the apps that wait. To have them now: re-run, or start `sync.yml` by hand (Actions, sync, Run workflow).
 - Should `main` get a rule (a pull request, a required check), it refuses the push. The sync then says so in the pull request of the app.

@@ -172,7 +172,10 @@ describe('the whole way', () => {
   });
   test('a red app starts no run: it is tried once more on the new main, after the others, and the chain ends', async () => {
     const red = commit(two, { 'src/b.js': 'red' }); expect(await chain(red)).toEqual(['two']); expect([next, started]).toEqual([[], []]);
-    commit(one, { 'src/a.js': '21' }); expect(await chain(red)).toEqual(['one', 'two']); expect(next).toHaveLength(1); expect(await chain(red), 'and the next hour does not try it again').toEqual(['']);
+    // main moves, so the red one has its one more try: at no hour does it go before the other app, or it would end the chain there
+    const d = clone(); commit(d, { 'README.md': 'main moved' }); push(d, 'main'); expect((await sync('look')).app).toBe('two'); commit(one, { 'src/a.js': '21' });
+    for (const h of [0, 1]) expect((await sync('look', { NODE_OPTIONS: `--import=data:text/javascript,Date.prototype.getUTCHours=()=>${h}` })).app, `hour ${h}`).toBe('one');
+    expect(await chain(red)).toEqual(['one', 'two']); expect(next).toHaveLength(1); expect(await chain(red), 'and the next hour does not try it again').toEqual(['']);
     commit(two, { 'src/b.js': '21' }); expect(await chain(red)).toEqual(['two', '']); expect(pulls.at(-1).state).toBe('closed');
   });
   test('the next run cannot be started: the take stays, the site is published, the run is red and says so; the same job once more repairs it, also later', async () => {
