@@ -216,7 +216,7 @@ SU-34. From letters 10g on (fnt pull request 37) the g of ten styles grows to th
 
 Not the same as before, as in fnt itself: a kept font that had a growing g keeps a growing one: no slider makes it jump to the whole drawing any more.
 
-Before the sync takes that fnt: the lock has letters 10e, so the same take brings letters 10f too (FN-29b and others in fnt). Those draw the g with two storeys anew. In a kept font it then looks different below Intensity 50, in Round and with no style; the mark does not cover that.
+Another change, and not from this row: letters 10f (FN-29b in fnt) came into the suite with the sync of 27 December, 13:06 UTC. They draw the g with two storeys anew, so a kept font with that g looks different below Intensity 50, in Round and with no style. The mark does not cover that.
 
 ### 18-all-apps-that-wait · The sync takes all apps that wait (S · closed 2026-12-27)
 
