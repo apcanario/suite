@@ -68,7 +68,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The shared library is the newest one (toolkit `1b80b05`). When you come back to the page with Back, each control shows its real value. A note that slides in under a finger no longer takes the tap.
 - fnt is the one of 0b245b4, taken by the sync.
 - The gate runs the page tests in two halves, `page:beside` and `page:quiet`, and each has ten minutes for itself. The tests and their limits are the same.
-- rstr is the one of 83ac960, taken by the sync.
+- rstr is the one of 566fde7, taken by the sync.
 - vdo 4a7f160: no scene of Phosphor flashes more than twice in a second in the films that were tried, Sound bars and Star flight are in the choice, and the Tunnel is a new one. A test in the suite measures the flashes.
 - rstr 59f514b (new Vaporwave, warmer Grunge, with its brush script in the fonts of the suite), esc 8541144, rdr 5fdf44b, grv 3f22545, fnt c6791b6.
 - "Open in rstr" is "Use in rstr".
