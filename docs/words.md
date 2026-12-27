@@ -129,11 +129,10 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Look | finish | yes |
 | None, Grain, Grunge, VHS, Glitch | finish: steps |  |
 | Type | pairing | yes |
-| Inter Tight, Inter, DM Sans, Archivo, Archivo Narrow, Instrument Sans, Geist, Hanken Grotesk, Schibsted Grotesk, Work Sans, IBM Plex Sans, Space Grotesk, Inter / Alegreya, Franklin / Baskerville, Work Sans / Taviraj, Archivo / Instrument Serif, Chivo, Host Grotesk, Public Sans, Albert Sans, Onest, Golos Text, Radio Canada Big, Be Vietnam Pro, Rethink Sans, Reddit Sans, Barlow, Sofia Sans, Mona Sans, Hubot Sans, Archivo widths, Arimo | pairing: steps |  |
 | This design has no use for it | pairing: when it is not there |  |
 | Style | style | yes |
 | Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus, De Stijl | style: steps |  |
-| Grid, one accent | style: line under it |  |
+| Heavy type, hard rules | style: line under it |  |
 | Dialect | dialect | yes |
 | Only in Swiss, Brutalist, Postmodern and Bauhaus | dialect: when it is not there |  |
 | Graphic tiles | tiles-graphic | yes |
@@ -222,14 +221,12 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Add a font | fonts: steps |  |
 | TTF, OTF, WOFF or WOFF2. They stay on this phone | fonts: line under it |  |
 | Palette | palette | yes |
-| Paper, Signal, Night, Yellow, Cobalt, Pine, Orange, Magenta, Mono, Vermilion, Black, Riso, Teal, Ultramarine | palette: steps |  |
 | Ground | mode | yes |
 | Light, Dark | mode: steps | yes |
 | New | new-palettes | yes |
 | New palettes | new-palettes: steps | yes |
 | Any style | any | yes |
 | Shelf | shelf | yes |
-| All, House | shelf: steps |  |
 | Ground colour | colour-ground | yes |
 | Ink colour | colour-ink | yes |
 | Accent colour | accents | yes |
@@ -338,6 +335,9 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Contrast | contrast | yes |
 | Serifs | serifs | yes |
 | Shape | shape | yes |
+| None, Round, Pen, Roman, Circle, Road sign, Screen, Compass, Gothic, Melted, Slit, Track, Creatrio, Cassiopeia, Bell, Loud vowels, Misfits, Two halves, Ring notes, One stroke gone, Kites, Maze | shape: steps |  |
+| Intensity | much | yes |
+| Needs a Shape | much: when it is not there |  |
 | Square | square | yes |
 | Smooth, Eight sides, Six sides, Cut corners, Square | square: steps |  |
 | Smooth to square | bends | yes |
@@ -765,6 +765,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Lead, Arp, Pad, Drone | layer1-mode: steps |  |
 | New notes | layer1-notes | yes |
 | New notes, Notes before | layer1-notes: steps |  |
+| Only a Lead, or an Arp in random order, has notes of its own | layer1-notes: line under it |  |
 | Lead style | layer1-style | yes |
 | Hook, Phrase, Roll, Drift, Pulse | layer1-style: steps |  |
 | Only in Lead | layer1-style: when it is not there |  |
@@ -923,6 +924,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Drums level | mix-drums | yes |
 | On | bass-on | yes |
 | Slot | bass-slot | yes |
+| 1 Chorus, 2 Fuzz | bass-slot: steps |  |
 | Slot on | bass-slot-on | yes |
 | Effect | bass-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | bass-effect: steps |  |
@@ -944,6 +946,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Drift time | bass-driftRate | yes |
 | On | synth-on | yes |
 | Slot | synth-slot | yes |
+| 1 Echo, 2 Chorus | synth-slot: steps |  |
 | Slot on | synth-slot-on | yes |
 | Effect | synth-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | synth-effect: steps |  |
@@ -969,7 +972,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Effect | layer1-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | layer1-effect: steps |  |
 | Mix | layer1-fx-0 | yes |
-| Shift | layer1-fx-1 |  |
+| Time | layer1-fx-1 | yes |
 | Feedback | layer1-fx-2 |  |
 | Cutoff | layer1-cutoff | yes |
 | Resonance | layer1-resonance | yes |

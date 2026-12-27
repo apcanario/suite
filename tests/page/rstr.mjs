@@ -131,10 +131,17 @@ test.describe('rstr', () => { test.describe.configure({ mode: 'parallel' });
     await page.locator('[data-control=logo] button', { hasText: 'Remove' }).tap(); await page.evaluate(() => suite.f.open('Photo', 'Photo')); await page.locator('[data-control=photo] button', { hasText: 'Remove' }).tap(); const s = await h.state(); expect([s.work.photo, s.work.logo ?? null]).toEqual([null, null]); await c.close();
   });
 
+  test('the one file says it in words when the browser cannot unpack it, or the file is damaged', async ({ browser }) => {
+    const site = await serve('dist'); for (const how of ['old', 'damaged']) {
+      const c = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await c.newPage(); await page.addInitScript(how => { if (how === 'old') delete globalThis.DecompressionStream; else globalThis.atob = () => 'no code'; }, how); await page.goto(`${site.origin}/suite.html`);
+      const words = page.locator('#app p'); await expect(words, how).toHaveText(how === 'old' ? /too old/ : /damaged/); const q = await words.evaluate(e => { const b = e.getBoundingClientRect(); return { top: b.top, right: b.right, bottom: b.bottom, colour: getComputedStyle(e).color, ground: getComputedStyle(document.body).backgroundColor }; });
+      expect(q.top).toBeGreaterThanOrEqual(0); expect(q.bottom).toBeLessThan(844); expect(q.right).toBeLessThanOrEqual(390); expect([q.colour, q.ground]).toEqual(['rgb(242, 242, 240)', 'rgb(22, 22, 24)']); await c.close(); } site.close();
+  });
+
   test('dist/suite.html: one file under 8 MB, in a closed frame, asks no host and draws', async ({ browser }) => {
     const bytes = readFileSync('dist/suite.html'); expect(bytes.length).toBeLessThan(8 * 1024 * 1024);
     const shut = await serve('dist', {}, { 'content-security-policy': "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; worker-src blob:; connect-src 'none'" }), c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true }), page = await c.newPage(), asks = [], bad = [];
     page.on('request', r => { if (!r.url().startsWith('blob:')) asks.push(r.url()); }); page.on('pageerror', e => bad.push(e.message)); page.on('console', m => { if (m.type() === 'error') bad.push(m.text()); });
-    await page.goto(`${shut.origin}/suite.html#rstr`); await page.waitForFunction(() => suite.run.settled, null, { timeout: 15000 }); const h = await hand(page); expect(await page.evaluate(() => suite.run.bench.at)).toBe('worker'); await page.locator('.sf-acts .main').tap(); await page.waitForFunction(() => suite.run.undo.length === 1); await h.drawn(); expect(await h.colours()).toBeGreaterThan(2); expect(asks.filter(u => !u.endsWith('/suite.html') && !u.endsWith('/favicon.ico'))).toEqual([]); expect(bad).toEqual([]); await c.close(); shut.close();
+    await page.goto(`${shut.origin}/suite.html#rstr`); await page.waitForFunction(() => globalThis.suite?.run?.settled, /* the file unpacks its code first */ null, { timeout: 15000 }); const h = await hand(page); expect(await page.evaluate(() => suite.run.bench.at)).toBe('worker'); await page.locator('.sf-acts .main').tap(); await page.waitForFunction(() => suite.run.undo.length === 1); await h.drawn(); expect(await h.colours()).toBeGreaterThan(2); expect(asks.filter(u => !u.endsWith('/suite.html') && !u.endsWith('/favicon.ico'))).toEqual([]); expect(bad).toEqual([]); await c.close(); shut.close();
   });
 });

@@ -6,6 +6,8 @@ export type View = typeof VIEWS[number];
 export interface Work {
   /** The setting of the engine, in its own numbers. */
   s: Setting;
+  /** The version of the letters that the numbers of `s` are for. Work from before it was written down is of letters 10c. */
+  letters: string;
   text: string; title: string; para: string;
   /** The colours that the letters stand on: a place in SHEETS. */
   sheet: number;

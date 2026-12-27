@@ -3,6 +3,7 @@
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 
 const DIST = join(fileURLToPath(new URL('..', import.meta.url)), 'dist'), read = f => readFileSync(join(DIST, f)), assets = readdirSync(join(DIST, 'assets'));
 // mp3.worker: the engine of grv names it, and src/mirrors/grv/take.ts stands in its place, so nothing ever loads it
@@ -15,12 +16,23 @@ const safe = t => t.replaceAll('</script', '<\\/script').replaceAll('<!--', '<\\
 const text = read('licences/rstr-fonts.txt').toString(), holders = [...new Set(text.match(/^Copyright.*$/gm))], ofl = text.slice(text.indexOf('SIL OPEN FONT LICENSE Version 1.1')).split(/\n={10,}/)[0].split('\n---\n')[0].slice(0, 5000);
 /** The libraries under the sound of grv. */
 const sound = read('licences/grv-sound.txt').toString();
+/** The bundle stands in the file packed, and a few lines unpack it into the script `suite-code`: the page runs it, and the worker reads it there. They are plain old
+ *  code, so that an old browser still reads them, and says in words why nothing comes. */
+const code = `<script type="text/plain" id="suite-packed">${gzipSync(read(`assets/${js[0]}`), { level: 9 }).toString('base64')}</script>
+<script>(function () {
+  function say(t) { var p = document.createElement('p'); p.style.cssText = 'padding:24px;font:18px/1.5 sans-serif;color:#f2f2f0'; p.textContent = t; document.getElementById('app').appendChild(p); }
+  if (typeof DecompressionStream === 'undefined') return say('This browser is too old for this file.');
+  var p = document.getElementById('suite-packed'), t = p.textContent; p.remove();
+  Promise.resolve().then(function () { return new Response(new Blob([Uint8Array.from(atob(t), function (c) { return c.charCodeAt(0); })]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }).then(function (t) {
+    var s = document.createElement('script'); s.type = 'module'; s.id = 'suite-code'; s.textContent = t; document.body.appendChild(s);
+  }).catch(function () { say('This file is damaged. Get it again.'); });
+})();</script>`;
 const html = read('index.html').toString()
   .replace(/\s*<link rel="(?:manifest|icon|apple-touch-icon|modulepreload|stylesheet)"[^>]*>/g, '').replace(/\s*<script type="module"[^>]*><\/script>/, '')
   .replace('</title>', '</title>\n  <meta name="claude:search" content="A creative app in one page, for a phone or a tablet. A person swipes one huge strip under the thumb and a poster changes with it: mood, colour, layout, type, energy. Shuffle makes a new one, Advanced opens every setting. Dark grey, or light.">')
   .replace('</head>', () => `<style>${css.map(f => read(`assets/${f}`)).join('\n')}</style>\n</head>`)
-  .replace('</body>', () => `${packs.map(f => `<script type="text/plain" data-app="${f.slice(0, -4)}" data-pack="packs/${f}">${read(`packs/${f}`).toString('base64')}</script>`).join('\n')}\n<script type="text/plain" id="licences">Fonts under the SIL Open Font License 1.1 or the licence that each one names.\n${safe(holders.join('\n'))}\n\n${safe(ofl)}\n\n${safe(read('licences/paper.txt').toString())}\n\n${safe(sound)}</script>\n<script type="module" id="suite-code">${safe(read(`assets/${js[0]}`).toString())}</script>\n</body>`);
-const out = html.match(/<(?:script|link|img)[^>]+(?:src|href)="(?!data:)[^"]*"/g);
+  .replace('</body>', () => `${packs.map(f => `<script type="text/plain" data-app="${f.slice(0, -4)}" data-pack="packs/${f}">${read(`packs/${f}`).toString('base64')}</script>`).join('\n')}\n<script type="text/plain" id="licences">Fonts under the SIL Open Font License 1.1 or the licence that each one names.\n${safe(holders.join('\n'))}\n\n${safe(ofl)}\n\n${safe(read('licences/paper.txt').toString())}\n\n${safe(sound)}</script>\n${code}\n</body>`);
+const out = `${html}\n${read(`assets/${js[0]}`)}`.match(/<(?:script|link|img)[^>]+(?:src|href)="(?!data:)[^"]*"/g); // also in the code, which is packed
 if (out) throw new Error(`it asks for ${out.join(', ')}`);
 if (Buffer.byteLength(html) > MAX) throw new Error(`${(Buffer.byteLength(html) / 1048576).toFixed(2)} MB: more than 8`);
 writeFileSync(join(DIST, 'suite.html'), html);

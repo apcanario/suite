@@ -14,31 +14,39 @@ test.describe('fnt', () => { test.describe.configure({ mode: 'parallel' });
   };
 
   test('the same settings give the same font file as the real app, byte for byte, and the same letters on the screen', async ({ browser }) => {
-    test.setTimeout(180000); real = await realFnt(); const { page, end } = await open(browser), c = await browser.newContext({ acceptDownloads: true, serviceWorkers: 'block' }), others = await Promise.all([1, 2, 3].map(() => c.newPage())), [first] = others, wrong = []; for (const q of others) q.on('pageerror', e => wrong.push(e.message));
+    test.setTimeout(240000); real = await realFnt(); const { page, end } = await open(browser), c = await browser.newContext({ acceptDownloads: true, serviceWorkers: 'block' }), others = await Promise.all([1, 2, 3].map(() => c.newPage())), [first] = others, wrong = []; for (const q of others) q.on('pageerror', e => wrong.push(e.message));
     // the last font that the real app made for its own page
     await c.addInitScript(() => { const F = FontFace; globalThis.FontFace = class extends F { constructor(n, b, d) { super(n, b, d); if (typeof b !== 'string') globalThis.made = new Uint8Array(b).slice(); } }; }); await Promise.all(others.map(q => q.goto(real.origin))); await first.waitForFunction(() => history.state?.store); const pack = await first.evaluate(() => history.state), sum = b => createHash('sha256').update(b).digest('hex');
     // the six tests of the real app, the start, the ends of all sliders, forms with and without the mix, and twelve of Shuffle
     const list = await page.evaluate(() => { const out = [], by = id => suite.run.control(id), s0 = suite.m.start(), add = s => out.push(s.work.s); for (let i = 0; i < 6; i++) add(by('from').set(s0, i, null)); add(s0);
       const all = v => suite.m.controls.filter(c => c.kind === 'range').reduce((s, c) => c.set(s, v, null), s0); add(all(100)); add(by('weight').set(all(0), 30, null)); let d = by('boxes').flip(s0, 6, null); d = by('boxes').flip(d, 7, null); add(d); add(by('boxes').flip(d, 10, null)); add(by('g').set(by('a').set(by('bends').set(s0, 1, null), 1, null), 1, null)); let s = s0; for (let i = 0; i < 12; i++) { s = suite.m.main.run(s); add(s); } return out; });
     expect(list.length).toBe(24);
-    // three pages of the real app side by side, each with a third of the list
-    await Promise.all(others.map(async (other, lane) => { for (const [i, s] of list.entries()) { if (i % 3 !== lane) continue;
-      const at = i < 6 ? i : 6, store = [...pack.store.slice(0, 6), ...(i < 6 ? [] : [{ name: 'Mine 1', s, marks: [], seen: true, test: false }])];
-      await other.evaluate(m => { history.replaceState(m, ''); }, { ...pack, store, at, mines: i < 6 ? 0 : 1, say: 'Raogevx' }); await other.reload(); await other.waitForFunction(() => globalThis.made && history.state?.store); await other.evaluate(() => { delete globalThis.saved; });
+    // Shape: each style at the Intensity that a tap gives; on the way, alone, thin, thick, with a changed letter, with serifs, and out of a style again; what was stored before there were styles, which the real page converts by itself
+    const news = await page.evaluate(() => { const out = [], by = id => suite.run.control(id), s0 = suite.m.start(), n = by('shape').steps(s0).length, at = (i, v, s = s0) => { const t = by('shape').set(s, i); return v === undefined ? t : by('much').set(t, v); }, add = s => out.push({ s: s.work.s });
+      for (let i = 1; i < n; i++) add(at(i, i % 2 ? 100 : undefined)); for (const [i, v] of [[1, 30], [2, 35], [3, 49], [8, 50], [9, 0]]) add(at(i, v)); for (const w of [0, 100]) add(by('weight').set(at(8, 100), w)); add(by('boxes').flip(at(2, 100), 6, null)); add(by('serifs').set(at(4, 40), 55)); add(at(0, undefined, at(5)));
+      for (const o of [{ shape: 0 }, { shape: 18, weight: 60 }, { shape: 80 }, { shape: 30, serifs: 40, thick: 60, g: null }, { serifs: 180, thick: 20 }]) { const s = { ...s0.work.s, ...o }; out.push({ s: suite.m.read({ work: { s } }).work.s, old: s }); } return out; });
+    expect(news.length).toBeGreaterThanOrEqual(36); const all = [...list.map(s => ({ s })), ...news];
+    // three pages of the real app side by side, each with a third of the settings
+    await Promise.all(others.map(async (other, lane) => { for (const [i, { s, old }] of all.entries()) { if (i % 3 !== lane) continue;
+      const at = i < 6 ? i : 6, store = [...pack.store.slice(0, 6), ...(i < 6 ? [] : [{ name: 'Mine 1', s: old ?? s, marks: [], seen: true, test: false }])];
+      await other.evaluate(m => { history.replaceState(m, ''); }, { ...pack, ...(old ? { letters: '10c' } : {}), store, at, mines: i < 6 ? 0 : 1, say: 'Raogevx' }); await other.reload(); await other.waitForFunction(() => globalThis.made && history.state?.store); await other.evaluate(() => { delete globalThis.saved; });
       const [d] = await Promise.all([other.waitForEvent('download'), other.locator('#save').click()]), its = readFileSync(await d.path());
       const mine = await page.evaluate(async s => { const [f] = await suite.run.bench.ask({ do: 'make', s: { work: { ...suite.run.s.work, s }, desk: suite.run.s.desk } }, 0), b = new Uint8Array(await f.bytes.arrayBuffer()); let t = ''; for (let i = 0; i < b.length; i += 8192) t += String.fromCharCode(...b.subarray(i, i + 8192)); return { name: f.name, bytes: btoa(t) }; }, s);
       expect(mine.name, `setting ${i}`).toBe(d.suggestedFilename()); expect(sum(Buffer.from(mine.bytes, 'base64')), `the file ${mine.name} of ${JSON.stringify(s)}`).toBe(sum(its));
       // and the picture: the word of the mirror over the same word in the font that the real page shows
-      if (i % 2) continue; const font = await other.evaluate(() => Array.from(globalThis.made)); 
+      if (i % 2 && i < list.length) continue; const font = await other.evaluate(() => Array.from(globalThis.made)); 
       const off = await page.evaluate(async ([bytes, i, s]) => {
         const name = `real${i}`, face = new FontFace(name, new Uint8Array(bytes)); await face.load(); document.fonts.add(face);
         const w = 1800, h = 900, q = suite.m.start(), a = document.createElement('canvas'); a.width = w; a.height = h; a.getContext('2d').drawImage((await suite.run.bench.ask({ do: 'draw', s: { ...q, work: { ...q.work, s, text: 'Raogevx', sheet: 6 } }, w, h, for: 'work', ink: {} }, 0)).picture, 0, 0); const ink = c => { const d = c.getContext('2d').getImageData(0, 0, w, h).data, o = new Uint8Array(w * h); let x0 = w, y0 = h, x1 = 0, y1 = 0; for (let p = 0; p < o.length; p++) if (d[p * 4] < 128) { o[p] = 1; const x = p % w, y = p / w | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x + 1); y0 = Math.min(y0, y); y1 = Math.max(y1, y + 1); } return { o, x0, y0, x1, y1 }; };
         const A = ink(a), c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.textRendering = 'geometricPrecision';
         // measured on its ink: the box that the browser gives for a text is a little larger than the text
-        const set = (size, x, y) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#000'; g.font = `${size}px ${name}`; g.fillText('Raogevx', x, y); return ink(c); }; let size = 300, x = 100, y = 500; for (let k = 0; k < 4; k++) { const Q = set(size, x, y), z = (A.x1 - A.x0) / (Q.x1 - Q.x0); x = A.x0 - (Q.x0 - x) * z; y = A.y1 - (Q.y1 - y) * z; size *= z; } set(size, x, y);
-        const B = ink(c); let n = 0, all = 0; for (let p = 0; p < A.o.length; p++) { all += A.o[p]; if (A.o[p] !== B.o[p]) n++; } return { box: Math.max(Math.abs(A.y0 - B.y0), Math.abs(A.x1 - B.x1)), edge: n / (A.x1 - A.x0) / 7, all };
+        const set = (size, x, y) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#000'; g.font = `${size}px ${name}`; g.fillText('Raogevx', x, y); return ink(c); }; /* small enough that the widest letters stand on the canvas */ let size = 100, x = 100, y = 500; for (let k = 0; k < 4; k++) { const Q = set(size, x, y), z = (A.x1 - A.x0) / (Q.x1 - Q.x0); x = A.x0 - (Q.x0 - x) * z; y = A.y1 - (Q.y1 - y) * z; size *= z; }
+        // the ink gives the place to a whole pixel; the letters lie between two, so the last part of a pixel is tried: only where the word stands and how large it is, never its form
+        const differ = (z, u, v) => { const Q = set(z, u, v); let n = 0; for (let p = 0; p < A.o.length; p++) if (A.o[p] !== Q.o[p]) n++; return { n, B: Q, at: [z, u, v] }; }; let best = differ(size, x, y);
+        for (const d of [.5, .25]) for (const [i, k] of [[1, d], [2, d], [0, d / (A.x1 - A.x0) * size]]) for (const way of [-k, k]) { const at = [...best.at]; at[i] += way; if (!i) at[1] -= way / size * (A.x1 - A.x0) / 2; const q = differ(...at); if (q.n < best.n) best = q; }
+        const { n, B } = best; let all = 0; for (const p of A.o) all += p; return { box: Math.max(Math.abs(A.y0 - B.y0), Math.abs(A.x1 - B.x1)), edge: n / (A.x1 - A.x0) / 7, all };
       }, [font, i, s]);
-      expect(off.all, 'there is ink').toBeGreaterThan(5000); expect(off.box, `setting ${i}: the same width and height ${JSON.stringify(off)}`).toBeLessThanOrEqual(2); expect(off.edge, `setting ${i}: ${JSON.stringify(off)}`).toBeLessThan(.5);
+      expect(off.all, 'there is ink').toBeGreaterThan(5000); expect(off.box, `setting ${i}: the same width and height ${JSON.stringify(off)}`).toBeLessThanOrEqual(2); expect(off.edge, `setting ${i}: ${JSON.stringify(off)}`).toBeLessThan(.3);
     } }));
     expect(wrong).toEqual([]); await c.close(); await end();
   });
@@ -46,8 +54,8 @@ test.describe('fnt', () => { test.describe.configure({ mode: 'parallel' });
   test('every control of Advanced changes the letters, and nothing breaks', async ({ browser }) => {
     const { page, end } = await open(browser), r = await page.evaluate(async () => {
       const r = suite.run, bad = [], seen = [], pic = async s => { const a = await r.bench.ask({ do: 'draw', s, w: 500, h: 400, for: 'work', ink: {} }, 0), c = document.createElement('canvas'); c.width = 500; c.height = 400; const g = c.getContext('2d'); g.drawImage(a.picture, 0, 0); const d = g.getImageData(0, 0, 500, 400).data; let h = 7; for (let i = 0; i < d.length; i += 4) h = Math.imul(h, 31) + d[i] | 0; return h; };
-      const s0 = r.m.start(); s0.work.text = 'Rag Weft AVON'; const with60 = r.control('serifs').set(s0, 60, null), QUIET = ['wrong', 'title', 'para', 'letter'];
-      for (const c of r.m.controls) for (const s of [s0, with60]) { if (!(c.there?.(s, null) ?? true) || c.kind === 'act') continue; seen.push(c.id); const was = await pic(s); let any = false, tries = c.kind === 'range' ? [0, 25, 75, 100].map(v => c.set(s, v, null)) : c.kind === 'steps' ? c.steps(s, null).slice(0, 12).map((_, i) => c.set(s, i, null)) : c.kind === 'mix' ? c.steps(s, null).map((_, i) => c.flip(s, i, null)) : [c.set(s, 'Paper', null)];
+      const s0 = r.m.start(); s0.work.text = 'Rag Weft AVON'; const with60 = r.control('serifs').set(s0, 60, null), styled = r.control('shape').set(s0, 2, null), QUIET = ['wrong', 'title', 'para', 'letter'];
+      for (const c of r.m.controls) for (const s of [s0, with60, styled]) { if (!(c.there?.(s, null) ?? true) || c.kind === 'act') continue; seen.push(c.id); const was = await pic(s); let any = false, tries = c.kind === 'range' ? [0, 25, 75, 100].map(v => c.set(s, v, null)) : c.kind === 'steps' ? c.steps(s, null).slice(0, 12).map((_, i) => c.set(s, i, null)) : c.kind === 'mix' ? c.steps(s, null).map((_, i) => c.flip(s, i, null)) : [c.set(s, 'Paper', null)];
         const looks = new Set([was]); for (const t of tries) looks.add(await pic(t)); any = looks.size > 1; if (!any && !QUIET.includes(c.id)) bad.push(`${c.id} changes nothing`); if (c.kind === 'range' && looks.size < 3) bad.push(`${c.id}: ${looks.size} looks`); }
       return { bad, seen: new Set(seen).size, all: r.m.controls.filter(c => c.kind !== 'act').length };
     }); expect(r.bad).toEqual([]); expect(r.seen).toBe(r.all); await end();

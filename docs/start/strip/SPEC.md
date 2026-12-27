@@ -181,7 +181,7 @@ Colour stands on these signs, here and on the first page, on the work, and nowhe
 |---|---|---|---|
 | rdr | 64 | 17 | 64 |
 | rstr | 91 | 18 | 91 |
-| fnt | 33 | 11 | 33 |
+| fnt | 34 | 12 | 34 |
 | grv | 239 | 14 | 239 |
 | esc | 19 | 12 | 19 |
 | vdo | 68 | 28 | 68 |
@@ -359,7 +359,7 @@ Sections in Advanced: Style, Layout, Graphic, Type, Colour, Text, Photo.
 
 ### fnt
 
-On the strip, in this order: Weight, Width, Contrast, Serifs, Shape, Square, Corners, Spacing, View; Kept once one is kept.
+On the strip, in this order: Weight, Width, Contrast, Serifs, Shape, Intensity (while Shape has a style), Square, Corners, Spacing, View; Kept once one is kept.
 Sections in Advanced: Strokes, Serifs, Curves, Heights, Spacing, Letters.
 
 | Today | Simple | Advanced | Kind |
@@ -371,7 +371,8 @@ Sections in Advanced: Strokes, Serifs, Curves, Heights, Spacing, Letters.
 | Width | Strip: Width | Strokes, Strokes: Width | range 0 to 100 |
 | Contrast | Strip: Contrast | Strokes, Strokes: Contrast | range 0 to 100 |
 | Serifs | Strip: Serifs | Serifs, Serifs: Serifs | range 0 to 100 |
-| Shape | Strip: Shape | Curves, Curves: Shape | range 0 to 100 |
+| Shape | Strip: Shape | Curves, Curves: Shape | steps, the styles of the engine |
+| Intensity | Strip: Intensity, with a style | Curves, Curves: Intensity | range 0 to 100 |
 | Smooth to square | Strip: Square | Curves, Curves: Smooth to square | range 0 to 100 |
 | Corners | Strip: Corners | Curves, Curves: Corners | range 0 to 100 |
 | Old print | - | Spacing, Spacing: Old print | range 0 to 100 |
