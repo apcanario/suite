@@ -89,13 +89,14 @@ export function lay(g: OffscreenCanvasRenderingContext2D | CanvasRenderingContex
 }
 
 /** The parts of a scene, from the back to the front. */
-export function parts(sc: R.Scene, words: string[]): Omit<Parts, 'from' | 'name' | 'work'> {
+/** `spread`: grunge makes the ink of the letters run, by so many px. */
+export function parts(sc: R.Scene, words: string[], spread = 0): Omit<Parts, 'from' | 'name' | 'work'> {
   const W = sc.w, H = sc.h, out: Part[] = [], whole = (it: R.Item) => ({ ...sc, items: [it] });
   let room = ROOM;
   const cut = (b: Box): Box => { const x = Math.max(-W * .25, Math.floor(b.x)), y = Math.max(-H * .25, Math.floor(b.y)); return { x, y, w: Math.max(1, Math.min(W * 1.25, Math.ceil(b.x + b.w)) - x), h: Math.max(1, Math.min(H * 1.25, Math.ceil(b.y + b.h)) - y) }; };
   const picture = (b: Box, draw: (g: OffscreenCanvasRenderingContext2D) => void) => { const { c, g } = canvas(b.w, b.h); g.translate(-b.x, -b.y); draw(g); room -= b.w * b.h; return shot(c); };
   /** The engine sets the transform by itself, so its item is drawn whole and the piece is cut out. */
-  const sheet = canvas(W, H), engine = (it: R.Item, b: Box) => { const { c, g } = sheet; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); R.paint(g, whole(it), null, { noGround: true }); const q: Box = { x: Math.max(0, b.x), y: Math.max(0, b.y), w: 0, h: 0 }; q.w = Math.max(1, Math.min(W, b.x + b.w) - q.x); q.h = Math.max(1, Math.min(H, b.y + b.h) - q.y); return { b: q, p: picture(q, g2 => g2.drawImage(c, 0, 0)) }; };
+  const sheet = canvas(W, H), engine = (it: R.Item, b: Box, of = it) => { const inner = R.innerCellsOf(of); if (inner && of !== it) R.setInnerCells(it, inner); const { c, g } = sheet; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H); R.paint(g, whole(it), null, { noGround: true, spread }); const q: Box = { x: Math.max(0, b.x), y: Math.max(0, b.y), w: 0, h: 0 }; q.w = Math.max(1, Math.min(W, b.x + b.w) - q.x); q.h = Math.max(1, Math.min(H, b.y + b.h) - q.y); return { b: q, p: picture(q, g2 => g2.drawImage(c, 0, 0)) }; };
   const add = (p: Omit<Part, 'id'>) => { if (p.box.w > 0 && p.box.h > 0 && p.box.x < W && p.box.y < H && p.box.x + p.box.w > 0 && p.box.y + p.box.h > 0) out.push({ id: out.length, ...p }); };
   const pen = canvas(8, 8).g as OffscreenCanvasRenderingContext2D & { letterSpacing: string };
   sc.items.forEach((it, item) => {
@@ -108,7 +109,7 @@ export function parts(sc: R.Scene, words: string[]): Omit<Parts, 'from' | 'name'
           if (!s.trim()) return; const from = title ? pen.measureText(chars.slice(0, i + 1).join('')).width - pen.measureText(s).width : 0, mt = pen.measureText(s), pad = 3 + (it.stroke?.width ?? 0) * 1.6, e = [{ dx: 0, dy: 0 }, ...(it.echoes ?? [])] as { dx: number; dy: number }[];
           const x = r.x + from * sx, near = around(e.map(q => ({ x: x - mt.actualBoundingBoxLeft * sx - pad + q.dx, y: r.y - mt.actualBoundingBoxAscent * sy - pad + q.dy, w: (mt.actualBoundingBoxLeft + mt.actualBoundingBoxRight) * sx + 2 * pad, h: (mt.actualBoundingBoxAscent + mt.actualBoundingBoxDescent) * sy + 2 * pad })));
           const c = Math.cos(turn), q = Math.sin(turn), at = (px: number, py: number): Box => ({ x: (it.xf?.x ?? 0) + px * c - py * q, y: (it.xf?.y ?? 0) + px * q + py * c, w: 0, h: 0 }), world = cut(around([at(near.x, near.y), at(near.x + near.w, near.y), at(near.x, near.y + near.h), at(near.x + near.w, near.y + near.h)]));
-          const one = engine({ ...it, ...(it.lineFill === 'split' && it.clip ? { clip: { ...it.clip, y: it.clip.y - 1, h: it.clip.h + 2 } } : {}), runs: [{ ...r, s, x }] }, world), mid = at(near.x + near.w / 2, near.y + near.h / 2);
+          const one = engine({ ...it, ...(it.lineFill === 'split' && it.clip ? { clip: { ...it.clip, y: it.clip.y - 1, h: it.clip.h + 2 } } : {}), runs: [{ ...r, s, x }] }, world, it), mid = at(near.x + near.w / 2, near.y + near.h / 2);
           add({ kind: title ? 'title' : 'small', item, n: n++, box: one.b, mid: [mid.x, mid.y], turn, own: [near.w, near.h], picture: one.p, line: around([b]) });
         });
       }
@@ -136,4 +137,18 @@ export function parts(sc: R.Scene, words: string[]): Omit<Parts, 'from' | 'name'
   });
   sheet.c.width = sheet.c.height = 0;
   return { kind: 'parts', w: W, h: H, ground: sc.ground as string, words, parts: out };
+}
+
+/** What glitch draws by itself: its ticks in the colours of the poster, and the smear at the edge of a graphic. The engine makes both; here is only written down what it did.
+ *  They lie over the effect and stay nearly where they are, as small text does, so they are parts of that kind. */
+export function overlay(sc: R.Scene, s: R.Spec, id: number): Part[] {
+  const { w: W, h: H } = sc, out: Part[] = [], mute = { ...sc, items: sc.items.filter(i => !i.pass).map(i => i.kind === 'text' ? { ...i, runs: [] } : i) }, add = (item: number, n: number, box: Box, more: Pick<Part, 'shapes' | 'picture'>) => { out.push({ id: id + out.length, kind: 'small', item: sc.items.length + item, n, box, mid: [box.x + box.w / 2, box.y + box.h / 2], turn: 0, ...more }); };
+  // all of it, on a pen that keeps the ticks back: they come after the pixels were put
+  const { c, g } = canvas(W, H), put = g.putImageData.bind(g), rect = g.fillRect.bind(g); let late = false, n = 0; g.putImageData = ((d: ImageData, x: number, y: number) => { late = true; put(d, x, y); }) as typeof g.putImageData;
+  g.fillRect = (x, y, w, h) => { if (!late) rect(x, y, w, h); else add(0, n++, { x, y, w, h }, { shapes: [{ d: [0, x, y, 1, x + w, y, 1, x + w, y + h, 1, x, y + h, 3], a: g.globalAlpha, clip: [], fill: g.fillStyle as string, odd: false }] }); }; R.finishBody(g, mute, s, null, {});
+  // the same with no smear: where the two differ, there it is
+  const b = canvas(W, H); R.paint(b.g, mute, null, { only: i => i.kind !== 'text' }); const p = g.getImageData(0, 0, W, H), q = b.g.getImageData(0, 0, W, H); R.glitchKernel(q.data, W, H, R.finishSeed(s), R.strength(s), null); const P = new Uint32Array(p.data.buffer), Q = new Uint32Array(q.data.buffer); let x = W, y = H, X = -1, Y = -1;
+  for (let i = 0; i < P.length; i++) if (P[i] !== Q[i]) { const u = i % W, v = (i - u) / W; x = Math.min(x, u); X = Math.max(X, u); y = Math.min(y, v); Y = Math.max(Y, v); }
+  if (X >= x) { const w = X - x + 1, h = Y - y + 1, z = canvas(w, h), d = z.g.createImageData(w, h), D = new Uint32Array(d.data.buffer); for (let v = 0; v < h; v++) for (let u = 0; u < w; u++) { const i = (y + v) * W + x + u; if (P[i] !== Q[i]) D[v * w + u] = P[i]; } z.g.putImageData(d, 0, 0); add(1, 0, { x, y, w, h }, { picture: shot(z.c) }); }
+  c.width = c.height = b.c.width = b.c.height = 0; return out;
 }

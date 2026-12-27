@@ -37,6 +37,14 @@ test.describe('The TV on a cable', () => {
     await page.locator('.play-home').tap(); await expect.poll(() => q.screen).toBe(null); await expect(page.locator('.play')).toHaveCount(0); expect(await page.evaluate(() => suite.run.s.work.show)).toBe('film'); await q.end();
   });
 
+  test('the finish of a poster is on the TV too, over all of the picture', async ({ browser }) => {
+    test.setTimeout(90000); const q = await cable(browser, one.origin, two.origin), { page } = q; await page.evaluate(() => suite.go('rstr')); await page.evaluate(() => suite.run.put(s => ({ ...s, work: { ...s.work, finish: 'grunge' } }))); await page.waitForFunction(() => suite.run.settled); await page.evaluate(() => suite.go('vdo')); await page.waitForFunction(() => suite.run.m.id === 'vdo' && suite.run.settled);
+    await q.play(); await q.out(); await q.poster(2); const got = () => Promise.all([page.evaluate(() => !!pads.both.seat.got), q.screen.evaluate(() => !!tv.both.seat.got)]); await expect.poll(got, { timeout: 30000 }).toEqual([true, true]); await page.waitForTimeout(700); await q.stand();
+    await expect.poll(async () => (await look(q)).far, 'the same picture').toBeLessThan(6);
+    /** How far the picture of the TV is from the one with no finish. */ const seen = () => q.screen.evaluate(() => { const b = tv.both, c = document.querySelector('canvas'), w = c.width, h = c.height, px = () => { const d = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = d.getContext('2d'); return [g, () => g.getImageData(0, 0, w, h).data]; }, [g, a] = px(), [k, z] = px(); b.face = { shot: b.seat.got.shot, got: b.seat.got }; b.poster(g, w, h, null); b.face = { ...b.face, got: null }; b.poster(k, w, h, { of: b.got.parts }); const x = a(), y = z(); let n = 0; for (let i = 0; i < x.length; i++) if (i % 4 < 3) n += Math.abs(x[i] - y[i]); return n / (w * h * 3); });
+    const far = await seen(); console.log(`the TV, a poster with grunge: ${far.toFixed(1)} of 255 from the same poster without`); expect(far).toBeGreaterThan(4); await q.end();
+  });
+
   for (const poster of [false, true]) test(`quick presses of Invert: at most two flashes in a second on the TV, ${poster ? 'the poster' : 'a scene of vdo'} @alone`, async ({ browser }) => {
     test.setTimeout(60000); const q = await cable(browser, one.origin, two.origin), { page } = q; await q.play(); await q.out(); if (poster) { await q.poster(2); await expect.poll(() => q.screen.evaluate(() => !!tv.both.got)).toBe(true); } else { await page.evaluate(() => pads.play.act('call', 'swiss', 'dots')); await page.waitForFunction(() => !pads.play.film.waiting); }
     const pressing = page.evaluate(() => new Promise(ok => { const t0 = performance.now(); let n = 0, down = false; const press = () => { if (performance.now() - t0 > 7000 && !down) { ok(n); return; } down = !down; if (down) n++; pads.play.press('invert', down); setTimeout(press, 60 + n % 4 * 10); }; press(); }));

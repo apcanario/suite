@@ -26,7 +26,7 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 - `dist/suite.html`: all of it in one file that asks no host. It has no recordings of esc and no second font pack of rstr.
 
 ## What does not work, or was not seen
-- vdo, theme Poster: finishes of a poster are not in the film; a hit of the sound adds to a move and does not start one; no phone, no Safari, no AAC was seen; see "Known" and "Open" in `docs/vdo.md`. Next for it: a real phone with an export, then the finishes as one layer over the film.
+- vdo, theme Poster: the copier layer of a photocopy poster is not in the film; a hit of the sound adds to a move and does not start one; no phone, no Safari, no AAC was seen; see "Known" and "Open" in `docs/vdo.md`. Next for it: a real phone with an export, with a finish too.
 - No real phone, no Safari, no Firefox, no real thumb, and nobody has listened: the tests count notes and look for clicks and gaps. All was seen in Chromium on a desktop, with real touch events.
 - The vibes of grv are not equally loud: 11 dB between Drone and Acid house over nine seconds each. It is the engine's, so it is for the repo of grv.
 - The Japanese fonts of rstr (21 MB) are not in the suite: the phone draws those letters, and a line says so.
@@ -49,6 +49,8 @@ Where it still felt like separate apps, what was done about it and the two quest
 - `.gitleaksignore` holds two false alarms: sums of public files in the first shape of the lock.
 
 ## Traps
+- The finish of a poster is measured on the engine of rstr, with greys (`src/mirrors/vdo/poster/finish.ts`). When a new take of rstr makes "the finish ... is in the film" red, look first whether a step came in that depends on more than the brightness of its place.
+- The bundle runs as three kinds of worker: the bench, the one of vdo, and the one of the finish, which has the name `finish` (`src/main.ts`).
 - A button that is grey and still answers (`dim` in `src/strip/`, for Lock and Save) is `aria-disabled`: Playwright's `tap` waits for ever on it. `press` in `tests/page/one-app.mjs` shows the way.
 - What an app says inside `meet` stands as a tip under its picture (`hint` in `src/shell/shell.ts`), not as a line over it.
 - A new page test goes into the part that has more room: `@second` on its group puts it into `page:quiet`. The `@light` tests keep a round of their own.

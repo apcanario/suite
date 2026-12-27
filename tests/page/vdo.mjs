@@ -53,6 +53,44 @@ test.describe('vdo, Poster', () => {
     expect([got.w, got.h]).toEqual(size.map(n => Math.floor(n / 2) * 2)); expect(got.long).toBeGreaterThan(3.5); expect(got.long).toBeLessThan(9); expect(Math.abs(got.sound - got.long)).toBeLessThan(.25); expect(got.top).toBeGreaterThan(.02); await end();
   });
 
+  for (const finish of ['grain', 'grunge', 'vhs', 'glitch']) test(`the finish ${finish} of a poster is in the film: at rest it is the poster, and in motion it is there too`, async ({ browser }) => {
+    test.setTimeout(90000); const { page, end } = await open(browser), r = await page.evaluate(async finish => {
+      const rstr = suite.runs.get('rstr'), W = 1080, H = 1440, px = p => { const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d'); g.drawImage(p, 0, 0); return g.getImageData(0, 0, W, H).data; };
+      const work = { ...rstr.s.work, format: '3:4' }, of = async f => px(await createImageBitmap(new Blob([(await rstr.give('picture', { ...work, finish: f })).bytes]))), film = async (f, at) => { const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), s = suite.run.s; await suite.m.work.draw({ g: c.getContext('2d'), w: W, h: H, s: { ...s, work: { ...s.work, poster: { ...s.work.poster, at, poster: { ...work, finish: f } } } }, for: 'kept', ink: null, t: 0 }); return px(c); };
+      /** The mean distance of two pictures, in levels of 255. */ const far = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (i % 4 < 3) n += Math.abs(a[i] - b[i]); return n / (W * H * 3); };
+      const ear = { beat: .5, bass: .5, middle: .5, high: .5, all: .5, none: 0 }, at = { beat: 5.3, beats: 16, long: .5, ears: ear, slow: ear }, [poster, plain, rest, moved, bare] = [await of(finish), await of('clean'), await film(finish, null), await film(finish, at), await film('clean', at)];
+      return { off: far(rest, poster), was: far(plain, poster), moves: far(moved, rest), seen: far(moved, bare) };
+    }, finish); console.log(`the finish ${finish}: the film is ${r.off.toFixed(2)} of 255 from the poster, a film without it ${r.was.toFixed(2)}; in motion it changes ${r.seen.toFixed(2)}`);
+    expect(r.was, 'the finish is seen on the poster').toBeGreaterThan(1.5); expect(r.off, 'the film at rest').toBeLessThan(r.was * .25); expect(r.moves, 'it moves').toBeGreaterThan(2); expect(r.seen, 'the finish in motion').toBeGreaterThan(r.was * .6); await end();
+  });
+
+  test('the finish grunge leaves a colour as strong as on the poster', async ({ browser }) => {
+    const { page, end } = await open(browser), r = await page.evaluate(async () => {
+      const rstr = suite.runs.get('rstr'), c = rstr.control('style'), W = 1080, H = 1440, work = { ...c.set({ ...rstr.s, work: { ...rstr.s.work, format: '3:4', seeds: { layout: 38, colour: 11, graphic: 58, type: 17 } } }, c.steps(rstr.s, rstr.n).findIndex(y => y.id === 'bauhaus'), rstr.n).work, finish: 'grunge' };
+      /** How far the channels lie apart, over the whole picture. */ const strong = p => { const q = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = q.getContext('2d'); if (p) g.drawImage(p, 0, 0); return [g, () => { const d = g.getImageData(0, 0, W, H).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]); return n / (W * H); }]; };
+      const poster = strong(await createImageBitmap(new Blob([(await rstr.give('picture', work)).bytes])))[1](), [g, film] = strong(), s = suite.run.s; await suite.m.work.draw({ g, w: W, h: H, s: { ...s, work: { ...s.work, poster: { ...s.work.poster, at: null, poster: work } } }, for: 'kept', ink: null, t: 0 }); return { poster, film: film() };
+    }); console.log(`the colour under grunge: ${r.film.toFixed(1)} in the film, ${r.poster.toFixed(1)} on the poster`); expect(r.poster).toBeGreaterThan(60); expect(Math.abs(r.film / r.poster - 1)).toBeLessThan(.04); await end();
+  });
+
+  test('the finish is in the file that goes out, and it goes from the memory when nobody looks at the film', async ({ browser }) => {
+    test.setTimeout(90000); const { page, h, end } = await open(browser), data = await page.evaluate(async () => {
+      suite.run.put(s => ({ ...s, work: { ...s.work, poster: { ...s.work.poster, source: 'none', seconds: 4, way: 'drift', poster: { ...s.work.poster.poster, format: '3:4', finish: 'glitch' } } }, desk: { ...s.desk, poster: { ...s.desk.poster, sound: false } } }));
+      const file = (await suite.m.out.make(suite.run.s, () => {}))[0].bytes, v = document.createElement('video'); v.muted = true; v.src = URL.createObjectURL(file); await new Promise((ok, no) => { v.onloadeddata = ok; v.onerror = () => no(new Error(v.error.message)); }); await new Promise(ok => { v.onseeked = ok; v.currentTime = .01; });
+      const W = 1080, H = 1440, px = p => { const c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d'); g.drawImage(p, 0, 0, W, H); return g.getImageData(0, 0, W, H).data; }, rstr = suite.runs.get('rstr'), work = suite.run.s.work.poster.poster, of = async f => px(await createImageBitmap(new Blob([(await rstr.give('picture', { ...work, finish: f })).bytes])));
+      const far = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) if (i % 4 < 3) n += Math.abs(a[i] - b[i]); return n / (W * H * 3); }, first = px(v); return { on: mover.sheets.on, off: far(first, await of('glitch')), was: far(first, await of('clean')) };
+    }); console.log(`the first picture of the file: ${data.off.toFixed(2)} of 255 from the poster with glitch, ${data.was.toFixed(2)} from the poster without`); expect(data.on).toBe(true); expect(data.off).toBeLessThan(data.was * .6);
+    await page.evaluate(() => suite.go('fnt')); await h.wait(300); expect(await page.evaluate(() => mover.sheets)).toEqual({ made: 0, on: false }); await page.evaluate(() => suite.go('vdo')); await expect.poll(() => page.evaluate(() => mover.sheets.made), { timeout: 20000 }).toBe(1); await end();
+  });
+
+  for (const finish of ['grain', 'grunge', 'vhs', 'glitch']) test(`the finger never waits for the finish ${finish}, not while its sheet is made and not while the film runs`, { tag: '@alone' }, async ({ browser }) => {
+    test.setTimeout(60000); const { page, end } = await open(browser), r = await page.evaluate(async finish => {
+      const d = suite.run.m.work.draw, cost = [], frames = [], wait = n => new Promise(r => setTimeout(r, n)), at = (l, p) => [...l].sort((a, b) => a - b)[Math.floor(l.length * p)]; let was = 0; const go = t => { if (was) frames.push(t - was); was = t; requestAnimationFrame(go); }; requestAnimationFrame(go); suite.run.m.work.draw = q => { const t = performance.now(), r = d(q); cost.push(performance.now() - t); return r; };
+      await wait(300); frames.length = 0; suite.run.put(s => ({ ...s, work: { ...s.work, poster: { ...s.work.poster, source: 'none', poster: { ...s.work.poster.poster, finish } } } })); for (let i = 0; i < 400 && !mover.sheets.made; i++) await wait(25); const make = at(frames, .95); document.querySelector('.sf-acts .main').click(); await wait(400); cost.length = frames.length = 0; await wait(2500);
+      return { made: mover.sheets.made, make, n: cost.length, draw: at(cost, .5), slow: at(cost, .95), frame: at(frames, .5) };
+    }, finish); console.log(`the finish ${finish}: while its sheet is made 95 % of the frames under ${r.make.toFixed(1)} ms; the drawing ${r.draw.toFixed(1)} ms, 95 % under ${r.slow.toFixed(1)}, a frame ${r.frame.toFixed(1)}`);
+    expect(r.made).toBe(1); expect(r.make, 'a frame while the sheet is made').toBeLessThan(40); expect(r.n).toBeGreaterThan(60); expect(r.slow, 'the drawing').toBeLessThan(8); expect(r.frame).toBeLessThan(18); await end();
+  });
+
   test('less motion: a still picture, and the film only on Play', async ({ browser }) => {
     const { page, h, main, end } = await open(browser, [390, 844], { reducedMotion: 'reduce' }), a = await look(page); await h.choose('amount'); await h.swipe(120); await h.still(); await h.wait(500); expect(await look(page)).toBe(a); await main.tap(); await page.waitForFunction(() => mover.stats.hears); await h.wait(1500); expect(await look(page)).not.toBe(a); await end();
   });

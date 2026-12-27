@@ -17,6 +17,7 @@ It has two halves, and Show, the first word on the strip, chooses between them:
 | `src/mirrors/vdo/tv.ts` | the page on a TV, `#output`: the one of vdo, with the poster; how a poster goes over the cable |
 | `src/mirrors/rstr/parts.ts` | takes a poster apart, on the bench of rstr |
 | `src/mirrors/vdo/poster.ts` | the half Poster: strip, sections, Next, what a tap does |
+| `src/mirrors/vdo/poster/finish.ts`, `sheet.ts`, `press.ts` | the finish of a poster over the film: what the engine does to it, the worker that lays it, the page's side |
 | `src/mirrors/vdo/poster/` | `types.ts` the state, `ways.ts` the eight ways to move, `film.ts` one frame, `ear.ts` what is heard, `host.ts` which poster and which sound, `out.ts` and `mp4.ts` the export |
 
 ## The sound of another app
@@ -68,6 +69,19 @@ vdo holds its limit of two flashes in a second by itself, and the suite asks aga
 - A shape that the design cuts (a photo-like window) moves behind its cut, and the cut stays.
 - The poster that stands in rstr comes in each time the person comes to vdo or chooses Poster, and by "Use in vdo" in the export of rstr. Undo brings the one before it back. "Follow rstr" off: the film keeps its poster. The design is in the state of the film, so Kept and a new start have it.
 
+## The finish
+![The poster in rstr, the film before, and the film now at rest and in motion, for each of the four](finish.png)
+
+Grain, grunge, VHS and glitch of a poster are in the film: on the screen, in Play, on the TV, in Kept and in the file. The finish stands still, as print does, and the parts move under it. At rest the film is the poster.
+- **Nothing of the engine is written again.** Its own kernels run one time over flat greys, and over a picture that is half black and half white. What comes out says what the finish does at each place, to each tone and to each row (`finish.ts`). So a newer finish of rstr comes in by itself; a wholly new one needs a line there.
+- **The rules of the engine hold.** VHS and glitch lie under the text, and the px round a letter stay as they are. Grain and grunge lie over all of it, the title is printed once more over them, and small type has no specks. The ticks and the smear of glitch are parts, made by the engine (`overlay` in `src/mirrors/rstr/parts.ts`).
+- **A worker does it** (`sheet.ts`), with WebGL 2. The page gives it the parts one time and then only how they stand, and shows the picture that came last: it is one picture behind. Until the sheet is made, some 0.3 to 1.5 s here, the film runs without it. It goes from the memory when the person leaves vdo.
+- In Play the sheet covers the whole screen, so on a wide one its grain is larger than on the poster. The limit of the flashes looks at the picture without the finish, for the finish does not move.
+
+Measured in Chromium with no graphics card, 27 December. Film at rest beside the poster of rstr, the mean of all px, in levels of 255: grain 2.9, grunge 1.0, VHS 1.9, glitch 0.5; without the finish it was 12 to 25. Fourteen posters in seven styles: at most 6.9, but for the photocopy style. The page needs 0.2 ms for a picture and its frames stay at 16.7 ms. A picture of 1080 x 1440 takes the worker 0.17 to 0.27 s there, so 8 s of film take about a minute to go out; with a graphics card it was not measured.
+
+**Not in it:** the check of the engine that puts a text back when a finish took its contrast (grain and grunge; `backlog/10-vdo.md`, point 11), and the copier layer of the photocopy style. A browser with no WebGL 2 in a worker (Safari before 17) shows and saves the film without the finish.
+
 ## The ways, from calm to wild
 ![One row for each way, on the first poster](vdo-ways.png)
 
@@ -104,7 +118,7 @@ Rules for a new one: at time 0 with no sound each part stands where the poster h
 - An export of 8 s takes 10 to 16 s: the loop is recorded in its own time first.
 
 ## Known, and left
-- The finish of a poster (grain, grunge, VHS, glitch) and the copier layer of the photocopy style are not in the film: they are one layer over all parts.
+- The copier layer of the photocopy style is not in the film: it is one layer over all parts.
 - Where shapes of one graphic also cut each other (two inks that overlap), they are one part.
 - The sound of grv crosses into a second audio context, about 20 ms late.
 - The live sound of rdr and grv is never the same twice, so two exports differ as the music does. The same sound, seed and settings give the same film.

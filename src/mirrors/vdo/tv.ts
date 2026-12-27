@@ -5,6 +5,7 @@ import { clock, drawWith, Screen, type PlayFilm } from '#vdo';
 import { address } from '../../bench/page.ts';
 import type { Parts, Shape, Trim } from '../../contract.ts';
 import { PosterFilm, type Saved } from './play.ts';
+import { recipeOf, tell, type Recipe } from './poster/finish.ts';
 import type { St as PosterSt } from './poster/types.ts';
 
 /** One text of the cable may have 200 KB. The poster goes in pieces of so many letters, all of them ASCII; a quote or a slash in them counts twice. */
@@ -22,15 +23,15 @@ const packed = new WeakMap<Parts, Promise<string[]>>();
 export function pack(of: string, g: Parts): Promise<string[]> {
   let p = packed.get(g); if (p) return p; packed.set(g, p = (async () => {
     const parts = await Promise.all(g.parts.map(async q => ({ ...q, ...(q.shapes ? { shapes: q.shapes.map(short) } : {}), ...(q.hold ? { hold: q.hold.map(short) } : {}), ...(q.picture ? { picture: await picture(q.picture) } : {}) })));
-    return pieces(of, JSON.stringify({ ...g, /* what it was made of stays on the phone */ work: null, parts }));
+    return pieces(of, JSON.stringify({ ...g, /* what it was made of stays on the phone, but for its finish */ work: null, finish: recipeOf(g), parts }));
   })()); p.catch(() => packed.delete(g)); return p;
 }
 export function pieces(of: string, text: string): string[] { const t = text.replace(/[\u0080-\uffff]/g, c => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`), n = Math.ceil(t.length / PIECE); return Array.from({ length: n }, (_, i) => JSON.stringify({ k: 'poster', of, i, n, t: t.slice(i * PIECE, (i + 1) * PIECE) } satisfies Piece)); }
 /** Puts the pieces together. They come in order; a first one begins anew. */
 export class Pieces { private of = ''; private l: string[] = []; add(p: Piece): string | null { if (!p.i || p.of !== this.of) { this.of = p.of; this.l = []; } if (p.i !== this.l.length) { this.l = []; return null; } this.l.push(p.t); if (this.l.length < p.n) return null; const t = this.l.join(''); this.l = []; return t; } }
 async function unpack(t: string): Promise<Parts> {
-  const g = JSON.parse(t) as Omit<Parts, 'parts'> & { parts: (Omit<Parts['parts'][number], 'picture'> & { picture?: string })[] };
-  return { ...g, parts: await Promise.all(g.parts.map(async ({ picture: p, ...q }) => p === undefined ? q : { ...q, picture: await createImageBitmap(new Blob([Uint8Array.from(atob(p), c => c.charCodeAt(0))], { type: 'image/png' })) })) };
+  const { finish, ...g } = JSON.parse(t) as Omit<Parts, 'parts'> & { finish: Recipe | null; parts: (Omit<Parts['parts'][number], 'picture'> & { picture?: string })[] };
+  const all: Parts = { ...g, parts: await Promise.all(g.parts.map(async ({ picture: p, ...q }) => p === undefined ? q : { ...q, picture: await createImageBitmap(new Blob([Uint8Array.from(atob(p), c => c.charCodeAt(0))], { type: 'image/png' })) })) }; tell(all, finish); return all;
 }
 
 type Message = Piece | { k: 'start'; s: { poster?: Saved } } | { k: 'go' } | { k: 'bye' };

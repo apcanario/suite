@@ -3,7 +3,7 @@ import * as R from '#rstr';
 import type { Draw, Gift, Kit, Job, Made } from '../../contract.ts';
 import { APPS, NAME } from '../../names.ts';
 import { doors } from './doors.ts';
-import { parts } from './parts.ts';
+import { overlay, parts } from './parts.ts';
 import type { Desk, Seen, St } from './types.ts';
 
 type Spec = R.Spec;
@@ -130,8 +130,10 @@ export async function picture({ work: s }: St): Promise<Extract<Gift, { kind: 'p
   const m = await R.makeExport(s, use, '1x', false, 'png');
   return { kind: 'picture', from: 'rstr', name: R.seedCode(s.seeds), bytes: m.blob, w: m.w, h: m.h, words: s.text.filter(l => l.on).map(R.state.layerText) };
 }
-/** The poster of now, or the one of an earlier gift, as its parts. A finish and a copier are layers over all of it: they are not in it. */
+/** The poster of now, or the one of an earlier gift, as its parts. A finish and a copier are layers over all of it: they are not in it. But what a finish does to the letters is, and what glitch draws by itself; the rest of a finish vdo lays over the film (src/mirrors/vdo/poster/finish.ts). */
 export async function pieces({ work: s }: St): Promise<Extract<Gift, { kind: 'parts' }>> {
   const { use } = await fontOf(s); await pictures(s);
-  return { ...parts(R.scene(s, undefined, use), s.text.filter(l => l.on).map(R.state.layerText)), from: 'rstr', name: R.seedCode(s.seeds), work: s };
+  const sc = R.scene(s, undefined, use), print = s.finish === 'grain' || s.finish === 'grunge'; if (print) R.chromeCells(sc);
+  const g = parts(sc, s.text.filter(l => l.on).map(R.state.layerText), s.finish === 'grunge' ? R.SPREAD * R.strength(s) : 0); if (s.finish === 'glitch') g.parts.push(...overlay(sc, s, g.parts.length));
+  return { ...g, from: 'rstr', name: R.seedCode(s.seeds), work: s };
 }

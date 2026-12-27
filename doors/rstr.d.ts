@@ -44,7 +44,17 @@ export function makeExport(s: Spec, use: { pairing?: string }, z: Size, bleed: b
 export function workingSizes(f: Format, k: FileKind, sizes: Size[], bleed: boolean): Size[];
 export function render(c: HTMLCanvasElement | OffscreenCanvas, s: Spec, t: null, use: { pairing?: string }): Scene;
 /** Draws a scene, or only some of its items, on any canvas. `noLayer`: what keeps off the text is clipped and not cut out of a layer. */
-export function paint(c: unknown, sc: Scene, t: null, o: { noGround?: boolean; noLayer?: boolean }): void;
+export function paint(c: unknown, sc: Scene, t: null, o: { noGround?: boolean; noLayer?: boolean; only?: (it: Item) => boolean; spread?: number }): void;
+/** The finishes. A kernel works on the pixels of the rows from `y0` on, of a picture of W x H; `t` turns single steps of it off. */
+export type Terms = Record<string, number>; export interface Keep { l: number; r: number; t: number; b: number; corners: [number, number, number, number] } type Area = { x: number; y: number; w: number; h: number };
+export function grainKernel(d: Uint8ClampedArray, W: number, H: number, seed: number, k: number, y0?: number, t?: Terms): void;
+export function grungeKernel(d: Uint8ClampedArray, W: number, H: number, seed: number, k: number, keep: Keep, y0?: number, t?: Terms, paper?: [number, number, number], quiet?: Uint8Array | null): void;
+export function vhsKernel(d: Uint8ClampedArray, W: number, H: number, seed: number, k: number, y0?: number, t?: Terms, off?: Area[]): void;
+export function glitchKernel(d: Uint8ClampedArray, W: number, H: number, seed: number, k: number, smear: null, y0?: number): void;
+export function grungeArgs(sc: Pick<Scene, 'w' | 'h' | 'items'> & { ground: string }, v: { sx: number; sy: number }, warm: boolean): { keep: Keep; terms: Terms; paper: [number, number, number] };
+export function finishBody(c: unknown, sc: Scene, s: Spec, t: null, rep: object): unknown; export function chromeCells(sc: Scene): void; export function innerCellsOf(it: Item): unknown[] | undefined; export function setInnerCells(it: Item, cells: unknown[]): void;
+export function finishSeed(s: Spec): number; export function strength(s: Spec): number; export function drawsNew(s: Spec, k: 'layout' | 'paper'): boolean;
+export const GRUNGE_TERMS: readonly string[]; export const VHS_TERMS: readonly string[]; export const RESTAMP: Partial<Record<Finish, number>>; export const HOLD: number; export const SPREAD: number; export const STAMP_EDGE: number;
 export function scene(s: Spec, m?: undefined, use?: { pairing?: string }): Scene;
 export function choosePairing(s: Spec): Pairing;
 export function choosePalette(s: Spec): Form;
