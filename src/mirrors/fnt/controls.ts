@@ -94,7 +94,7 @@ export const controls: C[] = [
   slide('print', 'Old print'),
 
   storeys('a', ['One storey', 'Two storeys'], s => s.deco?.two ? 'Rests while plain and changed letters stand in one word' : aOf({ ...s, a: 100 }) !== 100 ? `Has two storeys at ${FIVE[Math.round(s.bends / 25)]}` : ''),
-  { ...storeys('g', ['One storey', 'Two storeys'], s => s.deco?.two ? 'Rests while plain and changed letters stand in one word' : ''), held: s => s.work.s.g !== null, free: s => put(s, { g: null }), hint: s => s.work.s.g === null ? 'Auto: two storeys when there are serifs' : '' },
+  storeys('g', ['One storey', 'Two storeys'], s => s.deco?.two ? 'Rests while plain and changed letters stand in one word' : ''),
   boxes,
   ...['no-serifs', 'no-serifs-here'].map(id => act(id, 'Set serifs to 0', 'Set serifs to 0', (_, h) => h.put(s => put(s, { serifs: 0 })), { there: s => !plain(s) })),
   which, form,
