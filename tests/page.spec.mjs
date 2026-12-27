@@ -14,6 +14,7 @@ import './page/one-app.mjs';
 import './page/vdo.mjs';
 import './page/film.mjs';
 import './page/play.mjs';
+import './page/tv.mjs';
 import './page/chain.mjs';
 import './page/shared.mjs';
 

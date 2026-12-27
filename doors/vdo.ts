@@ -2,6 +2,8 @@
 // here as it is; the suite only gives it two things at this door: the address of its own bundle for the worker, and other sounds (src/mirrors/vdo/lent.ts).
 import { loaded } from './vdo-pads.ts'; // before Play
 import { Play } from '../apps/vdo/src/play/page.ts';
+import { Screen } from '../apps/vdo/src/play/screen.ts';
+import { clock } from '../apps/vdo/src/play/display.ts';
 import { host } from '../apps/vdo/src/mirrors/vdo/host.ts';
 import type { Sounds } from '../apps/vdo/src/mirrors/vdo/sound.ts';
 import { Stream } from '../apps/vdo/src/engine/stream.ts';
@@ -18,7 +20,7 @@ export { nextBar } from '../apps/vdo/src/play/beat.ts';
 export { Calm } from '../apps/vdo/src/engine/calm.ts';
 export { among, POSTER } from './vdo-pads.ts';
 export { PlayFilm } from '../apps/vdo/src/play/film.ts';
-export { host, Play, THEMES };
+export { clock, host, Play, Screen, THEMES };
 loaded();
 
 /** Scenes of the real app that are not in the suite, by theme: for one that flashes more than twice in a second, until vdo has repaired it. Now: none. They are taken

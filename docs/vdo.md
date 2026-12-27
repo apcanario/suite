@@ -14,6 +14,7 @@ It has two halves, and Show, the first word on the strip, chooses between them:
 | `src/mirrors/vdo/lent.ts` | the sound of another app, as a live source of vdo |
 | `doors/vdo.ts` | what the suite uses of the real app |
 | `src/mirrors/vdo/play.ts`, `doors/vdo-pads.ts` | Play pads: what the suite lays into the Play of vdo |
+| `src/mirrors/vdo/tv.ts` | the page on a TV, `#output`: the one of vdo, with the poster; how a poster goes over the cable |
 | `src/mirrors/rstr/parts.ts` | takes a poster apart, on the bench of rstr |
 | `src/mirrors/vdo/poster.ts` | the half Poster: strip, sections, Next, what a tap does |
 | `src/mirrors/vdo/poster/` | `types.ts` the state, `ways.ts` the eight ways to move, `film.ts` one frame, `ear.ts` what is heard, `host.ts` which poster and which sound, `out.ts` and `mp4.ts` the export |
@@ -38,7 +39,20 @@ The key stands under the picture, in Advanced in the row of the views. The page 
 What Play began with comes from vdo, and what stood at the end goes back, scene or poster, sound and all: one step of undo. When the page is hidden, the other app stops and begins again only by a touch.
 How it is done: vdo reads its banks from its list of themes when its file is loaded. The poster stands in that list only for this moment, and while Play is built or names its pads (`doors/vdo-pads.ts`). `PosterFilm` takes the calls that are about the poster and lets all others through. It uses some inner parts of Play; `NEEDS` lists their names, and a unit test finds one that a newer vdo no longer has.
 Light: the limit of vdo works in its worker. The poster is drawn in the page and goes through the same rule (`calm.ts`), on a small picture of its own; around a change between the two, the pictures of vdo go through it too. Three tests with the hardest hands found at most 2 flashes in a second, without the limit 5 to 8; two more press Invert as quickly as a hand can, for 7 seconds, and look at the screen itself: at most 2, for a scene of vdo and for the poster. A step takes 4 ms, 95 % under 7, at 390 px in Chromium with no graphics card.
-**Full** takes everything away but the picture, and a square key with a sign of sliders brings the keys back. With **Output** a second window has the picture, and this page is the desk with all keys, large; the poster is on both. A window that has just opened, or has another size, gets the picture of the desk at once (`fill`); for the scenes of vdo that repair waits in its own repo (`backlog/12-empty-second-window.md`). The other way of vdo, a TV on the cable of a phone (`src/play/display.ts` there), needs a native part that the app of the suite does not have, and a page of its own that knows no poster: open.
+**Full** takes everything away but the picture, and a square key with a sign of sliders brings the keys back. With **Output** a second window has the picture, and this page is the desk with all keys, large; the poster is on both. A window that has just opened, or has another size, gets the picture of the desk at once (`fill`); for the scenes of vdo that repair waits in its own repo (`backlog/12-empty-second-window.md`).
+
+## The TV on a cable
+![Before and after: the phone and its TV, a scene of vdo and the poster of rstr](tv.png)
+
+In the Android app, with a TV on the cable, Output puts the picture there and this page is the desk. The TV has a page of its own, `index.html#output`: one black canvas, no key, no word, no wrapper. It is the way of vdo (`docs/play-output.md` in its repo): the picture is never sent. The phone sends each step, and the TV draws the same film itself, sharp and in its own shape. The app gives both pages `window.VdoDisplay`.
+What the suite adds (`src/mirrors/vdo/tv.ts`, `play.ts`):
+- **The poster goes over one time, as its parts:** shapes as numbers, letters as small pictures. The TV page has another address, so it has no storage of the phone and no font that was made in fnt. A text of the cable holds 200 KB, so the poster goes in pieces of 90,000 letters. Until it is there the TV keeps its last picture.
+- **All that the poster knows goes with the start of the film,** and that its parts are here is an act like that of a finger. So both change on the same step, whichever has the parts first.
+- **The tempo of rdr and grv goes with each step.** Their sound is only on the phone.
+- The limit of the flashes looks at the pictures of the TV too. While the TV is on, the phone draws the poster with fewer px and less often, as it does with the scenes.
+
+Tried with two pages of two addresses and a stand-in for the app (`tests/page/tv.mjs`): after touches with two fingers, effects, pads and the beat of rdr, both films know the same to the last number, and the pictures are 1 to 2 of 255 apart. A page that is loaded again and a lost step begin anew; a pulled cable leaves the phone alone. `node tools/tv.mjs <dist of before>` makes the picture above.
+**Not tried:** the native part with this page, a phone, a TV.
 
 ## The whole screen
 A square key stands on the picture, in Simple and in Advanced (`Work.wide` in the contract, `src/shell/whole.ts`). The picture stays in its place in the page, so the film goes on. The bars of the browser go away too where it allows that. The same key, Back and Escape end it.

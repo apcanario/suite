@@ -2,21 +2,22 @@
 // window. The suite lays two things into it. The poster of rstr is one bank more, its eight ways to move are the pads. rdr, grv and esc stand beside Beat, Mic and
 // File. Nothing of vdo is changed for it: `PosterFilm` takes the calls of the film that are about the poster, and lets all others through.
 import { among, Calm, host, nextBar, Play, POSTER, THEMES, type PlayFilm } from '#vdo';
-import type { Other } from '../../contract.ts';
+import type { Other, Parts } from '../../contract.ts';
 import type { Lent } from './lent.ts';
 import { Follower, loopOf } from './poster/ear.ts';
 import { parts } from './poster/film.ts';
 import { host as mover } from './poster/host.ts';
 import { dice, type Cast, type Moment } from './poster/ways.ts';
+import { pack } from './tv.ts';
 import type { St as PosterSt, Way, Work as PosterWork } from './poster/types.ts';
 
 type FilmSt = PlayFilm['s']; type Heard = Parameters<PlayFilm['tick']>[1]; type Loaded = Awaited<ReturnType<typeof mover.stage>>; type Pad = { theme: string; scene: string };
 /** `with`: the cue of vdo that comes in the same moment, when the poster gives way to another scene. */
 type Cue = Pad & { at: number; with: Pad | null };
 /** What Play and its film keep for themselves, and this file needs. A new version that lacks one of them is found by the test "what the suite needs of Play". */
-interface Inner { names(): void; paint(): void; listen(s: 'beat' | 'mic' | 'file'): Promise<void>; source(of: FilmSt['work']['source']): Promise<void>; say(t: string): void; sources: Map<string, HTMLButtonElement>; more: HTMLElement; picture: HTMLCanvasElement }
+interface Inner { names(): void; paint(): void; listen(s: 'beat' | 'mic' | 'file'): Promise<void>; source(of: FilmSt['work']['source']): Promise<void>; say(t: string): void; act(...a: Act): void; sources: Map<string, HTMLButtonElement>; more: HTMLElement; picture: HTMLCanvasElement }
 interface InnerFilm { cue: (Pad & { at: number; told: boolean }) | null; after: Pad | null; long: number; place: [number, number]; since: number; hit: number; made: unknown; at(beat: number): void; go(dt: number, b: Heard): void }
-export const NEEDS = { play: ['names', 'paint', 'listen', 'source', 'say'], film: ['at', 'go', 'call', 'warm', 'tick', 'draw', 'frame'] };
+export const NEEDS = { play: ['names', 'paint', 'listen', 'source', 'say', 'act', 'begin'], film: ['at', 'go', 'call', 'warm', 'tick', 'draw', 'frame', 'act', 'save'], display: ['step', 'start'] };
 
 const BAR = 4, /** Seconds in which another picture comes over the last one, as in vdo. */ OVER = .35, /** Seconds for which the light of the last pictures counts. */ SPAN = 1.3;
 /** The points at which the light is looked at, on the long side. As many as in vdo, and single ones: a mean of black and white lines is not the light that they give. */ const POINTS = 192, /** The small picture has so many px for each of them. */ FINE = 2;
@@ -36,54 +37,78 @@ class Light {
 }
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 
+/** What is done to a film from outside: the acts of vdo, and two of the suite. `lent`: where the bar of the app that lends its sound is in this step, in beats, how long its beat is and how many a bar has.
+ *  `poster`: its parts are here (2, and under which name), or they did not come (0). They go with the steps to the TV, so its film is the same one. */
+export type Act = ['lent', now: number, long: number, bar: number] | ['poster', has: 0 | 2, of?: string] | Parameters<PlayFilm['act']>[0];
+type Bar = { now: number; long: number; bar: number }; const fine = (v: number) => Math.round(v * 1e5) / 1e5;
+/** What a film with the poster stands on: on the phone the suite, on the TV what came over the cable (tv.ts). */
+export interface Ground {
+  s: PosterSt; /** The parts of the poster; on the TV they come by themselves. */ load: (() => Promise<Loaded>) | null; /** The parts that stand under this name. */ find(of: string): Pick<Loaded, 'parts'> | null; act(...a: Act): void;
+  /** The canvas on which it is drawn at once, or null while a picture has to go another way. */ screen(w: number, h: number): Pen | null; /** The second window gets what is on the desk, where it has nothing yet. */ fill(): void;
+}
+/** All that the poster knows, as plain data. The design itself stays here: it can be large, and the TV draws from the parts. */
+export type Saved = ReturnType<PosterFilm['save']>;
+let names = 0; const nameOf = new WeakMap<Parts, string>(), called = (p: Parts) => { let n = nameOf.get(p); if (!n) nameOf.set(p, n = `${Date.now().toString(36)}-${++names}`); return n; };
+
 /** What the poster needs of the one that opens Play. */
 export interface Stage { lent: Lent; voice(id: string): Other['sound'] | undefined; others(): Other[]; poster(): PosterSt }
 
 /** The film of vdo and the poster as one: a pad of one of them waits for the bar and takes the place of the other. */
 export class PosterFilm {
-  /** The way that is on, or null: a scene of vdo is. */ front: Way | null = null; cue: Cue | null = null; got: Loaded | null = null;
-  private f: PlayFilm; private in: InnerFilm; private s: PosterSt; private stage: Stage; private say: (t: string) => void; /** The canvas of Play, or null while a second window has to get each picture too. */ private screen: (w: number, h: number) => Pen | null; /** The second window gets what is on the desk, where it has nothing yet. */ private fill: () => void; private asked: Promise<void> | null = null; private ear = new Follower(); private pos = 0; private owe = 0; private since = -9; private calm = new Calm(); private seen = -9; private c = document.createElement('canvas'); private light = new Light();
-  constructor(f: PlayFilm, stage: Stage, say: (t: string) => void, screen: (w: number, h: number) => Pen | null, fill: () => void, front: boolean) {
-    this.screen = screen; this.fill = fill; this.f = f; this.in = f as unknown as InnerFilm; this.stage = stage; this.say = say; this.s = stage.poster(); if (front) { this.front = this.s.work.way; void this.load(); } const q = this.in, was = { call: f.call.bind(f), warm: f.warm.bind(f), tick: f.tick.bind(f), draw: f.draw.bind(f), at: q.at.bind(f), hear: f.ear.hear.bind(f.ear) }, proto = Object.getPrototypeOf(f) as object, own = (k: 'on' | 'waiting') => Object.getOwnPropertyDescriptor(proto, k)!.get!.bind(f) as () => Pad & { at: number; told: boolean };
+  /** The way that is on, or null: a scene of vdo is. */ front: Way | null = null; cue: Cue | null = null; got: Pick<Loaded, 'parts'> & Partial<Loaded> | null = null; /** The parts of the poster: nobody asked for them, they are on their way, they are here. */ has: 0 | 1 | 2 = 0; /** Their name. */ of = '';
+  private f: PlayFilm; private in: InnerFilm; private s: PosterSt; private ground: Ground; private screen: Ground['screen']; private lent: Bar | null = null; private ear = new Follower(); private pos = 0; private owe = 0; private since = -9; private calm = new Calm(); private seen = -9; private c = document.createElement('canvas'); private light = new Light();
+  /** `front`: it begins with the poster. `was`: it goes on from there. */
+  constructor(f: PlayFilm, ground: Ground, front: boolean, was_?: Saved) {
+    this.f = f; this.in = f as unknown as InnerFilm; this.ground = ground; this.screen = ground.screen; this.s = ground.s; if (was_) this.take(was_); else if (front) { this.front = this.s.work.way; this.load(); } const q = this.in, was = { act: f.act.bind(f), call: f.call.bind(f), warm: f.warm.bind(f), tick: f.tick.bind(f), draw: f.draw.bind(f), at: q.at.bind(f), hear: f.ear.hear.bind(f.ear) }, proto = Object.getPrototypeOf(f) as object, own = (k: 'on' | 'waiting') => Object.getOwnPropertyDescriptor(proto, k)!.get!.bind(f) as () => Pad & { at: number; told: boolean };
     Object.defineProperties(f, { on: { get: () => this.front ? { theme: POSTER.id, scene: this.front } : own('on')() }, waiting: { get: () => this.cue ? { ...this.cue, at: this.cue.with ? (this.cue.with as { at?: number }).at ?? this.cue.at : this.cue.at, told: false } : own('waiting')() } });
-    f.call = (theme, scene) => this.call({ theme, scene }, p => was.call(p.theme, p.scene), own('on'), own('waiting')); f.warm = t => { if (t === POSTER.id) void this.load(); else was.warm(t); };
+    f.act = a_ => { const a = a_ as Act; if (a[0] === 'lent') this.lent = { now: a[1], long: a[2], bar: a[3] }; else if (a[0] === 'poster') { this.has = a[1]; this.of = a[2] ?? ''; } else was.act(a_); };
+    f.call = (theme, scene) => this.call({ theme, scene }, p => was.call(p.theme, p.scene), own('on'), own('waiting')); f.warm = t => { if (t === POSTER.id) this.load(); else was.warm(t); };
     // the bar stands at another place: what waits waits for its own
     q.at = beat => { was.at(beat); if (this.cue && !this.cue.with) this.cue.at = nextBar(beat, 0); };
     f.ear.hear = (t, low) => this.tempo(t) ?? was.hear(t, low);
-    f.tick = (dt, b, w, h) => { this.watch(); if (!this.front) was.tick(dt, b, w, h); else { const m = Math.min(w, h); q.place = [w, h]; f.fingers.w = w / m / 2; f.fingers.h = h / m / 2; q.go(dt, b); } const had = this.front; this.turn(); if (this.front) { host.pipe.live = null; this.move(dt, b); this.gone += dt; } /* the picture that vdo made last is old by now */ else if (had) q.made = f.frame(); };
-    f.draw = less => { if (this.front) { this.fill(); this.draw(...q.place); } else was.draw(less); };
+    f.tick = (dt, b, w, h) => { this.watch(); if (!this.front) was.tick(dt, b, w, h); else { const m = Math.min(w, h); q.place = [w, h]; f.fingers.w = w / m / 2; f.fingers.h = h / m / 2; q.go(dt, b); } const had = this.front; this.turn(); if (this.front) { host.pipe.live = null; /* to ask for the hand moves it on: with each step, as in vdo, and not with each picture, for the TV draws others */ f.fingers.touch(f.t, f.beat, q.long); this.move(dt, b); this.gone += dt; } /* the picture that vdo made last is old by now */ else if (had) q.made = f.frame(); this.lent = null; };
+    f.draw = less => { if (this.front) { ground.fill(); this.draw(...q.place.map(v => Math.max(2, Math.round(v * (less ?? 1)))) as [number, number]); } else was.draw(less); };
   }
   /** Seconds since the last picture of the poster. */ private gone = 0;
   /** The clock by which flashes are counted: the one of the person, but in a test that takes its own steps. */ private get clock() { return this.f.seen ? performance.now() / 1000 : this.f.t; }
-  /** The poster comes, or the last one is there already. */
-  private load(): Promise<void> { return this.asked ??= mover.stage(this.s, this.stage.others()).then(g => { this.got = g; }, e => { this.asked = null; this.say(e instanceof Error ? e.message : 'The poster did not come'); }); }
+  /** The poster comes, or the last one is there already. That it is here is an act, so on the TV it is here with the same step. */
+  private load() {
+    if (this.has) return; this.has = 1; this.fetch();
+  }
+  private fetch() { this.ground.load?.().then(g => { this.got = g; this.ground.act('poster', 2, called(g.parts)); }, e => { this.ground.act('poster', 0); throw e; }).catch(() => { /* `load` has said it */ }); }
+  save() {
+    const { front, pos, owe, since, gone, has, of, ear, cue, in: f } = this; return { plain: { front, pos, owe, since, gone, has, of }, ear: { ...ear }, cue: cue && { ...cue, with: !cue.with ? null : cue.with === f.cue ? 'cue' as const : cue.with === f.after ? 'after' as const : { theme: cue.with.theme, scene: cue.with.scene } }, s: { ...this.s, work: { ...this.s.work, poster: null, at: null } } };
+  }
+  private take(q: Saved) { Object.assign(this, q.plain); Object.assign(this.ear, q.ear); const c = q.cue; this.cue = c && { ...c, with: c.with === 'cue' ? this.in.cue : c.with === 'after' ? this.in.after : c.with }; }
+  /** The same film goes on in a new one of vdo: the light that was seen last counts there too, and so does a poster that is on its way. */
+  after(o: PosterFilm) { this.got = o.got; this.calm = o.calm; this.seen = o.seen; if (this.has === 1) this.fetch(); return this; }
 
   // ---- the pads ----
   private call(p: Pad, film: (p: Pad) => void, on: () => Pad, waits: () => (Pad & { at: number }) | null) {
     const f = this.in, same = (q: Pad | null) => !!q && q.theme === p.theme && q.scene === p.scene, drop = () => { if (f.cue && !f.cue.told) f.cue = null; f.after = null; }, now: Pad | null = this.front ? { theme: POSTER.id, scene: this.front } : null;
     // the one that waits, once more, or the one that is on: nothing waits any more
     if (this.cue && same(this.cue)) { this.cue = null; drop(); return; } if (now && same(now)) { if (this.cue) { this.cue = null; drop(); } else { f.hit = this.f.fingers.struck = this.f.t; } return; }
-    if (p.theme === POSTER.id) { drop(); void this.load(); this.cue = { ...p, at: nextBar(this.f.beat), with: null }; return; }
+    if (p.theme === POSTER.id) { drop(); this.load(); this.cue = { ...p, at: nextBar(this.f.beat), with: null }; return; }
     if (!now) { const had = !!this.cue; this.cue = null; if (!had || !same(on())) film(p); return; }
     // the poster gives way: to the scene that stands behind it, or to another one that comes in then
     this.cue = null; if (same(on())) { drop(); this.cue = { ...p, at: nextBar(this.f.beat), with: null }; } else { if (!same(waits())) film(p); const w = waits(); this.cue = { ...p, at: w?.at ?? nextBar(this.f.beat), with: w }; }
   }
   private turn() {
     const c = this.cue, f = this.f; if (!c || f.held.has('freeze')) return; if (c.with ? c.with === this.in.cue || c.with === this.in.after : f.beat < c.at) return;
-    if (c.theme === POSTER.id) { if (!this.got) { if (!this.asked) { this.cue = null; return; } c.at = nextBar(f.beat); return; } this.front = c.scene as Way; this.pos = this.owe = 0; this.ear = new Follower(); } else { this.front = null; this.in.since = f.t; }
+    if (c.theme === POSTER.id) { if (this.has < 2) { if (!this.has) { this.cue = null; return; } c.at = nextBar(f.beat); return; } this.front = c.scene as Way; this.pos = this.owe = 0; this.ear = new Follower(); } else { this.front = null; this.in.since = f.t; }
     this.cue = null; this.since = f.t;
   }
 
   // ---- time and sound ----
-  /** The app that lends its sound knows its tempo and its bar: nothing has to be guessed. */
+  /** The tempo that came with this step. */
   private tempo(t: number): { long: number; at: number } | null {
-    const l = this.stage.lent, q = l.lender?.(), b = host.sounds.on === 'mic' && l.ctx && q?.playing() ? q.beat() : null; if (!b) return null; const now = (l.ctx!.currentTime - (l.ctx!.outputLatency || l.ctx!.baseLatency || 0) - b.at) / b.long;
-    if (b.bar % BAR === 0) { const d = Math.round(mod(now - this.f.beat + BAR / 2, BAR) - BAR / 2); if (d) this.in.at(this.f.beat + d); } return { long: b.long, at: t - mod(now, 1) * b.long };
+    const l = this.lent; if (!l) return null;
+    if (l.bar % BAR === 0) { const d = Math.round(mod(l.now - this.f.beat + BAR / 2, BAR) - BAR / 2); if (d) this.in.at(this.f.beat + d); } return { long: l.long, at: t - mod(l.now, 1) * l.long };
   }
   private move(dt: number, b: Heard) {
     const f = this.f, long = this.in.long, still = f.held.has('freeze'); if (still) { this.owe += dt / long; return; }
     // after a freeze it runs until it is on the beat again: whole beats are not missed
-    this.owe = mod(this.owe, 1); const more = Math.min(this.owe, dt / long * 1.5); this.owe -= more; this.pos += dt / long + more; const known = !['mic', 'file'].includes(f.s.work.source) || !!(this.stage.lent.lender && this.tempo(f.t)); this.ear.step(dt, b, known ? this.pos : null, long, this.s.work.hold / 100);
+    this.owe = mod(this.owe, 1); const more = Math.min(this.owe, dt / long * 1.5); this.owe -= more; this.pos += dt / long + more; const known = !['mic', 'file'].includes(f.s.work.source) || !!this.lent; this.ear.step(dt, b, known ? this.pos : null, long, this.s.work.hold / 100);
   }
   private moment(): Moment {
     const long = this.in.long, beats = loopOf(this.s.work.seconds, { long, at: 0, bar: BAR }), age = this.f.t - this.f.fingers.struck, k = age > 1.5 ? 0 : Math.exp(-age * 5), e = this.ear.ears, up = (v: number) => v + (1 - v) * .8 * k; // a finger that comes down is a blow, as a drum is
@@ -93,6 +118,7 @@ export class PosterFilm {
   // ---- the picture ----
   /** First the light, on the small picture: it says how much may come. All of it, as most of the time, is drawn straight on the screen: a copy of a large canvas costs more than the drawing. */
   private draw(w: number, h: number) {
+    if (!this.got && this.of) this.got = this.ground.find(this.of); /* the TV has not got them yet: its last picture stays */ if (!this.got && !this.ground.load) return;
     const c = this.c, f = this.f, l = this.light, cast = this.got && mover.castOf(this.got.parts, this.s.work), make = (g: Pen, w: number, h: number) => { if (cast) this.poster(g, w, h, cast); else { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); } };
     const now = this.seen = this.clock, most = f.t - this.since < OVER ? Math.min(1, this.gone / (OVER * .3)) : 1; this.gone = 0; f.stats.shown++; const much = this.calm.let(l.of(w, h, make), l.w, l.h, now, most); if (much < 1) f.stats.held++; if (!much) return;
     const g = much === 1 ? this.screen(w, h) : null; if (g) { g.globalAlpha = 1; make(g, w, h); return; } // a part of it, for some pictures only: half as sharp is enough, and a quarter of the copy
@@ -118,8 +144,8 @@ export class PosterFilm {
   private watch() {
     const f = this.f; if (f.show === this.over) return; const show = f.show; this.shown = show; f.show = this.over;
   }
-  private shown: PlayFilm['show'] = () => {};
-  private over: PlayFilm['show'] = (p, much) => { if (p === this.c) { this.shown(p, much); return; } const now = this.clock; if (!this.asked && now - this.seen > SPAN) { this.shown(p, much); return; } const l = this.light, k = this.calm.let(l.from(p, ...this.in.place), l.w, l.h, now, much); if (k) this.shown(p, k); };
+  private shown: PlayFilm['show'] = () => {}; /** The way to the screen, with no watch over it. */ get plain() { return this.f.show === this.over ? this.shown : this.f.show; }
+  private over: PlayFilm['show'] = (p, much) => { if (p === this.c) { this.shown(p, much); return; } const now = this.clock; if (!this.has && now - this.seen > SPAN) { this.shown(p, much); return; } const l = this.light, k = this.calm.let(l.from(p, ...this.in.place), l.w, l.h, now, much); if (k) this.shown(p, k); };
   /** What goes back: the way that is on, and a poster of rstr that came in. */ get end(): { way: Way; poster: PosterWork['poster']; mark: string } | null { return this.front ? { way: this.front, poster: this.got?.poster ?? this.s.work.poster, mark: this.got?.mark ?? this.s.desk.mark } : null; }
 }
 
@@ -132,16 +158,31 @@ export class Pads {
     this.stage = stage;
     const p = this.play = among(() => new Play({
       box: document.body, state: () => this.from!.film,
-      open: () => { this.both = new PosterFilm(p.film!, stage, t => this.in.say(t), (w, h) => this.screen(w, h), () => this.fill(), this.from!.poster); },
+      open: () => { this.poster = stage.poster(); this.both = this.lay(this.from!.poster); },
       close: work => { const poster = this.both!.end, done = this.done!; this.both = null; this.done = null; document.removeEventListener('visibilitychange', this.away); done({ work, lent: this.lent, poster }); },
-    })), q = this.in = p as unknown as Inner, was = { names: q.names.bind(p), paint: q.paint.bind(p), listen: q.listen.bind(p) };
+    })), q = this.in = p as unknown as Inner, d = p.display, { begin } = d, step = d.step.bind(d), was = { names: q.names.bind(p), paint: q.paint.bind(p), listen: q.listen.bind(p) };
     q.names = () => among(was.names); this.mic = q.sources.get('mic')!; q.sources.delete('mic'); q.paint = () => { was.paint(); this.paint(); }; q.listen = async s => { if (s === 'mic') this.quiet(); await was.listen(s); if (host.sounds.on !== 'mic') this.quiet(); q.paint(); };
+    // a TV on the cable (tv.ts): the film begins anew on both sides, and with it the poster; what the suite does goes with the steps
+    d.begin = () => { const o = this.both; if (o) p.film!.show = o.plain; const s = begin(); if (!s || !o) return s; const poster = JSON.parse(JSON.stringify(o.save())) as Saved; this.both = this.lay(false, poster).after(o); void this.send(); return Object.assign(s, { poster }); };
+    d.step = (dt, b, a) => { const l = this.hears(), q = l && ['lent', fine(l.now), fine(l.long), l.bar] as Act as typeof a[number]; if (q) p.film!.act(q); step(dt, b, q ? [...a, q] : a); };
     for (const { id, name } of lenders) { const b = document.createElement('button'); b.type = 'button'; b.textContent = name; b.dataset.lends = id; const i = document.createElement('i'); i.className = 'pin'; b.append(i); b.addEventListener('click', () => void this.lend(id)); this.keys.set(id, b); q.more.append(b); }
     // one plain sign brings the suite back; it comes and goes with the keys
     const b = document.createElement('button'); b.type = 'button'; b.className = 'play-home'; b.setAttribute('aria-label', word); b.append(home); b.addEventListener('click', () => p.close()); p.root.append(b);
   }
   open(from: Begin, done: (e: End) => void) { if (this.play.film) return; this.from = from; this.done = done; this.name(from.lent); document.addEventListener('visibilitychange', this.away); this.play.open(); }
   close() { this.play.close(); }
+  private poster!: PosterSt;
+  /** The poster is laid into the film that Play has now. */
+  private lay(front: boolean, was?: Saved): PosterFilm {
+    const f = this.play.film!; return new PosterFilm(f, {
+      s: this.poster, find: () => null, screen: (w, h) => this.screen(w, h), fill: () => this.fill(), act: (...a) => { if (this.play.film !== f) return; this.in.act(...a); void this.send(); },
+      load: () => mover.stage(this.poster, this.stage.others()).catch(e => { if (this.play.film === f) this.in.say(e instanceof Error ? e.message : 'The poster did not come'); throw e; }),
+    }, front, was);
+  }
+  /** The parts of the poster go to the TV, each time that its film begins and when they are here: it may have been loaded again. */
+  private async send() { const d = this.play.display, g = this.both?.got; if (!d.live && !d.on || !g) return; for (const text of await pack(called(g.parts), g.parts)) { if (!d.on || this.both?.got !== g) return; window.VdoDisplay?.send(text); } }
+  /** The app that lends its sound knows its tempo and its bar: nothing has to be guessed. */
+  private hears(): Bar | null { const l = this.stage.lent, q = l.lender?.(), b = host.sounds.on === 'mic' && l.ctx && q?.playing() ? q.beat() : null; return b && { now: (l.ctx!.currentTime - (l.ctx!.outputLatency || l.ctx!.baseLatency || 0) - b.at) / b.long, long: b.long, bar: b.bar }; }
   private screen(w: number, h: number): Pen | null { if (this.play.output.on) return null; const c = this.in.picture; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } return c.getContext('2d', { alpha: false }); }
   /** A window that has just opened, or has another size, has an empty canvas until the next picture: late on a slow machine, and longer while the limit of the flashes holds pictures back. So it gets the one of the desk at once, and a part of a new one comes over that and not over black. For the poster only: the scenes are vdo's own (backlog/12-empty-second-window.md). */
   private fill() { const o = this.play.output, s = this.both?.front && o.on ? o.size() : null, c = (o as unknown as { c: HTMLCanvasElement | null }).c; if (s && c && (c.width !== s[0] || c.height !== s[1])) o.show(this.in.picture, 1, ...s); }

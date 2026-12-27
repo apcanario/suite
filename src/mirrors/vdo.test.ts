@@ -1,9 +1,10 @@
-import { among, FILM, host, OUT, Play, PlayFilm, POSTER, THEMES, without } from '#vdo';
+import { among, FILM, host, OUT, Play, PlayFilm, POSTER, Screen, THEMES, without } from '#vdo';
 import { expect, test } from 'vitest';
 import type { Steps } from '../contract.ts';
 import vdo from './vdo.ts';
 import { NEEDS, themes } from './vdo/play.ts';
 import { short } from './vdo/moment.ts';
+import { Pieces, pieces, SCREEN } from './vdo/tv.ts';
 import { host as mover } from './vdo/poster/host.ts';
 import { WAY } from './vdo/poster/controls.ts';
 import { WAYS } from './vdo/poster/types.ts';
@@ -24,6 +25,11 @@ test('a scene can be taken out of a theme by its name: then nothing leads to it,
 test('what the suite needs of Play is there, and the poster is on its pads and nowhere else', () => {
   const l = POSTER.scenes; expect(l.map(q => q.id)).toEqual([...WAYS]); expect(l.map(q => q.name)).toEqual(WAYS.map(w => WAY[w])); expect(themes()).not.toContain(POSTER.id); expect(among(themes)).toContain(POSTER.id); expect(themes()).toHaveLength(THEMES.length); expect(themes()).not.toContain(POSTER.id);
   for (const name of NEEDS.play) expect(typeof (Play.prototype as unknown as Record<string, unknown>)[name], name).toBe('function'); const f = Object.getPrototypeOf(new PlayFilm(host, { work: S.work.film, desk: S.desk.film })) as Record<string, unknown>; for (const name of NEEDS.film) expect(typeof f[name], name).toBe('function');
+});
+test('what the suite needs of the page on the TV is there', () => { for (const name of SCREEN) expect(typeof (Screen.prototype as unknown as Record<string, unknown>)[name], name).toBe('function'); });
+test('the poster goes over the cable in texts under 200 KB, whole, and a lost piece gives nothing', () => {
+  const text = JSON.stringify({ words: ['Größe "eins" \\ 2', '日本語'], d: Array.from({ length: 70000 }, (_, i) => i / 8) }), quotes = JSON.stringify('"\\'.repeat(120000)), put = (l: string[]) => { const p = new Pieces(); return l.map(t => p.add(JSON.parse(t))).filter(Boolean); };
+  for (const t of [text, quotes]) { const l = pieces('a', t); expect(l.length).toBeGreaterThan(3); for (const q of l) expect(new TextEncoder().encode(q).length).toBeLessThan(200_000); const all = put(l); expect(all).toHaveLength(1); expect(JSON.parse(all[0]!)).toEqual(JSON.parse(t)); expect(put(l.filter((_, i) => i !== 1))).toEqual([]); /* begun again in the middle */ expect(put([...l.slice(0, 2), ...l])).toHaveLength(1); }
 });
 test('what the suite needs of the film is there', () => { for (const name of FILM) expect(typeof (host as unknown as Record<string, unknown>)[name], name).toBe('function'); });
 test('Keep: a film gives its moment, it is read back as it was, and the settings beside it stay', () => {
