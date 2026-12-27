@@ -12,5 +12,6 @@ export class Whole {
     if (this.on) return; this.on = true; this.left = left; try { history.pushState({ ...history.state, whole: true }, ''); this.step = true; } catch { /* a closed frame has no history */ }
     try { document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.catch(() => { /* then the page alone */ }); } catch { /* the same */ }
   }
-  leave() { if (!this.on) return; this.on = false; if (this.step) { this.step = false; history.back(); } if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); this.left(); }
+  /** `stay`: another page follows at once, and our step of the history is its own. */
+  leave(stay = false) { if (!this.on) return; this.on = false; if (this.step) { this.step = false; if (!stay) history.back(); } if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); this.left(); }
 }

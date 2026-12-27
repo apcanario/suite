@@ -5,7 +5,7 @@ size: M
 state: waiting
 blocked_by: []
 touches: src/shell/, src/mirrors/
-needs_pedro: two questions, points 1 and 5: Full in Simple, and the picture of Bloom
+needs_pedro: one question, point 5: the picture of Bloom
 place: C-cloud
 model:
 done_when: each point is done or dropped with a reason
@@ -18,7 +18,7 @@ SU-4, 27 December. The ten points come from a review by touch of five apps, in t
 
 | Point | State |
 |---|---|
-| 1. The button beside the big one; Full | the button: dropped. Full: **open** |
+| 1. The button beside the big one; Full | the button: dropped. Full: done (SU-31) |
 | 2. The change of app | was done before; now a test holds it |
 | 3. Export in grv | done |
 | 4. The panel of rdr | done |
@@ -32,8 +32,10 @@ SU-4, 27 December. The ten points come from a review by touch of five apps, in t
 ## 1. The button beside the big one
 - Seen: Lock, Your text, Full, Shuffle, Drop, and Next in vdo. The place, the size and the style are the same in all six.
 - Dropped, that it is another word in each: "keep place, use and style; what is inside varies". It is the one more thing that this app does.
-- **Open: Full in Simple.** esc has the word Full on that button. vdo has a square key on the picture. rstr, fnt, rdr and grv have it in Advanced only.
-- Recommendation: the square key of vdo on the picture in all six, at the lower right, in Simple and Advanced; the button of esc then is Next, for a new pattern, as in vdo. It is not built, because in rdr and grv that corner is played and shows something, so their pictures need another layout first. That is a new look.
+- Full in Simple, as it was: esc had the word Full on that button, vdo a square key on the picture, and rstr, fnt, rdr and grv had it in Advanced only.
+- Done (SU-31): the square key of vdo, 56 px large, in all six, at the right end of the row under the picture (`docs/one-app/1-key.png`). It does not stand on the picture, as was recommended, because in rdr and grv that corner is played. The row is new in rdr, grv and esc: their picture is 64 px less high. On a phone on its side the row is a column beside the picture.
+- The same key in the corner, Back and Escape bring the controls back; in esc a tap anywhere on the scene does. In Advanced all is as before: the word Full in the row of views, and in vdo the key on the picture too, 56 px large.
+- **Open, for the conductor: the button of esc.** The word Full is gone from its row, so esc has one button less than the others. It could be Next, for a new pattern, as in vdo. For that the contract must name another way into `Work.full` than `second`, and it changes only with a yes. Two lines of `docs/CONTRACT.md` are to be made new with it: `work.full` (its button is not shown any more, the square key does it) and `work.wide` (every app has the key now; `wide` says that the picture stays in its place in the page, and that the key is there in Advanced too).
 
 ## 2. The change of app
 Old: since the first page came, the same grid of nine points opens the same fields in Simple and in Advanced, in all six.
@@ -79,7 +81,7 @@ App: the pull request of SU-4 on GitHub, then a chat with Claude on the repo sui
 Button: Send
 Paste:
 ```
-suite, backlog/07: point 1, the square key of vdo in all six apps: yes. Point 5, a line of Bloom gets thicker and brighter while it sounds: yes. Build both and show me the pictures before the merge.
+suite, backlog/07: point 5, a line of Bloom gets thicker and brighter while it sounds: yes. Build it and show me the pictures before the merge.
 ```
-You see: a pull request with pictures of the six apps with the same key, and of Bloom. For a no, write no in the place of yes.
-Minutes: 3
+You see: a pull request with pictures of Bloom. For a no, write no in the place of yes.
+Minutes: 2

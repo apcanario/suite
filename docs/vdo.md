@@ -56,7 +56,7 @@ Tried with two pages of two addresses and a stand-in for the app (`tests/page/tv
 **Not tried:** the native part with this page, a phone, a TV.
 
 ## The whole screen
-A square key stands on the picture, in Simple and in Advanced (`Work.wide` in the contract, `src/shell/whole.ts`). The picture stays in its place in the page, so the film goes on. The bars of the browser go away too where it allows that. The same key, Back and Escape end it.
+A square key gives the picture the whole screen: in Simple it stands under the picture, as in every app, in Advanced on it (`Work.wide` in the contract, `src/shell/whole.ts`). The picture stays in its place in the page, so the film goes on. The bars of the browser go away too where it allows that. The same key, Back and Escape end it.
 
 ## Flashes
 vdo holds its limit of two flashes in a second by itself, and the suite asks again: `tests/page/film.mjs` draws films of Phosphor from the bundle of the suite, with a hard beat, the controls at their ends, and with all effects. At vdo `4a7f160`: at most 1.5 in the films of four values of `SEED` (0, 1000, 5000, 9000). The same test on the vdo of before (`862afc2`) finds 2.5: in Star flight and Sound bars, which the suite had left out for that, and in Smoke, which was public. It is a sample, no proof for every film. A scene that goes over the limit can be left out by its name: `OUT` in `doors/vdo.ts`.
