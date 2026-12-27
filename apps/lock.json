@@ -335,7 +335,7 @@
     "manifest.webmanifest"
    ],
    "leave": "^(android|tests|tools|scripts|docs|portfolio|media|store)/",
-   "commit": "23b78e28ed10de3d1ccd9e03b3151115c49e05fb",
+   "commit": "4eefeecefee36853e08d16525791a4b523ff7e0c",
    "files": [
     "e3aaee5ee676a51fab72b8325058d06e908cc00afaec5192ec43b903e63812ea bloom.js",
     "73ad162f1b5bbe9f72d39e0d31130b352c0aa2d72ced3b56cedd724c9a8648e5 clock.js",
@@ -383,7 +383,7 @@
     "254e0d963557d9144de0188e6b700b211995da77852d26475cf6fa2a184afde2 lib/tabs.json",
     "d73f6a2555a9ba75926b2a275ffa030f96bf6435374e4428d7999505a603be48 main.js",
     "56e6f5cc81aa9d7f2e8c611a8c545a878f266015876cd328a982a1a5578a5d8d manifest.webmanifest",
-    "4fb883f60d4c86c2ff5b7298c6c8ae6c911a0cbfe79f4b4714f1a9866e7bdec0 package.json",
+    "064de600a87925205b8d6b7d58421450c2996a6de7263b9f028d63a73ab736f7 package.json",
     "0f3f3f0701b94c741706a8a8f404bc19c9437e033f7ddde56ec0a8cab286c72e plate.css",
     "d10c799e6046f948d9decc71573cd54c611cc04b502bda0744d6f46abf2ba1e4 plate.js",
     "cad0257d903bb2641a0dbd8eaa5af0a3a3b6535728be5162937e8317ee03415e pulse.js",
