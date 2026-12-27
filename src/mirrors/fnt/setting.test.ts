@@ -72,12 +72,14 @@ test('a kept g that nobody chose keeps the form that was drawn, and it is writte
   ] as [Partial<Setting>, number][]) expect(G(s, letters), `${letters} ${JSON.stringify(s)}`).toBe(g);
   for (const [serifs, g] of [[0, 0], [1, 100], [20, 100], [180, 100]]) expect(G({ serifs }), `letters 10c, Serifs ${serifs}`).toBe(g);
 });
-test('g has one storey until a person chooses two, and a choice stays: no control of Simple and no Shuffle changes it', () => {
+test('g has one storey until a person chooses two, and a choice stays: no control of Simple and no Shuffle changes the choice', () => {
   const s0 = fnt.start(), g = by('g'), chosen = (s: St) => s.work.s.g; expect(chosen(s0)).toBe(0); expect([g.held, g.free, g.hint]).toEqual([undefined, undefined, undefined]); expect(g.steps(s0).map((q: { name: string }) => q.name)).toEqual(['One storey', 'Two storeys']);
   for (const i of [0, 1]) { const from = g.set(s0, i, null) as St, form = i * 100; let s = from;
     for (const id of fnt.strip(s0, false).concat('much', 'letter')) { const c = by(id), n = c.kind === 'range' ? [0, 33, 35, 100] : c.steps(s0, null).map((_: unknown, k: number) => k); for (const v of n) { const next = c.set(from, v, null) as St; expect([chosen(next), gOf(next.work.s)], `${id} ${v}`).toEqual([form, form]); s = c.set(s, v, null); expect(chosen(s)).toBe(form); } }
     for (let k = 0; k < 60; k++) { s = shuffle(s); expect([chosen(s), gOf(s.work.s)], 'Shuffle').toEqual([form, form]); }
     const back = fnt.read(JSON.parse(JSON.stringify(by('serifs').set(from, 100, null)))); expect(chosen(back), 'after a reload').toBe(form); }
+  // the one exception is in the engine: from Intensity 50 on Pen has its own g, with two storeys; the choice stays under it
+  for (const [much, form] of [[49, 0], [50, 100]]) { const s = of({ style: 'pen', much, g: 0 }).work.s; expect([s.g, gOf(faded(s))], `Pen ${much}`).toEqual([0, form]); }
   // each of the six tests, then Serifs; and the start again
   TESTS.forEach((t, i) => { const s = by('from').set(s0, i, null) as St, form = t.g; expect(form).not.toBeNull(); expect(gOf((by('serifs').set(s, 100, null) as St).work.s), `Test ${i + 1}`).toBe(form); });
   let s = by('serifs').set(g.set(s0, 1, null), 60, null) as St; by('drop').run('drop', { get s() { return s; }, put: (f: (s: St) => St) => { s = f(s); }, say() {} }); expect(chosen(s)).toBe(0);
