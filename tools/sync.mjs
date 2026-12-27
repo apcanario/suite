@@ -136,13 +136,14 @@ async function look() {
 }
 
 /** A tool of this repo. It does not get the files that speak to the workflow: words.mjs loads the mirrors, and so code of the apps. */
-const node = (...a) => execFileSync(process.execPath, a, { cwd: ROOT, stdio: 'inherit', env: Object.fromEntries(Object.entries(env()).filter(([k]) => !/^(GITHUB|ACTIONS|RUNNER)_|TOKEN/.test(k))) });
+const node = (...a) => { try { execFileSync(process.execPath, a, { cwd: ROOT, stdio: ['inherit', 'inherit', 'pipe'], maxBuffer: 1e8, env: Object.fromEntries(Object.entries(env()).filter(([k]) => !/^(GITHUB|ACTIONS|RUNNER)_|TOKEN/.test(k))) }); } catch (e) { process.stderr.write(e.stderr ?? ''); throw e; } };
 /** The files that are made after a take: the words, and what the lock names for this app. Only these may come out of the job that runs code of an app. */
 const madeOf = app => ['docs/words.md', ...lockAt('HEAD')[app].made ?? []];
 const LOG = 'docs/CHANGELOG.md', chronicle = j => { const f = join(ROOT, LOG); writeFileSync(f, logged(readFileSync(f, 'utf8'), j.app, j.commit)); };
-/** apps.mjs take, and the line in the changelog. False: the app itself does not fit any more (it lost a folder), and the tree is as before. */
+/** Why the last take did not fit, in the words of apps.mjs. */ let why = [];
+/** apps.mjs take, and the line in the changelog. False: the app itself does not fit any more (it lost a folder, or a file that it imports), and the tree is as before. */
 function taken(j) {
-  try { node('tools/apps.mjs', 'take', j.app, j.commit); } catch (e) { if (e.status !== 3) throw e; git('reset', '-q', '--hard'); return false; }
+  try { node('tools/apps.mjs', 'take', j.app, j.commit); } catch (e) { if (e.status !== 3) throw e; why = String(e.stderr).split('\n').filter(l => l.trim()).slice(0, 20); git('reset', '-q', '--hard'); return false; }
   chronicle(j); return true;
 }
 // `-f`: a file of an app that .gitignore names here belongs to the take as well
@@ -155,7 +156,7 @@ function take() {
     // the words come out of the mirrors. When a mirror does not fit any more this fails, and the check says so with its reason
     try { node('tools/words.mjs'); } catch { console.log('docs/words.md could not be made: the check says why'); }
     add(made);
-  } else writeFileSync(join(j.dir, 'broken.json'), JSON.stringify([`${j.app} has no longer all that "take" in apps/lock.json names, or it has a link in the place of a file. Nothing was taken.`]));
+  } else writeFileSync(join(j.dir, 'broken.json'), JSON.stringify([`${j.app} has no longer all that the suite needs of it. Nothing was taken.`, ...why]));
   git('-c', `user.name=${BOT[0]}`, '-c', `user.email=${BOT[1]}`, 'commit', '-q', '--allow-empty', '-m', message(j));
   git('update-ref', 'refs/sync/take', 'HEAD'); git('bundle', 'create', '-q', join(j.dir, 'take.bundle'), 'refs/sync/take', '^HEAD^');
   put('GITHUB_OUTPUT', { sha: git('rev-parse', 'HEAD'), fits }); console.log(`one commit on ${git('rev-parse', 'HEAD^')}`);

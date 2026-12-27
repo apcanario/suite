@@ -1047,10 +1047,7 @@
     "src/shell",
     "src/strip",
     "src/words.ts",
-    "src/mirrors/index.ts",
-    "lib/core.js",
-    "lib/strokes.js",
-    "engines/file-out.js"
+    "src/mirrors/index.ts"
    ],
    "leave": "\\.test\\.ts$",
    "commit": "b46efefcdec1938050b14198c2bbb78fd00ddbaa",

@@ -26,8 +26,11 @@ A wish that comes up in the suite ("the grain is too strong") is a change in the
 - **The mirror must change** (a control is new, another name): the branch `sync/<app>` has the new version. Repair `src/mirrors/<app>/` there, push, and merge the pull request when its check is green. While your commits are on that branch, the sync leaves this app alone. To give it up: delete the branch. When another app came in meanwhile, merge `main` into it first: in the changelog keep both lines, then `node tools/apps.mjs versions` and `node tools/words.mjs`.
 - **"The packs are old"** (rstr) or **"the notes are those of another commit"** (esc): these files could not be made. On the branch: `node tools/apps.mjs make rstr`, or `esc`.
 - **Do nothing:** nothing breaks. The sync tries the same version once more after six hours, then only when the app or the suite has something new.
-- **"It has no longer all that take names"**: the app moved a folder. Change `take` in `apps/lock.json`.
+- **"It has no longer all that the suite needs of it"**: the next line names what. `app has no x any more`: the app moved a folder, so change `take` in `apps/lock.json`. `app: a imports b, and app has no such file`: repair it in the repo of the app. `"leave" keeps it out`: change `leave` in the lock.
 - **The run itself is red, with no pull request:** read its last lines. A start failed after the take: see the last part of this page. Else the machine or the network failed, and the next hour tries again.
+
+## Which files come
+`take` in `apps/lock.json` names the folders and files that the suite uses. All that they import comes along by itself, and what those files import, wherever it stands in the app (`tools/uses.mjs`): an app that begins to use one more file of `lib/` needs no change here. Two kinds are not seen: a path that is put together or stands in `new URL(...)`, and what a style sheet loads. Such a file needs a name in `take`. `npm test` says when a file in `apps/` imports one that is not there.
 
 ## New controls
 `src/mirrors/<app>/known.ts` reads the names out of the engine and says where each one stands: on a control, or left out with a reason. A new or a lost name makes `npm test` red. A new value in a list that the suite shows from the engine, such as a style, comes in by itself, and the test looks that it is there.

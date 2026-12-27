@@ -31,5 +31,7 @@ The same moment, three rounds of 8 tries: 16 of 24 had an empty window, the long
 
 When the sync has taken it, `fill` here can go: the test of the poster then holds it alone.
 
+Looked at again in SU-24: vdo 000f3dc does not have this repair. Nothing in its `src/play/` changed since b46efef. So `fill` stays, and this item waits as before.
+
 ## Not proved
 That the red run on GitHub had late frames and not a held picture: its log does not say it. A second red run, 51995597530, which stopped the sync of vdo 67a0a58, looks the same; that version changes nothing in Play. In 33 comings of the poster, over 17 scenes, the limit held nothing back, so late frames are the likely one. Both leave the window empty in the same way, and both are repaired for the poster.

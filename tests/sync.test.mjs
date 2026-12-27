@@ -81,7 +81,7 @@ describe('the whole way', () => {
     let c1, c2; [one, c1] = repo('o/one', { 'src/a.js': '1', 'package.json': '{"version":"1.0.0"}', 'own/tool.sh': 'echo made 1' }); [two, c2] = repo('o/two', { 'src/b.js': '1', 'notes.md': 'n' });
     const app = (r, commit) => ({ repo: r, ...(r === 'o/one' ? { take: ['src', 'package.json'], make: 'tools/make.sh', made: ['public/made.bin'] } : { take: ['src'] }), commit, files: [] });
     repo('o/suite', { 'apps/lock.json': JSON.stringify({ apps: { one: app('o/one', c1), two: app('o/two', c2) } }), 'docs/words.md': 'none', 'docs/CHANGELOG.md': '## [Unreleased]\n', 'public/made.bin': 'made 0\n', 'tools/make.sh': 'sh "$1/own/tool.sh" > public/made.bin', 'tools/words.mjs': "import{readFileSync as r,writeFileSync as w}from'node:fs';w('docs/words.md','words '+r('apps/one/src/a.js')+(process.env.GITHUB_OUTPUT??''))" });
-    cpSync('tools/apps.mjs', join(suite, 'tools/apps.mjs')); for (const [n, c] of [['one', c1], ['two', c2]]) execFileSync(process.execPath, ['tools/apps.mjs', 'take', n, c], { cwd: suite, stdio: 'ignore', env: { ...process.env, SUITE_APPS_FROM: `file://${at('repos')}/` } }); start = commit(suite, {}, 'start');
+    for (const f of ['tools/apps.mjs', 'tools/uses.mjs']) cpSync(f, join(suite, f)); for (const [n, c] of [['one', c1], ['two', c2]]) execFileSync(process.execPath, ['tools/apps.mjs', 'take', n, c], { cwd: suite, stdio: 'ignore', env: { ...process.env, SUITE_APPS_FROM: `file://${at('repos')}/` } }); start = commit(suite, {}, 'start');
   }, 60000);
   afterAll(() => { api.close(); rmSync(TOP, { recursive: true, force: true }); });
 
@@ -184,6 +184,24 @@ describe('the whole way', () => {
     deaf = true; const both = await sync('merge', t.env, old[1]); numb = deaf = false; expect(both.ok).toBe(false); expect(both.text).toMatch(/not published/); expect(both.text).toMatch(/next run is not started/);
     const again = await sync('merge', t.env, old[2]); expect(again.ok, again.text).toBe(true); expect(main()).toBe(t.sha); expect(next).toEqual([{ ref: 'main', main: t.sha }]);
     const d = clone(), moved = commit(d, { 'README.md': 'later' }); push(d, 'main'); const late = await sync('merge', t.env, old[3]); expect(late.ok, late.text).toBe(true); expect(main(), 'main went on: nothing is put back').toBe(moved); expect(next).toHaveLength(1);
+  });
+
+  /** apps.mjs check in a clone, as `npm test` runs it. */
+  const checked = dir => { try { return [0, execFileSync(process.execPath, ['tools/apps.mjs', 'check'], { cwd: dir, encoding: 'utf8' })]; } catch (e) { return [e.status, e.stdout]; } };
+  test('an app begins to use one more file, outside of what `take` names: it comes along with what it imports itself, and nothing else', async () => {
+    commit(two, { 'src/b.js': "import { n } from '../lib/more.js';", 'lib/more.js': "// import './idle.js'\nexport { n } from './deep';", 'lib/deep.js': 'export const n = 1;', 'lib/idle.js': '0' });
+    const l = await sync('look'); expect(l.app).toBe('two'); const t = await take(l); expect(t.fits, t.text).toBe('true'); const has = f => existsSync(join(t.dir, 'apps/two', f)); expect({ more: has('lib/more.js'), deep: has('lib/deep.js'), idle: has('lib/idle.js') }).toEqual({ more: true, deep: true, idle: false });
+    const m = await sync('merge', t.env); expect(m.ok, m.text).toBe(true); expect(main()).toBe(t.sha); expect(checked(clone())[0]).toBe(0);
+    // a copy that lacks it says which file needs it, also when the lock does not name it
+    const d = clone(), f = join(d, 'apps/lock.json'), lock = JSON.parse(readFileSync(f, 'utf8')); rmSync(join(d, 'apps/two/lib/more.js')); lock.apps.two.files = lock.apps.two.files.filter(x => !x.endsWith(' lib/more.js')); writeFileSync(f, JSON.stringify(lock, null, 1) + '\n'); const [code, text] = checked(d); expect(code).toBe(1); expect(text).toContain('apps/two/src/b.js: it imports lib/more.js'); expect(broken(text), 'and the note shows it').toHaveLength(1);
+    // the app uses it no longer: it goes again
+    commit(two, { 'src/b.js': 'alone' }); const t2 = await take(await sync('look')); expect(existsSync(join(t2.dir, 'apps/two/lib'))).toBe(false); expect((await sync('merge', t2.env)).ok).toBe(true);
+  });
+  test('an app imports a file that it does not have, or that the lock keeps out: red, and the note names the file and the app', async () => {
+    const was = main(), t = await redTake(commit(two, { 'src/b.js': "import '../lib/gone.js';" })); expect(t.fits, t.text).toBe('false'); expect(main()).toBe(was); expect(pulls.at(-1).state).toBe('open'); expect(pulls.at(-1).body).toContain('two: src/b.js imports lib/gone.js, and two has no such file');
+    const d = clone(), f = join(d, 'apps/lock.json'), lock = JSON.parse(readFileSync(f, 'utf8')); lock.apps.two.leave = '^lib/'; writeFileSync(f, JSON.stringify(lock, null, 1) + '\n'); commit(two, { 'src/b.js': "import '../lib/more.js';" });
+    let e; try { execFileSync(process.execPath, ['tools/apps.mjs', 'take', 'two'], { cwd: d, encoding: 'utf8', stdio: 'pipe', env: { ...process.env, SUITE_APPS_FROM: `file://${at('repos')}/` } }); } catch (x) { e = x; } expect(e?.status).toBe(3); expect(e.stderr).toContain('two: src/b.js imports lib/more.js, and "leave" in apps/lock.json keeps it out'); expect(git(d, 'status', '--porcelain'), 'nothing was taken').toBe('M apps/lock.json');
+    const m = await sync('merge', (await take({ app: 'two', commit: commit(two, { 'src/b.js': '30' }), round: '1' })).env); expect(m.ok, m.text).toBe(true); expect(pulls.at(-1).state).toBe('closed');
   });
 
   test('main refuses the push: one note, and not the whole check again each hour', async () => {

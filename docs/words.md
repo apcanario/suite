@@ -41,6 +41,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Making | making |  |
 | Cancel | cancel |  |
 | Making … %, … s to go | toGo |  |
+| Making … %, … min to go | toGoLong |  |
 | On | on | yes |
 | Off | off | yes |
 | Kept | kept | yes |

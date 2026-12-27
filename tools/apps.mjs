@@ -4,6 +4,7 @@
 //   node tools/apps.mjs take rstr <commit>    that commit, by its whole name
 //   node tools/apps.mjs make rstr             what is made out of a clone of the app: the script of `make` in the lock, which gives the files of `made`
 //   node tools/apps.mjs versions              writes apps/versions.json again, after a merge by hand
+// `take` in the lock names what the suite uses. What those files import comes along by itself, wherever it is in the app (tools/uses.mjs).
 // `take` makes a plain clone in a temporary folder, reads it, and removes it. It never writes to the repo of the app, and runs none of its code;
 // `make` does run it.
 // It also writes apps/versions.json, which the menu shows. Once an hour tools/sync.mjs takes what is new (docs/sync.md).
@@ -13,6 +14,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { follow } from './uses.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), APPS = join(ROOT, 'apps'), LOCK = join(APPS, 'lock.json'), VERSIONS = join(APPS, 'versions.json');
 /** The app itself does not fit any more (exit 3): no accident of the network, so it is not tried again each hour. */
@@ -32,9 +34,13 @@ if (what === 'take' || what === 'make') {
     git('init', '-q'); git('remote', 'add', 'origin', `${FROM}${one.repo}.git`); git('fetch', '-q', '--depth', '1', 'origin', from); git('checkout', '-q', 'FETCH_HEAD');
     if (what === 'make') { if (one.make) execFileSync(one.make.endsWith('.sh') ? 'sh' : process.execPath, [join(ROOT, one.make), tmp], { cwd: ROOT, stdio: 'inherit' }); } else {
     const commit = git('rev-parse', 'HEAD'), skip = new RegExp(one.leave ?? '^$'), to = join(APPS, app);
-    const files = git('ls-files', '-z', '--', ...one.take).split('\0').filter(f => f && !skip.test(f));
+    const list = (...a) => git('ls-files', '-z', '--', ...a).split('\0').filter(Boolean), all = new Set(list()), files = list(...one.take).filter(f => !skip.test(f));
     // a folder that moved in the repo of the app must not go silently, and a link could show to a file outside of it
     for (const t of one.take) if (!git('ls-files', '--', t)) lost(`${app} has no ${t} any more: change "take" in apps/lock.json`);
+    const { more, lost: none } = follow(files, all, f => readFileSync(join(tmp, f), 'utf8')), out = more.filter(m => skip.test(m.path));
+    if (none.length) lost(none.map(({ from, path }) => `${app}: ${from} imports ${path}, and ${app} has no such file`).join('\n'));
+    if (out.length) lost(out.map(({ from, path }) => `${app}: ${from} imports ${path}, and "leave" in apps/lock.json keeps it out`).join('\n'));
+    files.push(...more.map(m => m.path));
     const odd = git('ls-files', '-s', '-z', '--', ...files).split('\0').filter(Boolean).filter(l => !/^100(644|755) /.test(l)); if (odd.length) lost(`${app} has something that is no plain file: ${odd[0].split('\t')[1]}`);
     rmSync(to, { recursive: true, force: true });
     for (const f of files) { mkdirSync(dirname(join(to, f)), { recursive: true }); cpSync(join(tmp, f), join(to, f)); }
@@ -51,6 +57,7 @@ else {
     if (!/^[0-9a-f]{40}$/.test(commit ?? '')) { bad.push(`${name}: the lock names no whole commit`); continue; }
     const there = walk(join(APPS, name));
     for (const f of Object.keys(files)) if (!there.includes(f)) bad.push(`apps/${name}/${f}: missing`); else if (sum(join(APPS, name, f)) !== files[f]) bad.push(`apps/${name}/${f}: edited by hand. Change it in the repo of ${name}, then: node tools/apps.mjs take ${name}`);
+    for (const { from, path } of follow(there, new Set(there), f => readFileSync(join(APPS, name, f), 'utf8')).lost) bad.push(`apps/${name}/${from}: it imports ${path}, which is not here. Take ${name} again: node tools/apps.mjs take ${name}`);
     for (const f of there) if (!(f in files)) bad.push(`apps/${name}/${f}: not in the lock`);
   }
   for (const d of readdirSync(APPS)) if (d !== 'lock.json' && d !== 'versions.json' && d !== 'README.md' && !lock.apps[d]) bad.push(`apps/${d}: not in the lock`);
