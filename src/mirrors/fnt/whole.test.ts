@@ -1,4 +1,4 @@
-// The g of a kept font. Up to letters 10f it was the whole drawing of its style from Intensity 50 on, when Serifs stood at 35 or more; from 10g on the engine needs the mark `whole` for that.
+// The g of a kept font. Up to letters 10f it was the whole drawing of its style from Intensity 50 on, when Serifs still stood at 35 or more after the style had made them smaller; from 10g on the engine needs the mark `whole` for that.
 import { drawnOf, load, place, SHAPES, START, VERSION, wholeThen, type Setting } from '#fnt';
 import { expect, test, vi } from 'vitest';
 import fnt from '../fnt.ts';
@@ -30,6 +30,12 @@ test('the mark stays: after a reload, after another setting, and when it is kept
   expect(fnt.read({ work: { s: { ...START, whole: true }, letters: '10g' } }).work.s, 'no style, no mark').toEqual(START);
   for (const style of [0, SHAPES.indexOf('circle')]) expect(by('shape').set(s, style, null).work.s, `Shape ${style}`).not.toHaveProperty('whole');
 });
+test('Shape to other styles and back to the first one gives the mark back, and only to the setting that had it', () => {
+  const to = (s: St, style?: string) => by('shape').set(s, SHAPES.indexOf(style as Setting['style']), null) as St, s = open({ ...KEPT, style: 'roman' }, '10f');
+  expect(to(to(to(to(s, 'circle'), 'gothic'), undefined), 'roman')).toEqual(s);
+  expect(to(by('weight').set(to(s, 'circle'), 70, null), 'roman').work.s, 'another setting in between').not.toHaveProperty('whole');
+  const { whole: _, ...grows } = s.work.s, other = { ...s, work: { ...s.work, s: grows } }; expect(to(to(other, 'circle'), 'roman'), 'one that never had it').toEqual(other);
+});
 test('with the mark it is another font: it is not the same, and its file has another name', () => {
   const { whole, ...s } = open({ ...KEPT, style: 'roman' }, '10f').work.s; expect(whole).toBe(true);
   expect([same(s, { ...s, whole }), same({ ...s, whole }, { ...s, whole })]).toEqual([false, true]); expect(family({ ...s, whole })).not.toBe(family(s));
@@ -39,6 +45,6 @@ test('the g of a kept font is the whole drawing of its style, also after another
   for (const style of GROWS as NonNullable<Setting['style']>[]) {
     await load(style); const s = open({ ...KEPT, style }, '10f'); expect(drawnOf(s.work.s)).toBe(style); expect(wholeThen(s.work.s, '10f')).toBe(true);
     // in letters 10f every engine drew it so; the mark says the same to a later one
-    for (const q of [s, again(by('width').set(s, 20, null))]) expect(drawn(q.work.s), style).toBe(drawn({ ...q.work.s, whole: true }));
+    for (const q of [s, again(by('width').set(s, 20, null))]) expect([q.work.s.whole, drawn(q.work.s)], style).toEqual([true, drawn({ ...q.work.s, whole: true })]);
   }
 });

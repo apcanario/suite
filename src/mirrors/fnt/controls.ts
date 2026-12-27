@@ -24,10 +24,12 @@ const plain = (s: St) => base(s).serifs <= 0, NEED = 'Works when Serifs is 0';
 const FIVE = STOPS.bends!, square = (id: string, name: string): Steps<St, Seen> => ({
   id, name, rows: ['Smooth to square'], kind: 'steps', steps: () => FIVE.map(n => ({ id: n, name: n })), get: s => Math.round(s.work.s.bends / 25), set: (s, i) => put(s, { bends: i * 25 }), ...awake('bends'),
 });
+/** The setting with the mark of a kept g (`whole`) that Shape left last. The mark is for its own style; who comes back to that same setting, in one slide or by taps, has it again. */
+let left: Setting | null = null;
 /** The stops of Shape, out of the engine: the base letter, then each style. */
 const shape: Steps<St, Seen> = {
   id: 'shape', name: 'Shape', rows: ['Shape'], kind: 'steps', steps: () => SHAPES.map(q => ({ id: q ?? 'none', name: q ? about(q).name : 'None' })), get: s => Math.max(0, SHAPES.indexOf(s.work.s.style)),
-  set: (s, i) => { if (SHAPES[i] === s.work.s.style) return s; const { whole: _, ...to } = s.work.s; /* the mark of a kept g is for its own style */ choose(to, SHAPES[i]); return work(s, { s: to }); },
+  set: (s, i) => { if (SHAPES[i] === s.work.s.style) return s; const from = s.work.s, { whole, ...to } = from; if (whole) left = from; else if (from.style === left?.style) left = null; choose(to, SHAPES[i]); return work(s, { s: left && same({ ...to, whole: true }, left) ? { ...to, whole: true } : to }); },
 };
 const much: Range<St, Seen> = {
   id: 'much', name: 'Intensity', rows: ['Intensity'], kind: 'range', min: 0, max: 100, get: s => s.work.s.much ?? 0, set: (s, v) => !s.work.s.style || (s.work.s.much ?? 0) === v ? s : put(s, { much: v }), there: s => !!s.work.s.style, why: 'Needs a Shape',
