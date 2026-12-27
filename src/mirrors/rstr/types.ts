@@ -9,8 +9,8 @@ export interface Desk {
   any: boolean; shelf: Shelf | null;
   /** Which graphic is tuned, which layer, which photo, which colour of the logo is in the panel. */
   tune: number; layer: string | null; add: Level; slot: number; from: number;
-  /** The person has tapped the poster to change its words. */
-  wrote: boolean;
+  /** It was said on this phone that a tap changes the words. */
+  told: boolean;
   out: { formats: Format[]; size: Size; bleed: boolean; kind: FileKind };
 }
 /** What a drawing says of itself. */

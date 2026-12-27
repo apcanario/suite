@@ -6,7 +6,7 @@ import { realFnt, serve } from '../real/serve.mjs';
 import { hand, same } from './hand.mjs';
 
 const SIZES = { small: [360, 640], phone: [390, 844], side: [1024, 768], wide: [1180, 820] };
-test.describe('fnt', () => { test.describe.configure({ mode: 'parallel' });
+test.describe('fnt', { tag: '@second' }, () => { test.describe.configure({ mode: 'parallel' });
   let site, real; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => { site.close(); real?.close(); });
   const open = async (browser, [width, height] = SIZES.phone, o = {}) => {
     const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', acceptDownloads: true, ...o }), page = await c.newPage(), bad = []; page.setDefaultTimeout(8000); page.on('pageerror', e => bad.push(e.message)); page.on('request', r => { if (!r.url().startsWith(site.origin) && !r.url().startsWith('blob:')) bad.push(`asks ${r.url()}`); });

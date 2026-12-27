@@ -24,11 +24,11 @@ const sum = (x: unknown) => { const t = JSON.stringify(x); let h = 2166136261; f
 export class Shell {
   root: HTMLElement; prefs: Prefs; runs = new Map<string, Run>(); run!: Run; /** Not there while a new frame is made: the frame asks for its words before it is given back. */ f!: Frame;
   private extra: Extra = null; private to = 0; private word = new Map<string, string>(); private view: 'work' | 'kept' = 'work';
-  private body = el('div', 'body'); private views = el('div', 'views'); private place = el('div', 'stage'); private over = el('div', 'over'); private note = el('p', 'note'); private pass = el('div', 'pass'); private toast = el('div', 'toast'); private small = el('div', 'small'); private smallCv = el('canvas');
+  private body = el('div', 'body'); private views = el('div', 'views'); private place = el('div', 'stage'); private over = el('div', 'over'); private note = el('p', 'note'); private pass = el('div', 'pass'); private toast = el('div', 'toast'); private tip = el('div', 'tip'); private small = el('div', 'small'); private smallCv = el('canvas');
   private panel: Panel | null = null; private at: { section: string; tab?: string } | null = null; private sheet: HTMLElement | null = null; private line: HTMLElement | null = null; private clock = 0; private busy = false; private sheetPanel: Panel | null = null; private alone = false; private late: { of: string; files: File[] } | null = null; private tick = 0;
 
   constructor(root: HTMLElement) {
-    this.root = root; this.prefs = store.prefs(); this.toast.setAttribute('role', 'status'); this.note.setAttribute('role', 'status');
+    this.root = root; this.prefs = store.prefs(); this.toast.setAttribute('role', 'status'); this.tip.setAttribute('role', 'status'); this.note.setAttribute('role', 'status');
     this.body.append(this.views, this.place, this.over, this.note, this.pass); this.wide.type = 'button'; this.wide.addEventListener('click', () => { if (this.whole.on) this.whole.leave(); else { this.shut(); this.whole.enter(() => { this.wider(); this.wide.focus({ preventScroll: true }); }); this.wider(); } }); this.wider(); this.small.append(this.smallCv); this.over.hidden = true; this.note.hidden = true;
     this.theme(); this.route(); addEventListener('popstate', () => this.route()); addEventListener('hashchange', () => this.route());
     new ResizeObserver(() => { if (this.away) return; if (!this.run.fits) this.run.draw(); this.beside(); }).observe(this.place);
@@ -96,7 +96,7 @@ export class Shell {
       sections: m.sections.map(s => ({ name: s.name, get tabs() { return tabs(s); }, all: (box: HTMLElement) => all(s, box) })),
       placeOf: w => this.placeOf(w.k), optionOf: (section, tab, now) => this.optionOf(section, tab, now), onMode: mode => this.onMode(mode), closed: () => { this.panel?.destroy(); this.panel = null; this.at = null; this.repaintActs(); },
     }, { mode: 'simple', left: this.prefs.left, words: { simple: W.simple, advanced: W.advanced, close: W.close, mode: W.mode, sections: W.sections, tabs: W.tabs } });
-    this.root.append(this.toast); this.f.strip.locked = new Set(m.locked?.(this.run.s) ?? []); this.f.strip.paint(); this.f.refresh(); this.seenView = undefined; this.viewNow(); this.run.draw(); this.prepare(first); this.beside(); this.passes(); m.sound?.follow(this.run.s); this.lend(m.hears?.(this.run.s) ?? null); m.meet?.(this.others(m), this.run.hand); void this.renew(this.run); if (quiet) this.say(W.stopped(quiet));
+    this.root.append(this.toast, this.tip); this.untip(); this.f.strip.locked = new Set(m.locked?.(this.run.s) ?? []); this.f.strip.paint(); this.f.refresh(); this.seenView = undefined; this.viewNow(); this.run.draw(); this.prepare(first); this.beside(); this.passes(); m.sound?.follow(this.run.s); this.lend(m.hears?.(this.run.s) ?? null); this.opens = true; m.meet?.(this.others(m), this.run.hand); this.opens = false; void this.renew(this.run); if (quiet) this.say(W.stopped(quiet));
     // an app that was open stands as it was left; a new one opens as the one before it
     const w = this.was.get(id); if ((w?.mode ?? mode) === 'advanced') { this.f.setMode('advanced'); if (w && !w.at) this.f.close(); else if (w?.at) { this.f.open(w.at.section, w.at.tab); const b = this.root.querySelector('.sf-body'); if (b) b.scrollTop = w.y; } }
   }
@@ -216,7 +216,7 @@ export class Shell {
     const t = this.shown(section, tab), s = this.m.strip(this.run.s, this.f.strip.V), hit = (id: string) => (t.includes(id) || t.some(c => this.rowOf(c).some(r => this.rowOf(id).includes(r))));
     return hit(now) ? now : s.find(hit);
   }
-  private onMode(mode: Mode) { this.extra = null; this.shut(); this.outEl.setAttribute('aria-pressed', 'false'); if (mode === 'simple') { this.panel?.destroy(); this.panel = null; this.at = null; this.toWork(); const k = this.f.strip.word.k; if (k.startsWith('suite:') && k !== KEPT) this.f.options(this.word.get(this.m.id) ?? this.m.first); this.word.set(this.m.id, this.f.strip.word.k); this.f.strip.locked = new Set(this.m.locked?.(this.run.s) ?? []); } this.viewRow(); this.passes(); this.run.draw(); this.actsKey = ''; this.beside(); }
+  private onMode(mode: Mode) { this.untip(); this.extra = null; this.shut(); this.outEl.setAttribute('aria-pressed', 'false'); if (mode === 'simple') { this.panel?.destroy(); this.panel = null; this.at = null; this.toWork(); const k = this.f.strip.word.k; if (k.startsWith('suite:') && k !== KEPT) this.f.options(this.word.get(this.m.id) ?? this.m.first); this.word.set(this.m.id, this.f.strip.word.k); this.f.strip.locked = new Set(this.m.locked?.(this.run.s) ?? []); } this.viewRow(); this.passes(); this.run.draw(); this.actsKey = ''; this.beside(); }
   private fill(parts: { box: HTMLElement; list: string[] }[]) { this.panel?.destroy(); const l = parts.map(q => panel(this.run, q.box, q.list)), p = this.panel = { sync: () => l.forEach(x => x.sync()), paint: () => l.forEach(x => x.paint()), destroy: () => l.forEach(x => x.destroy()) }; queueMicrotask(() => { p.paint(); this.actsKey = ''; this.repaintActs(); this.run.draw(); }); }
   goControl(id: string) {
     if (this.f.strip.busy) return; // a finger is on the strip: nothing opens under it
@@ -360,7 +360,7 @@ export class Shell {
   }
   /** Own words go into one line at the top, and the work follows each letter. */
   write(id: string) {
-    const c = this.run.control(id) as Text<State, unknown> | undefined; if (c?.kind !== 'text') return; this.shut(); this.viewNow(); const r = this.run, b = el('div', 'line'), i = el('input'), ok = el('button', '', W.done), key = `line ${id} ${performance.now()}`; i.value = c.get(r.s, r.n); i.setAttribute('aria-label', r.name(c)); i.placeholder = r.name(c); i.spellcheck = false; i.enterKeyHint = 'done';
+    const c = this.run.control(id) as Text<State, unknown> | undefined; if (c?.kind !== 'text') return; this.shut(); this.untip(); this.viewNow(); const r = this.run, b = el('div', 'line'), i = el('input'), ok = el('button', '', W.done), key = `line ${id} ${performance.now()}`; i.value = c.get(r.s, r.n); i.setAttribute('aria-label', r.name(c)); i.placeholder = r.name(c); i.spellcheck = false; i.enterKeyHint = 'done';
     i.addEventListener('input', () => r.put(s => c.set(s, i.value, r.n), key)); i.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.unwrite(true); } }); ok.addEventListener('click', () => this.unwrite(true));
     const others = this.m.controls.filter((q): q is Text<State, unknown> => q.kind === 'text'); if (others.length > 1) { const n = el('button', 'which', r.name(c)); n.setAttribute('aria-label', `${r.name(c)}: ${W.open(r.name(others[(others.indexOf(c) + 1) % others.length]))}`); n.addEventListener('click', () => this.write(others[(others.indexOf(c) + 1) % others.length].id)); b.append(n); }
     b.append(i, ok); this.root.append(b); this.line = b; i.focus(); i.select();
@@ -375,7 +375,14 @@ export class Shell {
   private tiny() { if (!this.small.isConnected) return; const s = this.run.stage, c = this.smallCv, w = this.small.clientWidth, h = this.small.clientHeight; if (!w || !s.width) return; const k = Math.min(w / s.width, h / s.height), d = Math.min(2, devicePixelRatio || 1); c.style.width = `${s.width * k}px`; c.style.height = `${s.height * k}px`; const W2 = Math.round(s.width * k * d), H2 = Math.round(s.height * k * d); if (c.width !== W2 || c.height !== H2) { c.width = W2; c.height = H2; } const g = c.getContext('2d')!; g.clearRect(0, 0, W2, H2); g.imageSmoothingQuality = 'high'; g.drawImage(s, 0, 0, W2, H2); }
 
   // ---- small things ----
-  say(t: string, stay = false) { this.toast.textContent = t; this.toast.classList.add('on'); clearTimeout(this.clock); this.clock = window.setTimeout(() => this.toast.classList.remove('on'), stay ? 20000 : Math.max(2200, t.length * 60)); }
+  /** An app says something while it opens: a tip about its picture. */ private opens = false; private ends = 0;
+  /** A tip covers nothing of the picture: it stands right under it, or, where the picture goes down to the edge of the screen, over the hand beside it. */
+  hint(t: string) {
+    const o = this.root.getBoundingClientRect(), p = this.place.getBoundingClientRect(), q = this.tip, low = p.bottom - o.top; q.textContent = t; q.classList.add('on'); const under = low + q.offsetHeight <= o.height, h = under ? p : this.root.querySelector('.sf-hand')!.getBoundingClientRect();
+    q.style.left = `${h.left - o.left + h.width / 2}px`; q.style.maxWidth = `${h.width - 20}px`; q.style.top = `${under ? low : h.top - o.top}px`; clearTimeout(this.ends); this.ends = window.setTimeout(() => this.untip(), 4000);
+  }
+  private untip() { clearTimeout(this.ends); this.tip.classList.remove('on'); }
+  say(t: string, stay = false) { if (this.opens) { this.hint(t); return; } this.toast.textContent = t; this.toast.classList.add('on'); clearTimeout(this.clock); this.clock = window.setTimeout(() => this.toast.classList.remove('on'), stay ? 20000 : Math.max(2200, t.length * 60)); }
   private pick(accept: string, many: boolean): Promise<File[]> { return new Promise(ok => { const i = el('input'); i.type = 'file'; if (accept) i.accept = accept; i.multiple = many; i.hidden = true; const end = (l: File[]) => { i.remove(); ok(l); }; i.addEventListener('change', () => end([...i.files ?? []])); i.addEventListener('cancel', () => end([])); this.root.append(i); i.click(); }); }
   private ink(): Ink { return this.f?.strip.col ?? COLOURS.dark; }
   private theme() { const light = this.prefs.theme === 'light'; document.documentElement.dataset.theme = this.prefs.theme; document.querySelector('meta[name=theme-color]')?.setAttribute('content', light ? '#e4e3df' : '#161618'); for (const r of this.runs.values()) if (r.m.work.at === 'page') r.forget(); if (!this.f) return; this.f.strip.paint(); this.panel?.paint(); this.sheetPanel?.paint(); if (this.run.m.work.at === 'page') this.run.draw(); }

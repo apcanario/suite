@@ -47,7 +47,7 @@ Old: since the first page came, the same grid of nine points opens the same fiel
 Dropped: "no pictures on the strip". The picture is the work itself: it shows each kept one while the strip moves. Kept in Advanced shows them all, and each picture now has the number that the strip has for it.
 
 #### 7. The words of a poster, and Lock
-- Done: rstr says "Tap the poster to change its words" when it opens, until the person has done it once. In fnt the button Your text says it; in vdo a poster has its words from rstr.
+- Done: rstr says "Tap the poster to change its words" the first time that it opens on a phone, and never again. It stands under the poster and covers nothing of it, in no format. In fnt the button Your text says it; in vdo a poster has its words from rstr.
 - Done: where Lock has nothing to lock it is grey, and a tap says what it is for. In Advanced, and in Simple where the strip stands upright, it says what it locks: "Lock Colour", then "Colour locked". Where the strip lies the word stands right over it, so the button keeps its short word and its width.
 
 #### 8. View first

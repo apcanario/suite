@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import { serve } from 'toolkit/verify';
 import { hand, same } from './hand.mjs';
 
-test.describe('one app, point by point', { tag: '@one' }, () => { test.describe.configure({ mode: 'parallel' });
+test.describe('one app, point by point', { tag: '@second' }, () => { test.describe.configure({ mode: 'parallel' });
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site.close());
   const open = async (browser, id, [width, height] = [390, 844], more = {}) => {
     const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, serviceWorkers: 'block', ...more }), page = await c.newPage(), bad = []; page.setDefaultTimeout(8000); page.on('pageerror', e => bad.push(e.message));
@@ -46,11 +46,20 @@ test.describe('one app, point by point', { tag: '@one' }, () => { test.describe.
     await h.t('touchStart', c.x + c.width * .25, c.y + (c.height - 46) * .52); await h.t('touchEnd'); expect(await has(), 'a line was held').toBe(false); await end();
   });
 
-  test('7: rstr says that a tap on the poster changes its words, until it was done once; Lock says what it locks, and why it cannot', async ({ browser }) => {
-    const { page, h, toast, go, mode, end } = await open(browser, 'rstr'), TAP = 'Tap the poster to change its words', lock = page.locator('.sf-acts [data-name=lock]'); await expect(toast).toHaveText(TAP);
+  test('7: rstr says once on a phone that a tap on the poster changes its words; Lock says what it locks, and why it cannot', async ({ browser }) => {
+    const { page, h, toast, go, mode, end } = await open(browser, 'rstr'), tip = page.locator('.tip'), lock = page.locator('.sf-acts [data-name=lock]'); await expect(tip).toHaveText('Tap the poster to change its words'); await expect(tip).toBeHidden({ timeout: 6000 });
     expect((await h.word()).k).toBe('mood'); await expect(lock).toHaveAttribute('aria-disabled', 'true'); await press(h, lock); await expect(toast).toHaveText('Lock is for Layout, Colour, Graphic and Type'); expect((await h.state()).desk.locks).toEqual({ layout: false, colour: false, graphic: false, type: false });
     await mode('Advanced'); for (const [s, n] of [['Colour', 'Colour'], ['Graphic', 'Graphic'], ['Layout', 'Layout'], ['Type', 'Type']]) { await page.evaluate(s => suite.f.open(s), s); await expect(lock).toHaveText(`Lock ${n}`); await expect(lock).not.toHaveAttribute('aria-disabled', 'true'); } await lock.tap(); await expect(lock).toHaveText('Type locked'); await page.locator('.sf-close').tap(); await expect(lock, 'no group is open').toHaveText('Lock'); await expect(lock).toHaveAttribute('aria-disabled', 'true'); await page.evaluate(() => suite.f.open('Text')); await expect(lock).toHaveText('Lock'); await expect(lock).toHaveAttribute('aria-disabled', 'true'); await mode('Simple');
-    await page.locator('.stage canvas').tap(); await page.keyboard.press('Enter'); await page.evaluate(() => dispatchEvent(new Event('pagehide'))); await page.reload(); await page.waitForFunction(() => globalThis.suite?.run?.settled); await expect(toast).not.toHaveText(TAP); await go('fnt'); await go('rstr'); await expect(toast).not.toHaveText(TAP); await end();
+    // nobody has tapped the poster: it is said once all the same, also after a new start of the work
+    await go('fnt'); await go('rstr'); await expect(tip).toBeHidden(); await page.evaluate(() => { suite.run.fresh(); dispatchEvent(new Event('pagehide')); }); await page.reload(); await page.waitForFunction(() => globalThis.suite?.run?.settled); await expect(tip).toBeHidden(); await end();
+  });
+
+  test('7: the tip covers nothing of the poster, in each format, Simple and Advanced, upright and on its side', async ({ browser }) => {
+    const { page, h, mode, end } = await open(browser, 'rstr'), bad = [];
+    for (const [width, height] of [[390, 844], [360, 640], [844, 390], [1024, 768]]) { await page.setViewportSize({ width, height }); for (const m of ['Simple', 'Advanced']) { await mode(m); for (const f of await page.evaluate(() => suite.run.control('format').steps(suite.run.s, suite.run.n).map(q => q.name))) {
+      await page.evaluate(f => { const r = suite.run, c = r.control('format'); r.put(s => c.set(s, c.steps(s, r.n).findIndex(q => q.name === f), r.n)); }, f); await h.drawn();
+      const q = await page.evaluate(() => { suite.hint('Tap the poster to change its words'); const b = e => document.querySelector(e).getBoundingClientRect(), t = b('.tip'), p = b('.stage canvas'); return { over: t.left < p.right && t.right > p.left && t.top < p.bottom && t.bottom > p.top, off: t.left < 0 || t.top < 0 || t.right > innerWidth || t.bottom > innerHeight, shape: [t, p].map(r => [r.x, r.y, r.width, r.height].map(Math.round)) }; }); if (q.over || q.off) bad.push([width, m, f, q]);
+    } } } expect(bad).toEqual([]); await end();
   });
 
   test('8: the view stands first on the strip, in every app that has views', async ({ browser }) => {

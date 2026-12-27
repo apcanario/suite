@@ -4,7 +4,7 @@ import { serve } from 'toolkit/verify';
 import { hand, same } from './hand.mjs';
 
 const SIZES = { small: [360, 640], phone: [390, 844], flat: [844, 390], side: [1024, 768], wide: [1180, 820] };
-test.describe('one app', () => { test.describe.configure({ mode: 'parallel' });
+test.describe('one app', { tag: '@second' }, () => { test.describe.configure({ mode: 'parallel' });
   let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site.close());
   const open = async (browser, [width, height] = SIZES.phone, first = () => {}) => {
     const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block' }), page = await c.newPage(), bad = []; page.setDefaultTimeout(8000); page.on('pageerror', e => bad.push(e.message)); page.on('request', r => { if (!r.url().startsWith(site.origin) && !r.url().startsWith('blob:')) bad.push(`asks ${r.url()}`); });

@@ -50,6 +50,8 @@ Where it still felt like separate apps, what was done about it and the two quest
 
 ## Traps
 - A button that is grey and still answers (`dim` in `src/strip/`, for Lock and Save) is `aria-disabled`: Playwright's `tap` waits for ever on it. `press` in `tests/page/one-app.mjs` shows the way.
+- What an app says inside `meet` stands as a tip under its picture (`hint` in `src/shell/shell.ts`), not as a line over it.
+- A new page test goes into the part that has more room: `@second` on its group puts it into `page:quiet`. The `@light` tests keep a round of their own.
 - `Out.line` with no word means: no file yet. Export then has no Send to, and Save is grey (grv before its first take).
 - The names that a person reads stand in `src/names.ts`. An app has an id too (`rstr`): it is in the address, the storage, the files and the tests, and it stays.
 - The suite begins on the first page, where `suite.run` is not there yet. A test names its app in the address: `goto(`${site.origin}/#rstr`)`. A page that goes home keeps its frame and its run behind the first page, so what comes late has a place.
