@@ -576,7 +576,7 @@
     "package.json"
    ],
    "leave": "\\.test\\.ts$|\\.testkit\\.ts$|/fixtures/|[aA]udit\\.ts$|leadPrint",
-   "commit": "66e293e63a9cd13823e591bb6f2980543178e9cd",
+   "commit": "62c24facf736c76f72d28bc5b1b00d103222a7b2",
    "files": [
     "bb2c773d7b532c3d51955bb0c42091c519bbc6fef0f90d4b66936dc7bc0ef0eb package.json",
     "81c9adf07d0e870a58aa912dd4632d2027255da526ffe9d8aff0ed376d2e49ba src/data/bass/acidLine.ts",
@@ -961,7 +961,7 @@
     "51b62e76f0438c27c934cd13694cc38f2d28dc48eda96a5b98128183a590040a src/engine/punch.ts",
     "26b9f8504d759047af89415c5e818649890b91ca3f3fac90ab923d62e87b1666 src/engine/queue.ts",
     "31d253719783bf39d546a9a8ab3fc63155e93d1a910cc1550d776f390dd487ad src/engine/recorder.ts",
-    "63ff96d17db05fa65b81a16ae06b01fa72ea22bc3d0edb19c9e7100846d2073f src/engine/sequencer.ts",
+    "b3917ad48030f63f85ad842e935d45a66363435930ea7fe548765994bb78e47a src/engine/sequencer.ts",
     "df9c556d05dbb793e08aaceb0e7e6c668449f3a434d50264745dbfc18aaf164a src/engine/song.ts",
     "195fc837d0b7073858c39cc4735e235062da49f8e539e597f244153b4ea0bf5a src/engine/tempo.ts",
     "d786b8002fd654da3150067d14f5178f25361f7df80e4566ab75585f76dd7523 src/engines/LICENSE",
