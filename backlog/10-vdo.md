@@ -36,3 +36,4 @@ claim:
    - The engine puts a text back as it was when grain or grunge took its contrast under 3:1. The film does not, so such a text can be harder to read there. To know which text it was, the film needs a word from the bench: one optional line in the contract, so a yes of the conductor first.
    - The copier layer of the photocopy style is still not in the film. It could lie over it by the same way.
    - A real phone: how long a file with a finish takes, and the warmth of the phone in Play. Here there was no graphics card, and a picture took 0.17 to 0.27 s.
+12. **The page tests are near the limit of the gate** (found in SU-9): `page:beside` 494 s on main of 27 December and `page:quiet` 492 s, the limit is 600 for each. The next rows with page tests will reach it. For the one who may change `.agent`: a third part, or the split over two machines that the gate itself proposes at the end of its log.

@@ -49,6 +49,7 @@ Where it still felt like separate apps, what was done about it and the two quest
 - `.gitleaksignore` holds two false alarms: sums of public files in the first shape of the lock.
 
 ## Traps
+- The gate gives each part of the page tests 10 minutes (`.agent/gate.toml`), and `page:beside` needs about 9 on GitHub, `page:quiet` too. Over it the step says `timeout` though each test is green (SU-9). A new test that makes a film of 4 s costs up to a minute there: take one bar, `seconds: 2` in the work, as `tests/page/vdo.mjs` does.
 - The finish of a poster is measured on the engine of rstr, with greys (`src/mirrors/vdo/poster/finish.ts`). When a new take of rstr makes "the finish ... is in the film" red, look first whether a step came in that depends on more than the brightness of its place.
 - The bundle runs as three kinds of worker: the bench, the one of vdo, and the one of the finish, which has the name `finish` (`src/main.ts`).
 - A button that is grey and still answers (`dim` in `src/strip/`, for Lock and Save) is `aria-disabled`: Playwright's `tap` waits for ever on it. `press` in `tests/page/one-app.mjs` shows the way.
