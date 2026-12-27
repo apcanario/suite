@@ -112,7 +112,7 @@ export class Run {
   settle() { cancelAnimationFrame(this.frame); this.frame = 0; this.made++; void this.now(); }
   draw() { this.made++; if (!this.frame) this.frame = requestAnimationFrame(() => { this.frame = 0; void this.now(); }); }
   private async now() {
-    const f = this.fit(), at = this.made; if (!f) return; this.stage.setAttribute('aria-label', this.m.work.words(this.s)); this.stage.style.width = `${f.w}px`; this.stage.style.height = `${f.h}px`;
+    const f = this.fit(), at = this.made; if (!f) return; this.stage.setAttribute('aria-label', this.m.work.words(this.s)); this.stage.style.width = `${f.w}px`; this.stage.style.height = `${f.h}px`; this.stage.toggleAttribute('data-edge', !!this.m.work.shape(this.s));
     if (this.m.work.at === 'page') { this.onPage(f.W, f.H); return; }
     // the small picture of this very thing is there: it stands at once, large, until the sharp one comes
     const key = this.look(this.s) + (this.m.work.shape(this.s) ? '' : `${f.W}x${f.H}`), s = this.pictures.ahead.get(key) ?? this.pictures.kept.get(key); if (s) this.show(s, f.W, f.H); if (s && this.moving) return;

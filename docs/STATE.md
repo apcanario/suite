@@ -39,7 +39,7 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 
 ## What the reviewers found by touch, and is open
 A fresh reviewer used all five by touch. Repaired after it: quick taps that were lost, Close over the picture, Full in esc that went away again, a tiny copy of the picture on a phone on its side, the same reason written seven times, a sound that stopped without a word, a pad in rdr without colour. These repairs have tests; nobody reviewed them a second time.
-Where it still feels like five apps, and what else is open: `backlog/07-one-app.md`.
+Where it still felt like separate apps, what was done about it and the two questions that are open: `backlog/07-one-app.md`.
 
 ## Tried and dropped
 - A coloured strip: coloured things on it did not stand out.
@@ -49,6 +49,8 @@ Where it still feels like five apps, and what else is open: `backlog/07-one-app.
 - `.gitleaksignore` holds two false alarms: sums of public files in the first shape of the lock.
 
 ## Traps
+- A button that is grey and still answers (`dim` in `src/strip/`, for Lock and Save) is `aria-disabled`: Playwright's `tap` waits for ever on it. `press` in `tests/page/one-app.mjs` shows the way.
+- `Out.line` with no word means: no file yet. Export then has no Send to, and Save is grey (grv before its first take).
 - The names that a person reads stand in `src/names.ts`. An app has an id too (`rstr`): it is in the address, the storage, the files and the tests, and it stays.
 - The suite begins on the first page, where `suite.run` is not there yet. A test names its app in the address: `goto(`${site.origin}/#rstr`)`. A page that goes home keeps its frame and its run behind the first page, so what comes late has a place.
 - A new kind of face in a design of rstr (`DATA_ROLES` in its `src/data/pairings.ts`) must stand in `ROLES` of `tools/fonts.py` too, else its font is not in the pack and the phone draws another one.

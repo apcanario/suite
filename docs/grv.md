@@ -27,7 +27,7 @@ The groovebox, on its real engine: `apps/grv/`, commit `43d4649` of `apcanario/g
 ## The sound
 - It starts only from a touch or a key. Stop lets the tail ring, as the real app does.
 - Another app, or a page that is hidden: 40 ms to silence, then the engine stops, then the audio sleeps. Nothing starts again by itself.
-- Record stands in Export: at once while it plays, else from Play on. While it runs, the Export button has the point and says Stop. Stop of the music ends it too, with its tail.
+- Record stands in Export: at once while it plays, else from Play on. While it runs, the Export button has the point and says Stop. Stop of the music ends it too, with its tail. After Stop on that button Export opens by itself, with the take in it. With no take yet, Export has only Record, and Save is grey and says why.
 - The screen stays on while it plays, as in the real app. Else the phone would go dark, and the sound would stop with the page.
 - The numbers of the strip rise when things get more or faster. LFO rate and FM ratio have places: 1 is the slowest. Drift time is a time, so more is longer.
 

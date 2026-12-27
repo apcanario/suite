@@ -24,7 +24,7 @@ const free = { there: (s: St) => !s.work.P.dSync, why: 'The drum follows the rin
 const own = { there: (s: St) => !!s.work.P.dOwn, why: 'The drum goes through the effects of the song. Set Effects to Own' };
 const pickOne = 'Tap a stage on the picture, or pick one in Which stage';
 
-const view = { ...list('view', 'View', 'Radar, Pad, Bloom button', () => [{ id: 'rings', name: 'Rings' }, { id: 'pad', name: 'Pad' }, { id: 'bloom', name: 'Bloom' }], s => VIEWS.indexOf(s.desk.view), (s, i) => ({ ...s, desk: { ...s.desk, view: VIEWS[i] } })), rows: ['Radar, Pad, Bloom button', 'Touch pad'] };
+const view = { ...list('view', 'View', 'Radar, Pad, Bloom button', () => [{ id: 'rings', name: 'Radar' }, { id: 'pad', name: 'Pad' }, { id: 'bloom', name: 'Bloom' }], s => VIEWS.indexOf(s.desk.view), (s, i) => ({ ...s, desk: { ...s.desk, view: VIEWS[i] } })), rows: ['Radar, Pad, Bloom button', 'Touch pad'] };
 const WORDS: Record<string, [string, string?]> = { minorPent: ['Minor five'], majorPent: ['Major five'], dorian: ['Dorian'], lydian: ['Lydian'], minor: ['Minor'], major: ['Major'] };
 const root = list('root', 'Root', 'Root', () => NAMES.map(n => ({ id: n, name: n })), s => s.work.P.root, (s, i) => put(s, 'root', i));
 const scale = list('scale', 'Scale', 'Scale', () => KEYS.map(k => ({ id: k, name: WORDS[k]?.[0] ?? k })), s => KEYS.indexOf(s.work.scale), (s, i) => ({ ...s, work: { ...s.work, scale: KEYS[i] } }));
@@ -59,7 +59,7 @@ const mineGone: Act<St, null> = { kind: 'act', id: 'mine-delete', name: 'Delete 
 
 const note = { say: noteName }, octaves = { say: (v: number) => `${v} ${v === 1 ? 'octave' : 'octaves'}` };
 const VIEW: [string[], (s: St) => boolean, string][] = [
-  [['root', 'scale', 'progression', 'chordLaps', 'glide', 'hCentre', 'hSpan', 'hGap'], s => s.desk.view !== 'bloom', 'Bloom has chords of its own. This is for Rings and Pad'],
+  [['root', 'scale', 'progression', 'chordLaps', 'glide', 'hCentre', 'hSpan', 'hGap'], s => s.desk.view !== 'bloom', 'Bloom has chords of its own. This is for Radar and Pad'],
   [['bloom-progression', 'stage', 'voice', 'step', 'fine', 'stage-do', 'stageLaps', 'bGlide', 'stagger', 'order', 'unison', 'rOver'], s => s.desk.view === 'bloom', 'This is heard in the view Bloom'],
   [['rings', 'maxDots', 'spread', 'grid', 'drift', 'probability', 'points'], s => s.desk.view === 'rings' || (s.desk.view === 'bloom' && !!s.work.P.rOver), 'The rings are silent in this view. In Bloom, Rings over it brings them in'],
   [['centre', 'span', 'gap'], s => s.desk.view !== 'bloom' || !!s.work.P.rOver, 'The rings are silent in this view. In Bloom, Rings over it brings them in'],

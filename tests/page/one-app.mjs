@@ -1,0 +1,78 @@
+// The points of backlog/07-one-app.md that were done, each held by a test: the same thing has the same place, word and behaviour in all apps.
+import { expect, test } from '@playwright/test';
+import { serve } from 'toolkit/verify';
+import { hand, same } from './hand.mjs';
+
+test.describe('one app, point by point', { tag: '@one' }, () => { test.describe.configure({ mode: 'parallel' });
+  let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site.close());
+  const open = async (browser, id, [width, height] = [390, 844], more = {}) => {
+    const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, serviceWorkers: 'block', ...more }), page = await c.newPage(), bad = []; page.setDefaultTimeout(8000); page.on('pageerror', e => bad.push(e.message));
+    await same(page); await page.goto(`${site.origin}/#${id}`); await page.waitForFunction(() => globalThis.suite?.run?.settled); const h = await hand(page);
+    return { page, h, main: page.locator('.sf-acts .main'), toast: page.locator('.toast'), out: page.locator('.sf-out'), go: async id => { await page.evaluate(id => suite.go(id), id); await page.waitForFunction(() => suite.run.settled); }, mode: m => page.getByRole('radio', { name: m }).tap(), end: async () => { expect(bad).toEqual([]); await c.close(); } };
+  };
+  /** A touch on a button that is grey and still answers: Playwright waits for ever until such a one is on. */
+  const press = async (h, b) => { const r = await b.boundingBox(); await h.t('touchStart', r.x + r.width / 2, r.y + r.height / 2); await h.t('touchEnd'); };
+  const ALL = ['rstr', 'fnt', 'esc', 'rdr', 'grv', 'vdo'];
+
+  test('2: the change of app is the same grid of fields in Simple and in Advanced, in every app', async ({ browser }) => {
+    const { page, go, mode, end } = await open(browser, 'rstr'), seen = new Set();
+    for (const id of ALL) { await go(id); for (const m of ['Simple', 'Advanced']) { await mode(m); await page.locator('.sf-grid').tap(); seen.add(await page.locator('.apps button').evaluateAll(l => l.map(b => b.dataset.app).join())); await expect(page.locator('.apps [aria-current]')).toHaveAttribute('data-app', id); await page.locator('.sf-grid').tap(); await expect(page.locator('.sheet')).toHaveCount(0); } await mode('Simple'); }
+    expect([...seen]).toHaveLength(1); await end();
+  });
+
+  test('3: Export with no take offers Record and says why Save waits; Stop on the Export button opens Export with the take', async ({ browser }) => {
+    const { page, h, main, toast, out, mode, end } = await open(browser, 'grv'), words = () => page.evaluate(() => suite.f.strip.words.map(w => w.name));
+    await out.tap(); expect(await words(), 'nothing to send yet').toEqual(['Record']); await expect(main).toHaveAttribute('aria-disabled', 'true'); await press(h, main); await expect(toast).toHaveText('No take yet. Switch Record on, then Play');
+    // armed and called off: there is no take, so nothing opens
+    const on = async () => { await page.locator('.strip-ruler').focus(); await page.keyboard.press('ArrowRight'); await expect(out).toHaveText('Stop'); }; await on(); await out.tap(); await expect(out).toHaveText('Export'); await page.waitForTimeout(300); await expect(main).toHaveText('Play');
+    await out.tap(); await on(); await main.tap(); await page.waitForTimeout(1200); await out.tap(); await expect(main, 'the take is there, and Save under the thumb').toHaveText('Save'); await expect(main).not.toHaveAttribute('aria-disabled', 'true'); expect(await words()).toEqual(['Send to', 'Record']); await page.getByRole('button', { name: 'Back' }).tap(); await expect(main, 'the music went on').toHaveText('Stop'); await main.tap();
+    // Advanced says the same
+    await page.evaluate(() => { suite.run.m.sound.groove.take = null; }); await mode('Advanced'); await out.tap(); const save = page.locator('.sheet .go .main'); await expect(save).toHaveAttribute('aria-disabled', 'true'); await page.evaluate(() => suite.say('')); await press(h, save); await expect(toast).toContainText('No take yet'); await end();
+  });
+
+  for (const size of [[390, 844], [1024, 768]]) test(`4: ${size[0]}: another view of rdr opens a panel that has something for it, and one that has stays`, async ({ browser }) => {
+    const { page, mode, end } = await open(browser, 'rdr', size), at = () => page.locator('.sf-sections [aria-expanded=true]').textContent(), view = n => page.locator('.views button', { hasText: n }).tap(), empty = () => page.locator('.sf-body').evaluate(b => (b.querySelector('.group') ?? b).querySelector(':scope > .none') !== null);
+    await mode('Advanced'); expect(await at()).toBe('Melody'); for (const [v, s] of [['Pad', 'Harmony'], ['Bloom', 'Bloom'], ['Radar', 'Melody']]) { await view(v); expect(await at(), v).toBe(s); expect(await empty(), v).toBe(false); }
+    await page.evaluate(() => suite.f.open('Sound')); for (const v of ['Pad', 'Bloom', 'Radar']) { await view(v); expect(await at(), v).toBe('Sound'); } await end();
+  });
+
+  test('5: Bloom says that it is played until a finger has held a line; Shuffle in Radar throws what is seen and heard', async ({ browser }) => {
+    const { page, h, end } = await open(browser, 'rdr'); await page.evaluate(() => { const f = CanvasRenderingContext2D.prototype.fillText; globalThis.said = new Set(); CanvasRenderingContext2D.prototype.fillText = function (t, ...r) { said.add(t); return f.call(this, t, ...r); }; });
+    const has = async () => { await page.evaluate(() => { said.clear(); suite.run.draw(); }); await page.waitForTimeout(80); return page.evaluate(() => said.has('Play here')); }, view = v => page.evaluate(v => suite.run.put(s => ({ ...s, desk: { ...s.desk, view: v } })), v);
+    const P = () => page.evaluate(() => { const w = suite.run.s.work; return { seed: w.P.seed, rings: w.P.rings, spread: w.P.spread, scale: w.scale, prog: w.prog, loop: w.P.loop, tone: w.P.tone, space: w.P.space }; }), a = await P(); await page.getByRole('button', { name: 'Shuffle' }).tap(); const b = await P(); for (const k of ['seed', 'rings', 'spread', 'scale', 'prog']) expect(b[k], k).not.toBe(a[k]); for (const k of ['loop', 'tone', 'space']) expect(b[k], k).toBe(a[k]); await page.getByRole('button', { name: 'Undo' }).tap(); expect(await P()).toEqual(a);
+    expect(await has(), 'the rings have no such words').toBe(false); await view('bloom'); expect(await has()).toBe(true); const c = await page.locator('.stage canvas').boundingBox();
+    await h.t('touchStart', c.x + c.width * .25, c.y + (c.height - 46) * .52); await h.t('touchEnd'); expect(await has(), 'a line was held').toBe(false); await end();
+  });
+
+  test('7: rstr says that a tap on the poster changes its words, until it was done once; Lock says what it locks, and why it cannot', async ({ browser }) => {
+    const { page, h, toast, go, mode, end } = await open(browser, 'rstr'), TAP = 'Tap the poster to change its words', lock = page.locator('.sf-acts [data-name=lock]'); await expect(toast).toHaveText(TAP);
+    expect((await h.word()).k).toBe('mood'); await expect(lock).toHaveAttribute('aria-disabled', 'true'); await press(h, lock); await expect(toast).toHaveText('Lock is for Layout, Colour, Graphic and Type'); expect((await h.state()).desk.locks).toEqual({ layout: false, colour: false, graphic: false, type: false });
+    await mode('Advanced'); for (const [s, n] of [['Colour', 'Colour'], ['Graphic', 'Graphic'], ['Layout', 'Layout'], ['Type', 'Type']]) { await page.evaluate(s => suite.f.open(s), s); await expect(lock).toHaveText(`Lock ${n}`); await expect(lock).not.toHaveAttribute('aria-disabled', 'true'); } await lock.tap(); await expect(lock).toHaveText('Type locked'); await page.evaluate(() => suite.f.open('Text')); await expect(lock).toHaveText('Lock'); await expect(lock).toHaveAttribute('aria-disabled', 'true'); await mode('Simple');
+    await page.locator('.stage canvas').tap(); await page.keyboard.press('Enter'); await page.evaluate(() => dispatchEvent(new Event('pagehide'))); await page.reload(); await page.waitForFunction(() => globalThis.suite?.run?.settled); await expect(toast).not.toHaveText(TAP); await go('fnt'); await go('rstr'); await expect(toast).not.toHaveText(TAP); await end();
+  });
+
+  test('8: the view stands first on the strip, in every app that has views', async ({ browser }) => {
+    const { page, go, end } = await open(browser, 'rstr'); let n = 0; for (const id of ALL) { await go(id); const [view, first] = await page.evaluate(() => [suite.m.views, suite.f.strip.words[0].k]); if (view) { n++; expect(first, id).toBe(view); } } expect(n).toBe(4); await end();
+  });
+
+  test('9: no view has the word of another control on the strip that is a number', async ({ browser }) => {
+    const { page, go, end } = await open(browser, 'rdr'); await go('rdr'); expect(await page.evaluate(() => { const r = suite.run, v = r.control('view').steps(r.s, null).map(q => q.name); return [v, suite.f.strip.words.map(w => w.name).filter(n => v.includes(n))]; })).toEqual([['Radar', 'Pad', 'Bloom'], []]); await end();
+  });
+
+  test('10: a kept picture has an edge and the number of the strip, and those of rdr and grv differ; a poster has an edge', async ({ browser }) => {
+    const { page, go, mode, end } = await open(browser, 'rstr'); await expect(page.locator('.stage canvas')).toHaveCSS('outline-style', 'solid');
+    for (const id of ALL) {
+      await go(id); await page.evaluate(() => { const r = suite.run; r.keep(); const c = suite.m.strip(r.s, false).map(k => r.control(k)).find(c => c.kind === 'range' || (c.kind === 'steps' && c.id !== suite.m.views && c.id !== 'show')); r.put(s => c.set(s, c.get(s, r.n) + 1, r.n)); r.keep(); }); await mode('Advanced'); await page.locator('.views button', { hasText: 'Kept' }).tap();
+      await page.waitForFunction(() => document.querySelectorAll('.kept canvas[data-on]').length === 2); expect(await page.locator('.kept .one').evaluateAll(l => l.map(e => e.querySelector('b').textContent)), id).toEqual(['2', '1']); await expect(page.locator('.kept canvas').first()).toHaveCSS('outline-style', 'solid');
+      if (['rdr', 'grv'].includes(id)) expect(await page.evaluate(() => { const [a, b] = [...document.querySelectorAll('.kept canvas')].map(c => c.getContext('2d').getImageData(0, 0, c.width, c.height).data); let n = 0, lit = 0; for (let i = 0; i < a.length; i += 4) { if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 60) n++; if (a[i + 3]) lit++; } return n / (a.length / 4); }), id).toBeGreaterThan(.02);
+      await mode('Simple');
+    } await end();
+  });
+
+  test('10: on its side a figure at the edge of the strip is never cut, and the words fade where more follow', async ({ browser }) => {
+    const { page, h, go, end } = await open(browser, 'fnt', [844, 390], { reducedMotion: 'reduce' }); await page.evaluate(() => { const f = CanvasRenderingContext2D.prototype.fillText; globalThis.drawn = []; CanvasRenderingContext2D.prototype.fillText = function (t, x, y, ...r) { if (this.canvas.closest?.('.sf-low .strip')) { const m = this.measureText(t); drawn.push([t, y - m.actualBoundingBoxAscent, y + m.actualBoundingBoxDescent, this.globalAlpha, this.textAlign]); } return f.call(this, t, x, y, ...r); }; }); const bad = [];
+    for (const id of ALL) { await go(id); for (const k of await page.evaluate(() => suite.f.strip.words.filter(w => !w.pad && !w.block).map(w => w.k))) { await h.choose(k); bad.push(...await page.evaluate(id => { const s = suite.f.strip, w = s.word, real = w.get, out = []; for (let i = 0; i <= 12; i++) { const r = s.rng(w), v = Math.round(r.lo + (r.hi - r.lo) * i / 12); w.get = () => v; drawn = []; s.draw(); for (const [t, a, b, k, at] of drawn) if (at === 'center' && k > .02 && (a < -1 || b > s.L + 1)) out.push(`${id} ${w.name} ${v}: ${t}`); } w.get = real; return out; }, id)); } }
+    expect([...new Set(bad)]).toEqual([]);
+    await go('fnt'); await h.choose('weight'); const col = () => page.evaluate(() => { drawn = []; suite.f.strip.draw(); return drawn.filter(d => d[4] === 'right').map(d => [d[0], d[3]]); }), l = await col(); expect(l.at(-1)[1], 'more follows').toBeLessThan(.6); expect(l[0][1]).toBe(1); const n = await page.evaluate(() => suite.f.strip.words.at(-1).k); await h.choose(n); expect((await col()).at(-1)[1], 'the last word is whole').toBe(1); await end();
+  });
+});

@@ -21,7 +21,7 @@ export class Strip {
   readonly V: boolean; readonly word: Option; readonly busy: boolean;
   set(words: Option[], k?: string): void; choose(k: string | number): void; follow(old?: number): void; paint(): void; size(): void; kick(): void; end(): void; aria(): void; /** Ends what a finger holds: the strip goes away under it. */ letGo(): void; destroy(): void;
 }
-export interface FrameAct { name: string; key?: string; main?: boolean; on?: boolean; off?: boolean; act(): void }
+export interface FrameAct { name: string; key?: string; main?: boolean; on?: boolean; off?: boolean; /** Grey, and still there to touch: it says why. */ dim?: boolean; act(): void }
 export interface FrameApp {
   name: string; work: HTMLElement; first: string; options(): Option[]; acts(): FrameAct[]; lead?: HTMLElement; /** Stands first among the acts. It is never made again. */ foot?: HTMLElement; top?: HTMLElement[];
   sections: { name: string; tabs: { name: string; fill(box: HTMLElement): void }[]; /** All groups under each other, each with a heading that has `data-tab`: for a tablet on its side. */ all?(box: HTMLElement): void }[];

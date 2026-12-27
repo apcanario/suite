@@ -9,7 +9,7 @@ const TAU = Math.PI * 2, FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-
 /** The six colours of the notes: on dark grey, and on light grey. */
 export const COL = { dark: ['#ff6b6b', '#f4a261', '#e9c46a', '#3fb8a5', '#5fa3cc', '#b07cf0'], light: ['#c9342f', '#a8541a', '#866300', '#1d7568', '#2f6c93', '#7440bd'] };
 /** The words on the picture. Drafts. */
-export const SAY = { pad: 'Play here', padMore: 'Up is higher, right is brighter' };
+export const SAY = { pad: 'Play here', padMore: 'Up is higher, right is brighter', bloomMore: 'Hold a line' };
 const RIM = .465, OUTER = .4, MIDDLE = .3, ACROSS = 6, EDGE = .08;
 
 const light = (c: string) => parseInt(c.slice(1, 3), 16) > 128, calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -40,17 +40,18 @@ export function draw({ g, w, h, s, for: why, ink }: Draw<St>): null {
 
 // ---- rings ----
 function rings(l: Lay, { P, T, now, still }: Now, life: number, kept: boolean) {
-  const { g, w, h, u, col } = l, { x: cx, y: cy, side } = round(w, h, u), R = side * OUTER, rim = side * RIM, A = (t: number) => t * TAU - Math.PI / 2, n = P.rings, lay = layout(P);
+  // a kept one is small: only its rings and dots, as large as the place has room for
+  const { g, w, h, u, col } = l, { x: cx, y: cy, side } = kept ? { x: w / 2, y: h / 2, side: h } : round(w, h, u), R = side * (kept ? .46 : OUTER), rim = side * RIM, A = (t: number) => t * TAU - Math.PI / 2, n = P.rings, lay = layout(P);
   const level = (ring: number, d: number) => { let v = 0; if (!kept) for (const f of C.flashes) if (f.ring === ring && f.dot === d && now >= f.at) v = Math.max(v, 1 - (now - f.at) / life); return v; };
   // the rim: a fine scale, and the eight points. A full one plays
-  g.strokeStyle = l.soft; g.lineWidth = u; g.globalAlpha = .45; g.beginPath(); for (let k = 0; k < 64; k++) if (k % 8) { const a = A(k / 64), r = R + side * .03; g.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.lineTo(cx + Math.cos(a) * (r + 5 * u), cy + Math.sin(a) * (r + 5 * u)); } g.stroke(); g.globalAlpha = 1;
-  P.bars.forEach((on, k) => { const a = A(k / 8), x = cx + Math.cos(a) * rim, y = cy + Math.sin(a) * rim, z = (on ? 14 : 11) * u; if (on) { g.strokeStyle = l.mark; g.globalAlpha = .35; g.lineWidth = 1.5 * u; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); g.globalAlpha = 1; g.fillStyle = l.mark; g.fillRect(x - z / 2, y - z / 2, z, z); } else { g.strokeStyle = l.soft; g.lineWidth = 1.5 * u; g.strokeRect(x - z / 2, y - z / 2, z, z); } });
+  if (!kept) { g.strokeStyle = l.soft; g.lineWidth = u; g.globalAlpha = .45; g.beginPath(); for (let k = 0; k < 64; k++) if (k % 8) { const a = A(k / 64), r = R + side * .03; g.moveTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); g.lineTo(cx + Math.cos(a) * (r + 5 * u), cy + Math.sin(a) * (r + 5 * u)); } g.stroke(); g.globalAlpha = 1;
+  P.bars.forEach((on, k) => { const a = A(k / 8), x = cx + Math.cos(a) * rim, y = cy + Math.sin(a) * rim, z = (on ? 14 : 11) * u; if (on) { g.strokeStyle = l.mark; g.globalAlpha = .35; g.lineWidth = 1.5 * u; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke(); g.globalAlpha = 1; g.fillStyle = l.mark; g.fillRect(x - z / 2, y - z / 2, z, z); } else { g.strokeStyle = l.soft; g.lineWidth = 1.5 * u; g.strokeRect(x - z / 2, y - z / 2, z, z); } }); }
   // a ring breathes while its note sounds, and bends while the chord glides, as in the real app
   const k = hp(), at = H.progress(k, T), bend = kept || still || at.g >= 1 ? 0 : Math.sin(Math.PI * at.g) * (at.n % 2 ? 1 : -1) * R * .014;
   const ring = (r: number, i: number, v: number) => { const a = still ? 0 : v * R * .018; if (!a && !bend) { g.arc(cx, cy, r, 0, TAU); return; } for (let q = 0; q < 96; q++) { const th = q / 96 * TAU, z = r + a * Math.sin(6 * th + now * .9 + i * 1.7) + bend * Math.sin(3 * th - now * 1.4 + i); q ? g.lineTo(cx + Math.cos(th) * z, cy + Math.sin(th) * z) : g.moveTo(cx + Math.cos(th) * z, cy + Math.sin(th) * z); } g.closePath(); };
   // the rings: grey at rest, in the colour of their note while it sounds
-  const lit = lay.map((ds, i) => ds.map((_, d) => level(i, d))), size = Math.max(3.4, Math.min(7, R / u / n * .2)) * u;
-  lay.forEach((_, i) => { const r = R * (i + 1) / n, v = Math.max(0, ...lit[i]); g.lineWidth = 1.5 * u; g.strokeStyle = l.soft; g.globalAlpha = .4; g.beginPath(); ring(r, i, v); g.stroke(); if (v > 0) { g.strokeStyle = col[i % 6]; g.globalAlpha = v; g.lineWidth = (1.5 + 2 * v) * u; g.stroke(); } g.globalAlpha = 1; });
+  const lit = lay.map((ds, i) => ds.map((_, d) => level(i, d))), size = (kept ? 11 : Math.max(3.4, Math.min(7, R / u / n * .2))) * u, thick = kept ? 3 : 1.5;
+  lay.forEach((_, i) => { const r = R * (i + 1) / n, v = Math.max(0, ...lit[i]); g.lineWidth = thick * u; g.strokeStyle = l.soft; g.globalAlpha = .4; g.beginPath(); ring(r, i, v); g.stroke(); if (v > 0) { g.strokeStyle = col[i % 6]; g.globalAlpha = v; g.lineWidth = (1.5 + 2 * v) * u; g.stroke(); } g.globalAlpha = 1; });
   lay.forEach((ds, i) => ds.forEach((a0, d) => {
     const r = R * (i + 1) / n, v = lit[i][d], e = v * v * (3 - 2 * v), at = angle(P, i, still ? 0 : T, a0), a = A(at), c = col[i % 6];
     if (!still) { g.strokeStyle = c; g.globalAlpha = .45; g.lineWidth = size * (.6 + .5 * e); g.beginPath(); g.arc(cx, cy, r, A(at - .035 - .05 * e), a); g.stroke(); g.globalAlpha = 1; }
@@ -75,7 +76,11 @@ function chords(l: Lay, T: number) {
 export function pointAt(x: number, y: number): number { const { w, h } = box(), q = round(w, h, 1), dx = x * w - q.x, dy = y * h - q.y; return Math.hypot(dx, dy) < q.side * MIDDLE ? -1 : Math.round(mod((Math.atan2(dy, dx) + Math.PI / 2) / TAU, 1) * 8) % 8; }
 
 // ---- the pad ----
-let played = false;
+let played = false, held = false;
+/** A finger has held a line of Bloom: the words that ask for it go. */
+export const heldOnce = () => { held = true; };
+/** What a picture says that nobody has played yet. */
+const ask = (l: Lay, more: string, x: number, y: number, half: number) => { const { g, u } = l; g.fillStyle = l.page; g.fillRect(x - half * u, y - 34 * u, 2 * half * u, 62 * u); write(l, SAY.pad, x, y - 4 * u, 28, l.mark, 'center'); write(l, more, x, y + 18 * u, 14, l.soft, 'center'); };
 /** One finger on the pad, on the picture and on the strip. */
 function touchOf(l: Lay, t: Finger, X: (x: number) => number, Y: (y: number) => number, now: number, gone: boolean) {
   const { g, u } = l, c = l.col[[0, 3, 2, 5][t.slot]]; g.strokeStyle = c; g.lineWidth = 4 * u; g.lineCap = 'round';
@@ -94,7 +99,7 @@ function pad(l: Lay, { T, now }: Now) {
     touchOf(l, t, x => x * w, y => y * h, now, false); const y = Y(padPitch(t, now)), x = t.x * w, right = x > w / 2; g.fillStyle = l.mark; g.fillRect(x - 40 * u, y - 1.5 * u, 80 * u, 3 * u);
     if (many) write(l, noteName(t.target), x, y > 70 * u ? y - 36 * u : y + 56 * u, 24, l.mark, 'center'); else write(l, noteName(t.target), x + (right ? -52 : 52) * u, Math.max(44 * u, Math.min(h - 10 * u, y - 14 * u)), 46, l.mark, right ? 'right' : 'left');
   }
-  if (!played && !fingers.size) { const y = h / 2; g.fillStyle = l.page; g.fillRect(w / 2 - 130 * u, y - 34 * u, 260 * u, 62 * u); write(l, SAY.pad, w / 2, y - 4 * u, 28, l.mark, 'center'); write(l, SAY.padMore, w / 2, y + 18 * u, 14, l.soft, 'center'); }
+  if (!played && !fingers.size) ask(l, SAY.padMore, w / 2, h / 2, 130);
 }
 /** A place on the picture as a place on the pad: the chords stand under it. */
 export const padY = (y: number) => { const { h } = box(); return Math.min(1, y * h / (h - foot(h, 1))); };
@@ -119,12 +124,16 @@ function bloom(l: Lay, { T, still }: Now, s: St) {
   for (const [pts, a, z] of [[next, .5, 1.5], [past, 1, 2.5]] as const) for (let k = 0; k < 8; k++) { g.strokeStyle = col[k % 6]; g.globalAlpha = a; g.lineWidth = (sel?.voice === k ? z + 2.5 : z) * u; g.beginPath(); pts.forEach(([x, p], i) => { i ? g.lineTo(x, q.y(p[k])) : g.moveTo(x, q.y(p[k])); }); g.stroke(); }
   g.globalAlpha = .6; g.fillStyle = l.mark; g.fillRect(q.head - u / 2, 0, u, q.H2 - 22 * u); g.globalAlpha = 1;
   for (let k = 0; k < 8; k++) { const y = q.y(v[k]); if (sel?.voice === k) dot(g, q.head, y, 11 * u, l.mark); dot(g, q.head, y, 8.5 * u, l.page); dot(g, q.head, y, 6 * u, col[k % 6]); }
+  // over the past, where the lines are one: the fan stays whole
+  if (!held) ask(l, SAY.bloomMore, w / 4, q.H2 * .28, Math.min(76, w / 4 / u - 8));
   if (foot(h, u)) { const k = mod(Math.floor(T / q.L), n), p = progOf(s.work).stages[k]; write(l, `${k + 1}`, 10 * u, h - 10 * u, 28, l.mark); g.font = `400 ${28 * u}px ${FONT}`; write(l, `/ ${n}`, 14 * u + g.measureText(`${k + 1}`).width, h - 10 * u, 14, l.soft); g.font = `400 ${14 * u}px ${FONT}`; const names = [...new Set(p.map(x => NAMES[mod(Math.round(x), 12)]))]; write(l, names.join('  '), w - 10 * u, h - 11 * u, 14, l.soft, 'right'); }
 }
 /** The stage and the line under a finger; voice -1: no line is near. */
 export function lineAt(x: number, y: number, s: St): { stage: number; voice: number; note: number } | null {
-  const { w, h } = box(), q = place(w, h, 1, turnNow(), calm()), t = q.time(x * w); if (t < 0 && Math.floor(t / q.L) < -1) return null;
-  const v = padNow(t); let voice = -1, near = 22; for (let k = 0; k < 8; k++) { const d = Math.abs(q.y(v[k]) - y * h); if (d < near) { near = d; voice = k; } } return { stage: mod(Math.floor(t / q.L), progOf(s.work).stages.length), voice, note: voice < 0 ? 0 : v[voice] };
+  const { w, h } = box(), q = place(w, h, 1, turnNow(), calm()), t = q.time(x * w);
+  const v = padNow(t); let voice = -1, near = 22; for (let k = 0; k < 8; k++) { const d = Math.abs(q.y(v[k]) - y * h); if (d < near) { near = d; voice = k; } }
+  // long before the start there is no stage to pick, but a line that is seen is heard
+  if (voice < 0 && t < 0 && Math.floor(t / q.L) < -1) return null; return { stage: mod(Math.floor(t / q.L), progOf(s.work).stages.length), voice, note: voice < 0 ? 0 : v[voice] };
 }
 let had = { w: 390, h: 480 };
 /** The size of the picture on the screen, px of the page. The second, small picture is the same one, only smaller. */

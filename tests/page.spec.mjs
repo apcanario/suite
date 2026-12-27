@@ -10,6 +10,7 @@ import './page/grv.mjs';
 import './page/rstr.mjs';
 import './page/toy.mjs';
 import './page/suite.mjs';
+import './page/one-app.mjs';
 import './page/vdo.mjs';
 import './page/film.mjs';
 import './page/play.mjs';
