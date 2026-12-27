@@ -34,7 +34,6 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 - The recordings of esc are not in the offline shell: with no network the engine makes those sounds.
 - The ten-minute round is inside its limit for the memory, five runs of five; one of them was red on the sound nodes, and why is not known (`backlog/10-vdo.md`, points 6 and 8).
 - rstr keeps two tables of up to 50 MB after a large solid thing was drawn. The repair is for the repo of rstr and stands in `backlog/13-memory-of-rstr.md`.
-- After a change of Audio, grv throws when Crush or Shifter goes on. The repair belongs in the repo of groovebox and stands ready in `backlog/09-second-engine-of-grv.md`.
 - `backlog/02-nightly.md` is open.
 
 ## What the reviewers found by touch, and is open
