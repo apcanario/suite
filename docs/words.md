@@ -30,6 +30,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Full | full | yes |
 | The whole screen | whole | yes |
 | Show the controls | controls |  |
+| Let the controls stay | stay |  |
 | Open … | open |  |
 | Later | later | yes |
 | Send to | sendTo | yes |
