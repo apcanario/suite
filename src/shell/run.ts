@@ -73,7 +73,8 @@ export class Run {
   /** The hand is on the number of a kept one, and it was not opened since. */ left = false;
   /** The kept one at the point is the one on the screen. A thing that goes on by itself has left it when the hand comes again. */
   get shows() { return !(this.m.now && this.left) && JSON.stringify(this.kept[this.keptAt]) === JSON.stringify(this.s.work); }
-  openKept(i: number) { const w = this.kept[i]; if (w === undefined) return; this.keptAt = i; this.left = false; this.put(s => ({ ...s, work: w })); if (this.m.opened) { this.m.opened(this.s); this.draw(); } }
+  /** True: the work is another one now, and Undo goes back. After a reload the kept one and the work are equal and not the same object: that is no change. */
+  openKept(i: number): boolean { const w = this.kept[i]; if (w === undefined) return false; this.keptAt = i; this.left = false; const other = JSON.stringify(w) !== JSON.stringify(this.s.work); if (other) this.put(s => ({ ...s, work: w })); if (this.m.opened) { this.m.opened(this.s); this.draw(); } return other; }
   dropKept(i: number) { this.undo.push({ kept: [...this.kept], at: this.keptAt }); this.kept.splice(i, 1); this.keptAt = Math.max(0, Math.min(this.keptAt, this.kept.length - 1)); this.house.changed('kept'); this.house.save(); }
 
   // ---- the bench ----

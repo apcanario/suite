@@ -57,7 +57,7 @@ export class Host {
   /** The state as it is on the screen, for Keep. A poster that stands is kept as it stands. */
   seen(s: St): St { return this.on && this.shown ? { ...s, work: { ...s.work, at: short(this.shown) } } : s; }
   /** A kept one was opened: a film that runs begins there, and one that stands shows it. */
-  opened(s: St) { this.s = s; this.look = 0; if (this.on) this.start(s); }
+  opened(s: St) { if (!s.work.at) return; this.s = s; this.look = 0; if (this.on) this.start(s); }
   stop() { this.on = false; this.deaf(); if (this.s) this.source(this.s)?.stop(); this.hand?.draw(); }
   leave() { this.on = false; this.look = 0; clearTimeout(this.turn); cancelAnimationFrame(this.frame); this.frame = 0; this.deaf(); }
   follow(s: St) {

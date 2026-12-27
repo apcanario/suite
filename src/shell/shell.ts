@@ -167,7 +167,7 @@ export class Shell {
   private prepare(id: string) { const c = this.run.control(id); if (c?.kind === 'steps' && c.prepare && !c.prepare.ready(this.run.s)) { const r = this.run, p = c.prepare; clearTimeout(this.tick); this.tick = window.setTimeout(() => { if (this.run === r && !this.f.strip.busy && !p.ready(r.s)) void r.job(p.job); }, 350); } }
   private keptOption(): Option { const r = this.run; return { ...STEP, k: KEPT, name: r.m.keep!.name, fig: true, min: 0, get max() { return Math.max(0, r.kept.length - 1); }, get: () => r.keptAt, set: v => r.openKept(v), say: v => String(v + 1), seen: v => { if (r.kept[v] !== undefined) r.ahead({ ...r.s, work: r.kept[v] }); } } as Option; }
   /** The kept one at the point comes back, as it was when it was kept. */
-  private again() { this.run.openKept(this.run.keptAt); this.say(W.opened); }
+  private again() { if (this.run.openKept(this.run.keptAt)) this.say(W.opened); }
   private byHand = false;
   private setExtra(x: Extra) {
     this.shut(); this.extra = x; this.to = 0; this.outEl.setAttribute('aria-pressed', String(x === 'export'));

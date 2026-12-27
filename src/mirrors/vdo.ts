@@ -108,8 +108,8 @@ export default mirror<Work, Desk, N>({
     { name: 'Sound', tabs: [...own(4), ...tabs('Sound')] },
   ],
   menu: [], keep: { name: 'Kept' }, undo: true,
-  // each half knows its own moment
-  now: s => s.work.show === 'film' ? FILM.put(s, brief(film.now!(FILM.of(s)))) : POSTER.put(s, poster.now!(POSTER.of(s))), opened: s => { if (s.work.show === 'film') begin(FILM.of(s)); else poster.opened!(POSTER.of(s)); },
+  // each half knows its own moment; what was kept with none opens as before there were moments
+  now: s => s.work.show === 'film' ? FILM.put(s, brief(film.now!(FILM.of(s)))) : POSTER.put(s, poster.now!(POSTER.of(s))), opened: s => { if (s.work.show === 'poster') poster.opened!(POSTER.of(s)); else if (s.work.film.from) begin(FILM.of(s)); },
   // the same word in both: another scene, or another way to move
   second: { name: 'Next', run: (s, hand) => { const q = s.work.show === 'film' ? (film.second as { run(s: F, h: unknown): F | string }).run(FILM.of(s), handOf(hand, FILM)) : (poster.second as { run(s: P, h: unknown): P | string }).run(POSTER.of(s), handOf(hand, POSTER)); return typeof q === 'string' ? q : s.work.show === 'film' ? FILM.put(s, q as F) : POSTER.put(s, q as P); } },
   meet: (l, h) => { others = l; hand = h; now = h.s; enter(h.s); }, hears: lender,
