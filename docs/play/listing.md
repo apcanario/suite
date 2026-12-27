@@ -61,8 +61,8 @@ All from the real app, by `npm run store`. All at one look: `sheet.png`. The wor
 | Phone 3 | `phone/3-film.png` | Make it move | The same poster as a film, with its letters on a wave |
 | Phone 4 | `phone/4-grv.png` | Pick a vibe | Five lanes of a beat: drums, bass, synth and two layers |
 | Phone 5 | `phone/5-rdr.png` | Each dot plays | Rings with dots of colour round a line |
-| Phone 6 | `phone/6-vdo.png` | Moving pictures | Red and yellow rings of ink that widen |
-| Phone 7 | `phone/7-esc.png` | A calm place | A pan with nine notes over a green and blue sea |
+| Phone 6 | `phone/6-vdo.png` | Scenes that go on | Red and yellow rings of ink that widen |
+| Phone 7 | `phone/7-esc.png` | A pan to touch | A pan with nine notes over a green and blue sea |
 | Phone 8 | `phone/8-apps.png` | Six small tools | The six tools in a menu, over a poster |
 | Tablet, 7 inch 1 | `tablet-7/1-poster.png` | Shuffle the poster | A yellow and red poster with tilted type, and its colours below it |
 | Tablet, 7 inch 2 | `tablet-7/2-rings.png` | Each dot plays | Rings with dots, and the strip below them |

@@ -28,7 +28,7 @@ const tools = page => ({ page, main: () => page.locator('.sf-acts .main').tap(),
 /** HTML as a PNG of this size, 24 bits a pixel and no alpha. */
 const draw = async (html, width, height, file) => {
   const page = await browser.newPage({ viewport: { width, height } }); await page.setContent(html); await page.evaluate(() => document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.decode())))); await page.waitForTimeout(200);
-  writeFileSync(here + file, await page.screenshot()); await page.close(); console.log(file);
+  const shot = await page.screenshot(); await page.close(); console.log(file); return shot;
 };
 /** An SVG as a PNG with 32 bits a pixel, which Play asks of the icon: a screenshot has 24 when nothing is transparent, a canvas always has 32. */
 const draw32 = async (svg, side, file) => {
@@ -38,18 +38,19 @@ const draw32 = async (svg, side, file) => {
 };
 
 if (all || want.includes('icon')) await draw32(icon(), 512, 'icon-512.png');
-if (all || want.includes('banner')) await draw(banner(), 1024, 500, 'feature-graphic-1024x500.png');
-if (all) for (const size of Object.keys(SIZES)) { rmSync(here + size, { recursive: true, force: true }); }
-const take = async ({ file, size, caption, make }) => {
-  mkdirSync(here + size, { recursive: true });
+if (all || want.includes('banner')) writeFileSync(`${here}feature-graphic-1024x500.png`, await draw(banner(), 1024, 500, 'feature-graphic-1024x500.png'));
+const made = new Map(), take = async ({ file, size, caption, make }) => {
   const z = SIZES[size], { page, context } = await open(frame(z).page, z.scale); await make(tools(page)); const shot = await page.screenshot(); await context.close();
   const { w, h } = frame(z).screen; if (shot.readUInt32BE(16) !== w || shot.readUInt32BE(20) !== h) throw new Error(`${size}/${file}: the screen is ${shot.readUInt32BE(16)} x ${shot.readUInt32BE(20)}, not ${w} x ${h}`);
-  await draw(picture(z, caption, shot), z.width, z.height, `${size}/${file}.png`);
+  made.set(`${size}/${file}.png`, await draw(picture(z, caption, shot), z.width, z.height, `${size}/${file}.png`));
 };
 // three at a time: most of the time is waiting for a moment of the app
 const left = SHOTS.filter(s => all || want.some(w => `${s.size}/${s.file}`.includes(w))); await Promise.all([1, 2, 3].map(async () => { while (left.length) await take(left.shift()); }));
+// the old ones go only when all the new ones are there
+for (const size of Object.keys(SIZES)) { if (all) rmSync(here + size, { recursive: true, force: true }); mkdirSync(here + size, { recursive: true }); }
+for (const [file, png] of made) writeFileSync(here + file, png);
 if (all || want.includes('sheet')) {
   const img = (f, high) => `<img height="${high}" src="data:image/png;base64,${readFileSync(here + f).toString('base64')}">`, row = l => `<div>${l.join('')}</div>`, of = (size, high) => readdirSync(here + size).sort().map(f => img(`${size}/${f}`, high)), phone = of('phone', 640);
-  await draw(`<!doctype html><style>*{margin:0}body{padding:24px;background:#8a8a90}div{display:flex;gap:24px;margin-bottom:24px;align-items:flex-start}img{display:block}</style>${row([img('icon-512.png', 400), img('feature-graphic-1024x500.png', 400)])}${row(phone.slice(0, 4))}${row(phone.slice(4))}${row([...of('tablet-7', 640), ...of('tablet-10', 640)])}`, 1560, 24 + 424 + 3 * 664, 'sheet.png');
+  writeFileSync(`${here}sheet.png`, await draw(`<!doctype html><style>*{margin:0}body{padding:24px;background:#8a8a90}div{display:flex;gap:24px;margin-bottom:24px;align-items:flex-start}img{display:block}</style>${row([img('icon-512.png', 400), img('feature-graphic-1024x500.png', 400)])}${row(phone.slice(0, 4))}${row(phone.slice(4))}${row([...of('tablet-7', 640), ...of('tablet-10', 640)])}`, 1560, 24 + 424 + 3 * 664, 'sheet.png'));
 }
 await browser.close(); site.close();

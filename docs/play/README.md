@@ -2,7 +2,7 @@
 
 > **Do not upload this app yet.** The app is called kuro suite. That the store page has the same name is not said yet: the Play store name was tbd (Pedro, 26 December 2026), and with it the package name, which can never change after the first upload.
 
-Everything that the store page needs, and what is missing. State of 26 December 2026.
+Everything that the store page needs, and what is missing. State of 27 December 2026.
 
 | What | Where | State |
 |---|---|---|

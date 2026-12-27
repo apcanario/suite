@@ -45,7 +45,7 @@ Tools for letters, posters, sound and abstract films. The words on a poster are 
 | Claim | How it was checked |
 |---|---|
 | No request to another host | `src/mirrors/rstr/doors.ts` stands before the font loader of rstr and refuses each other host ("The suite asks no other host"). In `src/`, `lib/`, `engines/` and `index.html` each other `fetch` is for a file of the app |
-| No request in use | `shots.mjs` says so when the page asks another host for anything. Thirteen pictures, all six tools, the way from font to film: nothing |
+| No request in use | `shots.mjs` says so when the page asks another host for anything. Twelve pictures, all six tools, the way from font to film: nothing |
 | What is stored | `localStorage` with keys that begin with `suite.v1` (`src/shell/store.ts`), and databases that begin with `suite.` for photos and fonts. No cookie |
 | The microphone | The sound part of vdo: the stream goes into the analyser of the page and nowhere else. It is recorded only for a film that the person exports with Mic |
 

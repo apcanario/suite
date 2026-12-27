@@ -1,5 +1,5 @@
 // Which state of the app each store picture shows, and its caption. Controls by their id, as in the mirrors (`src/mirrors/`). The words on the posters are made up.
-// A caption has at most four words, and they stand word for word in the description in listing.md: tests/store.test.mjs looks.
+// A caption has at most four words, and they stand word for word in the running text of the description in listing.md, where only the first letter may differ: tests/store.test.mjs looks.
 
 /** A poster of rstr: a style, four seeds, and words with no real place or name in them. */
 const poster = async (a, style, [layout, colour, graphic, type], headline, subhead) => {
@@ -13,7 +13,7 @@ const start = async (a, id) => { await a.go(id); await a.wait(3); await a.main()
 
 const film = async a => { await font(a); await button(a, 'Use in rstr'); await a.wait(4); await poster(a, 'Swiss', [5, 2, 9, 1], 'Night garden', 'Six short films'); };
 
-const LETTERS = 'Make your own letters', POSTER = 'Shuffle the poster', MOVE = 'Make it move', VIBE = 'Pick a vibe', RINGS = 'Each dot plays', CALM = 'A calm place', MOVING = 'Moving pictures', SIX = 'Six small tools';
+const LETTERS = 'Make your own letters', POSTER = 'Shuffle the poster', MOVE = 'Make it move', VIBE = 'Pick a vibe', RINGS = 'Each dot plays', CALM = 'A pan to touch', MOVING = 'Scenes that go on', SIX = 'Six small tools';
 const shot = (size, file, caption, make) => ({ size, file, caption, make });
 /** The best first: Play shows them in the order of their names. */
 export const SHOTS = [

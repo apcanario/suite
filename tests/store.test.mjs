@@ -27,11 +27,12 @@ test('the pictures: 6 to 8 for a phone and 2 for each tablet, each in its size a
 test('the frame is the one of the six apps, and a tablet has it times its width', () => {
   const p = frame(SIZES.phone); expect(p.screen).toEqual({ x: 80, y: 320, w: 920, h: 1520, corner: 24 }); expect(p.caption).toEqual({ x: 80, y: 160, size: 76 }); expect(p.dots.map(d => [+d.cx.toFixed(1), d.cy, d.r, d.fill])).toEqual([114, 284.4, 454.8, 625.2, 795.6, 966].map((x, i) => [x, 240, 34, DOTS[i]]));
   for (const [name, z] of Object.entries(SIZES)) { const f = frame(z), s = f.screen; expect(s.x + s.w, name).toBeCloseTo(z.width - s.x); expect(s.y + s.h, name).toBeCloseTo(z.height - s.x); expect([f.page.width * z.scale, f.page.height * z.scale], name).toEqual([expect.closeTo(s.w), expect.closeTo(s.h)]); }
-  expect(banner()).toContain('<g transform="translate(9.5424 -77.3429) scale(6.24729)">'); expect(banner().match(/cx="[\d.]+"/g).map(c => +c.slice(4, -1))).toEqual([106, 268.4, 430.8, 593.2, 755.6, 918]);
+  expect(banner()).toContain('<g transform="translate(9.5424 -77.3429) scale(6.24729)">'); expect(banner().match(/<circle[^>]*>/g)).toEqual([106, 268.4, 430.8, 593.2, 755.6, 918].map((x, i) => `<circle cx="${x}" cy="400" r="34" fill="${DOTS[i]}"/>`));
+  expect(DOTS).toEqual(['#F2C14E', '#FF6B4A', '#5AA9E6', '#7BD389', '#C79BF2', '#4FD1C5']);
 });
 
 test('a caption has at most four words, and they stand word for word in the description', () => {
-  const text = read('listing.md').toString().match(/\*\*Full description\*\*[^]*?```\n([^]*?)```/)[1].toLowerCase();
-  for (const { caption, file } of SHOTS) { expect(caption.split(' ').length, file).toBeLessThanOrEqual(4); expect(text, file).toMatch(new RegExp(`\\b${caption.toLowerCase()}\\b`)); }
+  const text = read('listing.md').toString().match(/\*\*Full description\*\*[^]*?```\n([^]*?)```/)[1];
+  for (const { caption, file } of SHOTS) { expect(caption.split(' ').length, file).toBeLessThanOrEqual(4); expect(text, file).toMatch(new RegExp(`\\b[${caption[0]}${caption[0].toLowerCase()}]${caption.slice(1)}\\b`)); }
   const table = read('listing.md').toString(); for (const { size, file, caption } of SHOTS) expect(table, file).toMatch(new RegExp(`\`${size}/${file}\\.png\` \\| ${caption} \\|`));
 });
