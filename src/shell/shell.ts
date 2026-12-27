@@ -319,16 +319,20 @@ export class Shell {
     try { return (await r.make((d, n) => { const now = performance.now(), gone = now - since; if ((n > 1 || d < n) && now - told > 200) { told = now; const left = Math.ceil(gone * (n - d) / d / 1000), done = Math.round(d / n * 100); this.say(gone > 1500 && d > 0 ? left < 100 ? W.toGo(done, left) : W.toGoLong(done, Math.ceil(left / 60)) : `${W.making} ${done} %`, true); } })).map(m => new File([m.bytes], m.name, { type: m.type })); }
     catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); return null; } finally { this.busy = false; this.f.refresh(); this.sheetPanel?.sync(); }
   }
-  private async save() { const l = await this.files(); if (!l) return; for (const f of l) { saveFile(f, 60000); if (l.length > 1) await new Promise(r => setTimeout(r, 150)); } this.say(W.saved(l.map(f => f.name).join(', '))); if (this.extra === 'export') this.setExtra(null); if (document.getElementById('suite-code')) this.show(l); }
+  private async save() { const l = await this.files(); if (l) await this.put(l); }
+  /** The files go to the phone or the computer. */
+  private async put(l: File[]) { for (const f of l) { saveFile(f, 60000); if (l.length > 1) await new Promise(r => setTimeout(r, 150)); } this.say(W.saved(l.map(f => f.name).join(', '))); if (this.extra === 'export') this.setExtra(null); if (document.getElementById('suite-code')) this.show(l); }
   /** A page that may not save a file shows it: the person holds the picture. */
   private show(l: File[]) { const p = l.filter(f => /^(image|video)\//.test(f.type)); if (!p.length) return; const b = this.makeSheet('made', W.saved(''), this.outEl); b.append(el('p', '', W.hold)); for (const f of p) { const film = f.type.startsWith('video/'), i = film ? el('video') : el('img'), u = URL.createObjectURL(f); i.src = u; if (i instanceof HTMLVideoElement) { i.controls = i.loop = i.playsInline = true; i.setAttribute('aria-label', f.name); } else i.alt = f.name; b.append(i); } }
   private async shareIt() {
-    const of = JSON.stringify([this.m.id, this.run.s.work, this.m.out!.line(this.run.s)]), was = this.late?.of === of ? this.late.files : null, l = was ?? await this.files(); this.late = null; if (!l) return; if (!canShare(l)) { this.say(W.noShare); return; }
-    try { await navigator.share({ files: l }); if (this.extra === 'export') this.setExtra(null); } catch (e) {
-      const why = (e as Error).name; if (why === 'AbortError') { this.late = { of, files: l }; return; } // the sheet was closed: another tap opens it with the same file
-      if (why !== 'NotAllowedError') { this.say(W.wrong); return; } if (!was) { this.late = { of, files: l }; this.say(W.ready); return; }
-      // not a matter of the tap: a browser may refuse a large file. What was made is saved, not thrown away
-      for (const f of l) saveFile(f, 60000); this.say(W.saved(l.map(f => f.name).join(', ')));
+    // a file waits for the next tap only while all that made it is as it was: the work, what the export is set to, and the app that is heard in it
+    const { s } = this.run, heard = this.m.hears?.(s), of = JSON.stringify([this.m.id, s, this.m.out!.line(s), heard && this.runs.get(heard)?.s.work]), was = this.late?.of === of ? this.late.files : null, l = was ?? await this.files(); if (!l) return; this.late = null; if (!canShare(l)) { this.say(W.noShare); return; }
+    this.late = { of, files: l };
+    try { await navigator.share({ files: l }); this.late = null; if (this.extra === 'export') this.setExtra(null); } catch (e) {
+      const why = (e as Error).name; if (why === 'AbortError' || why === 'InvalidStateError') return; // the sheet was closed, or it is still open: the file waits
+      if (why === 'NotAllowedError' && !was) { this.say(W.ready); return; } this.late = null;
+      // no matter of the tap: a browser may refuse a large file. What was made is saved, not thrown away
+      if (why === 'NotAllowedError') await this.put(l); else this.say(W.wrong);
     }
   }
   /** The thing of this app goes into another one, which opens where a person sees it. */

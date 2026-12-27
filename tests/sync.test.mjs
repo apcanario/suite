@@ -1,6 +1,6 @@
 // The sync (tools/sync.mjs), the whole way: small repos on this disk stand for the apps and for the suite, a small server for the API of GitHub.
 import { execFile, execFileSync } from 'node:child_process';
-import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -201,6 +201,8 @@ describe('the whole way', () => {
     const was = main(), t = await redTake(commit(two, { 'src/b.js': "import '../lib/gone.js';" })); expect(t.fits, t.text).toBe('false'); expect(main()).toBe(was); expect(pulls.at(-1).state).toBe('open'); expect(pulls.at(-1).body).toContain('two: src/b.js imports lib/gone.js, and two has no such file');
     const d = clone(), f = join(d, 'apps/lock.json'), lock = JSON.parse(readFileSync(f, 'utf8')); lock.apps.two.leave = '^lib/'; writeFileSync(f, JSON.stringify(lock, null, 1) + '\n'); commit(two, { 'src/b.js': "import '../lib/more.js';" });
     let e; try { execFileSync(process.execPath, ['tools/apps.mjs', 'take', 'two'], { cwd: d, encoding: 'utf8', stdio: 'pipe', env: { ...process.env, SUITE_APPS_FROM: `file://${at('repos')}/` } }); } catch (x) { e = x; } expect(e?.status).toBe(3); expect(e.stderr).toContain('two: src/b.js imports lib/more.js, and "leave" in apps/lock.json keeps it out'); expect(git(d, 'status', '--porcelain'), 'nothing was taken').toBe('M apps/lock.json');
+    // a link is no plain file: it is refused and never read, also one that points nowhere and one that an import leads to
+    for (const [link, text] of [['src/l.js', '29'], ['lib/l.js', "import '../lib/l.js';"]]) { symlinkSync('../nowhere.js', join(two, link)); const t = await redTake(commit(two, { 'src/b.js': text })); expect(t.fits, t.text).toBe('false'); expect(pulls.at(-1).body).toContain(`two has something that is no plain file: ${link}`); rmSync(join(two, link)); }
     const m = await sync('merge', (await take({ app: 'two', commit: commit(two, { 'src/b.js': '30' }), round: '1' })).env); expect(m.ok, m.text).toBe(true); expect(pulls.at(-1).state).toBe('closed');
   });
 

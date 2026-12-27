@@ -102,12 +102,19 @@ test.describe('vdo', () => {
   });
 
   /** Share in a browser whose share sheet ends with each of `ends`, one after the other: the name of an error, or '' when it was shared. */
-  const sharing = async (browser, ends) => {
-    const o = await open(browser, [390, 844]), { page } = o; await page.evaluate(ends => { globalThis.made = 0; globalThis.sent = []; navigator.canShare = () => true; navigator.share = async ({ files }) => { sent.push(files[0].name); const e = ends.shift(); if (e) throw new DOMException('', e); }; suite.run.make = async () => { made++; return [{ name: 'film.mp4', type: 'video/mp4', bytes: new Blob([new Uint8Array(5000)]) }]; }; }, ends);
+  const sharing = async (browser, ends, by) => {
+    const o = await open(browser, [390, 844]), { page } = o; if (by) { await page.evaluate(id => suite.go(id), by); await page.waitForFunction(id => suite.run.m.id === id, by); await page.evaluate(() => suite.go('vdo')); await page.waitForFunction(() => suite.run.n?.scene); } await page.evaluate(ends => { globalThis.made = 0; globalThis.sent = []; navigator.canShare = () => true; navigator.share = async ({ files }) => { sent.push(files[0].name); const e = ends.shift(); if (e) throw new DOMException('', e); }; suite.run.make = async () => { made++; return [{ name: 'film.mp4', type: 'video/mp4', bytes: new Blob([new Uint8Array(5000)]) }]; }; }, ends);
     await page.getByRole('radio', { name: 'Advanced' }).tap(); await page.locator('.sf-out').tap(); return { ...o, toast: page.locator('.toast'), share: page.locator('.sheet .go').getByRole('button', { name: 'Share' }), count: () => page.evaluate(() => [made, sent.length]) };
   };
   test('a share sheet that was closed: the film is not lost, the next tap opens the sheet with it again', async ({ browser }) => {
     const { share, count, end } = await sharing(browser, ['AbortError', 'AbortError', '']); await share.tap(); await expect.poll(count).toEqual([1, 1]); await share.tap(); await expect.poll(count, 'it was made once').toEqual([1, 2]); await share.tap(); await expect.poll(count).toEqual([1, 3]); await share.tap(); await expect.poll(count, 'it was shared: the next one is a new one').toEqual([2, 4]); await end();
+  });
+  test('a film that waits for Share goes out only while all that made it is as it was; a second tap while the sheet is open says nothing', async ({ browser }) => {
+    const { page, share, count, toast, end } = await sharing(browser, Array(9).fill('AbortError'), 'rdr'); const tap = async (n, why) => { await share.tap(); await expect.poll(count, why).toEqual(n); };
+    await tap([1, 1], 'made'); await tap([1, 2], 'the same'); await page.evaluate(() => suite.run.put(s => ({ ...s, desk: { ...s.desk, poster: { ...s.desk.poster, frames: 60 } } }))); await tap([2, 3], 'other frames');
+    await page.evaluate(() => { suite.run.put(s => ({ ...s, work: { ...s.work, film: { ...s.work.film, source: 'mic' }, lent: 'rdr' } })); }); await tap([3, 4], 'another app is heard');
+    await page.evaluate(() => { const r = suite.runs.get('rdr'); r.s = { ...r.s, work: { ...r.s.work, changed: 1 } }; }); await tap([4, 5], 'that app plays something else');
+    await page.evaluate(() => { navigator.share = async () => { sent.push(''); throw new DOMException('', 'InvalidStateError'); }; suite.say(''); }); await tap([4, 6], 'the sheet is open'); expect(await toast.innerText()).not.toContain('did not work'); await tap([4, 7], 'and the film stays'); await end();
   });
   test('a browser that refuses to share a large film: the film is saved, not thrown away; another error is said', async ({ browser }) => {
     const { page, share, count, toast, end } = await sharing(browser, ['NotAllowedError', 'NotAllowedError', 'DataError']); await share.tap(); await expect(toast).toHaveText('Ready. Tap Share again');

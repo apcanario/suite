@@ -219,7 +219,7 @@ SU-24. On 26 December vdo began to use `lib/strokes.js`. The lock did not name i
 - **Repair:** `take` of `tools/apps.mjs` follows the imports (`docs/sync.md`, "Which files come"). A file that is missing is named with the app and the file that wants it, in the note of the sync too.
 - **vdo 000f3dc did not need it:** `disk.ts` and `tape.ts` stand in `src/mirrors/vdo`, a folder that `take` names already. That take was green in a copy before this change as well.
 - **`lib/core.js` of vdo** goes with the next take of vdo: nothing that the suite takes imports it.
-- **With films of 5 minutes** the wrapper says minutes, a closed share sheet keeps the file for the next tap, and a file that the browser refuses to share is saved. This is what the wrapper of vdo does.
+- **With films of 5 minutes** the wrapper says minutes, a closed share sheet keeps the file for the next tap, and a file that the browser refuses to share is saved. This is what the wrapper of vdo does. One thing more here: the file waits only while the work, the export and the app that is heard are as they were, or an old film would go out.
 - **After the take of vdo 000f3dc:** `backlog/10-vdo.md`, point 2.
 
 ### 19-kept-g · Kept fonts keep their g (S · closed 2026-12-27)

@@ -37,11 +37,12 @@ if (what === 'take' || what === 'make') {
     const list = (...a) => git('ls-files', '-z', '--', ...a).split('\0').filter(Boolean), all = new Set(list()), files = list(...one.take).filter(f => !skip.test(f));
     // a folder that moved in the repo of the app must not go silently, and a link could show to a file outside of it
     for (const t of one.take) if (!git('ls-files', '--', t)) lost(`${app} has no ${t} any more: change "take" in apps/lock.json`);
-    const { more, lost: none } = follow(files, all, f => readFileSync(join(tmp, f), 'utf8')), out = more.filter(m => skip.test(m.path));
+    // before anything is read
+    const odd = new Set(git('ls-files', '-s', '-z').split('\0').filter(l => l && !/^100(644|755) /.test(l)).map(l => l.slice(l.indexOf('\t') + 1))), plain = f => { if (odd.has(f)) lost(`${app} has something that is no plain file: ${f}`); return f; }; files.forEach(plain);
+    const { more, lost: none } = follow(files, all, f => readFileSync(join(tmp, plain(f)), 'utf8')), out = more.filter(m => skip.test(m.path));
     if (none.length) lost(none.map(({ from, path }) => `${app}: ${from} imports ${path}, and ${app} has no such file`).join('\n'));
     if (out.length) lost(out.map(({ from, path }) => `${app}: ${from} imports ${path}, and "leave" in apps/lock.json keeps it out`).join('\n'));
-    files.push(...more.map(m => m.path));
-    const odd = git('ls-files', '-s', '-z', '--', ...files).split('\0').filter(Boolean).filter(l => !/^100(644|755) /.test(l)); if (odd.length) lost(`${app} has something that is no plain file: ${odd[0].split('\t')[1]}`);
+    files.push(...more.map(m => plain(m.path)));
     rmSync(to, { recursive: true, force: true });
     for (const f of files) { mkdirSync(dirname(join(to, f)), { recursive: true }); cpSync(join(tmp, f), join(to, f)); }
     lock.apps[app] = { ...one, commit, files: files.sort().map(f => `${sum(join(to, f))} ${f}`) };

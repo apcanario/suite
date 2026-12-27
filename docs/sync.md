@@ -30,7 +30,7 @@ A wish that comes up in the suite ("the grain is too strong") is a change in the
 - **The run itself is red, with no pull request:** read its last lines. A start failed after the take: see the last part of this page. Else the machine or the network failed, and the next hour tries again.
 
 ## Which files come
-`take` in `apps/lock.json` names the folders and files that the suite uses. All that they import comes along by itself, and what those files import, wherever it stands in the app (`tools/uses.mjs`): an app that begins to use one more file of `lib/` needs no change here. Two kinds are not seen: a path that is put together or stands in `new URL(...)`, and what a style sheet loads. Such a file needs a name in `take`. `npm test` says when a file in `apps/` imports one that is not there.
+`take` in `apps/lock.json` names the folders and files that the suite uses. All that they import comes along by itself, and what those files import, wherever it stands in the app (`tools/uses.mjs`): an app that begins to use one more file of `lib/` needs no change here. Not seen: a path that is put together, that does not begin with a dot, or that stands in `require` or `new URL(...)`, and what a style sheet loads. Such a file needs a name in `take`. `npm test` says when a file in `apps/` imports one that is not there.
 
 ## New controls
 `src/mirrors/<app>/known.ts` reads the names out of the engine and says where each one stands: on a control, or left out with a reason. A new or a lost name makes `npm test` red. A new value in a list that the suite shows from the engine, such as a style, comes in by itself, and the test looks that it is there.
