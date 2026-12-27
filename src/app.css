@@ -120,7 +120,8 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .stage, .full { position: relative; } .full { position: absolute; } .mark { position: absolute; left: -9px; top: -9px; width: 14px; height: 14px; outline: 2px solid var(--strip-ink); outline-offset: 0; pointer-events: none; }
 .hop { position: absolute; left: 0; top: 0; z-index: 9; pointer-events: none; }
 
-/* a tip about the picture, under it: it lies over a button for a moment and lets the finger through */
+/* a tip about the picture, under it: it takes the place of the row there for a moment. The row is still there for a finger and a screen reader */
+.tips .pass, .tips .sf-head { opacity: 0; }
 .tip { position: absolute; z-index: 6; width: max-content; box-sizing: border-box; min-height: 44px; display: grid; place-items: center; transform: translateX(-50%); padding: 0 16px; background: var(--strip-main); color: var(--strip-on-main); font-weight: 600; text-align: center; visibility: hidden; pointer-events: none; } .tip.on { visibility: visible; }
 
 [data-mode=advanced] .toast { top: 108px; }

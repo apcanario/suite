@@ -382,9 +382,9 @@ export class Shell {
   /** Again when the place of the picture has another size: the phone was turned. */
   private lay() {
     if (!this.tip.classList.contains('on')) return; const o = this.root.getBoundingClientRect(), p = this.place.getBoundingClientRect(), q = this.tip, low = p.bottom - o.top, under = low + q.offsetHeight <= o.height, h = under ? p : this.root.querySelector('.sf-hand')!.getBoundingClientRect();
-    q.style.left = `${h.left - o.left + h.width / 2}px`; q.style.maxWidth = `${h.width - 20}px`; q.style.top = `${under ? low : h.top - o.top}px`;
+    q.style.left = `${h.left - o.left + h.width / 2}px`; q.style.maxWidth = `${h.width - 20}px`; q.style.top = `${under ? low : h.top - o.top}px`; this.root.classList.toggle('tips', under);
   }
-  private untip() { clearTimeout(this.ends); this.tip.classList.remove('on'); }
+  private untip() { clearTimeout(this.ends); this.tip.classList.remove('on'); this.root.classList.remove('tips'); }
   say(t: string, stay = false) { if (this.opens) { this.wants = t; return; } this.toast.textContent = t; this.toast.classList.add('on'); clearTimeout(this.clock); this.clock = window.setTimeout(() => this.toast.classList.remove('on'), stay ? 20000 : Math.max(2200, t.length * 60)); }
   private pick(accept: string, many: boolean): Promise<File[]> { return new Promise(ok => { const i = el('input'); i.type = 'file'; if (accept) i.accept = accept; i.multiple = many; i.hidden = true; const end = (l: File[]) => { i.remove(); ok(l); }; i.addEventListener('change', () => end([...i.files ?? []])); i.addEventListener('cancel', () => end([])); this.root.append(i); i.click(); }); }
   private ink(): Ink { return this.f?.strip.col ?? COLOURS.dark; }
