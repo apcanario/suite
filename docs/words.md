@@ -136,7 +136,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | This design has no use for it | pairing: when it is not there |  |
 | Style | style | yes |
 | Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus, De Stijl | style: steps |  |
-| Heavy type, hard rules | style: line under it |  |
+| Flat tiles, one thing in each | style: line under it |  |
 | Dialect | dialect | yes |
 | Only in Swiss, Brutalist, Postmodern and Bauhaus | dialect: when it is not there |  |
 | Graphic tiles | tiles-graphic | yes |
@@ -231,7 +231,6 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | New palettes | new-palettes: steps | yes |
 | Any style | any | yes |
 | Shelf | shelf | yes |
-| All, House | shelf: steps |  |
 | Ground colour | colour-ground | yes |
 | Ink colour | colour-ink | yes |
 | Accent colour | accents | yes |
@@ -255,7 +254,6 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Which photo | slot |  |
 | 1, empty | slot: steps |  |
 | Photo | photo | yes |
-| Add a photo, Remove, New crop | photo: steps |  |
 | It stays on this phone | photo: line under it |  |
 | Role | role | yes |
 | Add a photo first | role: when it is not there |  |
@@ -270,7 +268,6 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Focus down | focus-y |  |
 | Only in Tiles | focus-y: when it is not there |  |
 | Treatment | treatment | yes |
-| Colour, Mono, Duotone, Halftone, Threshold, Posterise, Dither | treatment: steps |  |
 | Add a photo first | treatment: when it is not there |  |
 | Two colours | duo | yes |
 | Add a photo first | duo: when it is not there |  |
@@ -769,7 +766,6 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Lead, Arp, Pad, Drone | layer1-mode: steps |  |
 | New notes | layer1-notes | yes |
 | New notes, Notes before | layer1-notes: steps |  |
-| Only a Lead, or an Arp in random order, has notes of its own | layer1-notes: line under it |  |
 | Lead style | layer1-style | yes |
 | Hook, Phrase, Roll, Drift, Pulse | layer1-style: steps |  |
 | Only in Lead | layer1-style: when it is not there |  |
@@ -918,9 +914,9 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Slot on | drums-slot-on | yes |
 | Effect | drums-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | drums-effect: steps |  |
-| Depth | drums-fx-0 | yes |
+| Bits | drums-fx-0 |  |
 | Rate | drums-fx-1 | yes |
-| Shape | drums-fx-2 | yes |
+| Mix | drums-fx-2 | yes |
 | Cutoff | drums-cutoff | yes |
 | Resonance | drums-resonance | yes |
 | Delay | drums-delay | yes |
@@ -928,7 +924,6 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Drums level | mix-drums | yes |
 | On | bass-on | yes |
 | Slot | bass-slot | yes |
-| 1 Chorus, 2 Fuzz | bass-slot: steps |  |
 | Slot on | bass-slot-on | yes |
 | Effect | bass-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | bass-effect: steps |  |
@@ -950,7 +945,6 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Drift time | bass-driftRate | yes |
 | On | synth-on | yes |
 | Slot | synth-slot | yes |
-| 1 Echo, 2 Chorus | synth-slot: steps |  |
 | Slot on | synth-slot-on | yes |
 | Effect | synth-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | synth-effect: steps |  |
