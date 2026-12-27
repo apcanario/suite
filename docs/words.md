@@ -770,7 +770,6 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Lead, Arp, Pad, Drone | layer1-mode: steps |  |
 | New notes | layer1-notes | yes |
 | New notes, Notes before | layer1-notes: steps |  |
-| Only a Lead, or an Arp in random order, has notes of its own | layer1-notes: line under it |  |
 | Lead style | layer1-style | yes |
 | Hook, Phrase, Roll, Drift, Pulse | layer1-style: steps |  |
 | Only in Lead | layer1-style: when it is not there |  |
@@ -844,6 +843,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Lead, Arp, Pad, Drone | layer2-mode: steps |  |
 | New notes | layer2-notes | yes |
 | New notes, Notes before | layer2-notes: steps |  |
+| Only a Lead, or an Arp in random order, has notes of its own | layer2-notes: line under it |  |
 | Lead style | layer2-style | yes |
 | Hook, Phrase, Roll, Drift, Pulse | layer2-style: steps |  |
 | Only in Lead | layer2-style: when it is not there |  |
@@ -918,9 +918,9 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Slot on | drums-slot-on | yes |
 | Effect | drums-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | drums-effect: steps |  |
-| Pattern | drums-fx-0 | yes |
-| Depth | drums-fx-1 | yes |
-| Smooth | drums-fx-2 | yes |
+| Bits | drums-fx-0 |  |
+| Rate | drums-fx-1 | yes |
+| Mix | drums-fx-2 | yes |
 | Cutoff | drums-cutoff | yes |
 | Resonance | drums-resonance | yes |
 | Delay | drums-delay | yes |
@@ -928,12 +928,13 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Drums level | mix-drums | yes |
 | On | bass-on | yes |
 | Slot | bass-slot | yes |
+| 1 Chorus, 2 Fuzz | bass-slot: steps |  |
 | Slot on | bass-slot-on | yes |
 | Effect | bass-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | bass-effect: steps |  |
-| Amount | bass-fx-0 | yes |
-| Tone | bass-fx-1 | yes |
-| Mix | bass-fx-2 | yes |
+| Mix | bass-fx-0 | yes |
+| Rate | bass-fx-1 | yes |
+| Depth | bass-fx-2 | yes |
 | Cutoff | bass-cutoff | yes |
 | Resonance | bass-resonance | yes |
 | Delay | bass-delay | yes |
@@ -953,8 +954,8 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Effect | synth-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | synth-effect: steps |  |
 | Mix | synth-fx-0 | yes |
-| Rate | synth-fx-1 | yes |
-| Depth | synth-fx-2 | yes |
+| Time | synth-fx-1 | yes |
+| Feedback | synth-fx-2 |  |
 | Cutoff | synth-cutoff | yes |
 | Resonance | synth-resonance | yes |
 | Delay | synth-delay | yes |
@@ -970,7 +971,6 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Drift time | synth-driftRate | yes |
 | On | layer1-on | yes |
 | Slot | layer1-slot | yes |
-| 1 Echo, 2 Flanger | layer1-slot: steps |  |
 | Slot on | layer1-slot-on | yes |
 | Effect | layer1-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | layer1-effect: steps |  |
@@ -1028,7 +1028,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Key | key | yes |
 | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | key: steps |  |
 | Colour | colour | yes |
-| Dark, Sad, Deep | colour: steps |  |
+| Dark, Warm, Deep, Bright | colour: steps |  |
 | From darker to brighter, on the next bar | colour: line under it |  |
 | Follow the pad | follow | yes |
 | Lead, Arp, Synth, Pad | follow: steps |  |
