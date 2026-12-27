@@ -113,7 +113,7 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .sheet[data-is=menu] { bottom: var(--sf-low); padding-bottom: 0; max-height: calc(100% - var(--sf-low) - 60px); } .veil { position: absolute; inset: 0 0 var(--sf-low); z-index: 4; }
 .full.alive canvas { cursor: auto; } .full.alive:not(.bare) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); box-sizing: border-box; }
 .ctl .why[hidden] { display: none; }
-.full { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; overflow: hidden; background: var(--strip-page); touch-action: none; } .full canvas { max-width: 100%; max-height: 100%; touch-action: none; cursor: grab; }
+.full { position: absolute; inset: 0; z-index: 8; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; overflow: hidden; background: var(--strip-page); touch-action: none; } .full canvas { max-width: 100%; max-height: 100%; touch-action: none; cursor: grab; }
 /* in the corner; a picture that is played ends over it, so nothing of it is covered */
 #app .full button { position: absolute; right: calc(8px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); padding: 0 16px; background: var(--strip-main); color: var(--strip-on-main); font-weight: 600; }
 /* where the keys stand on a picture that is played */
@@ -121,7 +121,7 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .hop { position: absolute; left: 0; top: 0; z-index: 9; pointer-events: none; }
 
 /* a tip about the picture, under it: it takes the place of the row there for a moment. The row is still there for a finger and a screen reader */
-.tips .pass, .tips .sf-head { opacity: 0; }
+.tips .pass button:not(.square), .tips .sf-head { opacity: 0; }
 .tip { position: absolute; z-index: 6; width: max-content; box-sizing: border-box; min-height: 44px; display: grid; place-items: center; transform: translateX(-50%); padding: 0 16px; background: var(--strip-main); color: var(--strip-on-main); font-weight: 600; text-align: center; visibility: hidden; pointer-events: none; } .tip.on { visibility: visible; }
 
 [data-mode=advanced] .toast { top: 108px; }
@@ -133,13 +133,12 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .strip-frame[data-side=right] .sheet, .strip-frame[data-side=left] .sheet { width: 420px; left: auto; right: 0; top: 0; max-height: none; border: 0; } .strip-frame[data-side=left] .sheet { left: 0; right: auto; }
 /* the switch of apps opens beside the hand, at its foot */
 .strip-frame[data-side=right] .sheet[data-is=menu], .strip-frame[data-side=left] .sheet[data-is=menu] { top: auto; right: 336px; bottom: 0; max-height: 100%; } .strip-frame[data-side=left] .sheet[data-is=menu] { left: 336px; right: auto; }
-[data-side=right] .veil { inset: 0 336px 0 0; } [data-side=left] .veil { inset: 0 0 0 336px; } @media (max-height: 500px) { .pass { display: none; } }
+[data-side=right] .veil { inset: 0 336px 0 0; } [data-side=left] .veil { inset: 0 0 0 336px; }
 [data-side=right] .stage, [data-side=left] .stage { padding: 24px; } @media (max-height: 500px) { [data-side=right] .stage, [data-side=left] .stage { padding: 8px; } }
 [data-side=right] .toast, [data-side=left] .toast { left: calc(50% - 168px); top: 24px; max-width: calc(100% - 368px); } [data-side=left] .toast { left: calc(50% + 168px); }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 /* a mode of an app that has the page: the wrapper is away, and its key is there also on a phone that lies */
 #app[hidden] { display: none; }
-@media (max-height: 500px) { .pass[data-alone=true]:not([hidden]) { display: flex; padding-bottom: 4px; } }
 /* Play of vdo, with what the suite lays into it: one bank more, three sounds more, and the sign that brings the suite back in the place of Watch */
 .play .play-banks { grid-template-columns: repeat(5, auto); } .play .play-banks button { font-size: 13px; }
 .play .play-door { display: none; } .play:not(.desk) .play-more .play-tap { grid-column: span 2; } .play:not(.desk) .play-more:has(.play-out:not([hidden])) .play-tap { grid-column: span 1; }
@@ -162,7 +161,13 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 @media (orientation: landscape) and (max-height: 500px) { .home { --sign: 14.8vh; --line: min(5.25px, calc(var(--sign) * .089)); } #app .home h1 { margin: 12px 0 18px; font-size: 26px; } .home-apps { grid-auto-rows: minmax(88px, 1fr); } #app .home-apps button { grid-template: 1fr auto auto 1fr / 25.2vh 1fr; column-gap: 16px; align-items: center; padding: 8px 14px; } .home-apps .sign { grid-row: 1 / 5; } .home-apps b { grid-area: 2 / 2; } .home-apps small { grid-area: 3 / 2; } }
 /* the way back to it, under the fields of the switch of apps */
 #app .sheet .first { width: 100%; min-height: 48px; margin-top: 6px; padding: 0 14px; display: flex; align-items: center; gap: 14px; background: var(--strip-key); font-weight: 600; }
-/* the square key stands on the picture, at its lower right */
-#app:not(.whole) .stage ~ .square { position: static; align-self: flex-end; margin: -64px 18px 16px 0; z-index: 1; flex: none; } #app .body:has(.over:not([hidden])) .square { display: none; }
+/* the square key of the whole screen. In Simple it is the last one in the row under the picture: one place in every app, and nothing that is played lies under it */
+#app .square { width: 56px; height: 56px; min-width: 56px; min-height: 56px; } #app .square svg { width: 32px; height: 32px; }
+#app:not(.whole) .pass .square { position: static; flex: none; margin-left: auto; padding: 0; }
+/* the panels take the row away in Advanced: there it stands on a picture that is only watched, at its lower right */
+#app:not(.whole) .stage ~ .square { position: static; align-self: flex-end; margin: -72px 18px 16px 0; z-index: 1; flex: none; } #app .body:has(.over:not([hidden])) .square { display: none; }
+#app .full .square { right: calc(16px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); padding: 0; background: var(--strip-key); color: var(--strip-ink); } .full.alive:has(.square) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+/* a phone on its side has width to give and no height: the row is a column beside the picture, of signs only */
+@media (max-height: 500px) { #app .pass:not([hidden]) { position: absolute; right: 8px; bottom: 8px; display: flex; flex-direction: column; padding: 0; } #app .pass button:not(.square):not([data-name=alone]) { display: none; } #app .pass [data-name=alone] { flex: none; width: 56px; height: 56px; padding: 0; } .pass [data-name=alone] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #app:not(.whole) .body:has(.pass:not([hidden])) .stage { padding-right: 72px; } }
 /* the desk on its side: the cross and the words stand on the picture, over no key */
 .play.desk.lies .play-home { right: auto; left: calc(8px + env(safe-area-inset-left)); } .play.desk.lies .play-note { left: calc(26% + 24px); max-width: calc(52% - 90px); }

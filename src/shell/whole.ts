@@ -9,8 +9,9 @@ export class Whole {
   }
   /** Out of a tap: only then the browser takes its bars away. `left`: it has ended, by whatever way. */
   enter(left: () => void) {
-    if (this.on) return; this.on = true; this.left = left; try { history.pushState({ ...history.state, whole: true }, ''); this.step = true; } catch { /* a closed frame has no history */ }
-    try { document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.catch(() => { /* then the page alone */ }); } catch { /* the same */ }
+    if (this.on) return; this.on = true; this.left = left; try { history.pushState({ ...history.state, whole: true, /* the way to the first page is one step back from the step before */ home: false }, ''); this.step = true; } catch { /* a closed frame has no history */ }
+    try { document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.then(() => { if (!this.on) void document.exitFullscreen().catch(() => {}); /* it ended before the browser was ready */ }, () => { /* then the page alone */ }); } catch { /* the same */ }
   }
-  leave() { if (!this.on) return; this.on = false; if (this.step) { this.step = false; history.back(); } if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); this.left(); }
+  /** `stay`: another page follows at once, and our step of the history is its own. */
+  leave(stay = false) { if (!this.on) return; this.on = false; if (this.step) { this.step = false; if (!stay) history.back(); } if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); this.left(); }
 }

@@ -14,6 +14,42 @@ test.describe('one app, point by point', { tag: '@second' }, () => { test.descri
   const press = async (h, b) => { const r = await b.boundingBox(); await h.t('touchStart', r.x + r.width / 2, r.y + r.height / 2); await h.t('touchEnd'); };
   const ALL = ['rstr', 'fnt', 'esc', 'rdr', 'grv', 'vdo'];
 
+  test('1: one key for the whole screen in Simple, large, at one place in all six, over nothing that is played; the same three ways back', async ({ browser }) => {
+    const { page, h, go, mode, end } = await open(browser, 'rstr'), key = page.locator('.pass .square'), at = new Set(), steps = await page.evaluate(() => history.length), away = () => page.evaluate(() => !!document.querySelector('#app.whole, .full')), sound = () => page.evaluate(() => !!suite.m.sound?.playing());
+    for (const id of ALL) {
+      await go(id); await expect(page.getByRole('button', { name: 'The whole screen' }), id).toHaveCount(1); await expect(page.getByRole('button', { name: 'Full', exact: true }), `${id}: no second one`).toHaveCount(0); const k = await key.boundingBox(), s = await page.locator('.stage canvas').boundingBox(); at.add(JSON.stringify(k)); expect(Math.min(k.width, k.height), 'large').toBeGreaterThanOrEqual(56); expect(k.y, `${id}: under the picture`).toBeGreaterThanOrEqual(s.y + s.height);
+      const was = await page.evaluate(() => suite.run.stage.offsetHeight), runs = await sound();
+      for (const way of ['key', 'back', 'Escape']) {
+        await key.tap(); await expect.poll(away, `${id}, ${way}`).toBe(true); await page.waitForFunction(() => suite.run.settled); const pic = page.locator('.full canvas, .whole .stage canvas'); /* it is laid out in the next frame */ await expect.poll(async () => (await pic.boundingBox()).width, `${id}: from edge to edge`).toBe(390); const c = await pic.boundingBox();
+        // what is played ends over the key; esc shows its scene alone, and there any tap comes back
+        const x = page.getByRole('button', { name: 'Show the controls' }).last(); if (['rdr', 'grv'].includes(id)) expect(c.y + c.height, `${id}: the key covers nothing`).toBeLessThanOrEqual((await x.boundingBox()).y);
+        if (way === 'key') { if (id === 'esc') await page.touchscreen.tap(200, 200); else await x.tap(); } else if (way === 'back') await page.evaluate(() => history.back()); else await page.keyboard.press('Escape');
+        await expect.poll(away, `${id}, ${way}`).toBe(false); await expect(key).toHaveAttribute('aria-label', 'The whole screen'); await expect(key).toBeFocused(); await expect.poll(() => page.evaluate(() => suite.run.stage.offsetHeight)).toBe(was); expect(await page.evaluate(() => [suite.run.m.id, location.hash, !!document.querySelector('.home')])).toEqual([id, `#${id}`, false]); expect(await sound(), 'what sounds goes on').toBe(runs);
+      }
+    }
+    expect([...at], 'one place').toHaveLength(1); expect(await page.evaluate(() => history.length)).toBeLessThanOrEqual(steps + 1);
+    // another app while the picture is alone: it stays there
+    for (const id of ['rdr', 'vdo']) { await go(id); await key.tap(); await expect.poll(away).toBe(true); await go('fnt'); await h.wait(300); expect(await page.evaluate(() => [suite.run.m.id, location.hash, !!document.querySelector('#app.whole, .full')])).toEqual(['fnt', '#fnt', false]); }
+    await mode('Advanced'); await expect(key).toBeHidden(); await end();
+    // a phone on its side: beside the picture, over nothing
+    const q = await open(browser, 'rstr', [844, 390]), side = new Set(); for (const id of ALL) { await q.go(id); const k = await q.page.locator('.pass .square').boundingBox(), s = await q.page.locator('.stage canvas').boundingBox(), hand = await q.page.locator('.sf-hand').boundingBox(); side.add(JSON.stringify(k)); expect(k.width).toBeGreaterThanOrEqual(56); expect(k.x, `${id}, on its side`).toBeGreaterThanOrEqual(s.x + s.width); expect(k.x + k.width).toBeLessThanOrEqual(hand.x); expect(k.y + k.height).toBeLessThanOrEqual(390); } expect([...side]).toHaveLength(1);
+    // the whole picture is in the window, on its side, and after a turn too
+    const inside = (id, w, h) => expect.poll(async () => { const c = await q.page.locator('.full canvas, .whole .stage canvas').boundingBox(); return c.x >= -1 && c.y >= -1 && c.x + c.width <= w + 1 && c.y + c.height <= h + 1 && (id === 'rstr' || Math.abs(c.width - w) <= 1); }, `${id}: ${w} x ${h}`).toBe(true);
+    // the window is turned by the test, and Chromium changes no window that has its own fullscreen: here the browser has none to give, as on an iPhone
+    await q.page.evaluate(() => { Element.prototype.requestFullscreen = undefined; });
+    for (const id of ALL) { await q.page.setViewportSize({ width: 844, height: 390 }); await q.go(id); await q.page.locator('.pass .square').tap(); await inside(id, 844, 390); await q.page.setViewportSize({ width: 390, height: 844 }); await inside(id, 390, 844); await q.page.keyboard.press('Escape'); await expect(q.page.locator('.full')).toHaveCount(0); } await q.end();
+  });
+
+  test('1: the key keeps its place while Export is open and while a tip stands; two quick taps leave no empty browser; Home still goes home', async ({ browser }) => {
+    const { page, h, go, out, end } = await open(browser, 'rstr'), key = page.locator('.pass .square'), k = await key.boundingBox(); await page.evaluate(() => suite.hint('Tap the poster to change its words')); await expect(key).toHaveCSS('opacity', '1'); expect(await key.evaluate(e => getComputedStyle(e.parentNode).opacity)).toBe('1'); const tip = await page.locator('.tip').boundingBox(); expect(tip.x + tip.width, 'the tip ends before the key').toBeLessThanOrEqual(k.x);
+    for (const id of ['rstr', 'fnt', 'grv', 'vdo']) { await go(id); await out.tap(); expect(await key.boundingBox(), id).toEqual(k); await page.getByRole('button', { name: 'Back' }).tap(); }
+    // the browser gives its fullscreen late, as a phone does
+    await page.evaluate(() => { const real = Element.prototype.requestFullscreen; Element.prototype.requestFullscreen = function (o) { return new Promise(r => setTimeout(r, 250)).then(() => real.call(this, o)); }; });
+    await go('esc'); const x = k.x + 28, y = k.y + 28; for (let i = 0; i < 2; i++) { await h.t('touchStart', x, y); await h.t('touchEnd'); await h.wait(80); } await h.wait(800); expect(await page.evaluate(() => [!!document.fullscreenElement, !!document.querySelector('.full')])).toEqual([false, false]);
+    // from the first page into an app, the picture alone, Back, Forward: Home is the first page
+    await page.evaluate(() => suite.goHome()); await expect(page.locator('.home')).toBeVisible(); await page.locator('.home [data-app=grv]').tap(); await key.tap(); await page.evaluate(() => history.back()); await expect(page.locator('.full')).toHaveCount(0); await h.wait(200); await page.evaluate(() => history.forward()); await h.wait(200); await page.evaluate(() => suite.goHome()); await expect(page.locator('.home')).toBeVisible(); await end();
+  });
+
   test('2: the change of app is the same grid of fields in Simple and in Advanced, in every app', async ({ browser }) => {
     const { page, go, mode, end } = await open(browser, 'rstr'), seen = new Set();
     for (const id of ALL) { await go(id); for (const m of ['Simple', 'Advanced']) { await mode(m); await page.locator('.sf-grid').tap(); seen.add(await page.locator('.apps button').evaluateAll(l => l.map(b => b.dataset.app).join())); await expect(page.locator('.apps [aria-current]')).toHaveAttribute('data-app', id); await page.locator('.sf-grid').tap(); await expect(page.locator('.sheet')).toHaveCount(0); } await mode('Simple'); }
