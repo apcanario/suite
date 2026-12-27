@@ -23,7 +23,8 @@ Rings that play, a pad and Bloom, on the engine of the real app (`apps/rdr/`, co
 ## Other than in the real app, on purpose
 - Speed is laps a minute (1.5 to 30); the real app has seconds. A loop that is a whole number of seconds there can be between two steps here.
 - Grid has each number from 0 to 16; the real app has 0, 4, 8, 12, 16. Probability starts at 0, there at 10.
-- Dice is Shuffle here, the word of the suite for it. On the pad it throws the scale and the chords, and in Bloom the progression: the rings are silent there, so new dots alone are not heard.
+- Dice is Shuffle here, the word of the suite for it. Dice throws only the dots; Shuffle makes another piece, as in the other apps. In Radar: dots, rings, spread, scale and chords. On the pad: the scale and the chords. In Bloom: the progression. Speed, Space and Tone stay.
+- The first view is called Radar, as in the real app; until SU-4 it was Rings here, which is also the number of the rings.
 - Bloom starts with stages of 2 laps and a glide of 0.75, there 4 and 2: it opens in about 10 seconds and not in 25.
 - In Bloom a line sounds while a finger holds it, and a finger that slides goes over the lines. A second tap on the same place picks nothing.
 - Undo, Keep and Kept are there, as in each app of the suite. An own progression can be deleted.

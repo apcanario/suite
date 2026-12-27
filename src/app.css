@@ -29,6 +29,8 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .views [aria-pressed=true]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 6px; height: 1px; background: var(--strip-ink); }
 .stage { flex: 1 1 0; min-height: 0; display: grid; place-items: center; padding: 8px 10px; box-sizing: border-box; overflow: hidden; }
 .stage canvas { display: block; }
+/* a sheet has an edge as fine as the lines of the wrapper: a black one is seen on dark grey */
+.stage canvas[data-edge], .kept canvas { outline: 1px solid var(--strip-line); }
 .stage canvas:focus-visible { outline: 3px solid var(--strip-ink); outline-offset: 2px; }
 .note { flex: none; padding: 0 14px 8px; font-size: var(--text-small); text-align: center; text-wrap: balance; }
 .over { position: absolute; inset: 0; background: var(--strip-page); overflow-y: auto; }
@@ -38,7 +40,7 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .door .later { margin-top: 12px !important; padding: 10px 16px; background: var(--strip-key); font-weight: 600; text-wrap: balance; }
 .kept { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 16px 12px; padding: 18px 14px; }
 .kept .none { grid-column: 1 / -1; padding: 40px 0; text-align: center; }
-.kept .one { position: relative; display: grid; place-items: center; }
+.kept .one { position: relative; align-self: end; display: grid; place-items: center; } .kept .one b { justify-self: start; margin-top: 8px; font-size: 20px; font-weight: 400; line-height: 1; }
 #app .kept .pic { padding: 0; line-height: 0; }
 .kept canvas { max-width: 100%; height: auto; }
 /* 44 px for the finger, 26 px for the eye: the poster stays in sight */
@@ -117,6 +119,10 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 /* where the keys stand on a picture that is played */
 .stage, .full { position: relative; } .full { position: absolute; } .mark { position: absolute; left: -9px; top: -9px; width: 14px; height: 14px; outline: 2px solid var(--strip-ink); outline-offset: 0; pointer-events: none; }
 .hop { position: absolute; left: 0; top: 0; z-index: 9; pointer-events: none; }
+
+/* a tip about the picture, under it: it takes the place of the row there for a moment. The row is still there for a finger and a screen reader */
+.tips .pass, .tips .sf-head { opacity: 0; }
+.tip { position: absolute; z-index: 6; width: max-content; box-sizing: border-box; min-height: 44px; display: grid; place-items: center; transform: translateX(-50%); padding: 0 16px; background: var(--strip-main); color: var(--strip-on-main); font-weight: 600; text-align: center; visibility: hidden; pointer-events: none; } .tip.on { visibility: visible; }
 
 [data-mode=advanced] .toast { top: 108px; }
 

@@ -7,7 +7,9 @@ import { controls } from './rstr/controls.ts';
 import type { Desk, Seen } from './rstr/types.ts';
 
 type Work = ReturnType<typeof defaultSpec>;
-const desk = (): Desk => ({ locks: { layout: false, colour: false, graphic: false, type: false }, near: null, any: false, shelf: null, tune: 0, layer: null, add: 'body', slot: 0, from: 0, out: { formats: [], size: '1x', bleed: false, kind: 'jpeg' } });
+/** Said once on a phone. It is in the state, and here, because a new start of the work makes a new state. */
+let told = false;
+const desk = (): Desk => ({ locks: { layout: false, colour: false, graphic: false, type: false }, near: null, any: false, shelf: null, tune: 0, layer: null, add: 'body', slot: 0, from: 0, told, out: { formats: [], size: '1x', bleed: false, kind: 'jpeg' } });
 
 export default mirror<Work, Desk, Seen>({
   id: 'rstr', name: APPS.rstr, does: 'Posters', engine: 'rstr',
@@ -16,7 +18,7 @@ export default mirror<Work, Desk, Seen>({
   read(raw) {
     const r = (raw ?? {}) as Partial<State<Work, Desk>>, d = desk(), q = (r.desk ?? {}) as Partial<Desk>;
     return { work: r.work ? migrate(r.work) : state.newDesign(), desk: {
-      ...d, near: q.near && Array.isArray(q.near.seeds) && q.near.seeds.length === 7 ? q.near : null, any: q.any === true, shelf: typeof q.shelf === 'string' ? q.shelf : null, tune: Number(q.tune) || 0, layer: typeof q.layer === 'string' ? q.layer : null, slot: Number(q.slot) || 0, from: Number(q.from) || 0,
+      ...d, near: q.near && Array.isArray(q.near.seeds) && q.near.seeds.length === 7 ? q.near : null, any: q.any === true, shelf: typeof q.shelf === 'string' ? q.shelf : null, tune: Number(q.tune) || 0, layer: typeof q.layer === 'string' ? q.layer : null, slot: Number(q.slot) || 0, from: Number(q.from) || 0, told: told ||= q.told === true,
       add: LEVELS.includes(q.add!) ? q.add! : 'body', locks: { ...d.locks, ...Object.fromEntries(FACETS.map(f => [f, q.locks?.[f] === true])) },
       out: { formats: (Array.isArray(q.out?.formats) ? q.out.formats : []).filter(f => f in FORMATS), size: (['1x', '2x', '3x', 'print'] as const).find(z => z === q.out?.size) ?? '1x', bleed: q.out?.bleed === true, kind: (['jpeg', 'png', 'webp'] as const).find(k => k === q.out?.kind) ?? 'jpeg' },
     } };
@@ -39,6 +41,8 @@ export default mirror<Work, Desk, Seen>({
   locked: s => FACETS.filter(f => s.desk.locks[f]),
   lock: (s, id, on) => ({ ...s, desk: { ...s.desk, locks: { ...s.desk.locks, [id]: on } } }),
   main: { name: 'Shuffle', job: 'shuffle' }, second: 'lock', keep: { name: 'Kept' }, undo: true,
+  // nothing on the poster shows that it can be touched
+  meet: (_, hand) => { if (told || hand.s.desk.told) return; told = true; hand.put(s => ({ ...s, desk: { ...s.desk, told } })); hand.say('Tap the poster to change its words'); },
 
   work: {
     at: 'bench', name: 'Poster', open, draw,

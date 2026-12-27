@@ -24,7 +24,7 @@ export default mirror<Work, Desk, Seen>({
 
   controls,
   // one letter alone has no spacing: in its place stands which letter it is
-  strip: s => ['weight', 'width', 'contrast', 'serifs', 'shape', 'much', 'square', 'corners', s.desk.view === 'letter' ? 'letter' : 'spacing', 'view'],
+  strip: s => ['view', 'weight', 'width', 'contrast', 'serifs', 'shape', 'much', 'square', 'corners', s.desk.view === 'letter' ? 'letter' : 'spacing'],
   first: 'weight',
   sections: [
     { name: 'Strokes', tabs: [{ name: 'Strokes', controls: ['weight', 'width', 'contrast'] }, { name: 'Joins', controls: ['trap', 'point'] }] },

@@ -189,7 +189,7 @@ const mixing: C[] = [
   { id: 'morph-moves', name: 'Morph moves', rows: ['Morph moves'], kind: 'mix', steps: () => list(G.MORPH_THINGS, t => MOVES[t] ?? t), on: (s, i) => morphOf(song(s)).moves[G.MORPH_THINGS[i]], flip: (s, i) => { const t = G.MORPH_THINGS[i], on = !morphOf(song(s)).moves[t]; return groove.edit(s, e => { e.setMorph({ moves: { [t]: on } }); }); } },
   range('morph-speed', 'Morph speed', ['Morph speed'], s => 100 * morphOf(song(s)).speed, (e, _, v) => { e.setMorph({ speed: v / 100 }); }), range('morph-depth', 'Morph depth', ['Depth'], s => 100 * morphOf(song(s)).depth, (e, _, v) => { e.setMorph({ depth: v / 100 }); }),
   steps('audio', 'Audio', ['Audio'], () => [{ id: 'interactive', name: 'Fast' }, { id: 'balanced', name: 'Balanced' }, { id: 'playback', name: 'Safe' }], s => s.desk.audio, (s, a) => desk(s, { audio: a as Desk['audio'] }), { hint: () => 'If it crackles, take Safe. A change stops the sound' }), steps('motion', 'Motion', ['Motion'], () => [{ id: 'on', name: 'Moving' }, { id: 'off', name: 'Still' }], s => s.desk.still ? 'off' : 'on', (s, v) => desk(s, { still: v === 'off' })),
-  flag('record', 'Record', ['Record'], s => groove.isRecording(s), (s, rec) => desk(s, { rec, asks: s.desk.asks + 1 })),
+  flag('record', 'Record', ['Record'], s => groove.isRecording(s), (s, rec) => desk(s, { rec, asks: s.desk.asks + 1 }), { hint: () => groove.take ? '' : 'Switch Record on and press Play. A take is a WAV file' }),
 ];
 
 // ---- a tablet on its side: played on the strip ----

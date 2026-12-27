@@ -29,7 +29,7 @@
 .strip-frame button { min-width: 44px; min-height: 44px; margin: 0; padding: 0 10px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; touch-action: manipulation; }
 .strip-frame .strip-words button { min-width: 0; min-height: 0; padding: 0; color: transparent; }
 .strip-frame button:focus-visible { outline: 3px solid var(--strip-ink); outline-offset: -3px; }
-.strip-frame button:disabled { opacity: .5; cursor: default; }
+.strip-frame button:disabled, .strip-frame button[aria-disabled=true] { opacity: .5; cursor: default; }
 .sf-top { flex: none; display: flex; align-items: center; gap: 8px; padding: 2px 10px; }
 .sf-name { font-size: 18px; padding: 0 8px; }
 .sf-switch { display: flex; flex: 1; max-width: 210px; margin: 0 auto; background: var(--strip-hand); }

@@ -3,17 +3,19 @@ import { APPS } from '../names.ts';
 import { B } from '#rdr';
 import { mirror } from '../contract.ts';
 import { controls, words } from './rdr/controls.ts';
-import { draw, lineAt, padY, pointAt } from './rdr/draw.ts';
+import { draw, heldOnce, lineAt, padY, pointAt } from './rdr/draw.ts';
 import { beat, down, follow, halt, hold, leave, listen, move, play, playing, slide, up } from './rdr/sound.ts';
 import { KEYS, PROGS, choose, picked, read, start, type Desk, type St, type Work } from './rdr/state.ts';
 
 const any = (n: number) => Math.floor(Math.random() * n), other = (n: number, not: number) => (Math.max(0, not) + 1 + any(n - 1)) % n;
-/** Shuffle, which the real app calls Dice: other dots. The rings are silent on the pad and in Bloom, so on the pad it throws the scale and the chords, and
- *  in Bloom the progression: else nobody hears it. */
+/** Shuffle, which the real app calls Dice: there it throws the dots. Here it makes another piece in every view, as in the other apps: the scale and the chords, and in
+ *  Radar the rings and their spread too; in Bloom the progression. How it sounds stays: Speed, Space, Tone. */
 function dice(s: St): St {
   const t: St = { ...s, work: { ...s.work, P: { ...s.work.P, seed: 1 + any(9999) } } };
-  if (s.desk.view === 'pad') return { ...t, work: { ...t.work, scale: KEYS[other(KEYS.length, KEYS.indexOf(s.work.scale))], prog: PROGS[other(PROGS.length, PROGS.indexOf(s.work.prog))] } };
-  return s.desk.view === 'bloom' ? choose(t, other(B.PROGRESSIONS.length, s.work.own ? -1 : s.work.P.bProg)) : t;
+  if (s.desk.view === 'bloom') return choose(t, other(B.PROGRESSIONS.length, s.work.own ? -1 : s.work.P.bProg));
+  const work = { ...t.work, scale: KEYS[other(KEYS.length, KEYS.indexOf(s.work.scale))], prog: PROGS[other(PROGS.length, PROGS.indexOf(s.work.prog))] };
+  // 3 to 8 rings, spread 20 to 90: fewer are no picture, more are a crowd
+  return { ...t, work: s.desk.view === 'pad' ? work : { ...work, P: { ...work.P, rings: 3 + other(6, s.work.P.rings - 3), spread: (20 + other(71, Math.round(s.work.P.spread * 100) - 20)) / 100 } } };
 }
 
 export default mirror<Work, Desk, null>({
@@ -36,7 +38,7 @@ export default mirror<Work, Desk, null>({
 
   sound: { playing, play, stop: halt, follow, leave, listen, beat },
   work: {
-    at: 'page', name: 'Rings', shape: () => null, draw, words, small: ['view', 'points', 'notes'],
+    at: 'page', name: 'Radar', shape: () => null, draw, words, small: ['view', 'points', 'notes'],
     // each view answers in the moment the finger comes down
     touch: {
       on: () => true,
@@ -44,7 +46,7 @@ export default mirror<Work, Desk, null>({
         const s = hand.s; if (s.desk.view === 'pad') return down(id, x, padY(y), hand);
         if (s.desk.view === 'rings') { const i = pointAt(x, y); if (i >= 0) hand.put(s => ({ ...s, work: { ...s.work, P: { ...s.work.P, bars: s.work.P.bars.map((b, k) => k === i ? +!b : b) } } })); return; }
         // a line sounds while the finger holds it; the same place again picks nothing
-        const q = lineAt(x, y, s), was = picked(s); if (!q) return; const same = was?.stage === q.stage && was.voice === q.voice;
+        const q = lineAt(x, y, s), was = picked(s); if (!q) return; if (q.voice >= 0) heldOnce(); const same = was?.stage === q.stage && was.voice === q.voice;
         hand.put(s => ({ ...s, desk: { ...s.desk, sel: same ? null : { stage: q.stage, voice: q.voice } } })); if (q.voice >= 0) hold(id, q.note, hand);
       },
       move(id, x, y, hand) { if (hand.s.desk.view === 'pad') return move(id, x, padY(y)); if (hand.s.desk.view === 'bloom') { const q = lineAt(x, y, hand.s); if (q && q.voice >= 0) slide(id, q.note); } },

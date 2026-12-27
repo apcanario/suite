@@ -43,7 +43,7 @@ A word that is too long goes into two lines or gets smaller, it is never cut. A 
 - Between two figures the value itself stands in the middle (37 between 30 and 40); a figure that comes near fades and makes room.
 - **No pictures on the strip**, no needle, no frames. What a value does is seen on the work: it follows in the same frame. Where a drawing takes longer, the work with the values beside the chosen one is made ahead, one by one, while no finger moves (`ahead`), and stands there a little coarse until the finger rests.
 - The strip has one ground from side to side; at an end the figures stop, and it gives way under the finger.
-- A figure or word that goes over an edge fades; none is cut. Between the value and the figure beside it there are at least 12 px.
+- A figure or word that goes over an edge fades; none is cut. On a strip that stands upright it has gone before it reaches the edge, and the words beside it fade where more of them follow. Between the value and the figure beside it there are at least 12 px.
 - The tick of the start value is longer, once the value has left it.
 - Any mix (`toggle`): a full block is on, a frame is off, so it is read without colour. A swipe only looks; a tap on a block switches it.
 
@@ -112,13 +112,14 @@ f.setMode('advanced'); f.setSide('auto', true); f.setTheme('light'); f.strip.fol
 ## 8. What each app does with it
 - **Values.** The strip has whole numbers. An app with 0 to 1 shows 0 to 100.
 - **rdr, Speed:** the number rises when it gets faster. It is laps a minute, 1.5 to 30 in steps of 0.5; the loop in seconds is 60 divided by it. The start, 8 s, is 7.5.
-- **rdr, views:** Rings, Pad and Bloom are three steps of View. Each view has its own words. On a tablet on its side the picture stands a second time, small, above the words, while View, Points or Notes is chosen; Points are the eight trigger points, Notes makes the strip a playing surface (along it the note, across it the brightness).
+- **rdr, views:** Radar, Pad and Bloom are three steps of View. Each view has its own words. On a tablet on its side the picture stands a second time, small, above the words, while View, Points or Notes is chosen; Points are the eight trigger points, Notes makes the strip a playing surface (along it the note, across it the brightness).
 - **rstr:** Mood, Colour, Layout, Type, Energy and Look change the whole poster, so its designs beside the present one are made ahead. Colour and Layout are seven designs near the present one, which is the fourth. When a neighbour looks nearly the same (under 8 % of the picture differs), another seed is tried, at most four. While the strip moves the poster is the small picture, enlarged; at rest it is drawn sharp. A tap on the poster opens the line for its title or subtitle.
 - **fnt:** Square has five steps. A tap on the word opens the line for the text. Shuffle is new.
 - **In every app the same words:** Shuffle (rdr and grv say Dice at home), Keep and Kept, Full, Pad for the view that a finger plays. More stands to the right in every list and slider.
 - **grv:** Jam, 1 to 99, is another jam in the same vibe: Shuffle as a number. A tap on a lane switches it, a hold opens it in Advanced. Its Lead, Arp, Pad and Drone groups show only in their own mode, as today.
 - **esc:** Sounds is any mix. Undo and Keep are there, as in every app; the real app has none.
-- **Lock** (rstr) works on the option that stands on the strip: Colour, Layout or Type. Graphic is locked in Advanced.
+- **Lock** (rstr) works on the option that stands on the strip: Colour, Layout or Type. Graphic is locked in Advanced. In Advanced, and where the strip stands upright, the button names what it locks. Where it has nothing to lock it is grey, and a tap says what it is for.
+- **View** stands first on the strip in every app that has views.
 
 ## 9. The wrapper and the mirrors
 ### 9.1 What is taken and what is new
@@ -359,7 +360,7 @@ Sections in Advanced: Style, Layout, Graphic, Type, Colour, Text, Photo.
 
 ### fnt
 
-On the strip, in this order: Weight, Width, Contrast, Serifs, Shape, Intensity (while Shape has a style), Square, Corners, Spacing, View; Kept once one is kept.
+On the strip, in this order: View, Weight, Width, Contrast, Serifs, Shape, Intensity (while Shape has a style), Square, Corners, Spacing; Kept once one is kept.
 Sections in Advanced: Strokes, Serifs, Curves, Heights, Spacing, Letters.
 
 | Today | Simple | Advanced | Kind |

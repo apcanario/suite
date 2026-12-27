@@ -101,8 +101,8 @@ export class Strip {
   /** One size for all steps of an option, so that no word is louder than the next. */
   sizeOf(w) { const r = this.rng(w), key = [r.lo, r.hi, w.unit, this.R, this.V, this.dpr, r.hi - r.lo < 60 ? w.say?.(r.lo) + w.say?.(r.hi) : ''].join(), had = w.lay; if (had?.key === key) return had.z; const room = this.V ? this.R - 34 : w.unit - 14; let z = w.step ? (w.fig ? BIG : WORD) : BIG; for (let v = r.lo; v <= r.hi && v < r.lo + 60; v += w.step ? 1 : w.every) z = Math.min(z, Math.max(19, this.lay(this.said(w, v), z, w.step ? room : 1e4).z)); w.lay = { key, z }; return z; }
   wide(t, z) { this.g.font = `${WEIGHT} ${z}px ${FONT}`; return this.g.measureText(t).width; }
-  /** 1 for a word that stands whole on the strip at x; it fades as it goes over an edge, so no word is cut. */
-  whole(w, v, z, x, room) { const q = this.lay(this.said(w, v), z, this.V ? this.R - 34 : room, 0.97), half = this.V ? q.l.length * q.z * 0.5 : Math.max(...q.l.map(t => this.wide(t, q.z))) / 2; return clamp(1 - Math.max(0, half - x, x + half - this.L) / 24, 0, 1); }
+  /** 1 for a word that stands whole on the strip at x; it fades as it goes over an edge. Upright, where the edges are near, it has gone before it reaches one, so none is cut. */
+  whole(w, v, z, x, room) { const q = this.lay(this.said(w, v), z, this.V ? this.R - 34 : room, 0.97); if (this.V) { const half = q.z * (0.6 + (q.l.length - 1) * 0.58); return clamp((Math.min(x, this.L - x) - half) / 16, 0, 1); } const half = Math.max(...q.l.map(t => this.wide(t, q.z))) / 2; return clamp(1 - Math.max(0, half - x, x + half - this.L) / 24, 0, 1); }
   /** The words beside the chosen one stand whole: a step is at most a third of the strip, and never less than its longest word needs. */
   fitted(w) { if (!w.step || w.fig || w.pad || w.block || this.V) return; const r = this.rng(w), key = `${this.L} ${r.lo} ${r.hi}`; if (w.fit === key) return; w.fit = key; w.full ??= w.unit; let need = 78; for (let v = r.lo; v <= r.hi && v < r.lo + 60; v++) for (const t of this.said(w, v).split(' ')) need = Math.max(need, this.wide(t, 19) + 14); w.unit = Math.round(Math.min(w.full, Math.max(this.L / 3, need))); }
   said(w, v) { return w.say ? w.say(v) : String(v); }
@@ -135,10 +135,10 @@ export class Strip {
     const n = it.length - 1, q = clamp(this.pos, 0, n), a = Math.floor(q), b = Math.min(n, a + 1), off = this.W / 2 - lerp(it[a].axis, it[b].axis, q - a) - (this.pos - q) * 60;
     this.rects = it.map((t, i) => { const X = t.x + off, wd = t.lw + t.ww; if (X < this.W && X + wd > 0) { g.fillStyle = Math.round(q) === i ? C.ink : C.soft; if (t.lw) this.lockIcon(X, base, 14); g.fillText(this.words[i].name, X + t.lw, base); } return { a: X, b: X + wd }; }); this.buttons();
   }
-  /** The words in a column beside the upright strip. */
+  /** The words in a column beside the upright strip. Where more of them follow, the last ones fade towards that edge. */
   column() {
-    const g = this.g, C = this.col, E = this.o.left ? this.R + 16 : this.O - 16, c = this.L / 2; g.textAlign = this.o.left ? 'left' : 'right'; g.textBaseline = 'alphabetic';
-    this.rects = this.words.map((w, i) => { const y = c + (i - this.pos) * 48; if (y > 14 && y < this.L - 14) { g.fillStyle = Math.round(this.pos) === i ? C.ink : C.soft; g.font = `500 17px ${FONT}`; g.fillText(w.name, E, y + 6); if (w.lock && this.locked.has(w.lock)) { const m = g.measureText(w.name).width; this.lockIcon(this.o.left ? E + m + 7 : E - m - 21, y + 6, 14); } } return { a: y - 24, b: y + 24 }; }); this.buttons();
+    const g = this.g, C = this.col, E = this.o.left ? this.R + 16 : this.O - 16, c = this.L / 2; g.textAlign = this.o.left ? 'left' : 'right'; g.textBaseline = 'alphabetic'; const y0 = c - this.pos * 48, y1 = c + (this.words.length - 1 - this.pos) * 48, k = d => clamp((d - 4) / 96, 0.5, 1);
+    this.rects = this.words.map((w, i) => { const y = c + (i - this.pos) * 48; if (y > 14 && y < this.L - 14) { g.globalAlpha = Math.min(y0 > 14 ? 1 : k(y), y1 < this.L - 14 ? 1 : k(this.L - y)); g.fillStyle = Math.round(this.pos) === i ? C.ink : C.soft; g.font = `500 17px ${FONT}`; g.fillText(w.name, E, y + 6); if (w.lock && this.locked.has(w.lock)) { const m = g.measureText(w.name).width; this.lockIcon(this.o.left ? E + m + 7 : E - m - 21, y + 6, 14); } g.globalAlpha = 1; } return { a: y - 24, b: y + 24 }; }); this.buttons();
   }
   buttons() { [...this.line.children].forEach((b, i) => { const r = this.rects[i]; if (this.V) b.style.cssText = `left:0;right:0;top:${r.a}px;height:48px`; else { const w = Math.max(44, r.b - r.a); b.style.cssText = `left:${(r.a + r.b - w) / 2}px;width:${w}px;top:0;bottom:0`; } }); }
   lockIcon(x, y, s) { const g = this.g; g.save(); g.translate(x, y); g.scale(s / 16, s / 16); g.strokeStyle = g.fillStyle; g.lineWidth = 1.9; g.beginPath(); g.moveTo(4, -9); g.lineTo(4, -11.5); g.arc(8, -11.5, 4, Math.PI, 0); g.lineTo(12, -9); g.stroke(); g.fillRect(1.5, -9, 13, 9.5); g.restore(); }
@@ -229,9 +229,9 @@ function choice(cls, label, names, now, pick, role = 'radio') {
 }
 /**
  * The frame of an app: top line, the work, and below it (or at one side) the strip or the panel, and the acts.
- * app: { name, foot: Element (stands first among the acts, and stays), work: Element, options() -> [option], first: key, acts() -> [{ name, main, on, off, act() }], top: [Element],
+ * app: { name, foot: Element (stands first among the acts, and stays), work: Element, options() -> [option], first: key, acts() -> [{ name, main, on, off, dim, act() }] (dim: grey, and a tap says why), top: [Element],
  *        sections: [{ name, tabs: [{ name, fill(element) }] }], placeOf(option) -> { section, tab }, optionOf(section, tab) -> key,
- *        before, after, chosen, onMode(mode) }
+ *        before, after, chosen, onMode(mode), opened({ section, tab }), closed() }
  * Gives { strip, mode, setMode, setSide, setTheme, refresh, open, close }.
  */
 export function frame(root, app, set = {}) {
@@ -241,7 +241,7 @@ export function frame(root, app, set = {}) {
   const strip = new Strip({ get upright() { return isSide(); }, get left() { return left; }, before: app.before, after: app.after, zoom: set.zoom, chosen: w => { chosen = w.k; app.chosen && app.chosen(w); drawActs(); } });
   hand.append(low, acts); root.append(top, work, hand);
   const isSide = () => side === 'auto' ? root.clientWidth > root.clientHeight && (root.clientWidth >= 900 || (root.clientHeight < 500 && root.clientWidth >= 640)) : !!side;
-  function drawActs() { const f = document.activeElement?.closest?.('.sf-acts') && document.activeElement !== app.foot && document.activeElement.dataset.name; for (const e of [...acts.children]) if (e !== app.foot) e.remove(); if (app.foot && !app.foot.isConnected) acts.append(app.foot); acts.append(...app.acts().map(a => { const b = el('button', a.main ? 'main' : '', a.name); b.dataset.name = a.key ?? a.name; if (a.on !== undefined) b.setAttribute('aria-pressed', !!a.on); b.disabled = !!a.off; b.addEventListener('click', () => { a.act(); drawActs(); }); return b; })); if (f) [...acts.children].find(b => b.dataset.name === f)?.focus(); }
+  function drawActs() { const f = document.activeElement?.closest?.('.sf-acts') && document.activeElement !== app.foot && document.activeElement.dataset.name; for (const e of [...acts.children]) if (e !== app.foot) e.remove(); if (app.foot && !app.foot.isConnected) acts.append(app.foot); acts.append(...app.acts().map(a => { const b = el('button', a.main ? 'main' : '', a.name); b.dataset.name = a.key ?? a.name; if (a.on !== undefined) b.setAttribute('aria-pressed', !!a.on); b.disabled = !!a.off; if (a.dim) b.setAttribute('aria-disabled', 'true'); b.addEventListener('click', () => { a.act(); drawActs(); }); return b; })); if (f) [...acts.children].find(b => b.dataset.name === f)?.focus(); }
   function drawTop() { const f = top.contains(document.activeElement) && document.activeElement.dataset.name; const n = el('strong', 'sf-name', app.name), sw = choice('sf-switch', words.mode, [words.simple, words.advanced], words[mode], v => setMode(v === words.simple ? 'simple' : 'advanced')); top.replaceChildren(...(app.lead ? [app.lead] : [n]), sw, ...(app.top ?? [])); if (f) [...sw.children].find(b => b.dataset.name === f)?.focus(); }
   function panel() {
     const sec = app.sections.find(s => s.name === open.section) ?? app.sections[0], tab = sec.tabs.find(t => t.name === open.tab) ?? sec.tabs[0]; open = { section: sec.name, tab: tab.name };
@@ -264,7 +264,7 @@ export function frame(root, app, set = {}) {
     drawActs();
   }
   function openAt(section, tab) { open = { section, tab }; drawLow(); app.opened && app.opened(open); }
-  function close(focus) { const s = open?.section; open = null; drawLow(); if (focus) [...low.querySelectorAll('.sf-sections button')].find(q => q.dataset.name === s)?.focus({ preventScroll: true }); }
+  function close(focus) { const s = open?.section; open = null; drawLow(); if (!open && app.closed) app.closed(); if (focus) [...low.querySelectorAll('.sf-sections button')].find(q => q.dataset.name === s)?.focus({ preventScroll: true }); }
   /** The chosen option and its value stay: Advanced opens where that option is, Simple comes back to it. */
   function setMode(m) { if (m === mode) return; strip.letGo(); if (m === 'advanced') { strip.end(); open = (app.placeOf && app.placeOf(strip.word)) || { section: app.sections[0].name }; } else { const k = open && app.optionOf && app.optionOf(open.section, open.tab, chosen); if (k) chosen = k; } mode = m; drawTop(); drawLow(); app.onMode && app.onMode(m); }
   let was = null; const ro = new ResizeObserver(() => { const s = isSide() && (root.clientHeight >= 700 ? 2 : 1); if (s !== was) { was = s; drawLow(); } }); ro.observe(root);

@@ -3,6 +3,78 @@
 
 ## Waiting
 
+### 07-one-app · What still feels like separate apps (M · needs Pedro)
+
+SU-4, 27 December. The ten points come from a review by touch of five apps, in the order of how much they hurt. Each was looked at again on main at d4c6487, by touch at 390 px, points 4, 7 and 10 on their side too, and for vdo as well. "Test" means `tests/page/one-app.mjs`, by the number of the point: each was red before, but for point 2. Pictures: `docs/one-app/`. The look and all words are drafts.
+
+| Point | State |
+|---|---|
+| 1. The button beside the big one; Full | the button: dropped. Full: **open** |
+| 2. The change of app | was done before; now a test holds it |
+| 3. Export in grv | done |
+| 4. The panel of rdr | done |
+| 5. Bloom; Shuffle | the words and Shuffle: done. The picture: **open** |
+| 6. Kept with no pictures | dropped; the pictures got the numbers |
+| 7. The words of a poster; Lock | done |
+| 8. View first | done |
+| 9. One word for several things | Radar: done. The others: dropped |
+| 10. Four small things | done |
+
+#### 1. The button beside the big one
+- Seen: Lock, Your text, Full, Shuffle, Drop, and Next in vdo. The place, the size and the style are the same in all six.
+- Dropped, that it is another word in each: "keep place, use and style; what is inside varies". It is the one more thing that this app does.
+- **Open: Full in Simple.** esc has the word Full on that button. vdo has a square key on the picture. rstr, fnt, rdr and grv have it in Advanced only.
+- Recommendation: the square key of vdo on the picture in all six, at the lower right, in Simple and Advanced; the button of esc then is Next, for a new pattern, as in vdo. It is not built, because in rdr and grv that corner is played and shows something, so their pictures need another layout first. That is a new look.
+
+#### 2. The change of app
+Old: since the first page came, the same grid of nine points opens the same fields in Simple and in Advanced, in all six.
+
+#### 3. Export in grv
+- Seen: Export offered File, Share and a white Save with no take. After Stop on the Export button the take was made, and nothing showed where it was.
+- Done: with no take Export has only Record, and Save is grey; a tap on it says why. Stop on the Export button opens Export with the take in it.
+- Stays: Record closes Export, so Play is in reach, and Export says Stop while it runs. SPEC.md says so, and vdo does the same while it makes a film.
+
+#### 4. The panel of rdr
+- Seen on a phone too: in Pad and Bloom the panel stood on Melody, with "Nothing here for this one".
+- Done in the wrapper, for every app: when the open group has nothing for the new view, the panel goes to the first control that this view has on the strip. A group that has something stays. On a tablet on its side a section shows all its groups, and the first one counts, because that is what stands in sight. A panel that the person closed stays closed.
+
+#### 5. Bloom, and Shuffle in rdr
+- Done: Bloom says "Play here, Hold a line" until a finger has held one, as the pad does. A line can now be played everywhere where it is seen; far at the left it was silent.
+- Done: Shuffle in Radar throws dots, rings, spread, scale and chords. On the pad and in Bloom it threw the chords already. Speed, Space and Tone stay. Dice in the real app still throws only the dots.
+- **Open: the picture of Bloom is dull.** The lines fan out once and lie flat. Recommendation: a line that sounds gets thicker and brighter while it sounds, as the rings do. It is a new look, so it is not built.
+
+#### 6. Kept in Simple
+Dropped: "no pictures on the strip". The picture is the work itself: it shows each kept one while the strip moves. Kept in Advanced shows them all, and each picture now has the number that the strip has for it.
+
+#### 7. The words of a poster, and Lock
+- Done: rstr says "Tap the poster to change its words" the first time that it opens on a phone, and never again. It stands under the poster, in the place of the row there, and covers nothing of the poster in any format. In fnt the button Your text says it; in vdo a poster has its words from rstr.
+- Done: where Lock has nothing to lock it is grey, and a tap says what it is for. In Advanced, and in Simple where the strip stands upright, it says what it locks: "Lock Colour", then "Colour locked". Where the strip lies the word stands right over it, so the button keeps its short word and its width.
+
+#### 8. View first
+Done: View is the first word of the strip in fnt too. In vdo the first word is Show, which has that place there; rstr has no views.
+
+#### 9. One word for several things
+- Done: the first view of rdr is Radar, the word of the real app. Rings is now only their number.
+- Dropped: Jam, Song and Bloom name a view and the controls of the thing that this view shows.
+- Dropped: Pad in grv is a kind of sound, the word of the real app and of who plays. grv has no view with that name, so the two never stand in one app.
+
+#### 10. The four small things
+- On its side the words beside the strip fade where more of them follow.
+- A phone on its side: figures at the edge of the strip were cut. They now fade before they reach it.
+- Kept pictures: those of rdr have only rings, dots and the points that play, large; those of grv only the parts that play, over the whole width. The button that deletes one stands on its picture also beside a taller one.
+- A poster, a film with a format and each kept picture have a fine edge.
+
+#### For Pedro
+Device: phone
+App: the pull request of SU-4 on GitHub, then a chat with Claude on the repo suite
+Button: Send
+Paste:
+```
+suite, backlog/07: point 1, the square key of vdo in all six apps: yes. Point 5, a line of Bloom gets thicker and brighter while it sounds: yes. Build both and show me the pictures before the merge.
+```
+You see: a pull request with pictures of the six apps with the same key, and of Bloom. For a no, write no in the place of yes.
+Minutes: 3
+
 ### 09-second-engine-of-grv · After a change of Audio, grv can throw (S · waits for groovebox: src/engine/fx.ts loads the effects worklet once for each audio context)
 
 Two errors with two causes, both seen in a browser on 26 December.
@@ -116,21 +188,6 @@ SU-7. Found while the ten-minute round was measured. It is no leak: it has a cei
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
 
 A product with its own slices has no item that carries this. In the repo: `python3 node_modules/toolkit/template/tasks.py nightly`. It writes `.github/workflows/full-nightly.yml` and takes its reason out of the profile. The pull request needs the label `guard-change`.
-
-### 07-one-app · What still feels like five apps (M)
-
-From a fresh review by touch of all five, in the order of how much it hurts.
-
-1. The button beside the big one is another thing in each app: Lock, Your text, Full, Shuffle, Drop. Full is in Simple only in esc.
-2. The change of app is a strip in Simple and a sheet of tiles in Advanced.
-3. Export in grv offers Save when there is no take yet, and Record closes the panel and turns Export into Stop.
-4. rdr on a tablet: Pad and Bloom keep the panel on Melody, where nothing is for them.
-5. Bloom in rdr is dull to the eye: the lines fan out once and lie flat, and nothing says that it can be touched. Shuffle in Rings moves only the dots.
-6. Kept in Simple is a row of numbers with no pictures.
-7. rstr does not say that a tap on the poster changes its words. Lock is grey without a reason, and on a tablet it does not say what it locks before the tap.
-8. View stands first on the strip in esc, rdr and grv, and near the end in fnt.
-9. One word for several things: Pad in grv is a kind of layer, in esc and rdr a view; Jam, Song, Rings and Bloom are each a view and something else.
-10. Small: on a tablet the words of the strip go on below with no sign; a phone on its side cuts the values at the edges; the kept pictures of rdr and grv are hard to tell apart; a black poster has no edge on dark grey.
 
 ### 10-vdo · vdo in the suite: what is open (M)
 

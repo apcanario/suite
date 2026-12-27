@@ -59,7 +59,8 @@ function foot(g: Pen, w: number, h: number, s: St, ink: Ink) {
 }
 const levels: Partial<Record<G.Inst, number>> = {};
 function jam(g: Pen, w: number, h: number, s: St, ink: Ink, quiet: boolean) {
-  const song = groove.song(s), k = groove.section(s), bar = groove.lanes(s), wait = groove.pending(s), L = LABEL(w), calm = still(s), head = quiet ? -1 : groove.head(calm), boxes = lanesIn(w, h), e = groove.live, d = quiet ? null : dropping(s), beat = calm ? .5 : 1 - (Math.max(0, head) % 4) / 4, floor = boxes[4].y + boxes[4].h;
+  const song = groove.song(s), k = groove.section(s), bar = groove.lanes(s), wait = groove.pending(s), L = quiet ? 5 : LABEL(w), calm = still(s), head = quiet ? -1 : groove.head(calm), boxes = lanesIn(w, h), e = groove.live, d = quiet ? null : dropping(s), beat = calm ? .5 : 1 - (Math.max(0, head) % 4) / 4, floor = boxes[4].y + boxes[4].h;
+  // a kept one is small: only the notes of the parts that play, over the whole width, and no names
   I.forEach((i, r) => {
     const b = boxes[r], on = bar.section === k ? bar.on[i] : song.sections[k].on[i], coming = wait.toggles.some(t => t.section === k && t.instrument === i), roll: Box = { x: b.x + L, y: b.y, w: b.w - L, h: b.h };
     rect(g, b, ink.shut); rect(g, { ...b, w: L }, on ? ink.plane : ink.shut);
@@ -67,8 +68,8 @@ function jam(g: Pen, w: number, h: number, s: St, ink: Ink, quiet: boolean) {
     if (d?.phase === 'on' && on) { g.globalAlpha = .12 + .3 * beat; rect(g, b, HUES[i]); g.globalAlpha = 1; }
     // the strip of colour at the edge is as high as the part is loud
     if (on) { rect(g, { x: 0, y: b.y, w: 5, h: b.h }, ink.shut); const db = !quiet && head >= 0 && e?.ready && !calm ? e.instrumentLevel(i) : NaN, v = Number.isFinite(db) ? clamp((db + 48) / 40, 0, 1) : head >= 0 ? 1 : .35, was = levels[i] ?? v, z = levels[i] = v > was ? v : was + (v - was) * .18; rect(g, { x: 0, y: b.y + b.h * (1 - z), w: 5, h: b.h * z }, HUES[i]); }
-    const mid = b.y + b.h / 2, tall = b.h >= 40; say(g, NAME[i], 14, tall ? mid - 1 : mid + 5, tall ? 15 : 13, on ? ink.ink : ink.soft, { bold: on, room: L - 18 }); if (tall) say(g, coming ? on ? 'off next bar' : 'on next bar' : on ? plays(s, song, i, k) : 'off', 14, mid + 16, 12.5, coming ? ink.ink : ink.soft, { room: L - 18 });
-    for (let q = 1; q < 4; q++) rect(g, { x: roll.x + q * roll.w / 4, y: b.y, w: 1, h: b.h }, ink.plane); score(g, { x: roll.x + 4, y: b.y + (tall ? 5 : 2), w: roll.w - 8, h: b.h - (tall ? 10 : 4) }, bar.notes[i], HUES[i], on, head, ink, d); if (coming) waiting(g, b, HUES[i], calm);
+    const mid = b.y + b.h / 2, tall = b.h >= 40; if (!quiet) say(g, NAME[i], 14, tall ? mid - 1 : mid + 5, tall ? 15 : 13, on ? ink.ink : ink.soft, { bold: on, room: L - 18 }); if (tall && !quiet) say(g, coming ? on ? 'off next bar' : 'on next bar' : on ? plays(s, song, i, k) : 'off', 14, mid + 16, 12.5, coming ? ink.ink : ink.soft, { room: L - 18 });
+    for (let q = 1; q < 4; q++) rect(g, { x: roll.x + q * roll.w / 4, y: b.y, w: 1, h: b.h }, ink.plane); score(g, { x: roll.x + 4, y: b.y + (tall ? 5 : 2), w: roll.w - 8, h: b.h - (tall ? 10 : 4) }, quiet && !on ? [] : bar.notes[i], HUES[i], on, head, ink, d); if (coming) waiting(g, b, HUES[i], calm);
   });
   // the build fills the picture from below, the way down empties it
   if (d && d.phase !== 'on') { g.globalAlpha = .18; rect(g, { x: 0, y: floor * (1 - d.far), w, h: floor * d.far }, '#f2b134'); g.globalAlpha = 1; }
@@ -98,7 +99,7 @@ function harmony(g: Pen, w: number, h: number, s: St, ink: Ink) {
 /** The size that a finger is measured against, px of the page. */
 let size: [number, number] = [360, 420];
 export function draw(d: Draw<St>): null {
-  const g = d.g as Pen, kept = d.for === 'kept', k = kept ? d.w / 330 : d.t === 0 ? 1 : Math.min(3, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1), w = d.w / k, h = d.h / k; g.save(); g.scale(k, k); g.textBaseline = 'alphabetic'; if (!kept && d.t) size = [w, h];
+  const g = d.g as Pen, kept = d.for === 'kept', k = kept ? d.w / 200 : d.t === 0 ? 1 : Math.min(3, typeof devicePixelRatio === 'number' ? devicePixelRatio : 1), w = d.w / k, h = d.h / k; g.save(); g.scale(k, k); g.textBaseline = 'alphabetic'; if (!kept && d.t) size = [w, h];
   if (kept) jam(g, w, h, d.s, d.ink, true); else if (d.s.desk.view === 'song') grid(g, w, h, d.s, d.ink); else if (d.s.desk.view === 'harmony') harmony(g, w, h, d.s, d.ink); else jam(g, w, h, d.s, d.ink, false);
   if (!kept) foot(g, w, h, d.s, d.ink); g.restore(); return null;
 }

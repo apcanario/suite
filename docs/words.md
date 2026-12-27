@@ -72,6 +72,10 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Only for … | only |  |
 | Start again | fresh | yes |
 | A new start. Undo goes back | freshDone |  |
+| Lock … | lockIt |  |
+| … locked | isLocked |  |
+| Lock is for … | lockFor |  |
+| and | and | yes |
 | Lock: Shuffle keeps … | sets |  |
 | Nothing here for this one | nothing |  |
 | … more that this one does not use | notNow |  |
@@ -461,7 +465,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Word | Where | In SPEC.md |
 |---|---|---|
 | Rings that play | what it does |  |
-| Rings | the work | yes |
+| Radar | the work | yes |
 | Shuffle | second act | yes |
 | Melody | section | yes |
 | Pattern | tab of Melody | yes |
@@ -487,7 +491,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Hits | tab of Drum | yes |
 | Drum effects | tab of Drum | yes |
 | View | view | yes |
-| Rings, Pad, Bloom | view: steps |  |
+| Radar, Pad, Bloom | view: steps | yes |
 | Points | points | yes |
 | 1, 2, 3, 4, 5, 6, 7, 8 | points: steps |  |
 | The rings are silent in this view. In Bloom, Rings over it brings them in | points: when it is not there |  |
@@ -512,27 +516,27 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | The rings are silent in this view. In Bloom, Rings over it brings them in | gap: when it is not there |  |
 | Root | root | yes |
 | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | root: steps |  |
-| Bloom has chords of its own. This is for Rings and Pad | root: when it is not there |  |
+| Bloom has chords of its own. This is for Radar and Pad | root: when it is not there |  |
 | Key | key | yes |
 | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | key: steps |  |
 | Scale | scale | yes |
 | Minor five, Major five, Dorian, Lydian, Minor, Major | scale: steps |  |
-| Bloom has chords of its own. This is for Rings and Pad | scale: when it is not there |  |
+| Bloom has chords of its own. This is for Radar and Pad | scale: when it is not there |  |
 | Progression | progression | yes |
 | i · VI · III · VII, i · iv, i · VII · VI · VII, i only | progression: steps |  |
-| Bloom has chords of its own. This is for Rings and Pad | progression: when it is not there |  |
+| Bloom has chords of its own. This is for Radar and Pad | progression: when it is not there |  |
 | Chords | chords | yes |
 | i · VI · III · VII, i · iv, i · VII · VI · VII, i only | chords: steps |  |
 | Chord length | chordLaps | yes |
-| Bloom has chords of its own. This is for Rings and Pad | chordLaps: when it is not there |  |
+| Bloom has chords of its own. This is for Radar and Pad | chordLaps: when it is not there |  |
 | Glide | glide | yes |
-| Bloom has chords of its own. This is for Rings and Pad | glide: when it is not there |  |
+| Bloom has chords of its own. This is for Radar and Pad | glide: when it is not there |  |
 | Chord centre | hCentre | yes |
-| Bloom has chords of its own. This is for Rings and Pad | hCentre: when it is not there |  |
+| Bloom has chords of its own. This is for Radar and Pad | hCentre: when it is not there |  |
 | Chord octaves | hSpan | yes |
-| Bloom has chords of its own. This is for Rings and Pad | hSpan: when it is not there |  |
+| Bloom has chords of its own. This is for Radar and Pad | hSpan: when it is not there |  |
 | Chord gap | hGap | yes |
-| Bloom has chords of its own. This is for Rings and Pad | hGap: when it is not there |  |
+| Bloom has chords of its own. This is for Radar and Pad | hGap: when it is not there |  |
 | Bloom progression | bloom-progression | yes |
 | Line cliché, Modal bloom, Top-note pedal, Planing, ii-V-I, Cluster | bloom-progression: steps |  |
 | This is heard in the view Bloom | bloom-progression: when it is not there |  |
@@ -1060,6 +1064,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Motion | motion | yes |
 | Moving, Still | motion: steps |  |
 | Record | record | yes |
+| Switch Record on and press Play. A take is a WAV file | record: line under it |  |
 | Lanes | lanes | yes |
 | Drums, Bass, Synth, Layer 1, Layer 2 | lanes: steps | yes |
 | Notes | notes | yes |
