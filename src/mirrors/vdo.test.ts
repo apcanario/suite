@@ -1,4 +1,4 @@
-import { among, FILM, host, OUT, Play, PlayFilm, POSTER, Screen, THEMES, without } from '#vdo';
+import { among, Display, FILM, host, OUT, Play, PlayFilm, POSTER, Screen, THEMES, without } from '#vdo';
 import { expect, test } from 'vitest';
 import type { Steps } from '../contract.ts';
 import vdo from './vdo.ts';
@@ -24,6 +24,7 @@ test('a scene can be taken out of a theme by its name: then nothing leads to it,
 });
 test('what the suite needs of Play is there, and the poster is on its pads and nowhere else', () => {
   const l = POSTER.scenes; expect(l.map(q => q.id)).toEqual([...WAYS]); expect(l.map(q => q.name)).toEqual(WAYS.map(w => WAY[w])); expect(themes()).not.toContain(POSTER.id); expect(among(themes)).toContain(POSTER.id); expect(themes()).toHaveLength(THEMES.length); expect(themes()).not.toContain(POSTER.id);
+  for (const name of NEEDS.display) expect(typeof (Display.prototype as unknown as Record<string, unknown>)[name], name).toBe('function');
   for (const name of NEEDS.play) expect(typeof (Play.prototype as unknown as Record<string, unknown>)[name], name).toBe('function'); const f = Object.getPrototypeOf(new PlayFilm(host, { work: S.work.film, desk: S.desk.film })) as Record<string, unknown>; for (const name of NEEDS.film) expect(typeof f[name], name).toBe('function');
 });
 test('what the suite needs of the page on the TV is there', () => { for (const name of SCREEN) expect(typeof (Screen.prototype as unknown as Record<string, unknown>)[name], name).toBe('function'); });

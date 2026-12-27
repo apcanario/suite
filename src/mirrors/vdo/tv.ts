@@ -34,11 +34,11 @@ async function unpack(t: string): Promise<Parts> {
 }
 
 type Message = Piece | { k: 'start'; s: { poster?: Saved } } | { k: 'go' } | { k: 'bye' };
-/** What the screen of vdo keeps for itself, and this file needs. */
+/** What the screen of vdo keeps for itself, and this file needs. A unit test holds the names in SCREEN; the fields are made with a page, so tests/page/tv.mjs finds one that is gone. */
 interface Inner { film: PlayFilm | null; canvas: HTMLCanvasElement; shownAt: number[]; late: number[]; asked: number[]; take(m: unknown): void; say(m: { k: string; sharp?: number }): void }
 export const SCREEN = ['take', 'say', 'size', 'draw', 'show', 'pace'];
 export class Tv {
-  readonly screen: Screen; both: PosterFilm | null = null; private in: Inner; private pieces = new Pieces(); private poster: { of: string; parts: Parts } | null = null; /** The name of the poster that came last: an older one may be ready after it. */ private last = '';
+  readonly screen: Screen; both: PosterFilm | null = null; private in: Inner; private pieces = new Pieces(); private poster: { of: string; parts: Parts } | null = null; /** The name of the poster that came last: an older one may be ready after it. */ private last = ''; /** So often a poster is asked for again that could not be read. */ private more = 2;
   constructor() {
     drawWith(address()); this.screen = new Screen(); const q = this.in = this.screen as unknown as Inner, was = { take: q.take.bind(q), say: q.say.bind(q) };
     q.take = m_ => { const m = m_ as Message; if (m.k === 'poster') { this.come(m); return; } was.take(m); if (m.k === 'start') { const s = m.s.poster; this.both = s ? this.lay(q.film!, s) : null; } else if (!q.film) this.both = null; };
@@ -50,6 +50,6 @@ export class Tv {
   private pen(w: number, h: number) { const q = this.in, c = q.canvas, now = clock(), of = q.asked.shift(); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } q.asked.length = 0; q.shownAt.push(now); if (of) q.late.push(now - of); return c.getContext('2d', { alpha: false }); }
   private come(m: Piece) {
     if (this.poster?.of === m.of) return; this.last = m.of; const t = this.pieces.add(m); if (!t) return;
-    void unpack(t).then(parts => { const close = (g: Parts) => g.parts.forEach(p => { if (p.picture instanceof ImageBitmap) p.picture.close(); }); if (this.last !== m.of || this.poster?.of === m.of) { close(parts); return; } if (this.poster) close(this.poster.parts); this.poster = { of: m.of, parts }; });
+    void unpack(t).then(parts => { const close = (g: Parts) => g.parts.forEach(p => { if (p.picture instanceof ImageBitmap) p.picture.close(); }); if (this.last !== m.of || this.poster?.of === m.of) { close(parts); return; } if (this.poster) close(this.poster.parts); this.poster = { of: m.of, parts }; this.more = 2; }).catch(() => { if (this.last === m.of && this.more-- > 0) this.in.say({ k: 'ready' }); });
   }
 }

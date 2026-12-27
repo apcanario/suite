@@ -49,7 +49,7 @@ What the suite adds (`src/mirrors/vdo/tv.ts`, `play.ts`):
 - **The poster goes over one time, as its parts:** shapes as numbers, letters as small pictures. The TV page has another address, so it has no storage of the phone and no font that was made in fnt. A text of the cable holds 200 KB, so the poster goes in pieces of 90,000 letters. Until it is there the TV keeps its last picture.
 - **All that the poster knows goes with the start of the film,** and that its parts are here is an act like that of a finger. So both change on the same step, whichever has the parts first.
 - **The tempo of rdr and grv goes with each step.** Their sound is only on the phone.
-- The limit of the flashes looks at the pictures of the TV too. While the TV is on, the phone draws the poster with fewer px and less often, as it does with the scenes.
+- The limit of the flashes looks at the pictures of the TV too: with quick presses of Invert at most two flashes in a second were counted there, for a scene and for the poster (on a machine that did four pages at once 2.5, one time: `backlog/10-vdo.md`, point 10). While the TV is on, the phone draws the poster with fewer px and less often, as it does with the scenes.
 
 Tried with two pages of two addresses and a stand-in for the app (`tests/page/tv.mjs`): after touches with two fingers, effects, pads and the beat of rdr, both films know the same to the last number, and the pictures are 1 to 2 of 255 apart. A page that is loaded again and a lost step begin anew; a pulled cable leaves the phone alone. `node tools/tv.mjs <dist of before>` makes the picture above.
 **Not tried:** the native part with this page, a phone, a TV.
