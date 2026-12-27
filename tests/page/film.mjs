@@ -92,4 +92,44 @@ test.describe('vdo', () => {
     test.setTimeout(60000); const { page, h, end } = await open(browser, size), bad = [], look = async where => { bad.push(...(await page.evaluate(() => [...document.querySelectorAll('#app button, #app input')].filter(e => !e.closest('.strip-words') && e.offsetParent && getComputedStyle(e).visibility !== 'hidden').map(e => [e.textContent || e.type, e.getBoundingClientRect(), e.tagName === 'BUTTON' ? e.scrollWidth - e.clientWidth : 0]).filter(([, r, o]) => r.width < 43.5 || r.height < 43.5 || r.left < -1 || r.right > innerWidth + 1 || o > 1).map(([n, r, o]) => `${n} ${Math.round(r.width)} x ${Math.round(r.height)}${o > 1 ? ' cut' : ''}`))).map(t => `${where}: ${t}`)); };
     await look('simple'); await page.getByRole('radio', { name: 'Advanced' }).tap(); for (const [s, tabs] of await page.evaluate(() => suite.m.sections.map(s => [s.name, s.tabs.filter(t => t.when?.(suite.run.s) ?? true).map(t => t.name)]))) for (const t of tabs) { await page.evaluate(([s, t]) => suite.f.open(s, t), [s, t]); await h.wait(60); await look(`${s}, ${t}`); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${size[0]}-adv-${s}-${t}.png` }); } expect(bad).toEqual([]); await end();
   });
+
+  test('each length that vdo offers can be chosen, and the longest one goes on its way: how long it takes is said, and Cancel stops it', async ({ browser }) => {
+    test.setTimeout(60000); const { page, h, end } = await open(browser); await page.waitForTimeout(500); const l = await page.evaluate(() => suite.run.control('seconds').steps(suite.run.s, null).map(q => q.name)); expect(l.slice(0, 4)).toEqual(['8 s', '15 s', '30 s', '60 s']);
+    await page.getByRole('radio', { name: 'Advanced' }).tap(); const out = page.locator('.sf-out'), files = page.locator('.sheet .files'); await out.tap();
+    for (const [i, name] of l.entries()) { await page.locator('.sheet').getByRole('radio', { name, exact: true }).tap(); expect(await page.evaluate(() => suite.run.control('seconds').get(suite.run.s))).toBe(i); await expect(files).toContainText(`-${name.endsWith('min') ? parseInt(name) * 60 : parseInt(name)}s.mp4`); }
+    console.log(`vdo in the suite, lengths: ${l.join(', ')}; the longest is ${await files.innerText()}`); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/lengths.png` });
+    await page.locator('.sheet .go .main').tap(); await expect(page.locator('.toast')).toHaveText(/^Making \d+ %, \d+ (s|min) to go$/, { timeout: 40000 }); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/to-go.png` }); await expect(out).toHaveText('Cancel'); await out.tap({ timeout: 40000 }); await expect(page.locator('.toast')).toHaveText('Stopped: no file was made'); await h.wait(100); await end();
+  });
+
+  /** Share in a browser whose share sheet ends with each of `ends`, one after the other: the name of an error, or '' when it was shared. */
+  const sharing = async (browser, ends, by) => {
+    const o = await open(browser, [390, 844]), { page } = o; if (by) { await page.evaluate(id => suite.go(id), by); await page.waitForFunction(id => suite.run.m.id === id, by); await page.evaluate(() => suite.go('vdo')); await page.waitForFunction(() => suite.run.n?.scene); } await page.evaluate(ends => { globalThis.made = 0; globalThis.sent = []; navigator.canShare = () => true; navigator.share = async ({ files }) => { sent.push(files[0].name); const e = ends.shift(); if (e) throw new DOMException('', e); }; suite.run.make = async () => { made++; return [{ name: 'film.mp4', type: 'video/mp4', bytes: new Blob([new Uint8Array(5000)]) }]; }; }, ends);
+    await page.getByRole('radio', { name: 'Advanced' }).tap(); await page.locator('.sf-out').tap(); return { ...o, toast: page.locator('.toast'), share: page.locator('.sheet .go').getByRole('button', { name: 'Share' }), count: () => page.evaluate(() => [made, sent.length]) };
+  };
+  test('a share sheet that was closed: the film is not lost, the next tap opens the sheet with it again', async ({ browser }) => {
+    const { share, count, end } = await sharing(browser, ['AbortError', 'AbortError', '']); await share.tap(); await expect.poll(count).toEqual([1, 1]); await share.tap(); await expect.poll(count, 'it was made once').toEqual([1, 2]); await share.tap(); await expect.poll(count).toEqual([1, 3]); await share.tap(); await expect.poll(count, 'it was shared: the next one is a new one').toEqual([2, 4]); await end();
+  });
+  test('a film that waits for Share goes out only while all that made it is as it was; a second tap while the sheet is open says nothing', async ({ browser }) => {
+    const { page, share, count, toast, end } = await sharing(browser, Array(9).fill('AbortError'), 'rdr'); const tap = async (n, why) => { await share.tap(); await expect.poll(count, why).toEqual(n); };
+    await tap([1, 1], 'made'); await tap([1, 2], 'the same'); await page.evaluate(() => suite.run.put(s => ({ ...s, desk: { ...s.desk, poster: { ...s.desk.poster, frames: 60 } } }))); await tap([2, 3], 'other frames');
+    await page.evaluate(() => { suite.run.put(s => ({ ...s, work: { ...s.work, film: { ...s.work.film, source: 'mic' }, lent: 'rdr' } })); }); await tap([3, 4], 'another app is heard');
+    await page.evaluate(() => { const r = suite.runs.get('rdr'); r.s = { ...r.s, work: { ...r.s.work, changed: 1 } }; }); await tap([4, 5], 'that app plays something else');
+    await page.evaluate(() => { navigator.share = async () => { sent.push(''); throw new DOMException('', 'InvalidStateError'); }; suite.say(''); }); await tap([4, 6], 'the sheet is open'); expect(await toast.innerText()).not.toContain('did not work'); await tap([4, 7], 'and the film stays'); await end();
+  });
+  test('a browser that refuses to share a large film: the film is saved, not thrown away; another error is said', async ({ browser }) => {
+    const { page, share, count, toast, end } = await sharing(browser, ['NotAllowedError', 'NotAllowedError', 'DataError']); await share.tap(); await expect(toast).toHaveText('Ready. Tap Share again');
+    const come = page.waitForEvent('download'); await share.tap(); expect((await come).suggestedFilename()).toBe('film.mp4'); await expect(toast).toHaveText('Saved: film.mp4'); expect(await count()).toEqual([1, 2]); await share.tap(); await expect(toast).toHaveText('That did not work'); await end();
+  });
+  for (const [width, height] of [[360, 640], [390, 844], [844, 390], [1024, 768]]) test(`how long an export takes stands on one line, also at its longest, and inside its part of the page: ${width} x ${height}`, async ({ browser }) => {
+    const { page, end } = await open(browser, [width, height]); for (const mode of ['Simple', 'Advanced']) {
+      await page.getByRole('radio', { name: mode }).tap(); for (const left of [98, 290, 599940]) {
+        const r = await page.evaluate(async left => { const now = performance.now.bind(performance); let more = 0; performance.now = () => now() + more; suite.run.make = async tell => { more = 990000; tell(990000, 990000 + left * 1000); return []; }; await suite.files(); performance.now = now; const t = document.querySelector('.toast'), q = document.createRange(); q.selectNodeContents(t); const b = t.getBoundingClientRect(), hand = document.querySelector('.sf-hand').getBoundingClientRect(), side = suite.f.strip.V; return { text: t.textContent, lines: new Set([...q.getClientRects()].map(x => Math.round(x.y))).size, left: b.x, right: b.right, end: side ? hand.x : innerWidth }; }, left);
+        expect(r.text).toMatch(left < 100 ? / s to go$/ : / min to go$/); expect(r.lines, `${mode}: ${r.text}`).toBe(1); expect(r.left).toBeGreaterThanOrEqual(0); expect(r.right, `${mode}: ${r.text}`).toBeLessThanOrEqual(r.end);
+      }
+    } await end();
+  });
+  test('what takes minutes is said in minutes', async ({ browser }) => {
+    const { page, end } = await open(browser), said = left => page.evaluate(async left => { const now = performance.now.bind(performance); let more = 0; performance.now = () => now() + more; suite.run.make = async tell => { more = 10000; tell(10000, 10000 + left * 1000); return []; }; await suite.files(); performance.now = now; return document.querySelector('.toast').textContent; }, left);
+    expect(await said(50)).toMatch(/^Making 17 %, 5\d s to go$/); expect(await said(290)).toMatch(/^Making 3 %, 5 min to go$/); await end();
+  });
 });

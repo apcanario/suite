@@ -93,7 +93,7 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .sf-body h3 { font-size: 16px; padding: 10px 0 4px; } .sf-body .group + h3 + .group { border-top: 1px solid var(--strip-line); } .sf-body .group + h3 { margin-top: 12px !important; } .sf-body .group + .sr + .group { margin-top: 12px; padding-top: 6px; }
 
 /* what lies over the frame */
-.toast { position: absolute; left: 50%; top: 60px; z-index: 9; max-width: calc(100% - 32px); box-sizing: border-box; transform: translate(-50%, -12px); padding: 10px 16px; background: var(--strip-main); color: var(--strip-on-main); font-weight: 600; text-align: center; opacity: 0; visibility: hidden; transition: opacity .15s, transform .15s, visibility .15s; pointer-events: none; overflow-wrap: anywhere; }
+.toast { position: absolute; left: 50%; top: 60px; z-index: 9; width: max-content; max-width: calc(100% - 32px); text-wrap: balance; box-sizing: border-box; transform: translate(-50%, -12px); padding: 10px 16px; background: var(--strip-main); color: var(--strip-on-main); font-weight: 600; text-align: center; opacity: 0; visibility: hidden; transition: opacity .15s, transform .15s, visibility .15s; pointer-events: none; overflow-wrap: anywhere; }
 .toast.on { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
 .line { position: absolute; left: 0; right: 0; top: 0; z-index: 7; display: flex; gap: 6px; padding: calc(5px + env(safe-area-inset-top)) 8px 5px; background: var(--strip-main); }
 .line input { flex: 1; min-width: 0; height: 44px; box-sizing: border-box; border: 0; padding: 0 10px; background: var(--strip-on-main); color: var(--strip-main); font: 20px var(--font); user-select: text; -webkit-user-select: text; }
@@ -135,7 +135,7 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 .strip-frame[data-side=right] .sheet[data-is=menu], .strip-frame[data-side=left] .sheet[data-is=menu] { top: auto; right: 336px; bottom: 0; max-height: 100%; } .strip-frame[data-side=left] .sheet[data-is=menu] { left: 336px; right: auto; }
 [data-side=right] .veil { inset: 0 336px 0 0; } [data-side=left] .veil { inset: 0 0 0 336px; } @media (max-height: 500px) { .pass { display: none; } }
 [data-side=right] .stage, [data-side=left] .stage { padding: 24px; } @media (max-height: 500px) { [data-side=right] .stage, [data-side=left] .stage { padding: 8px; } }
-[data-side=right] .toast, [data-side=left] .toast { left: calc(50% - 168px); top: 24px; } [data-side=left] .toast { left: calc(50% + 168px); }
+[data-side=right] .toast, [data-side=left] .toast { left: calc(50% - 168px); top: 24px; max-width: calc(100% - 368px); } [data-side=left] .toast { left: calc(50% + 168px); }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 /* a mode of an app that has the page: the wrapper is away, and its key is there also on a phone that lies */
 #app[hidden] { display: none; }
