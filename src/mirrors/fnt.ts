@@ -17,7 +17,7 @@ export default mirror<Work, Desk, Seen>({
   read(raw) {
     const r = (raw ?? {}) as Partial<State<Work, Desk>>, w = work(), d = desk(), p = (r.work && typeof r.work === 'object' ? r.work : {}) as Partial<Work>, q = (r.desk && typeof r.desk === 'object' ? r.desk : {}) as Partial<Desk>;
     return {
-      work: { s: readSetting(p.s, typeof p.letters === 'string'), letters: VERSION, text: words(p.text, w.text), title: words(p.title, w.title), para: words(p.para, w.para), sheet: SHEETS[p.sheet as number] ? p.sheet! : 0, marks: p.letters === VERSION && Array.isArray(p.marks) ? /* marks for other letters say nothing about these */ TEN.filter(c => p.marks!.includes(c)) : [] },
+      work: { s: readSetting(p.s, typeof p.letters === 'string', p.letters), letters: VERSION, text: words(p.text, w.text), title: words(p.title, w.title), para: words(p.para, w.para), sheet: SHEETS[p.sheet as number] ? p.sheet! : 0, marks: p.letters === VERSION && Array.isArray(p.marks) ? /* marks for other letters say nothing about these */ TEN.filter(c => p.marks!.includes(c)) : [] },
       desk: { view: VIEWS.find(v => v === q.view) ?? d.view, letter: typeof q.letter === 'string' && [...q.letter].length === 1 && GLYPHS.includes(q.letter) ? q.letter : d.letter, was: q.was && typeof q.was === 'object' ? Object.fromEntries(Object.entries(q.was).filter(([, x]) => Array.isArray(x) && x.length === 2)) : {} },
     };
   },

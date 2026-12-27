@@ -1,12 +1,12 @@
 // The setting of fnt as plain data: what a person sees of it, how it is read back, its name in a file, and Shuffle.
-import { about, ALL, ends, faded, FAMILIES, FORMS, gOf, inside, inside9, known, resting, rounded, shown, since10c, START, STOPS, TESTS, type Deco, type Form, type Setting, type SliderKey } from '#fnt';
+import { about, ALL, ends, faded, FAMILIES, FORMS, gOf, inside, inside9, known, resting, rounded, shown, since10c, START, STOPS, TESTS, wholeThen, type Deco, type Form, type Setting, type SliderKey } from '#fnt';
 import type { St } from './types.ts';
 import { SHEETS } from './types.ts';
 
 /** The number that a person sees, and back. The place of the start gives the start itself, though it lies between two whole numbers. */
 export const seen = (k: SliderKey, s: Setting) => Math.round(shown(k, s[k]));
 export const within = (k: SliderKey, x: number) => x === Math.round(shown(k, START[k])) ? START[k] : Math.round(inside(k, x));
-export const same = (a: Setting, b: Setting) => ALL.every(([k]) => a[k] === b[k]) && a.a === b.a && gOf(a) === gOf(b) && JSON.stringify(a.deco ?? null) === JSON.stringify(b.deco ?? null) && a.style === b.style && (!a.style || (a.much ?? 0) === (b.much ?? 0));
+export const same = (a: Setting, b: Setting) => ALL.every(([k]) => a[k] === b[k]) && a.a === b.a && gOf(a) === gOf(b) && JSON.stringify(a.deco ?? null) === JSON.stringify(b.deco ?? null) && a.style === b.style && (!a.style || (a.much ?? 0) === (b.much ?? 0) && !a.whole === !b.whole);
 /** The forms of a setting; no form and no mix is none at all, as the engine has it. */
 export const withDeco = (s: Setting, d: Deco): Setting => { const { deco: _, ...rest } = s; return Object.keys(d.forms).length || d.two ? { ...rest, deco: d } : rest; };
 export const decoOf = (s: Setting): Deco => s.deco ?? { forms: {}, two: false };
@@ -16,28 +16,28 @@ const OLD: Partial<Record<SliderKey, [number, number]>> = { serifs: [0, 180] };
 /** Test 3, 5 and 6 as they were in letters 10c, by their place in TESTS. In fnt a kept test is always the test of today. */
 const WERE: Record<number, Partial<Setting>> = { 2: { serifs: 28, shape: 35, thick: 40 }, 4: { serifs: 26, shape: 42, thick: 44 }, 5: { serifs: 26, thick: 52 } };
 const plainOf = ({ style: _, much: __, ...s }: Setting) => s, testOf = (s: Setting) => TESTS.findIndex((t, i) => WERE[i] && same(s, { ...plainOf(t), ...WERE[i] }));
-/** `today`: the numbers are those of letters with styles. Older ones go the way of fnt itself (`unpack` in its settings.ts), so they draw the letters that they draw there. */
-export function readSetting(raw: unknown, today = true): Setting { const s = readNumbers(raw, today), i = today ? -1 : testOf(s); return i >= 0 ? { ...TESTS[i] } : rounded(today ? s : since10c(s)); }
+/** `today`: the numbers are those of letters with styles. Older ones go the way of fnt itself (`unpack` in its settings.ts), so they draw the letters that they draw there. `letters`: the version that the work was kept with. */
+export function readSetting(raw: unknown, today = true, letters?: string): Setting { const s = readNumbers(raw, today, letters), i = today ? -1 : testOf(s); return i >= 0 ? { ...TESTS[i] } : rounded(today ? s : since10c(s)); }
 /** The form of g that work was drawn with. While nobody had chosen it (null), any serif gave two storeys up to letters 10c, and Serifs from 35 on after that, once a drawn style
  *  on its way had made them smaller; where g rests in a style, the style says it. 35 is written out: it is how it was, whatever the engine does later. Now a number always stands there. */
 function gThen(s: Setting, today: boolean): number {
   if (s.g !== null) return s.g; if (!today) return s.serifs > 0 ? 100 : 0;
   return resting(s, 'g') ? about(s.style!).rest.g ?? 0 : faded(s).serifs >= 35 ? 100 : 0;
 }
-function readNumbers(raw: unknown, today: boolean): Setting {
+function readNumbers(raw: unknown, today: boolean, letters?: string): Setting {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>, s: Setting = { ...START };
   for (const [k] of ALL) { const v = r[k], [a, b] = !today && OLD[k] || ends(k), step = STOPS[k] ? 100 / (STOPS[k].length - 1) : 1; if (typeof v === 'number' && Number.isFinite(v)) s[k] = Math.max(a, Math.min(b, Math.round(v / step) * step)); }
   s.a = r.a === 100 ? 100 : 0; s.g = r.g === 0 || r.g === 100 ? r.g : null;
   if (typeof r.style === 'string' && known(r.style)) s.style = r.style; if (typeof r.much === 'number' && Number.isFinite(r.much)) s.much = Math.max(0, Math.min(100, Math.round(r.much)));
-  s.g = gThen(s, today);
+  s.g = gThen(s, today); if (s.style && r.whole === true || wholeThen(s, letters)) s.whole = true; // the g that was the whole drawing of its style stays so
   const d = r.deco as Partial<Deco> | undefined; if (!d || typeof d !== 'object') return s;
   return withDeco(s, { forms: Object.fromEntries(Object.entries(d.forms ?? {}).filter(([c, f]) => Object.hasOwn(FORMS, c) && FORMS[c].includes(f))), two: d.two === true });
 }
 
 /** The name in a saved file. It is the one that the real app gives, so the bytes are the same: which setting, and a code of its numbers. */
 export function family(all: Setting): string {
-  const i = TESTS.findIndex(t => same(t, all)), one = i < 0 ? all : TESTS[i], { deco, style, much, ...s } = one;
-  const code = ([...Object.values({ ...s, g: gOf(s) }), ...[...(deco ? JSON.stringify(deco) : '') + (style ? `${style}${much}` : '')].map(c => c.charCodeAt(0))].reduce((h, v) => Math.imul(h, 31) + v | 0, 7) >>> 0).toString(36).slice(-3).toUpperCase();
+  const i = TESTS.findIndex(t => same(t, all)), one = i < 0 ? all : TESTS[i], { deco, style, much, whole, ...s } = one;
+  const code = ([...Object.values({ ...s, g: gOf(s) }), ...[...(deco ? JSON.stringify(deco) : '') + (style ? `${style}${much}${whole ? 'g' : ''}` : '')].map(c => c.charCodeAt(0))].reduce((h, v) => Math.imul(h, 31) + v | 0, 7) >>> 0).toString(36).slice(-3).toUpperCase();
   return `Letter ${i < 0 ? 'Mine 1' : `Test ${i + 1}`} ${code}`;
 }
 
