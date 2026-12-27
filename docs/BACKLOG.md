@@ -210,6 +210,12 @@ A product with its own slices has no item that carries this. In the repo: `pytho
 
 ## Done
 
+### 18-kept-g · Kept fonts keep their g (S · closed 2026-12-27)
+
+SU-34. From letters 10g on (fnt pull request 37) the g of ten styles grows to the style, where up to 10f it was the whole drawing from Intensity 50 on with Serifs at 35 or more. A font that was kept before has the mark `whole` for the old one. The suite now reads, keeps and compares it, so its sync can take that fnt. How: `docs/fnt.md`.
+
+Not the same as before, as in fnt itself: Shape to another style and back takes the mark away, so the g grows then; Undo brings it back. And a kept font that had a growing g keeps a growing one: no slider makes it jump to the whole drawing any more.
+
 ### 17-one-g-in-simple · One g in Simple (S · closed 2026-12-27)
 
 SU-30. fnt gets the rule that no slider changes the form of g (its row FN-29, pull request 37 there). The suite has the rule already, so its sync can take that fnt. Picture: `docs/one-g.png`. The look and the reading "one storey" are the planner's; Pedro asked that one is the default and stays.

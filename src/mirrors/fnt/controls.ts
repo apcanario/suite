@@ -27,7 +27,7 @@ const FIVE = STOPS.bends!, square = (id: string, name: string): Steps<St, Seen> 
 /** The stops of Shape, out of the engine: the base letter, then each style. */
 const shape: Steps<St, Seen> = {
   id: 'shape', name: 'Shape', rows: ['Shape'], kind: 'steps', steps: () => SHAPES.map(q => ({ id: q ?? 'none', name: q ? about(q).name : 'None' })), get: s => Math.max(0, SHAPES.indexOf(s.work.s.style)),
-  set: (s, i) => { if (SHAPES[i] === s.work.s.style) return s; const to = { ...s.work.s }; choose(to, SHAPES[i]); return work(s, { s: to }); },
+  set: (s, i) => { if (SHAPES[i] === s.work.s.style) return s; const { whole: _, ...to } = s.work.s; /* the mark of a kept g is for its own style */ choose(to, SHAPES[i]); return work(s, { s: to }); },
 };
 const much: Range<St, Seen> = {
   id: 'much', name: 'Intensity', rows: ['Intensity'], kind: 'range', min: 0, max: 100, get: s => s.work.s.much ?? 0, set: (s, v) => !s.work.s.style || (s.work.s.much ?? 0) === v ? s : put(s, { much: v }), there: s => !!s.work.s.style, why: 'Needs a Shape',
