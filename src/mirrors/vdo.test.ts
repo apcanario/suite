@@ -1,8 +1,10 @@
-import { among, host, OUT, Play, PlayFilm, POSTER, THEMES, without } from '#vdo';
+import { among, FILM, host, OUT, Play, PlayFilm, POSTER, THEMES, without } from '#vdo';
 import { expect, test } from 'vitest';
 import type { Steps } from '../contract.ts';
 import vdo from './vdo.ts';
 import { NEEDS, themes } from './vdo/play.ts';
+import { short } from './vdo/moment.ts';
+import { host as mover } from './vdo/poster/host.ts';
 import { WAY } from './vdo/poster/controls.ts';
 import { WAYS } from './vdo/poster/types.ts';
 
@@ -22,4 +24,17 @@ test('a scene can be taken out of a theme by its name: then nothing leads to it,
 test('what the suite needs of Play is there, and the poster is on its pads and nowhere else', () => {
   const l = POSTER.scenes; expect(l.map(q => q.id)).toEqual([...WAYS]); expect(l.map(q => q.name)).toEqual(WAYS.map(w => WAY[w])); expect(themes()).not.toContain(POSTER.id); expect(among(themes)).toContain(POSTER.id); expect(themes()).toHaveLength(THEMES.length); expect(themes()).not.toContain(POSTER.id);
   for (const name of NEEDS.play) expect(typeof (Play.prototype as unknown as Record<string, unknown>)[name], name).toBe('function'); const f = Object.getPrototypeOf(new PlayFilm(host, { work: S.work.film, desk: S.desk.film })) as Record<string, unknown>; for (const name of NEEDS.film) expect(typeof f[name], name).toBe('function');
+});
+test('what the suite needs of the film is there', () => { for (const name of FILM) expect(typeof (host as unknown as Record<string, unknown>)[name], name).toBe('function'); });
+test('Keep: a film gives its moment, it is read back as it was, and the settings beside it stay', () => {
+  for (const t of THEMES) { const s = film({ theme: t.id, speed: 80 }); host.follow({ work: s.work.film, desk: s.desk.film }); const k = vdo.now!(s); expect(k.work.film.from?.row.length, t.id).toBeGreaterThan(0); expect({ ...k.work, film: { ...k.work.film, from: null, scene: '' } }).toEqual({ ...s.work, film: { ...s.work.film, scene: '' } }); expect(vdo.read(JSON.parse(JSON.stringify(k)))).toEqual(k); }
+});
+test('Keep: equal pieces of the echo are stored once, and each mark keeps its place', () => {
+  const loop = (v: number) => ({ kind: 'loop' as const, visit: { scene: 0, inks: [0, 1, 2] as [number, number, number], v: [v, 0, 0, 0] as [number, number, number, number], shift: 0 }, beats: 8 }), from = { row: [loop(.123456789)], at: 1, step: 0, round: 0, past: { row: [loop(.5), loop(.5), loop(.25), loop(.5)], of: [1, 2, 1, 1], u: [.1, .2, .3, .4, .5], part: 0 } };
+  expect(short(from)).toEqual({ ...from, row: [loop(.12346)], past: { ...from.past, row: [loop(.5), loop(.25), loop(.5)], of: [3, 1, 1] } }); expect(short(null)).toBeNull();
+});
+test('Keep: a poster that stands has no moment; what is stored of one is used only when all of it is there', () => {
+  const poster = (at: unknown) => ({ ...S, work: { ...S.work, show: 'poster' as const, poster: { ...S.work.poster, at } } }), of = (at: unknown) => vdo.read(JSON.parse(JSON.stringify(poster(at)))).work.poster.at, ears = { beat: .5, bass: 0, middle: 1, high: .2, all: .5, none: 0 }, at = { beat: 5.25, beats: 16, long: .5, ears, slow: ears };
+  expect(mover.on).toBe(false); const s = vdo.read(poster(null)); expect(vdo.now!(s)).toEqual(s); expect(of(at)).toEqual(at);
+  for (const bad of [undefined, null, 3, {}, { ...at, beat: 17 }, { ...at, beat: null }, { ...at, long: 0 }, { ...at, beats: 'x' }, { ...at, ears: { ...ears, bass: 2 } }, { ...at, slow: undefined }]) expect(of(bad), JSON.stringify(bad)).toBeNull();
 });

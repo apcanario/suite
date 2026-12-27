@@ -3,7 +3,7 @@ import type { Beat, Draw, Hand, Other, Parts } from '../../../contract.ts';
 import { Follower, listenTo, loopOf, OWN, SIZE } from './ear.ts';
 import { frame } from './film.ts';
 import { cast, type Cast, type Moment } from './ways.ts';
-import type { Seen, Source, St, Work } from './types.ts';
+import { EARS, type Seen, type Source, type St, type Work } from './types.ts';
 
 type H = Hand<St, Seen>;
 /** Posters whose parts stay in the memory. */
@@ -14,7 +14,7 @@ const key = (poster: unknown) => JSON.stringify(poster);
 export class Host {
   on = false; private others: Other[] = []; private hand: H | null = null; private s: St | null = null;
   private parts = new Map<string, Parts>(); private asked = new Map<string, Promise<Parts>>(); private casts = new WeakMap<Parts, Cast>(); private keys = new WeakMap<object, string>();
-  private pos = 0; private last = 0; private ear = new Follower(); private tap: { ctx: AudioContext; node: AnalyserNode; out: AudioNode; of: Source } | null = null; private end: (() => void) | null = null; private buf = new Float32Array(SIZE); private look = 0; private frame = 0; private turn = 0; private wrong = '';
+  private pos = 0; private last = 0; /** What the last picture of a film that runs has shown. */ private shown: Moment | null = null; /** The first picture after a kept one was opened is that moment itself. */ private first: Moment | null = null; /** Where the look at a change began. */ private began = 0; private ear = new Follower(); private tap: { ctx: AudioContext; node: AnalyserNode; out: AudioNode; of: Source } | null = null; private end: (() => void) | null = null; private buf = new Float32Array(SIZE); private look = 0; private frame = 0; private turn = 0; private wrong = '';
   /** The tempo of now. */ tempo: Beat = OWN; private known = false;
 
   // ---- the poster ----
@@ -31,7 +31,7 @@ export class Host {
   castOf(g: Parts, w: Work): Cast { const k = `${w.seed} ${w.order}`, had = this.casts.get(g); if (had?.key === k) return had; const c = cast(g, w); c.key = k; this.casts.set(g, c); return c; }
   /** The poster that stands in rstr now comes into the film. */
   async take(): Promise<boolean> {
-    const o = this.from(), hand = this.hand; if (!o || !hand) return false; const mark = o.mark(); try { const g = await o.give('parts'), poster = g.work as Work['poster']; this.keep(this.keyOf(poster), g); hand.put(s => ({ work: this.keyOf(s.work.poster) === this.keyOf(poster) ? s.work : { ...s.work, poster }, desk: { ...s.desk, mark } })); hand.draw(); return true; }
+    const o = this.from(), hand = this.hand; if (!o || !hand) return false; const mark = o.mark(); try { const g = await o.give('parts'), poster = g.work as Work['poster']; this.keep(this.keyOf(poster), g); hand.put(s => ({ work: this.keyOf(s.work.poster) === this.keyOf(poster) ? s.work : { ...s.work, at: null, poster }, desk: { ...s.desk, mark } })); hand.draw(); return true; }
     catch (e) { hand.say(e instanceof Error && e.message ? e.message : 'The poster did not come'); return false; }
   }
 
@@ -51,7 +51,13 @@ export class Host {
   /** The sounds that can be taken. */ can(id: string) { return id === 'none' || !this.others.length || !!this.others.find(o => o.id === id)?.sound; }
   playing() { return this.on; }
   play(s: St) { this.s = s; const q = this.source(s); if (q && !q.playing()) q.play(); this.begin(s); }
-  private begin(s: St) { this.on = true; this.look = 0; this.pos = 0; this.last = 0; this.ear = new Follower(); this.hear(s); this.hand?.draw(); }
+  private begin(s: St) { this.on = true; this.look = 0; this.start(s); this.hear(s); this.hand?.draw(); }
+  /** From the moment that was kept, or from the start of the loop. */
+  private start(s: St) { const m = s.work.at; this.pos = this.began = m?.beat ?? 0; this.last = 0; this.ear = new Follower(); this.first = this.shown = m; if (m) { this.ear.ears = { ...m.ears }; this.ear.slow = { ...m.slow }; } }
+  /** The state as it is on the screen, for Keep. A poster that stands is kept as it stands. */
+  seen(s: St): St { return this.on && this.shown ? { ...s, work: { ...s.work, at: short(this.shown) } } : s; }
+  /** A kept one was opened: a film that runs begins there, and one that stands shows it. */
+  opened(s: St) { this.s = s; this.look = 0; if (this.on) this.start(s); }
   stop() { this.on = false; this.deaf(); if (this.s) this.source(this.s)?.stop(); this.hand?.draw(); }
   leave() { this.on = false; this.look = 0; clearTimeout(this.turn); cancelAnimationFrame(this.frame); this.frame = 0; this.deaf(); }
   follow(s: St) {
@@ -60,7 +66,7 @@ export class Host {
     else if (was.work !== s.work && !this.on && was.work.poster === s.work.poster && !calm()) this.show();
   }
   /** A change of a film that stands still is seen for a moment, without its sound. */
-  private show() { if (!this.look) { this.pos = 0; this.last = 0; this.ear = new Follower(); } this.look = performance.now() + LOOK; const go = () => { this.frame = 0; if (this.on || !this.look) return; if (performance.now() > this.look && this.pos % 4 < .2) this.look = 0; this.hand?.draw(); if (this.look) this.frame = requestAnimationFrame(go); }; if (!this.frame) this.frame = requestAnimationFrame(go); }
+  private show() { if (!this.look) this.start(this.s!); this.look = performance.now() + LOOK; const go = () => { this.frame = 0; if (this.on || !this.look) return; if (performance.now() > this.look && mod(this.pos - this.began, 4) < .2) this.look = 0; this.hand?.draw(); if (this.look) this.frame = requestAnimationFrame(go); }; if (!this.frame) this.frame = requestAnimationFrame(go); }
 
   // ---- the sound ----
   private hear(s: St) { this.deaf(); const q = this.source(s), of = s.work.source; if (!q) return; this.end = q.listen((ctx, out) => { const node = ctx.createAnalyser(); node.fftSize = SIZE * 2; out.connect(node); this.tap = { ctx, node, out, of }; }); }
@@ -74,14 +80,16 @@ export class Host {
 
   // ---- the picture ----
   draw({ g, w, h, s, for: why }: Draw<St>): Seen | null | Promise<null> {
-    const small = why === 'kept', p = this.has(s.work); if (!p) { g.fillStyle = '#2c2c31'; g.fillRect(0, 0, w, h); const q = this.fetch(s.work).then(p => { if (small) frame(g, w, h, this.castOf(p, s.work), s.work, null); else this.hand?.draw(); return null; }); if (small) return q; q.catch(() => { this.wrong = 'The poster did not come'; }); return { seconds: s.work.seconds, ready: false, note: this.wrong }; }
-    const c = this.castOf(p, s.work); if (small || (!this.on && !this.look)) { frame(g, w, h, c, s.work, null); return small ? null : this.seen(s); }
-    const now = performance.now() / 1000, dt = this.last ? Math.min(.1, now - this.last) : 1 / 60; frame(g, w, h, c, s.work, this.clock(dt, s)); this.last = now; return this.seen(s);
+    const small = why === 'kept', p = this.has(s.work); if (!p) { g.fillStyle = '#2c2c31'; g.fillRect(0, 0, w, h); const q = this.fetch(s.work).then(p => { if (small) frame(g, w, h, this.castOf(p, s.work), s.work, s.work.at); else this.hand?.draw(); return null; }); if (small) return q; q.catch(() => { this.wrong = 'The poster did not come'; }); return { seconds: s.work.seconds, ready: false, note: this.wrong }; }
+    const c = this.castOf(p, s.work); if (small || (!this.on && !this.look)) { frame(g, w, h, c, s.work, s.work.at); return small ? null : this.told(s); }
+    const now = performance.now() / 1000, dt = this.last ? Math.min(.1, now - this.last) : 1 / 60, m = this.first ?? this.clock(dt, s); this.first = null; this.shown = m; frame(g, w, h, c, s.work, m); this.last = now; return this.told(s);
   }
-  private seen(s: St): Seen { return { seconds: Math.round(loopOf(s.work.seconds, this.tempo) * this.tempo.long * 10) / 10, ready: true, note: '' }; }
+  private told(s: St): Seen { return { seconds: Math.round(loopOf(s.work.seconds, this.tempo) * this.tempo.long * 10) / 10, ready: true, note: '' }; }
   /** For the tests and the export. */ get stats() { return { pos: this.pos, known: this.known, ears: { ...this.ear.ears }, posters: this.parts.size, hears: !!this.tap }; }
 }
 /** Pictures of the bench are given back by hand. */
 const close = (g: Parts) => { for (const p of g.parts) if (p.picture && 'close' in p.picture) p.picture.close(); };
+/** Three figures are finer than what is seen, and Kept can hold many. */
+const short = (m: Moment): Moment => { const n = (v: number) => Math.round(v * 1e3) / 1e3, of = (e: Moment['ears']) => Object.fromEntries(EARS.map(k => [k, Math.max(0, Math.min(1, n(e[k])))])) as Moment['ears']; return { beat: Math.min(m.beats, n(m.beat)), beats: m.beats, long: m.long, ears: of(m.ears), slow: of(m.slow) }; };
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 export const host = new Host();

@@ -9,7 +9,7 @@ import { ORDERS, read, start, WAYS, type Desk, type Seen, type St, type Work } f
 
 const any = (n: number) => Math.floor(Math.random() * n);
 /** Another way to move, other places, another order. The poster, the sound and the length stay. */
-const shuffle = (s: St): St => ({ ...s, work: { ...s.work, seed: any(1e9), way: WAYS[(WAYS.indexOf(s.work.way) + 1 + any(WAYS.length - 1)) % WAYS.length], order: ORDERS[any(ORDERS.length)], amount: 45 + 5 * any(10), pace: 3 + any(4) } });
+const shuffle = (s: St): St => ({ ...s, work: { ...s.work, at: null, seed: any(1e9), way: WAYS[(WAYS.indexOf(s.work.way) + 1 + any(WAYS.length - 1)) % WAYS.length], order: ORDERS[any(ORDERS.length)], amount: 45 + 5 * any(10), pace: 3 + any(4) } });
 const three = (r: string) => [`${r}-way`, `${r}-ear`, `${r}-amount`];
 
 export default mirror<Work, Desk, Seen>({
@@ -21,7 +21,7 @@ export default mirror<Work, Desk, Seen>({
     { name: 'Parts', tabs: [{ name: 'Title', controls: three('title') }, { name: 'Small text', controls: three('small') }, { name: 'Shapes', controls: three('shape') }, { name: 'Planes', controls: three('plane') }] },
     { name: 'Loop', tabs: [{ name: 'Length', controls: ['seconds'] }, { name: 'Poster', controls: ['poster', 'follow'] }] },
   ],
-  menu: [], second: { name: 'Next', run: shuffle }, keep: { name: 'Kept' }, undo: true,
+  menu: [], second: { name: 'Next', run: shuffle }, keep: { name: 'Kept' }, undo: true, now: s => host.seen(s), opened: s => host.opened(s),
   meet: (others, hand) => host.meet(others, hand), hears: s => s.work.source === 'none' ? null : s.work.source,
   sound: { playing: () => host.playing(), play: s => host.play(s), stop: () => host.stop(), follow: s => host.follow(s), leave: () => host.leave() },
   work: {
@@ -30,7 +30,7 @@ export default mirror<Work, Desk, Seen>({
     tap: (_x, _y, hand) => { host.playing() ? host.stop() : host.play(hand.s); hand.draw(); },
   },
   // "Use in" on rstr: the poster comes in, also when this film does not follow rstr
-  takes: { parts: { job: async (s, g: Parts) => ({ s: { ...s, work: { ...s.work, poster: host.given(g) } } }), go: 'way' } },
+  takes: { parts: { job: async (s, g: Parts) => ({ s: { ...s, work: { ...s.work, at: null, poster: host.given(g) } } }), go: 'way' } },
   out: { controls: ['out-frames', 'out-sound'], simple: ['out-frames', 'out-sound'], make, line, busy },
 });
 Object.assign(globalThis, { mover: host }); // for the tests: no other code reads it

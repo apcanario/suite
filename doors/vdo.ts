@@ -32,5 +32,10 @@ for (const t of THEMES) if (OUT[t.id]) Object.assign(t, without(t, OUT[t.id]));
 export const drawWith = (address: string) => { Object.assign(host, { stream: new Stream(address) }); };
 /** All that vdo hears passes these sounds. */
 export const hearWith = (sounds: Sounds) => { Object.assign(host, { sounds }); };
+/** What `begin` uses of the film and vdo keeps for itself. A new version that lacks one of them is found by the test "what the suite needs of the film". */
+export const FILM = ['change', 'set'] as const;
+/** The film begins again at the moment that its state has stored (`from`). By itself a running film would walk to that scene on a beat, and not to the moment. The last picture
+ *  goes out over the new one, as with another theme, so quick changes do not flash. */
+export const begin = (s: Parameters<typeof host.follow>[0]) => { const h = host as unknown as Record<typeof FILM[number], (s?: unknown) => void>; h.change(); h.set(s); };
 /** The person went to another app of the suite. vdo goes on by itself when its page comes back; here it must not, while it is in the back. */
 export const rest = () => { host.leave(); Object.assign(host, { away: false }); };

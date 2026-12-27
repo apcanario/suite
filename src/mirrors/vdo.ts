@@ -1,10 +1,11 @@
 // vdo in the suite: the film of the real app on its own engine, and the poster of rstr, in motion. Show chooses between them.
 // Both can hear rdr, grv or esc. docs/vdo.md tells the rest.
 import { APPS } from '../names.ts';
-import { drawWith, film, hearWith, host, rest, type Desk as FilmDesk, type Seen as FilmSeen, type Work as FilmWork } from '#vdo';
+import { begin, drawWith, film, hearWith, host, rest, type Desk as FilmDesk, type Seen as FilmSeen, type Work as FilmWork } from '#vdo';
 import { address } from '../bench/page.ts';
 import { mirror, type Control, type Hand, type Other, type Parts, type Section, type State, type Steps } from '../contract.ts';
 import { handOf, whole, type Half } from './vdo/half.ts';
+import { short } from './vdo/moment.ts';
 import { Lent } from './vdo/lent.ts';
 import { Pads } from './vdo/play.ts';
 import { cross } from '../shell/icons.ts';
@@ -72,6 +73,7 @@ function follow(s: St) {
   // vdo sees one live source; that it is another app now only the suite knows
   if (was && was.work.lent !== s.work.lent && was.work.film.source === s.work.film.source && host.playing()) clock = window.setTimeout(() => { if (host.playing()) void lent.start('mic', 0); }, 320);
 }
+const brief = (s: F): F => ({ ...s, work: { ...s.work, from: short(s.work.from) } });
 const half = (s: St): { sound?: { playing(): boolean } } => s.work.show === 'film' ? film : poster;
 function play(s: St) { hears(s); if (s.work.show === 'film') film.sound!.play(FILM.of(s)); else poster.sound!.play(POSTER.of(s)); }
 
@@ -83,7 +85,7 @@ function perform(h: Hand<St, N>, back: () => void) {
   pads ??= new Pads({ lent, voice, others: () => others, poster: () => POSTER.of(hand!.s) }, LENDERS.map(id => ({ id, name: APPS[id] })), cross(), W.home); Object.assign(globalThis, { pads }); // for the tests
   pads.open({ film: p ? { ...f, work: { ...f.work, source: id ? 'mic' : 'none' } } : f, poster: p, lent: id }, e => {
     const id = e.lent as Lender | null, q = e.poster; if (q) host.sounds.stop();
-    h.put(s => ({ work: { ...s.work, show: q ? 'poster' : 'film', film: e.work, lent: id, poster: q ? { ...s.work.poster, poster: q.poster, way: q.way, source: id ?? 'none' } : s.work.poster }, desk: q ? { ...s.desk, poster: { ...s.desk.poster, mark: q.mark } } : s.desk }));
+    h.put(s => ({ work: { ...s.work, show: q ? 'poster' : 'film', film: e.work, lent: id, poster: q ? { ...s.work.poster, poster: q.poster, at: null, way: q.way, source: id ?? 'none' } : s.work.poster }, desk: q ? { ...s.desk, poster: { ...s.desk.poster, mark: q.mark } } : s.desk }));
     // the picture goes on, and the sound with it
     if (!q) host.on = true; else if (!calm()) poster.sound!.play(POSTER.of(h.s)); back();
   });
@@ -106,6 +108,8 @@ export default mirror<Work, Desk, N>({
     { name: 'Sound', tabs: [...own(4), ...tabs('Sound')] },
   ],
   menu: [], keep: { name: 'Kept' }, undo: true,
+  // each half knows its own moment
+  now: s => s.work.show === 'film' ? FILM.put(s, brief(film.now!(FILM.of(s)))) : POSTER.put(s, poster.now!(POSTER.of(s))), opened: s => { if (s.work.show === 'film') begin(FILM.of(s)); else poster.opened!(POSTER.of(s)); },
   // the same word in both: another scene, or another way to move
   second: { name: 'Next', run: (s, hand) => { const q = s.work.show === 'film' ? (film.second as { run(s: F, h: unknown): F | string }).run(FILM.of(s), handOf(hand, FILM)) : (poster.second as { run(s: P, h: unknown): P | string }).run(POSTER.of(s), handOf(hand, POSTER)); return typeof q === 'string' ? q : s.work.show === 'film' ? FILM.put(s, q as F) : POSTER.put(s, q as P); } },
   meet: (l, h) => { others = l; hand = h; now = h.s; enter(h.s); }, hears: lender,

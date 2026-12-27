@@ -33,6 +33,15 @@ test.describe('vdo, Poster', () => {
     await h.wait(500); await page.reload(); await here(); expect(await poster()).toBe(was); await end();
   });
 
+  test('Keep stores the moment of a poster that moves: it opens with the same picture, and Play goes on from there', async ({ browser }) => {
+    const { page, h, here, main, end } = await open(browser), rest = await look(page), at = () => page.evaluate(() => suite.run.kept[0].poster.at ?? null); await main.tap(); await page.waitForFunction(() => mover.stats.known && mover.stats.pos > 5); await page.getByRole('button', { name: 'Keep' }).tap(); const was = await at(); expect(was?.beat).toBeGreaterThan(4); await main.tap(); await h.wait(150); expect(await look(page), 'it stands as before').toBe(rest);
+    await h.choose('suite:kept'); await h.wait(250); const kept = await look(page); expect(kept, 'the moment').not.toBe(rest); expect(await page.evaluate(() => { const c = document.createElement('canvas'), s = suite.run.stage; c.width = s.width; c.height = s.height; suite.m.work.draw({ g: c.getContext('2d'), w: c.width, h: c.height, s: { ...suite.run.s, work: suite.run.kept[0] }, for: 'kept', ink: null, t: 0 }); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4 * 211) n = Math.imul(n ^ d[i] ^ d[i + 1] << 8 ^ d[i + 2] << 16, 16777619); return n; }), 'the picture under Kept is the same').toBe(kept); await h.wait(500); expect(await look(page), 'it stands').toBe(kept);
+    // kept while it stands there: the same thing
+    await page.getByRole('button', { name: 'Keep' }).tap(); expect(await page.evaluate(() => suite.run.kept.length)).toBe(1); await main.tap(); expect(await page.evaluate(() => mover.stats.pos)).toBeGreaterThan(was.beat - 2.1); await h.wait(600); expect(await look(page), 'it moves').not.toBe(kept); await main.tap();
+    await page.evaluate(() => dispatchEvent(new Event('pagehide'))); await page.reload(); await here(); await page.evaluate(() => suite.run.openKept(0)); await here(); await h.wait(250); expect(await at()).toEqual(was); expect(await look(page), 'after a reload').toBe(kept);
+    await page.getByRole('button', { name: 'Next' }).tap(); expect((await h.state()).work.poster.at, 'Next leaves it').toBeNull(); await end();
+  });
+
   test('the export: a film with its sound that a player opens, in the size of the poster; it can be stopped', async ({ browser }) => {
     test.setTimeout(60000); const { page, main, end } = await open(browser); await page.evaluate(() => suite.run.put(s => ({ ...s, work: { ...s.work, poster: { ...s.work.poster, seconds: 4 } } }))); await main.tap(); await page.waitForFunction(() => mover.stats.hears); const out = page.locator('.sf-out');
     await out.tap(); await main.tap(); await expect(out).toHaveText('Cancel'); await expect(page.locator('.toast')).toHaveText(/Making \d+ %, \d+ s to go/); await out.tap(); await expect(page.locator('.toast')).toHaveText('Stopped: no file was made'); await expect(out).toHaveText('Export');

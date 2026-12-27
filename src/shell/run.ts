@@ -66,13 +66,14 @@ export class Run {
 
   // ---- Keep ----
   keep(): 'kept' | 'already' | 'full' {
-    const t = JSON.stringify(this.s.work), at = this.kept.findIndex(k => JSON.stringify(k) === t);
+    const { work } = this.m.now?.(this.s) ?? this.s, t = JSON.stringify(work), at = this.kept.findIndex(k => JSON.stringify(k) === t);
     if (at >= 0) { this.keptAt = at; return 'already'; } if (this.kept.length >= KEPT) return 'full';
-    this.kept.push(this.s.work); this.keptAt = this.kept.length - 1; this.house.changed('kept'); this.house.save(); return 'kept';
+    this.kept.push(work); this.keptAt = this.kept.length - 1; this.house.changed('kept'); this.house.save(); return 'kept';
   }
-  /** The kept one at the point is the one on the screen. */
-  get shows() { return JSON.stringify(this.kept[this.keptAt]) === JSON.stringify(this.s.work); }
-  openKept(i: number) { const w = this.kept[i]; if (w === undefined) return; this.keptAt = i; this.put(s => ({ ...s, work: w })); }
+  /** The hand is on the number of a kept one, and it was not opened since. */ left = false;
+  /** The kept one at the point is the one on the screen. A thing that goes on by itself has left it when the hand comes again. */
+  get shows() { return !(this.m.now && this.left) && JSON.stringify(this.kept[this.keptAt]) === JSON.stringify(this.s.work); }
+  openKept(i: number) { const w = this.kept[i]; if (w === undefined) return; this.keptAt = i; this.left = false; this.put(s => ({ ...s, work: w })); if (this.m.opened) { this.m.opened(this.s); this.draw(); } }
   dropKept(i: number) { this.undo.push({ kept: [...this.kept], at: this.keptAt }); this.kept.splice(i, 1); this.keptAt = Math.max(0, Math.min(this.keptAt, this.kept.length - 1)); this.house.changed('kept'); this.house.save(); }
 
   // ---- the bench ----

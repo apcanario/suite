@@ -10,6 +10,7 @@ It has two halves, and Show, the first word on the strip, chooses between them:
 |---|---|
 | `src/mirrors/vdo.ts` | the mirror: it joins the two halves; Show, Sound, what runs |
 | `src/mirrors/vdo/half.ts` | turns a control of one half into one of the whole |
+| `src/mirrors/vdo/moment.ts` | the moment of a film in few letters, for Keep |
 | `src/mirrors/vdo/lent.ts` | the sound of another app, as a live source of vdo |
 | `doors/vdo.ts` | what the suite uses of the real app |
 | `src/mirrors/vdo/play.ts`, `doors/vdo-pads.ts` | Play pads: what the suite lays into the Play of vdo |
@@ -23,7 +24,8 @@ The themes of the real app go by their own tempo, Speed, and not by the one of r
 
 ## What is another one here than in the real app
 - **Play** has the poster and the other apps beside what vdo has (the next part), and a cross at the top in the place of its button Watch.
-- **Keep** stores the settings, and not the very moment on the screen: a kept film begins at the start of its scene. The real app has `now` in its contract for it; here that wants a yes (`backlog/10-vdo.md`).
+- **Keep** stores the moment on the screen beside the settings (`docs/keep-moment.png`). A kept film opens at that moment, also when it runs and also the second time; a tap on its number under Kept brings it back. The real app walks a running film to that scene on a beat; here it begins at the moment itself, and the last picture goes out over it in 0.7 s (`begin` in `doors/vdo.ts`). A poster that was kept while it moved stands as it stood then, and Play goes on from there; Next and a new poster leave that moment. With a sound the poster finds the bar of the sound again, so it can be up to half a bar beside the kept beat.
+  Not stored: what a sound did to a film of the own scenes in that moment. Things that were kept before open as they did, at the start of their scene. Undo after an opened film goes back to the settings from before, not to their moment. An export of a poster is still the whole loop, from its start.
 - The film goes on when the person comes back to the app, when it has no sound. With a sound it waits for Play, unless that sound is on.
 
 ## Play pads
