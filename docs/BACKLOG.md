@@ -151,6 +151,11 @@ From a fresh review by touch of all five, in the order of how much it hurts.
 
 ## Done
 
+### 16-store-pictures · STORE · The pictures of the store page (S)
+
+`npm run store` makes all of them, and `docs/play/sheet.png` shows them at one look. What is on each one and its caption: `docs/play/states.mjs`. The frame: `docs/play/look.mjs`. The limits of Play: `tests/store.test.mjs`.
+A change of a screen does not change a picture by itself: run the command again before an upload.
+
 ### 15-fnt-styles · SU-29 · The styles of fnt (M)
 
 How it stands: `docs/fnt.md`. Shuffle does not choose a drawn style yet: that is a wish for later, and no fault.
