@@ -94,7 +94,7 @@ export class Shell {
       after: w => { this.run.bench.hold = false; if (!w.k.startsWith('suite:') || w.k === KEPT) this.run.end(); this.run.bench.go(); this.refill(w); if (this.byHand && w.k === KEPT && !this.run.shows) this.again(); this.byHand = false; },
       chosen: w => { if (!this.extra) { this.word.set(this.m.id, w.k); this.prepare(w.k); if (w.k === KEPT && !this.run.shows) this.again(); } this.beside(); },
       sections: m.sections.map(s => ({ name: s.name, get tabs() { return tabs(s); }, all: (box: HTMLElement) => all(s, box) })),
-      placeOf: w => this.placeOf(w.k), optionOf: (section, tab, now) => this.optionOf(section, tab, now), onMode: mode => this.onMode(mode),
+      placeOf: w => this.placeOf(w.k), optionOf: (section, tab, now) => this.optionOf(section, tab, now), onMode: mode => this.onMode(mode), closed: () => { this.panel?.destroy(); this.panel = null; this.at = null; this.repaintActs(); },
     }, { mode: 'simple', left: this.prefs.left, words: { simple: W.simple, advanced: W.advanced, close: W.close, mode: W.mode, sections: W.sections, tabs: W.tabs } });
     this.root.append(this.toast); this.f.strip.locked = new Set(m.locked?.(this.run.s) ?? []); this.f.strip.paint(); this.f.refresh(); this.seenView = undefined; this.viewNow(); this.run.draw(); this.prepare(first); this.beside(); this.passes(); m.sound?.follow(this.run.s); this.lend(m.hears?.(this.run.s) ?? null); m.meet?.(this.others(m), this.run.hand); void this.renew(this.run); if (quiet) this.say(W.stopped(quiet));
     // an app that was open stands as it was left; a new one opens as the one before it
@@ -235,7 +235,8 @@ export class Shell {
   private seenView: unknown;
   /** The view changed by another way than its row. */
   private viewNow() { const r = this.run, c = r.m.views ? r.control(r.m.views) : undefined, was = this.seenView, now = c?.kind === 'steps' ? `${r.m.id} ${c.get(r.s, r.n)}` : ''; this.seenView = now; if (this.line && was !== undefined && was !== now) this.unwrite(); if (this.simple || this.view === 'kept' || c?.kind !== 'steps') return; if (was !== undefined && was !== now) this.toUse(); const at = c.get(r.s, r.n), l = c.steps(r.s, r.n).length; [...this.views.children].slice(0, l).forEach((b, i) => b.setAttribute('aria-pressed', String(i === at))); }
-  /** The open group has nothing for the new view: the panel goes to where that view has its first control of the strip. */
+  /** The open group has nothing for the new view: the panel goes to where that view has its first control of the strip. On its side a whole section is open, and its first
+   *  group counts: that is what stands in sight. */
   private toUse() {
     const r = this.run, q = this.panel && this.at, s = q && this.m.sections.find(s => s.name === q.section), list = s && (s.tabs.find(t => t.name === q.tab) ?? s.tabs[0]).controls; if (!list || list.some(id => { const c = r.control(id); return c && r.there(c); })) return;
     const id = this.m.strip(r.s, this.f.strip.V).find(id => id !== this.m.views && this.placeOf(id)), p = id && this.placeOf(id); if (p) this.f.open(p.section, p.tab);

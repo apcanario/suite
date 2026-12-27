@@ -118,7 +118,7 @@ f.setMode('advanced'); f.setSide('auto', true); f.setTheme('light'); f.strip.fol
 - **In every app the same words:** Shuffle (rdr and grv say Dice at home), Keep and Kept, Full, Pad for the view that a finger plays. More stands to the right in every list and slider.
 - **grv:** Jam, 1 to 99, is another jam in the same vibe: Shuffle as a number. A tap on a lane switches it, a hold opens it in Advanced. Its Lead, Arp, Pad and Drone groups show only in their own mode, as today.
 - **esc:** Sounds is any mix. Undo and Keep are there, as in every app; the real app has none.
-- **Lock** (rstr) works on the option that stands on the strip: Colour, Layout or Type. Graphic is locked in Advanced. In Advanced and on a tablet the button names what it locks. Where it has nothing to lock it is grey, and a tap says what it is for.
+- **Lock** (rstr) works on the option that stands on the strip: Colour, Layout or Type. Graphic is locked in Advanced. In Advanced, and where the strip stands upright, the button names what it locks. Where it has nothing to lock it is grey, and a tap says what it is for.
 - **View** stands first on the strip in every app that has views.
 
 ## 9. The wrapper and the mirrors

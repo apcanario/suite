@@ -231,7 +231,7 @@ function choice(cls, label, names, now, pick, role = 'radio') {
  * The frame of an app: top line, the work, and below it (or at one side) the strip or the panel, and the acts.
  * app: { name, foot: Element (stands first among the acts, and stays), work: Element, options() -> [option], first: key, acts() -> [{ name, main, on, off, dim, act() }] (dim: grey, and a tap says why), top: [Element],
  *        sections: [{ name, tabs: [{ name, fill(element) }] }], placeOf(option) -> { section, tab }, optionOf(section, tab) -> key,
- *        before, after, chosen, onMode(mode) }
+ *        before, after, chosen, onMode(mode), opened({ section, tab }), closed() }
  * Gives { strip, mode, setMode, setSide, setTheme, refresh, open, close }.
  */
 export function frame(root, app, set = {}) {
@@ -264,7 +264,7 @@ export function frame(root, app, set = {}) {
     drawActs();
   }
   function openAt(section, tab) { open = { section, tab }; drawLow(); app.opened && app.opened(open); }
-  function close(focus) { const s = open?.section; open = null; drawLow(); if (focus) [...low.querySelectorAll('.sf-sections button')].find(q => q.dataset.name === s)?.focus({ preventScroll: true }); }
+  function close(focus) { const s = open?.section; open = null; drawLow(); if (!open && app.closed) app.closed(); if (focus) [...low.querySelectorAll('.sf-sections button')].find(q => q.dataset.name === s)?.focus({ preventScroll: true }); }
   /** The chosen option and its value stay: Advanced opens where that option is, Simple comes back to it. */
   function setMode(m) { if (m === mode) return; strip.letGo(); if (m === 'advanced') { strip.end(); open = (app.placeOf && app.placeOf(strip.word)) || { section: app.sections[0].name }; } else { const k = open && app.optionOf && app.optionOf(open.section, open.tab, chosen); if (k) chosen = k; } mode = m; drawTop(); drawLow(); app.onMode && app.onMode(m); }
   let was = null; const ro = new ResizeObserver(() => { const s = isSide() && (root.clientHeight >= 700 ? 2 : 1); if (s !== was) { was = s; drawLow(); } }); ro.observe(root);

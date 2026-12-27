@@ -45,7 +45,7 @@ Old: since the first page came, the same grid of nine points opens the same fiel
 
 ## 4. The panel of rdr
 - Seen on a phone too: in Pad and Bloom the panel stood on Melody, with "Nothing here for this one".
-- Done in the wrapper, for every app: when the open group has nothing for the new view, the panel goes to the first control that this view has on the strip. A group that has something stays.
+- Done in the wrapper, for every app: when the open group has nothing for the new view, the panel goes to the first control that this view has on the strip. A group that has something stays. On a tablet on its side a section shows all its groups, and the first one counts, because that is what stands in sight. A panel that the person closed stays closed.
 
 ## 5. Bloom, and Shuffle in rdr
 - Done: Bloom says "Play here, Hold a line" until a finger has held one, as the pad does. A line can now be played everywhere where it is seen; far at the left it was silent.
@@ -57,7 +57,7 @@ Dropped: "no pictures on the strip". The picture is the work itself: it shows ea
 
 ## 7. The words of a poster, and Lock
 - Done: rstr says "Tap the poster to change its words" when it opens, until the person has done it once. In fnt the button Your text says it; in vdo a poster has its words from rstr.
-- Done: where Lock has nothing to lock it is grey, and a tap says what it is for. In Advanced, and on a tablet in both modes, it says what it locks: "Lock Colour", then "Colour locked". On a phone in Simple the word stands right over the strip, so the button keeps its short word and its width.
+- Done: where Lock has nothing to lock it is grey, and a tap says what it is for. In Advanced, and in Simple where the strip stands upright, it says what it locks: "Lock Colour", then "Colour locked". Where the strip lies the word stands right over it, so the button keeps its short word and its width.
 
 ## 8. View first
 Done: View is the first word of the strip in fnt too. In vdo the first word is Show, which has that place there; rstr has no views.
@@ -70,7 +70,7 @@ Done: View is the first word of the strip in fnt too. In vdo the first word is S
 ## 10. The four small things
 - On its side the words beside the strip fade where more of them follow.
 - A phone on its side: figures at the edge of the strip were cut. They now fade before they reach it.
-- Kept pictures: those of rdr have only rings and dots, large; those of grv only the parts that play, over the whole width. The button that deletes one stands on its picture also beside a taller one.
+- Kept pictures: those of rdr have only rings, dots and the points that play, large; those of grv only the parts that play, over the whole width. The button that deletes one stands on its picture also beside a taller one.
 - A poster, a film with a format and each kept picture have a fine edge.
 
 ## For Pedro
