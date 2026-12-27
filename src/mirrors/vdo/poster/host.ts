@@ -1,7 +1,8 @@
 // The film while it runs: which poster, which sound, where in the loop. It asks the wrapper for the poster and the sound of the others.
 import type { Beat, Draw, Hand, Other, Parts } from '../../../contract.ts';
 import { Follower, listenTo, loopOf, OWN, SIZE } from './ear.ts';
-import { frame } from './film.ts';
+import { paint, shoot } from './film.ts';
+import { press, print, Seat } from './press.ts';
 import { cast, type Cast, type Moment } from './ways.ts';
 import { EARS, type Seen, type Source, type St, type Work } from './types.ts';
 
@@ -37,13 +38,13 @@ export class Host {
 
   /** For Play, where this half may never have been in front: the poster of now, by the same rule as when it comes to the front. `mark`: it is a new one of rstr. */
   async stage(s: St, others: Other[]): Promise<{ parts: Parts; poster: Work['poster']; mark: string }> {
-    this.others = others; const o = this.from(); if (!o) throw new Error('No poster is here'); const mark = o.mark();
+    this.others = others; press.back(); const o = this.from(); if (!o) throw new Error('No poster is here'); const mark = o.mark();
     if (s.desk.follow && mark !== s.desk.mark) { const g = await o.give('parts'), poster = g.work as Work['poster']; this.keep(this.keyOf(poster), g); return { parts: g, poster, mark }; } return { parts: await this.fetch(s.work), poster: s.work.poster, mark: s.desk.mark };
   }
 
   // ---- the wrapper ----
   meet(others: Other[], hand: H) {
-    this.others = others; this.hand = hand; const o = this.from(), s = hand.s; this.s = s; if (o && s.desk.follow && o.mark() !== s.desk.mark) void this.take(); else this.fetch(s.work).then(() => hand.draw(), () => {});
+    this.others = others; this.hand = hand; press.back(); const o = this.from(), s = hand.s; this.s = s; if (o && s.desk.follow && o.mark() !== s.desk.mark) void this.take(); else this.fetch(s.work).then(() => hand.draw(), () => {});
     // the sound that was on goes on, and the film with it
     if (this.source(s)?.playing() && !calm()) this.begin(s);
   }
@@ -59,7 +60,7 @@ export class Host {
   /** A kept one was opened: a film that runs begins there, and one that stands shows it. */
   opened(s: St) { if (!s.work.at) return; this.s = s; this.look = 0; if (this.on) this.start(s); }
   stop() { this.on = false; this.deaf(); if (this.s) this.source(this.s)?.stop(); this.hand?.draw(); }
-  leave() { this.on = false; this.look = 0; clearTimeout(this.turn); cancelAnimationFrame(this.frame); this.frame = 0; this.deaf(); }
+  leave() { this.on = false; this.look = 0; clearTimeout(this.turn); cancelAnimationFrame(this.frame); this.frame = 0; this.deaf(); this.seat.leave(); press.leave(); /* the page is away: what stands is drawn again when it comes back */ if (document.hidden) document.addEventListener('visibilitychange', () => this.hand?.draw(), { once: true }); }
   follow(s: St) {
     const was = this.s; this.s = s; if (!was || was === s) return; if (was.work.poster !== s.work.poster) void this.fetch(s.work).then(() => this.hand?.draw(), () => {});
     if (was.work.source !== s.work.source && this.on) { this.deaf(); clearTimeout(this.turn); this.turn = window.setTimeout(() => { if (!this.on || !this.s) return; const q = this.source(this.s); if (q && !q.playing()) q.play(); this.hear(this.s); }, 320); }
@@ -79,12 +80,22 @@ export class Host {
   }
 
   // ---- the picture ----
+  private seat = new Seat(() => this.hand?.draw());
   draw({ g, w, h, s, for: why }: Draw<St>): Seen | null | Promise<null> {
-    const small = why === 'kept', p = this.has(s.work); if (!p) { g.fillStyle = '#2c2c31'; g.fillRect(0, 0, w, h); const q = this.fetch(s.work).then(p => { if (small) frame(g, w, h, this.castOf(p, s.work), s.work, s.work.at); else this.hand?.draw(); return null; }); if (small) return q; q.catch(() => { this.wrong = 'The poster did not come'; }); return { seconds: s.work.seconds, ready: false, note: this.wrong }; }
-    const c = this.castOf(p, s.work); if (small || (!this.on && !this.look)) { frame(g, w, h, c, s.work, s.work.at); return small ? null : this.told(s); }
-    const now = performance.now() / 1000, dt = this.last ? Math.min(.1, now - this.last) : 1 / 60, m = this.first ?? this.clock(dt, s); this.first = null; this.shown = m; frame(g, w, h, c, s.work, m); this.last = now; return this.told(s);
+    const small = why === 'kept', p = this.has(s.work), alone = (p: Parts, here?: () => void) => print(g, p, shoot(w, h, this.castOf(p, s.work), s.work, s.work.at), undefined, here);
+    // many are asked at once under Kept, and the parts of a few stay: so one with a finish gets its parts when its turn comes
+    if (small && (p ? press.on(p) : s.work.poster.finish !== 'clean')) return press.still(async here => alone(await this.fetch(s.work), here)).then(() => null);
+    if (!p) { g.fillStyle = '#2c2c31'; g.fillRect(0, 0, w, h); const q = this.fetch(s.work).then(async p => { if (small) await alone(p); else this.hand?.draw(); return null; }); if (small) return q; q.catch(() => { this.wrong = 'The poster did not come'; }); return { seconds: s.work.seconds, ready: false, note: this.wrong }; }
+    const c = this.castOf(p, s.work); if (small) { paint(g, w, h, p, shoot(w, h, c, s.work, s.work.at)); return null; }
+    if (!this.on && !this.look) return this.told(s, this.put(g, w, h, c, s.work, s.work.at, true));
+    const now = performance.now() / 1000, dt = this.last ? Math.min(.1, now - this.last) : 1 / 60, m = this.first ?? this.clock(dt, s); this.first = null; this.shown = m; this.put(g, w, h, c, s.work, m, false); this.last = now; return this.told(s);
   }
-  private told(s: St): Seen { return { seconds: Math.round(loopOf(s.work.seconds, this.tempo) * this.tempo.long * 10) / 10, ready: true, note: '' }; }
+  /** On the screen. False: the finish of a picture that stands is on its way, and what is there comes first. */
+  private put(g: Draw<St>['g'], w: number, h: number, c: Cast, work: Work, m: Moment | null, stands: boolean): boolean {
+    const shot = shoot(w, h, c, work, m), key = stands ? JSON.stringify(shot) : '', got = press.on(c.of) ? this.seat.ask(c.of, shot, key) : null; if (got) g.drawImage(got.picture, 0, 0, w, h); else paint(g, w, h, c.of, shot); return !press.on(c.of) || got?.key === key;
+  }
+  private told(s: St, ready = true): Seen { return { seconds: Math.round(loopOf(s.work.seconds, this.tempo) * this.tempo.long * 10) / 10, ready, note: '' }; }
+  /** For the tests: the finishes that are ready to lie over the film, and the pictures that came with one. */ get sheets() { return press.stats; } get pictures() { return this.seat.count; }
   /** For the tests and the export. */ get stats() { return { pos: this.pos, known: this.known, ears: { ...this.ear.ears }, posters: this.parts.size, hears: !!this.tap }; }
 }
 /** Pictures of the bench are given back by hand. */

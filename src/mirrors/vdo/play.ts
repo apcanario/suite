@@ -5,9 +5,10 @@ import { among, Calm, host, nextBar, Play, POSTER, THEMES, type PlayFilm } from 
 import type { Other, Parts } from '../../contract.ts';
 import type { Lent } from './lent.ts';
 import { Follower, loopOf } from './poster/ear.ts';
-import { parts } from './poster/film.ts';
+import { paint, type Shot } from './poster/film.ts';
 import { host as mover } from './poster/host.ts';
-import { dice, type Cast, type Moment } from './poster/ways.ts';
+import { press, Seat, type Got } from './poster/press.ts';
+import { dice, poses, type Cast, type Moment } from './poster/ways.ts';
 import { pack } from './tv.ts';
 import type { St as PosterSt, Way, Work as PosterWork } from './poster/types.ts';
 
@@ -81,7 +82,9 @@ export class PosterFilm {
   }
   private take(q: Saved) { Object.assign(this, q.plain); Object.assign(this.ear, q.ear); const c = q.cue; this.cue = c && { ...c, with: c.with === 'cue' ? this.in.cue : c.with === 'after' ? this.in.after : c.with }; }
   /** The same film goes on in a new one of vdo: the light that was seen last counts there too, and so does a poster that is on its way. */
-  after(o: PosterFilm) { this.got = o.got; this.calm = o.calm; this.seen = o.seen; if (this.has === 1) this.fetch(); return this; }
+  after(o: PosterFilm) { this.got = o.got; this.calm = o.calm; this.seen = o.seen; this.seat = o.seat; if (this.has === 1) this.fetch(); return this; }
+
+  /** Play is closed. */ leave() { this.seat.leave(); }
 
   // ---- the pads ----
   private call(p: Pad, film: (p: Pad) => void, on: () => Pad, waits: () => (Pad & { at: number }) | null) {
@@ -119,20 +122,27 @@ export class PosterFilm {
   /** First the light, on the small picture: it says how much may come. All of it, as most of the time, is drawn straight on the screen: a copy of a large canvas costs more than the drawing. */
   private draw(w: number, h: number) {
     if (!this.got && this.of) this.got = this.ground.find(this.of); /* the TV has not got them yet: its last picture stays */ if (!this.got && !this.ground.load) return;
-    const c = this.c, f = this.f, l = this.light, cast = this.got && mover.castOf(this.got.parts, this.s.work), make = (g: Pen, w: number, h: number) => { if (cast) this.poster(g, w, h, cast); else { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); } };
-    const now = this.seen = this.clock, most = f.t - this.since < OVER ? Math.min(1, this.gone / (OVER * .3)) : 1; this.gone = 0; f.stats.shown++; const much = this.calm.let(l.of(w, h, make), l.w, l.h, now, most); if (much < 1) f.stats.held++; if (!much) return;
+    const c = this.c, f = this.f, l = this.light, cast = this.got && mover.castOf(this.got.parts, this.s.work), shot = cast && this.shot(w, h, cast), /* the picture with its finish is made beside the page: the light is counted on the one that is shown */ got = shot && press.on(cast.of) ? this.seat.ask(cast.of, shot) : null, make = (g: Pen, w: number, h: number, finish = true) => { if (cast) { this.face = { shot: got?.shot ?? shot!, got: finish ? got : null }; this.poster(g, w, h, cast); } else { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); } };
+    const now = this.seen = this.clock, most = f.t - this.since < OVER ? Math.min(1, this.gone / (OVER * .3)) : 1; this.gone = 0; f.stats.shown++; const much = this.calm.let(l.of(w, h, /* the finish stands still: it gives no flash */ (g, w, h) => make(g, w, h, false)), l.w, l.h, now, most); if (much < 1) f.stats.held++; if (!much) return;
     const g = much === 1 ? this.screen(w, h) : null; if (g) { g.globalAlpha = 1; make(g, w, h); return; } // a part of it, for some pictures only: half as sharp is enough, and a quarter of the copy
     const k = Math.max(w, h) > 700 ? .5 : 1, u = Math.round(w * k), v = Math.round(h * k); if (c.width !== u || c.height !== v) { c.width = u; c.height = v; } make(c.getContext('2d', { alpha: false })!, u, v); f.show(c, much);
   }
   /** The poster whole, on its own ground that fills the rest. The hand turns it and brings it nearer, and pushes its parts; the held effects are the ones of vdo, as this picture can have them. */
   private poster(g: Pen, w: number, h: number, c: Cast) {
+    const { shot, got } = this.face!;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; if (got) g.drawImage(got.picture, 0, 0, w, h); else paint(g, w, h, c.of, shot); const f = this.f;
+    if (f.held.has('glitch')) this.glitch(g, w, h); if (f.held.has('invert')) { g.globalCompositeOperation = 'difference'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; }
+  }
+  private seat = new Seat(); /** What `poster` draws: this moment, and its picture with the finish. */ private face: { shot: Shot; got: Got | null } | null = null;
+  /** Where the poster and its parts are now, on a picture of w x h. */
+  private shot(w: number, h: number, c: Cast): Shot {
     const f = this.f, m = Math.min(w, h), K = Math.min(w / c.of.w, h / c.of.h), X = (w - c.of.w * K) / 2, Y = (h - c.of.h * K) / 2, two = f.fingers.turned(f.beat), on = f.fingers.alive(f.t, f.beat, this.in.long), t = f.fingers.touch(f.t, f.beat, this.in.long), beat = f.beat - Math.floor(f.beat), hit = Math.exp(-(f.t - this.in.hit) * 7);
     const other = two.zoom !== 1 || two.turn !== 0, z = two.zoom * (f.held.has('zoom') ? 1.45 + .75 * Math.exp(-beat * 4) : 1) * (1 + .22 * hit), eye = other ? two : on ? t : { x: 0, y: 0 }, cx = w / 2 + eye.x * m, cy = h / 2 - eye.y * m, turn = -two.turn, cos = Math.cos(turn), sin = Math.sin(turn);
     /** A place on the screen, in the px of the poster. */ const back = (x: number, y: number): [number, number] => { const u = w / 2 + x * m - cx, v = h / 2 - y * m - cy; return [(cx + (u * cos + v * sin) / z - X) / K, (cy + (v * cos - u * sin) / z - Y) / K]; };
     const R = .3 * Math.min(c.of.w, c.of.h), at = back(t.x, t.y), ways = t.way.map(q => { const a = back(q.x, q.y), b = back(q.x + q.dx, q.y + q.dy); return { a, d: [b[0] - a[0], b[1] - a[1]] }; });
     const push = !on ? undefined : (p: { kind: string; mid: [number, number] }): [number, number] | null => { if (p.kind === 'ground') return null; let x = p.mid[0] - at[0], y = p.mid[1] - at[1]; const far = Math.hypot(x, y) + 1e-6, k = t.k * R * .55 * Math.exp(-((far / R) ** 2)) / far; x *= k; y *= k; for (const q of ways) { const n = Math.exp(-(((p.mid[0] - q.a[0]) ** 2 + (p.mid[1] - q.a[1]) ** 2) / (R * R))); x += q.d[0] * n; y += q.d[1] * n; } return Math.abs(x) + Math.abs(y) < .3 ? null : [x, y]; };
-    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.fillStyle = c.of.ground; g.fillRect(0, 0, w, h); g.save(); g.translate(cx, cy); g.rotate(turn); g.scale(z, z); g.translate(-cx, -cy); g.translate(X, Y); g.scale(K, K); parts(g, K * z, c, { ...this.s.work, way: this.front! }, this.moment(), push); g.restore();
-    if (f.held.has('glitch')) this.glitch(g, w, h); if (f.held.has('invert')) { g.globalCompositeOperation = 'difference'; g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; }
+    // the poster in the middle, then turned and brought nearer about the place of the hand
+    const Z = K * z, ox = X - cx, oy = Y - cy; return { w, h, k: Z, l: poses(c, { ...this.s.work, way: this.front! }, this.moment()), by: push ? c.of.parts.map(push) : null, m: [Z * cos, Z * sin, -Z * sin, Z * cos, cx + z * (ox * cos - oy * sin), cy + z * (ox * sin + oy * cos)] };
   }
   private copies = new WeakMap<Pen, HTMLCanvasElement>();
   /** Rows of the picture that jump to the side, others eight times in a second. */
@@ -159,7 +169,7 @@ export class Pads {
     const p = this.play = among(() => new Play({
       box: document.body, state: () => this.from!.film,
       open: () => { this.poster = stage.poster(); this.both = this.lay(this.from!.poster); },
-      close: work => { const poster = this.both!.end, done = this.done!; this.both = null; this.done = null; document.removeEventListener('visibilitychange', this.away); done({ work, lent: this.lent, poster }); },
+      close: work => { const poster = this.both!.end, done = this.done!; this.both!.leave(); this.both = null; this.done = null; document.removeEventListener('visibilitychange', this.away); done({ work, lent: this.lent, poster }); },
     })), q = this.in = p as unknown as Inner, d = p.display, { begin } = d, step = d.step.bind(d), was = { names: q.names.bind(p), paint: q.paint.bind(p), listen: q.listen.bind(p) };
     q.names = () => among(was.names); this.mic = q.sources.get('mic')!; q.sources.delete('mic'); q.paint = () => { was.paint(); this.paint(); }; q.listen = async s => { if (s === 'mic') this.quiet(); await was.listen(s); if (host.sounds.on !== 'mic') this.quiet(); q.paint(); };
     // a TV on the cable (tv.ts): the film begins anew on both sides, and with it the poster; what the suite does goes with the steps
