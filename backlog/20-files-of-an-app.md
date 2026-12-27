@@ -21,4 +21,4 @@ SU-24. On 26 December vdo began to use `lib/strokes.js`. The lock did not name i
 - **vdo 000f3dc did not need it:** `disk.ts` and `tape.ts` stand in `src/mirrors/vdo`, a folder that `take` names already. That take was green in a copy before this change as well.
 - **`lib/core.js` of vdo** goes with the next take of vdo: nothing that the suite takes imports it.
 - **With films of 5 minutes** the wrapper says minutes, a closed share sheet keeps the file for the next tap, and a file that the browser refuses to share is saved. This is what the wrapper of vdo does. One thing more here: the file waits only while the work, the export and the app that is heard are as they were, or an old film would go out.
-- **After the take of vdo 000f3dc:** `backlog/10-vdo.md`, point 2.
+- **What can go since vdo 707517c is in the suite:** `backlog/10-vdo.md`, point 2.

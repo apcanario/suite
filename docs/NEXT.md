@@ -1,6 +1,6 @@
 # Next
 
-NEXT: a session on groovebox, any model, makes the repair in `backlog/09-second-engine-of-grv.md`, point 1 (a real error); the sync brings it here, and then the test in that file goes in. Beside it, the owner plays the public suite on a phone for 5 minutes (`docs/MVP.md`) and says what stays. The planner then orders: `backlog/10-vdo.md` (the sound nodes of the ten-minute round, the TV on a cable; once the sync has taken vdo 000f3dc or newer, point 2: `begin` can go).
+NEXT: a session on groovebox, any model, makes the repair in `backlog/09-second-engine-of-grv.md`, point 1 (a real error); the sync brings it here, and then the test in that file goes in. Beside it, the owner plays the public suite on a phone for 5 minutes (`docs/MVP.md`) and says what stays. The planner then orders: `backlog/10-vdo.md` (the sound nodes of the ten-minute round, the TV on a cable; point 2: `begin` can go now).
 Where: https://apcanario.github.io/suite/ ; repairs in a session on suite, any model
 Notes: written for a reader who knows nothing of what came before. The long version and the traps: `docs/STATE.md`.
 

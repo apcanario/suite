@@ -171,7 +171,7 @@ The same moment, three rounds of 8 tries: 16 of 24 had an empty window, the long
 
 When the sync has taken it, `fill` here can go: the test of the poster then holds it alone.
 
-Looked at again in SU-24: vdo 000f3dc does not have this repair. Nothing in its `src/play/` changed since b46efef. So `fill` stays, and this item waits as before.
+Looked at again in SU-24: vdo 707517c does not have this repair. Nothing in its `src/play/` changed since b46efef. So `fill` stays, and this item waits as before.
 
 #### Not proved
 That the red run on GitHub had late frames and not a held picture: its log does not say it. A second red run, 51995597530, which stopped the sync of vdo 67a0a58, looks the same; that version changes nothing in Play. In 33 comings of the poster, over 17 scenes, the limit held nothing back, so late frames are the likely one. Both leave the window empty in the same way, and both are repaired for the poster.
@@ -194,7 +194,7 @@ A product with its own slices has no item that carries this. In the repo: `pytho
 ### 10-vdo · vdo in the suite: what is open (M)
 
 1. **The hourly sync.** The repo of vdo is public now, so the sync can read it with no token. Not seen yet: a run on GitHub that takes vdo.
-2. **Keep stores the moment:** done (SU-3), for the own scenes and for the poster (`docs/vdo.md`). The contract has two optional lines for it, `now` and `opened`: a ruling of the conductor, not of the owner. Two repairs make it simpler. **Both are in vdo since 000f3dc** (VD-29), and the suite works with it as it is. What can go here once the sync has taken that version, and not before, because vdo b46efef has neither (seen in SU-24):
+2. **Keep stores the moment:** done (SU-3), for the own scenes and for the poster (`docs/vdo.md`). The contract has two optional lines for it, `now` and `opened`: a ruling of the conductor, not of the owner. Two repairs make it simpler. **Both are in the suite since vdo 707517c**, taken on 27 December while SU-24 ran. The suite works with it as it is. What can go here now, tried in a copy for `begin`:
    - `begin` and `FILM` in `doors/vdo.ts`, with their test "what the suite needs of the film is there": `opened` in `src/mirrors/vdo.ts` then calls `host.again()`. The state is there already: the wrapper puts it before it calls `opened`. The tests "Keep stores the moment of the film" in `tests/page/film.mjs` must stay green.
    - The joining of equal pieces in `short`, `src/mirrors/vdo/moment.ts`: vdo joins them itself (`join` in its `src/engine/past.ts`). The rounding there stays. Measure the letters of a Phosphor film that is kept in its first seconds before and after: some 2,000.
 3. **The themes of the real app do not know the tempo** of rdr and grv. They hear each hit. To go by the bar, the engine must be able to take a tempo from outside: a change in the repo of vdo.
@@ -220,7 +220,7 @@ SU-24. On 26 December vdo began to use `lib/strokes.js`. The lock did not name i
 - **vdo 000f3dc did not need it:** `disk.ts` and `tape.ts` stand in `src/mirrors/vdo`, a folder that `take` names already. That take was green in a copy before this change as well.
 - **`lib/core.js` of vdo** goes with the next take of vdo: nothing that the suite takes imports it.
 - **With films of 5 minutes** the wrapper says minutes, a closed share sheet keeps the file for the next tap, and a file that the browser refuses to share is saved. This is what the wrapper of vdo does. One thing more here: the file waits only while the work, the export and the app that is heard are as they were, or an old film would go out.
-- **After the take of vdo 000f3dc:** `backlog/10-vdo.md`, point 2.
+- **What can go since vdo 707517c is in the suite:** `backlog/10-vdo.md`, point 2.
 
 ### 19-kept-g · Kept fonts keep their g (S · closed 2026-12-27)
 
