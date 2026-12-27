@@ -38,13 +38,13 @@ export class Host {
 
   /** For Play, where this half may never have been in front: the poster of now, by the same rule as when it comes to the front. `mark`: it is a new one of rstr. */
   async stage(s: St, others: Other[]): Promise<{ parts: Parts; poster: Work['poster']; mark: string }> {
-    this.others = others; const o = this.from(); if (!o) throw new Error('No poster is here'); const mark = o.mark();
+    this.others = others; press.back(); const o = this.from(); if (!o) throw new Error('No poster is here'); const mark = o.mark();
     if (s.desk.follow && mark !== s.desk.mark) { const g = await o.give('parts'), poster = g.work as Work['poster']; this.keep(this.keyOf(poster), g); return { parts: g, poster, mark }; } return { parts: await this.fetch(s.work), poster: s.work.poster, mark: s.desk.mark };
   }
 
   // ---- the wrapper ----
   meet(others: Other[], hand: H) {
-    this.others = others; this.hand = hand; const o = this.from(), s = hand.s; this.s = s; if (o && s.desk.follow && o.mark() !== s.desk.mark) void this.take(); else this.fetch(s.work).then(() => hand.draw(), () => {});
+    this.others = others; this.hand = hand; press.back(); const o = this.from(), s = hand.s; this.s = s; if (o && s.desk.follow && o.mark() !== s.desk.mark) void this.take(); else this.fetch(s.work).then(() => hand.draw(), () => {});
     // the sound that was on goes on, and the film with it
     if (this.source(s)?.playing() && !calm()) this.begin(s);
   }

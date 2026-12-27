@@ -39,6 +39,7 @@ class Press {
   still(make: (here: () => void) => Promise<void>): Promise<void> { const { turn } = this, here = () => { if (this.turn !== turn) throw new Left(); }, p = this.line.then(async () => { here(); await make(here); here(); }); this.line = p.catch(() => {}); return p; }
   /** While a file is made the worker stays, also when the person goes away. */
   async file<T>(make: () => Promise<T>): Promise<T> { this.files++; try { return await make(); } finally { if (!--this.files && this.late) this.leave(); } }
+  /** Somebody looks at it again: the worker stays when the file is done. */ back() { this.late = false; }
   /** Nobody looks at it: the memory goes back. */
   leave() { this.turn++; if (this.files) { this.late = true; return; } this.late = false; this.end(); }
   private end() { this.worker?.terminate(); this.worker = null; const { all, wait } = this; this.all = new Map(); this.wait = new Map(); for (const o of all.values()) o.ok(false); for (const f of wait.values()) f(null); }
