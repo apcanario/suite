@@ -72,7 +72,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - rdr is the one of 4eefeec, taken by the sync.
 - esc is the one of 6c65355, taken by the sync.
 - The shared library is the newest one (toolkit `1b80b05`). When you come back to the page with Back, each control shows its real value. A note that slides in under a finger no longer takes the tap.
-- fnt is the one of 6ef1ae7, taken by the sync.
+- fnt is the one of b8c5e9d, taken by the sync.
 - The gate runs the page tests in two halves, `page:beside` and `page:quiet`, and each has ten minutes for itself. The tests and their limits are the same.
 - rstr is the one of 566fde7, taken by the sync.
 - vdo 4a7f160: no scene of Phosphor flashes more than twice in a second in the films that were tried, Sound bars and Star flight are in the choice, and the Tunnel is a new one. A test in the suite measures the flashes.

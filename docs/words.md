@@ -135,11 +135,10 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Look | finish | yes |
 | None, Grain, Grunge, VHS, Glitch | finish: steps |  |
 | Type | pairing | yes |
-| Inter Tight, Inter, DM Sans, Archivo, Archivo Narrow, Instrument Sans, Geist, Hanken Grotesk, Schibsted Grotesk, Work Sans, IBM Plex Sans, Space Grotesk, Inter / Alegreya, Franklin / Baskerville, Work Sans / Taviraj, Archivo / Instrument Serif, Chivo, Host Grotesk, Public Sans, Albert Sans, Onest, Golos Text, Radio Canada Big, Be Vietnam Pro, Rethink Sans, Reddit Sans, Barlow, Sofia Sans, Mona Sans, Hubot Sans, Archivo widths, Arimo | pairing: steps |  |
 | This design has no use for it | pairing: when it is not there |  |
 | Style | style | yes |
 | Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus, De Stijl | style: steps |  |
-| Grid, one accent | style: line under it |  |
+| Bars and right angles | style: line under it |  |
 | Dialect | dialect | yes |
 | Only in Swiss, Brutalist, Postmodern and Bauhaus | dialect: when it is not there |  |
 | Graphic tiles | tiles-graphic | yes |
@@ -228,14 +227,12 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Add a font | fonts: steps |  |
 | TTF, OTF, WOFF or WOFF2. They stay on this phone | fonts: line under it |  |
 | Palette | palette | yes |
-| Paper, Signal, Night, Yellow, Cobalt, Pine, Orange, Magenta, Mono, Vermilion, Black, Riso, Teal, Ultramarine | palette: steps |  |
 | Ground | mode | yes |
 | Light, Dark | mode: steps | yes |
 | New | new-palettes | yes |
 | New palettes | new-palettes: steps | yes |
 | Any style | any | yes |
 | Shelf | shelf | yes |
-| All, House | shelf: steps |  |
 | Ground colour | colour-ground | yes |
 | Ink colour | colour-ink | yes |
 | Accent colour | accents | yes |
@@ -259,7 +256,6 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Which photo | slot |  |
 | 1, empty | slot: steps |  |
 | Photo | photo | yes |
-| Add a photo, Remove, New crop | photo: steps |  |
 | It stays on this phone | photo: line under it |  |
 | Role | role | yes |
 | Add a photo first | role: when it is not there |  |
@@ -274,7 +270,6 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Focus down | focus-y |  |
 | Only in Tiles | focus-y: when it is not there |  |
 | Treatment | treatment | yes |
-| Colour, Mono, Duotone, Halftone, Threshold, Posterise, Dither | treatment: steps |  |
 | Add a photo first | treatment: when it is not there |  |
 | Two colours | duo | yes |
 | Add a photo first | duo: when it is not there |  |
@@ -847,6 +842,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Lead, Arp, Pad, Drone | layer2-mode: steps |  |
 | New notes | layer2-notes | yes |
 | New notes, Notes before | layer2-notes: steps |  |
+| Only a Lead, or an Arp in random order, has notes of its own | layer2-notes: line under it |  |
 | Lead style | layer2-style | yes |
 | Hook, Phrase, Roll, Drift, Pulse | layer2-style: steps |  |
 | Only in Lead | layer2-style: when it is not there |  |
@@ -921,9 +917,9 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Slot on | drums-slot-on | yes |
 | Effect | drums-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | drums-effect: steps |  |
-| Pattern | drums-fx-0 | yes |
-| Depth | drums-fx-1 | yes |
-| Smooth | drums-fx-2 | yes |
+| Depth | drums-fx-0 | yes |
+| Rate | drums-fx-1 | yes |
+| Shape | drums-fx-2 | yes |
 | Cutoff | drums-cutoff | yes |
 | Resonance | drums-resonance | yes |
 | Delay | drums-delay | yes |
@@ -934,9 +930,9 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Slot on | bass-slot-on | yes |
 | Effect | bass-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | bass-effect: steps |  |
-| Amount | bass-fx-0 | yes |
-| Tone | bass-fx-1 | yes |
-| Mix | bass-fx-2 | yes |
+| Mix | bass-fx-0 | yes |
+| Rate | bass-fx-1 | yes |
+| Depth | bass-fx-2 | yes |
 | Cutoff | bass-cutoff | yes |
 | Resonance | bass-resonance | yes |
 | Delay | bass-delay | yes |
@@ -956,8 +952,8 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Effect | synth-effect | yes |
 | Chorus, Phaser, Flanger, Fuzz, Crush, Tremolo, Pan, Gate, Ring, Vowel, Shifter, Echo | synth-effect: steps |  |
 | Mix | synth-fx-0 | yes |
-| Rate | synth-fx-1 | yes |
-| Depth | synth-fx-2 | yes |
+| Time | synth-fx-1 | yes |
+| Feedback | synth-fx-2 |  |
 | Cutoff | synth-cutoff | yes |
 | Resonance | synth-resonance | yes |
 | Delay | synth-delay | yes |
