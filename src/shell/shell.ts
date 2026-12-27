@@ -31,7 +31,7 @@ export class Shell {
     this.root = root; this.prefs = store.prefs(); this.toast.setAttribute('role', 'status'); this.tip.setAttribute('role', 'status'); this.note.setAttribute('role', 'status');
     this.body.append(this.views, this.place, this.over, this.note, this.pass); this.wide.type = 'button'; this.wide.addEventListener('click', () => { if (this.whole.on) this.whole.leave(); else { this.shut(); this.whole.enter(() => { this.wider(); this.wide.focus({ preventScroll: true }); }); this.wider(); } }); this.wider(); this.small.append(this.smallCv); this.over.hidden = true; this.note.hidden = true;
     this.theme(); this.route(); addEventListener('popstate', () => this.route()); addEventListener('hashchange', () => this.route());
-    new ResizeObserver(() => { if (this.away) return; if (!this.run.fits) this.run.draw(); this.beside(); }).observe(this.place);
+    new ResizeObserver(() => { if (this.away) return; if (!this.run.fits) this.run.draw(); this.beside(); this.lay(); }).observe(this.place);
     addEventListener('keydown', e => { if (this.away) return; if (this.whole.on) { if (e.key === 'Escape') { e.preventDefault(); this.whole.leave(); } return; } if (e.key === 'Escape') { if (this.sheet?.classList.contains('bare')) this.back(true); else if (this.sheet || this.line) this.shut(true); else if (this.extra) this.setExtra(null); else if (!this.simple && this.panel) { this.panel.destroy(); this.panel = null; this.f.close(); } } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
     // a browser sends no click for a second finger: while one hand plays the picture, the other can still press a button
     const down = new Map<number, Element>(); root.addEventListener('pointerdown', e => { const b = (e.target as Element).closest('button'); if (b && !e.isPrimary && e.pointerType === 'touch') down.set(e.pointerId, b); }, true);
@@ -96,9 +96,10 @@ export class Shell {
       sections: m.sections.map(s => ({ name: s.name, get tabs() { return tabs(s); }, all: (box: HTMLElement) => all(s, box) })),
       placeOf: w => this.placeOf(w.k), optionOf: (section, tab, now) => this.optionOf(section, tab, now), onMode: mode => this.onMode(mode), closed: () => { this.panel?.destroy(); this.panel = null; this.at = null; this.repaintActs(); },
     }, { mode: 'simple', left: this.prefs.left, words: { simple: W.simple, advanced: W.advanced, close: W.close, mode: W.mode, sections: W.sections, tabs: W.tabs } });
-    this.root.append(this.toast, this.tip); this.untip(); this.f.strip.locked = new Set(m.locked?.(this.run.s) ?? []); this.f.strip.paint(); this.f.refresh(); this.seenView = undefined; this.viewNow(); this.run.draw(); this.prepare(first); this.beside(); this.passes(); m.sound?.follow(this.run.s); this.lend(m.hears?.(this.run.s) ?? null); this.opens = true; m.meet?.(this.others(m), this.run.hand); this.opens = false; void this.renew(this.run); if (quiet) this.say(W.stopped(quiet));
+    this.root.append(this.toast, this.tip); this.f.strip.locked = new Set(m.locked?.(this.run.s) ?? []); this.f.strip.paint(); this.f.refresh(); this.seenView = undefined; this.viewNow(); this.run.draw(); this.prepare(first); this.beside(); this.passes(); m.sound?.follow(this.run.s); this.lend(m.hears?.(this.run.s) ?? null); this.opens = true; this.wants = ''; try { m.meet?.(this.others(m), this.run.hand); } finally { this.opens = false; } void this.renew(this.run); if (quiet) this.say(W.stopped(quiet));
     // an app that was open stands as it was left; a new one opens as the one before it
     const w = this.was.get(id); if ((w?.mode ?? mode) === 'advanced') { this.f.setMode('advanced'); if (w && !w.at) this.f.close(); else if (w?.at) { this.f.open(w.at.section, w.at.tab); const b = this.root.querySelector('.sf-body'); if (b) b.scrollTop = w.y; } }
+    if (this.wants) this.hint(this.wants); // now the frame stands as it stays
   }
   /** Which app this is: a label, no button. */
   private lead() { const m = this.run.m, b = el('div', 'sf-name'); b.append(sign(m.id, 22), el('span', '', m.name)); return b; }
@@ -216,7 +217,7 @@ export class Shell {
     const t = this.shown(section, tab), s = this.m.strip(this.run.s, this.f.strip.V), hit = (id: string) => (t.includes(id) || t.some(c => this.rowOf(c).some(r => this.rowOf(id).includes(r))));
     return hit(now) ? now : s.find(hit);
   }
-  private onMode(mode: Mode) { this.untip(); this.extra = null; this.shut(); this.outEl.setAttribute('aria-pressed', 'false'); if (mode === 'simple') { this.panel?.destroy(); this.panel = null; this.at = null; this.toWork(); const k = this.f.strip.word.k; if (k.startsWith('suite:') && k !== KEPT) this.f.options(this.word.get(this.m.id) ?? this.m.first); this.word.set(this.m.id, this.f.strip.word.k); this.f.strip.locked = new Set(this.m.locked?.(this.run.s) ?? []); } this.viewRow(); this.passes(); this.run.draw(); this.actsKey = ''; this.beside(); }
+  private onMode(mode: Mode) { this.extra = null; this.shut(); this.outEl.setAttribute('aria-pressed', 'false'); if (mode === 'simple') { this.panel?.destroy(); this.panel = null; this.at = null; this.toWork(); const k = this.f.strip.word.k; if (k.startsWith('suite:') && k !== KEPT) this.f.options(this.word.get(this.m.id) ?? this.m.first); this.word.set(this.m.id, this.f.strip.word.k); this.f.strip.locked = new Set(this.m.locked?.(this.run.s) ?? []); } this.viewRow(); this.passes(); this.run.draw(); this.actsKey = ''; this.beside(); }
   private fill(parts: { box: HTMLElement; list: string[] }[]) { this.panel?.destroy(); const l = parts.map(q => panel(this.run, q.box, q.list)), p = this.panel = { sync: () => l.forEach(x => x.sync()), paint: () => l.forEach(x => x.paint()), destroy: () => l.forEach(x => x.destroy()) }; queueMicrotask(() => { p.paint(); this.actsKey = ''; this.repaintActs(); this.run.draw(); }); }
   goControl(id: string) {
     if (this.f.strip.busy) return; // a finger is on the strip: nothing opens under it
@@ -279,7 +280,7 @@ export class Shell {
   private after: (() => void) | null = null;
   private makeSheet(is: string, title: string, from: HTMLElement) { this.shut(); const s = el('section', 'sheet'), h = el('div', 'sf-head'), x = el('button', '', W.close); s.dataset.is = is; s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', title); h.append(el('h2', '', title), x); x.addEventListener('click', () => this.shut(true)); s.append(h); this.root.append(s); this.sheet = s; from.setAttribute('aria-pressed', 'true'); this.after = () => { from.setAttribute('aria-pressed', 'false'); from.focus({ preventScroll: true }); }; const body = el('div', 'sheet-body'); s.append(body); x.focus({ preventScroll: true }); return body; }
   /** Closes what lies over the frame. `focus`: the focus goes back to what opened it. */
-  private shut(focus = false) { this.sheetPanel?.destroy(); this.sheetPanel = null; const s = this.sheet, f = this.after; this.sheet = null; this.after = null; if (s?.contains(this.run?.stage)) { this.place.replaceChildren(this.run.stage); this.run.settle(); } s?.remove(); this.veil?.remove(); this.veil = null; this.watch?.destroy(); this.watch = null; if (s?.dataset.is === 'full') this.toast.classList.remove('on'); if (s) { this.gridEl?.setAttribute('aria-expanded', 'false'); this.outEl?.setAttribute('aria-pressed', 'false'); } if (this.line) this.unwrite(); if (s && focus) f?.(); }
+  private shut(focus = false) { this.untip(); this.sheetPanel?.destroy(); this.sheetPanel = null; const s = this.sheet, f = this.after; this.sheet = null; this.after = null; if (s?.contains(this.run?.stage)) { this.place.replaceChildren(this.run.stage); this.run.settle(); } s?.remove(); this.veil?.remove(); this.veil = null; this.watch?.destroy(); this.watch = null; if (s?.dataset.is === 'full') this.toast.classList.remove('on'); if (s) { this.gridEl?.setAttribute('aria-expanded', 'false'); this.outEl?.setAttribute('aria-pressed', 'false'); } if (this.line) this.unwrite(); if (s && focus) f?.(); }
   /** What closes the switch of apps beside its own button: a touch on what lies behind it, and Back on a phone. */
   private veil: HTMLElement | null = null; private watch: { destroy(): void } | null = null;
   /** Two signs of which one is on. */
@@ -335,7 +336,7 @@ export class Shell {
     const t = this.prefs.ties[r.m.id], m = t && MIRRORS.find(x => x.id === t.from); if (!m?.gives?.font) return; const from = this.runOf(m), of = sum(from.s.work); if (of === t.of) return;
     try { await r.renew(await from.give('font')); if (this.prefs.ties[r.m.id] === t) { t.of = of; store.prefs(this.prefs); } } catch (e) { this.say(e instanceof Error && e.message ? e.message : W.wrong); }
   }
-  async receive(m: Mirror, gift: Gift) { const go = m.takes![gift.kind]!.go; this.go(m.id); await this.run.take(gift); this.goControl(go); this.say(W.from(gift.name, MIRRORS.find(q => q.id === gift.from)?.name ?? gift.from)); }
+  async receive(m: Mirror, gift: Gift) { const go = m.takes![gift.kind]!.go; this.go(m.id); await this.run.take(gift); this.goControl(go); if (this.wants) this.hint(this.wants); this.say(W.from(gift.name, MIRRORS.find(q => q.id === gift.from)?.name ?? gift.from)); }
 
   // ---- a finger on the picture, and words ----
   private fingers(r: Run, c: HTMLCanvasElement) {
@@ -360,7 +361,7 @@ export class Shell {
   }
   /** Own words go into one line at the top, and the work follows each letter. */
   write(id: string) {
-    const c = this.run.control(id) as Text<State, unknown> | undefined; if (c?.kind !== 'text') return; this.shut(); this.untip(); this.viewNow(); const r = this.run, b = el('div', 'line'), i = el('input'), ok = el('button', '', W.done), key = `line ${id} ${performance.now()}`; i.value = c.get(r.s, r.n); i.setAttribute('aria-label', r.name(c)); i.placeholder = r.name(c); i.spellcheck = false; i.enterKeyHint = 'done';
+    const c = this.run.control(id) as Text<State, unknown> | undefined; if (c?.kind !== 'text') return; this.shut(); this.viewNow(); const r = this.run, b = el('div', 'line'), i = el('input'), ok = el('button', '', W.done), key = `line ${id} ${performance.now()}`; i.value = c.get(r.s, r.n); i.setAttribute('aria-label', r.name(c)); i.placeholder = r.name(c); i.spellcheck = false; i.enterKeyHint = 'done';
     i.addEventListener('input', () => r.put(s => c.set(s, i.value, r.n), key)); i.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); this.unwrite(true); } }); ok.addEventListener('click', () => this.unwrite(true));
     const others = this.m.controls.filter((q): q is Text<State, unknown> => q.kind === 'text'); if (others.length > 1) { const n = el('button', 'which', r.name(c)); n.setAttribute('aria-label', `${r.name(c)}: ${W.open(r.name(others[(others.indexOf(c) + 1) % others.length]))}`); n.addEventListener('click', () => this.write(others[(others.indexOf(c) + 1) % others.length].id)); b.append(n); }
     b.append(i, ok); this.root.append(b); this.line = b; i.focus(); i.select();
@@ -375,14 +376,16 @@ export class Shell {
   private tiny() { if (!this.small.isConnected) return; const s = this.run.stage, c = this.smallCv, w = this.small.clientWidth, h = this.small.clientHeight; if (!w || !s.width) return; const k = Math.min(w / s.width, h / s.height), d = Math.min(2, devicePixelRatio || 1); c.style.width = `${s.width * k}px`; c.style.height = `${s.height * k}px`; const W2 = Math.round(s.width * k * d), H2 = Math.round(s.height * k * d); if (c.width !== W2 || c.height !== H2) { c.width = W2; c.height = H2; } const g = c.getContext('2d')!; g.clearRect(0, 0, W2, H2); g.imageSmoothingQuality = 'high'; g.drawImage(s, 0, 0, W2, H2); }
 
   // ---- small things ----
-  /** An app says something while it opens: a tip about its picture. */ private opens = false; private ends = 0;
+  /** An app says something while it opens: a tip about its picture. */ private opens = false; private wants = ''; private ends = 0;
   /** A tip covers nothing of the picture: it stands right under it, or, where the picture goes down to the edge of the screen, over the hand beside it. */
-  hint(t: string) {
-    const o = this.root.getBoundingClientRect(), p = this.place.getBoundingClientRect(), q = this.tip, low = p.bottom - o.top; q.textContent = t; q.classList.add('on'); const under = low + q.offsetHeight <= o.height, h = under ? p : this.root.querySelector('.sf-hand')!.getBoundingClientRect();
-    q.style.left = `${h.left - o.left + h.width / 2}px`; q.style.maxWidth = `${h.width - 20}px`; q.style.top = `${under ? low : h.top - o.top}px`; clearTimeout(this.ends); this.ends = window.setTimeout(() => this.untip(), 4000);
+  hint(t: string) { this.tip.textContent = t; this.tip.classList.add('on'); this.lay(); clearTimeout(this.ends); this.ends = window.setTimeout(() => this.untip(), 4000); }
+  /** Again when the place of the picture has another size: the phone was turned. */
+  private lay() {
+    if (!this.tip.classList.contains('on')) return; const o = this.root.getBoundingClientRect(), p = this.place.getBoundingClientRect(), q = this.tip, low = p.bottom - o.top, under = low + q.offsetHeight <= o.height, h = under ? p : this.root.querySelector('.sf-hand')!.getBoundingClientRect();
+    q.style.left = `${h.left - o.left + h.width / 2}px`; q.style.maxWidth = `${h.width - 20}px`; q.style.top = `${under ? low : h.top - o.top}px`;
   }
   private untip() { clearTimeout(this.ends); this.tip.classList.remove('on'); }
-  say(t: string, stay = false) { if (this.opens) { this.hint(t); return; } this.toast.textContent = t; this.toast.classList.add('on'); clearTimeout(this.clock); this.clock = window.setTimeout(() => this.toast.classList.remove('on'), stay ? 20000 : Math.max(2200, t.length * 60)); }
+  say(t: string, stay = false) { if (this.opens) { this.wants = t; return; } this.toast.textContent = t; this.toast.classList.add('on'); clearTimeout(this.clock); this.clock = window.setTimeout(() => this.toast.classList.remove('on'), stay ? 20000 : Math.max(2200, t.length * 60)); }
   private pick(accept: string, many: boolean): Promise<File[]> { return new Promise(ok => { const i = el('input'); i.type = 'file'; if (accept) i.accept = accept; i.multiple = many; i.hidden = true; const end = (l: File[]) => { i.remove(); ok(l); }; i.addEventListener('change', () => end([...i.files ?? []])); i.addEventListener('cancel', () => end([])); this.root.append(i); i.click(); }); }
   private ink(): Ink { return this.f?.strip.col ?? COLOURS.dark; }
   private theme() { const light = this.prefs.theme === 'light'; document.documentElement.dataset.theme = this.prefs.theme; document.querySelector('meta[name=theme-color]')?.setAttribute('content', light ? '#e4e3df' : '#161618'); for (const r of this.runs.values()) if (r.m.work.at === 'page') r.forget(); if (!this.f) return; this.f.strip.paint(); this.panel?.paint(); this.sheetPanel?.paint(); if (this.run.m.work.at === 'page') this.run.draw(); }

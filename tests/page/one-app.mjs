@@ -54,6 +54,16 @@ test.describe('one app, point by point', { tag: '@second' }, () => { test.descri
     await go('fnt'); await go('rstr'); await expect(tip).toBeHidden(); await page.evaluate(() => { suite.run.fresh(); dispatchEvent(new Event('pagehide')); }); await page.reload(); await page.waitForFunction(() => globalThis.suite?.run?.settled); await expect(tip).toBeHidden(); await end();
   });
 
+  test('7: the tip is seen by who comes from an app in Advanced too, follows the phone when it turns, and goes when something else opens', async ({ browser }) => {
+    const { page, go, mode, out, end } = await open(browser, 'fnt'), tip = page.locator('.tip'), free = () => page.waitForFunction(() => { const b = e => document.querySelector(e).getBoundingClientRect(), t = b('.tip'), p = b('.stage canvas'); return t.bottom <= innerHeight && t.right <= innerWidth && (t.top >= p.bottom || t.left >= p.right); });
+    await mode('Advanced'); await go('rstr'); await expect(tip).toBeVisible(); await free(); await page.setViewportSize({ width: 844, height: 390 }); await free(); await page.setViewportSize({ width: 390, height: 844 }); await free(); await expect(tip).toBeVisible(); await mode('Simple');
+    const again = () => page.evaluate(() => suite.hint('Tap the poster to change its words')); for (const b of [out, page.locator('.sf-grid')]) { await again(); await expect(tip).toBeVisible(); await b.tap(); await expect(tip).toBeHidden(); await b.tap(); } await end();
+  });
+
+  test('7: the tip is seen by who brings a font from fnt', async ({ browser }) => {
+    const { page, end } = await open(browser, 'fnt'); await page.locator('.pass button', { hasText: 'Use in rstr' }).tap(); await expect(page.locator('.toast')).toContainText('is in use'); await expect(page.locator('.tip')).toBeVisible(); await end();
+  });
+
   test('7: the tip covers nothing of the poster, in each format, Simple and Advanced, upright and on its side', async ({ browser }) => {
     const { page, h, mode, end } = await open(browser, 'rstr'), bad = [];
     for (const [width, height] of [[390, 844], [360, 640], [844, 390], [1024, 768]]) { await page.setViewportSize({ width, height }); for (const m of ['Simple', 'Advanced']) { await mode(m); for (const f of await page.evaluate(() => suite.run.control('format').steps(suite.run.s, suite.run.n).map(q => q.name))) {
