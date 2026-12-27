@@ -58,7 +58,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - The menu shows the version of each app.
 
 ### Changed
-- SU-33 · 2026-12-27 · 11:52 to 12:11 UTC · 19 min. The sync takes all apps that wait: a take that reached `main` starts the next run, until nothing is new or an app is red. An app that was red with the same commit goes after the others. A start that fails makes the run red, and the take and the site go on (`docs/sync.md`).
+- SU-33 · 2026-12-27 · 11:52 to 12:30 UTC · 38 min. The sync takes all apps that wait: a take that reached `main` starts the next run, until nothing is new or an app is red. An app that was red with the same commit goes after the others. A start that fails makes the run red, and the take and the site go on (`docs/sync.md`).
 - SU-30 · 2026-12-27 · 11:01 to 11:23 UTC · 22 min. In fnt g has one storey until a person chooses two in Advanced; Serifs, the other sliders and Shuffle leave it alone, and a choice stays (`docs/one-g.png`). One exception, in the engine: Pen under Shape has its own g with two storeys from Intensity 50 on. "Auto" at Letter g is gone. Work from before, where nobody had chosen, keeps the form that it showed. Ready for the fnt with the same rule. The byte test finds the place of a word to a sixteenth of a pixel, not a quarter, because the newer fnt has kerning in Misfits and stood at 0.31 there with a limit of 0.3; the limits are the same.
 - vdo is the one of b46efef, taken by the sync.
 - grv is the one of 016bb56, taken by the sync.
