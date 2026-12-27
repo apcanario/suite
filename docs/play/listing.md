@@ -50,22 +50,21 @@ What you make is stored on your device. There is no account, there are no ads, a
 
 ## Pictures
 
-From the real app, by `shots.mjs`. The words in them are made up.
+All from the real app, by `npm run store`. All at one look: `sheet.png`. The words on the posters are made up. The look is the one of the six apps: the ground of the icon, a caption in DM Sans, the six circles of the icon, and the screen of the app. Each caption stands word for word in the full description above; only its first letter may be a new capital.
 
-| Picture | File | Alt text |
-|---|---|---|
-| Icon, 512 x 512 | `icon-512.png` | |
-| Feature graphic, 1024 x 500 | `feature-graphic-1024x500.png` | |
-| Phone 1 | `phone/1-font.png` | The words Night garden in letters with thick serifs, and a button Use in rstr |
-| Phone 2 | `phone/2-poster.png` | A black and yellow poster with the same letters, and a button Use in vdo |
-| Phone 3 | `phone/3-film.png` | The same poster as a film, cut into strips that move |
-| Phone 4 | `phone/4-grv.png` | Five lanes of a beat: drums, bass, synth and two layers |
-| Phone 5 | `phone/5-rdr.png` | Rings with dots of colour round a line |
-| Phone 6 | `phone/6-esc.png` | A pan with nine notes over a green sea |
-| Phone 7 | `phone/7-vdo.png` | Red and yellow rings of ink that widen |
-| Phone 8 | `phone/8-apps.png` | The six tools in a menu, over a poster |
-| Tablet, 7 inch 1 | `tablet-7/1-poster.png` | A yellow and red poster, on a small tablet held upright |
-| Tablet, 7 inch 2 | `tablet-7/2-rings.png` | Rings with dots, with the strip at the right side |
-| Tablet, 10 inch 1 | `tablet-10/1-poster.png` | A poster with tilted type, and its colours at the right |
-| Tablet, 10 inch 2 | `tablet-10/2-beats.png` | Five lanes of a beat, on a tablet on its side |
-| Tablet, 10 inch 3 | `tablet-10/3-font.png` | Letters with thick serifs beside the sliders of Advanced |
+| Picture | File | Caption | Alt text |
+|---|---|---|---|
+| Icon, 512 x 512 | `icon-512.png` | | |
+| Feature graphic, 1024 x 500 | `feature-graphic-1024x500.png` | | The word kuro in white, over six circles in six colours |
+| Phone 1 | `phone/1-poster.png` | Shuffle the poster | A black and yellow poster with the words night garden, and a button Use in vdo |
+| Phone 2 | `phone/2-font.png` | Make your own letters | The words Night garden in letters with thick serifs, and a button Use in rstr |
+| Phone 3 | `phone/3-film.png` | Make it move | The same poster as a film, with its letters on a wave |
+| Phone 4 | `phone/4-grv.png` | Pick a vibe | Five lanes of a beat: drums, bass, synth and two layers |
+| Phone 5 | `phone/5-rdr.png` | Each dot plays | Rings with dots of colour round a line |
+| Phone 6 | `phone/6-vdo.png` | Scenes that go on | Red and yellow rings of ink that widen |
+| Phone 7 | `phone/7-esc.png` | A pan to touch | A pan with nine notes over a green and blue sea |
+| Phone 8 | `phone/8-apps.png` | Six small tools | The six tools in a menu, over a poster |
+| Tablet, 7 inch 1 | `tablet-7/1-poster.png` | Shuffle the poster | A yellow and red poster with tilted type, and its colours below it |
+| Tablet, 7 inch 2 | `tablet-7/2-rings.png` | Each dot plays | Rings with dots, and the strip below them |
+| Tablet, 10 inch 1 | `tablet-10/1-font.png` | Make your own letters | Letters with thick serifs over the sliders of Advanced |
+| Tablet, 10 inch 2 | `tablet-10/2-beats.png` | Pick a vibe | Five lanes of a beat, on a tablet held upright |

@@ -2,23 +2,23 @@
 
 > **Do not upload this app yet.** The app is called kuro suite. That the store page has the same name is not said yet: the Play store name was tbd (Pedro, 26 December 2026), and with it the package name, which can never change after the first upload.
 
-Everything that the store page needs, and what is missing. State of 26 December 2026.
+Everything that the store page needs, and what is missing. State of 27 December 2026.
 
 | What | Where | State |
 |---|---|---|
 | Name, short and full description, alt texts | `listing.md` | draft; **the name is missing** |
-| Icon | `icon-512.png` | there; `npm run icons` makes it from `public/icon.svg` |
-| Feature graphic | `feature-graphic-1024x500.png` | there |
-| Pictures | `phone/`, `tablet-7/`, `tablet-10/` | there: 8 for phones (1080 x 1920), 5 for tablets |
+| Icon | `icon-512.png` | there: 512 x 512, 32 bits, made from `public/icon.svg` |
+| Feature graphic | `feature-graphic-1024x500.png` | there: the word and the circles of the icon |
+| Pictures | `phone/`, `tablet-7/`, `tablet-10/` | there: 8 for phones (1080 x 1920), 2 for 7 inch (1296 x 2304), 2 for 10 inch (1620 x 2880) |
+| All of them at one look | `sheet.png` | there; not for the store |
 | Answers for the forms | `forms.md` | there |
 | Privacy page | `public/privacy.html` | https://apcanario.github.io/suite/privacy.html, live after the merge |
 | Package name | | **not chosen**. It waits for the store name |
 | Android project, signed bundle | | **missing**, see below |
 
-The pictures again: `npm run build && node docs/play/shots.mjs`. Phone pictures are 9:16: Play refuses a side that is more than twice the other, so 1080 x 2400 would not go in.
+All of them again, the icon and the banner too: `npm run store`. What is on a picture and its caption stand in `states.mjs`, the frame in `look.mjs`, and `tests/store.test.mjs` holds the limits of Play. After a change of `public/icon.svg` run it too. Phone pictures are 9:16: Play refuses a side that is more than twice the other, so 1080 x 2400 would not go in.
 
 ## Missing
-- **`shots.mjs` does not run.** It starts at the first page now and waits for an app there, so it has to be repaired before it makes the pictures again.
 - **The Play store name: tbd.** Until it is there: no app in the Play Console, no title, no package name.
 - The app has been seen in a browser of this size, and not on a phone.
 - **A way to the privacy page inside the app.** Google asks for it from every app. A line in the settings that opens the page is enough. It is not built: this kit changes nothing in the app.

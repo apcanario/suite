@@ -17,11 +17,13 @@
     "shot": "npm run build && node tools/shot.mjs",
     "check": "npm run types && npm test && npm run page",
     "icons": "node tools/kuro-icons.mjs",
+    "store": "npm run build && node docs/play/shots.mjs",
     "serve": "npm run build && python3 -m http.server -d dist 8080",
     "take": "node tools/apps.mjs take"
   },
   "devDependencies": {
     "@breezystack/lamejs": "file:doors/no-mp3",
+    "@fontsource/dm-sans": "6.0.0",
     "@playwright/test": "1.66.1",
     "paper": "0.17.0",
     "preact": "11.2.0",
