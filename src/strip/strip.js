@@ -187,7 +187,7 @@ export class Strip {
     noThrow(this.box, '.strip:not([data-up]) > *', true); noThrow(this.box, '.strip[data-up] > *', true);
     R.addEventListener('pointerdown', e => {
       if (d || e.button) return; R.setPointerCapture(e.pointerId); if (this.slide) { this.pos = this.slide.to; this.slide = this.jump = null; this.arrive(); } const w = this.word;
-      if (w.pad) { this.held = true; d = { id: e.pointerId, w, pad: true }; w.pad.down(...part(e)); return this.kick(); }
+      if (w.pad) { this.padUp(); this.key = null; this.held = true; d = { id: e.pointerId, w, pad: true }; w.pad.down(...part(e)); return this.kick(); }
       const run = this.spin && this.spin.w === w, at = w.p, goal = run && this.spin.tap ? this.spin.to : undefined; if (run) { this.spin = null; this.settle(w); w.p = at; } else this.end(); w.p ??= w.get(); d = { run, goal, id: e.pointerId, x: m(e), x0: m(e), w, p: w.p, v: 0, t: e.timeStamp, far: 0 }; this.held = true; this.kick();
     });
     R.addEventListener('pointermove', e => {

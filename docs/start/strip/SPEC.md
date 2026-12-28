@@ -18,8 +18,8 @@ The part is `src/strip/strip.js` with `strip.css` in this repo; `tests/page.spec
 ## 2. Sizes (px of the page)
 | Thing | Phone | Tablet on its side |
 |---|---|---|
-| Strip and words together | 152 high; 140 when the window is at most 700 high | fills the hand column, which is 336 wide |
-| The strip itself | at most 108 high; 96 in a low window | 124 wide |
+| Strip and words together | 152 high; 140 when the window is at most 700 high | fills the hand column, which is 336 wide (a desktop: see below) |
+| The strip itself | at most 108 high; 96 in a low window | 124 wide (a desktop: see below) |
 | Words | one row, 44 high; all 17 | a column, 48 apart; all 17 |
 | Figures on the strip | 46 | 46 |
 | Words on the strip | 28; one size for all steps of an option, down to 19 when a word is long | the same, in 90 |

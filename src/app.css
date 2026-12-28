@@ -187,7 +187,7 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
   #app:not([data-side=no]) .sf-name { flex: none; width: 74px; padding: 0 0 0 2px; } #app:not([data-side=no]) .sf-switch { max-width: none; margin: 0; } #app:not([data-side=no]) .sf-out { flex: none; } #app:not([data-side=no]) .sf-out[hidden] { display: block !important; visibility: hidden; }
   #app:not([data-side=no]) .sf-acts:has([data-name=keep]) button:not(.main, .sf-grid) { flex: 1 1 0; } #app:not([data-side=no]) .sf-acts:has([data-name=keep]) button:not(.main):is([data-name=Undo], [data-name=keep]) { flex: none; width: 22%; } #app .sf-acts [data-name=keep] { margin-left: auto; }
   /* a word that comes stands under the row of views, and the key lies on the picture, as far from both its edges */
-  #app:not([data-side=no])[data-mode=advanced] .toast { top: 60px; } #app:not(.whole, [data-side=no]) .stage ~ .square { margin: -92px 36px 36px 0; }
+  #app:not([data-side=no])[data-mode=advanced] .toast { top: 60px; } /* in Kept the keys stand at the top */ #app:not([data-side=no])[data-mode=advanced]:has(.over:not([hidden])) .toast { top: auto; bottom: 24px; } #app:not(.whole, [data-side=no]) .stage ~ .square { margin: -92px 36px 36px 0; }
   /* what only a screen reader hears scrolls with the panel */
   #app .sf-body { position: relative; } .kept { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 24px; padding: 24px; }
 }
