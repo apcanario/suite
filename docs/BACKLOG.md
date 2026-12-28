@@ -145,6 +145,8 @@ A product with its own slices has no item that carries this. In the repo: `pytho
 
 DT-8, 28 December: with every test green the check took 20 min 02 s on GitHub and was red, because over 20 minutes it is red by rule. `page:beside` took 552 s and `page:quiet` 557 s; the desktop tests are 62 s of that on two workers. The two parts of "Phosphor never flashes more than twice in a second" (96 and 90 s) ran one after the other, while a worker had nothing to do: Playwright gives tests with a `beforeAll` to its workers in fixed blocks, and one at the top of `tests/page.spec.mjs` counted for all. They have a server of their own now (`tests/page/flash.mjs`), with the same films and the same limit. The same can be done with other long tests. The next longest: `fnt.mjs` "byte for byte" 66 s, `film.mjs` "the export: a film with the live sound of rdr" 60 s, `play.mjs` "the poster in Play, flashes, part 3" 59 s. The guard says itself that the tests are long enough for more than one machine: that is a change of `.agent/gate.toml` and of the workflow.
 
+SU-33, 28 December: `page:quiet` took 561 s on GitHub, and it is stopped at 600 s; the check as a whole 18 min 32 s, and it is red over 20 min.
+
 ### 23-harmony-before-play · grv: a finger leaves the harmony pad before the first Play (S)
 
 Found with DT-8. `Engine.harmony(null)` asks `Tone.getTransport().bpm.value`, and before the first Play Tone has no clock in the suite, so it throws after the finger is taken away. The suite catches that in `rest` (`src/mirrors/grv/groove.ts`), and `tests/page/desktop.mjs` holds it. The repair for the engine: ask for the tempo only when there is a graph. Whether the real app has the fault was not looked at.
@@ -158,6 +160,18 @@ Found in the review of DT-8, and older: `suite.whole.leave(); suite.go('rstr')` 
 Found by reading in the review of DT-8, not measured; moved here from `24-flash-at-the-edges-of-play.md`. The poster has its own counter (`PosterFilm.calm` in `src/mirrors/vdo/play.ts`). When it has just given way to a scene with a recorded bar and Play closes within about a second, its flashes are not handed to `host.resume`.
 
 Since vdo 18cdf5a Play also takes over the counter of the stage when it opens (`host.give`). The poster does not read that one: when Play opens with the poster over a wild bar, the flashes of the stage are not counted by it. This too is read and not measured.
+
+### 28-tap-after-a-quick-lift · The tap after a quick lift from the harmony pad can be lost (S · needs Pedro)
+
+Found with SU-33, on the harmony pad of grv, in Chromium with touches made by a test. The finger is lifted while it still moves, and then Undo is tapped: the page gets `touchstart` and `touchend` on Undo, and no `click`, so nothing happens. The canvas has `touch-action: none`. That the browser takes the drag for a fling, and the next tap for the end of it, is a guess; the numbers are measured:
+
+| The finger rests before it lifts | Taps lost |
+|---|---|
+| up to 40 ms, seven kinds of drag | 84 of 84 |
+| 80 ms | 0 of 12 |
+| 150 ms | 0 of 53 |
+
+After a quick lift (16 ms of rest) and then a pause of 1.5 s before the tap 6 of 14 were still lost. While grv plays here a step of the test takes about 50 ms, so it is seldom seen. It is most likely why "Drop, Harmony and Song are played with a finger" was red one time on GitHub: with quick steps the test gives the same error here, 9 of 9, but that run left no record of its clicks. That test rests for 150 ms now before it lifts, as `tests/page/hand.mjs` does. Not measured: a real finger on a real phone, and the other played pictures.
 
 ## Done
 
