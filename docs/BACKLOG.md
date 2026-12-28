@@ -109,6 +109,12 @@ SU-7. Found while the ten-minute round was measured. It is no leak: it has a cei
 - **Beside it, in the same engine, each with a ceiling:** 16 drawn solids (`raster.ts`, lines 24 and 47), 24 meshes (`bodies.ts`, line 20), 23 more fonts in 40 rounds.
 - **The repair, for the repo of rstr:** as the last line of `raster`, after line 133: `if (n > 1 << 20) { zs = new Float32Array(0); ts = new Int32Array(0); }`. Tried in a copy outside the repo: the heap of the worker after 40 rounds is 41 MB in the place of 82. The time of a drawing and the pictures were not compared.
 
+### 24-flash-at-the-edges-of-play · Two more places at Play with more flashes than the limit (S · waits for vdo: backlog/33-flash-at-the-edges-of-play.md)
+
+Found and measured in vdo with VD-33, by its `backlog/33`: 2 to 3 flashes in a second when Play opens over a wild recorded bar, and when it closes after wild fingers with no bar that repeats. The limit is 2. Not measured in the suite. After the take look at the wiring here too: with VD-33 the files alone were not enough (`22-flash-when-play-closes.md`).
+
+Found by reading in the review of DT-8, not measured: the poster counts its flashes in a counter of its own (`PosterFilm.calm` in `src/mirrors/vdo/play.ts`). When it has just given way to a scene with a recorded bar and Play closes within about a second, those of the poster are not handed to `host.resume`.
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -143,9 +149,21 @@ A product with its own slices has no item that carries this. In the repo: `pytho
 
 ### 21-speed-up-the-gate-page-beside · Speed up the gate: page:beside (S)
 
+DT-8, 28 December: with every test green the check took 20 min 02 s on GitHub and was red, because over 20 minutes it is red by rule. `page:beside` took 552 s and `page:quiet` 557 s; the desktop tests are 62 s of that on two workers. The two parts of "Phosphor never flashes more than twice in a second" (96 and 90 s) ran one after the other, while a worker had nothing to do: Playwright gives tests with a `beforeAll` to its workers in fixed blocks, and one at the top of `tests/page.spec.mjs` counted for all. They have a server of their own now (`tests/page/flash.mjs`), with the same films and the same limit. The same can be done with other long tests. The next longest: `fnt.mjs` "byte for byte" 66 s, `film.mjs` "the export: a film with the live sound of rdr" 60 s, `play.mjs` "the poster in Play, flashes, part 3" 59 s. The guard says itself that the tests are long enough for more than one machine: that is a change of `.agent/gate.toml` and of the workflow.
 
+### 23-harmony-before-play · grv: a finger leaves the harmony pad before the first Play (S)
+
+Found with DT-8. `Engine.harmony(null)` asks `Tone.getTransport().bpm.value`, and before the first Play Tone has no clock in the suite, so it throws after the finger is taken away. The suite catches that in `rest` (`src/mirrors/grv/groove.ts`), and `tests/page/desktop.mjs` holds it. The repair for the engine: ask for the tempo only when there is a graph. Whether the real app has the fault was not looked at.
+
+### 25-app-right-after-the-whole-screen · Another app in the moment in which the whole screen ends (S)
+
+Found in the review of DT-8, and older: `suite.whole.leave(); suite.go('rstr')` in one go ends on vdo again. The step back that `leave` asks for comes a few ms later, and the wrapper then goes to the app of the old address. By hand it needs a tap within those few ms; it was seen only from a script. A way: a `popstate` that `Whole` has asked for does not go through `route()`; the wrapper keeps its app and writes its address again.
 
 ## Done
+
+### 22-flash-when-play-closes · Flashes when Play closes (S · closed 2026-12-28)
+
+Found in vdo with DT-7, repaired there with VD-33 (37996eb) and taken with DT-8. The files alone changed nothing here: the suite made `host.on = true` itself and threw away the last picture that Play gives when it closes. Measured in the suite with the wild bar of vdo, Brutalist: up to 3 flashes in a second before. With the picture handed on 2 of 180 closes still went over the limit, with 2.5 and 3: the wrapper drew the film with the next frame and not at once, as vdo does (`run.settle`), so a picture of the worker that came in between was counted and not seen. With that too none of 180 did; vdo itself: none of 192. `tests/page/flash.mjs` holds it. Two more places are open: `24-flash-at-the-edges-of-play.md`.
 
 ### 20-files-of-an-app · The files of an app come by what it imports (S · closed 2026-12-27)
 

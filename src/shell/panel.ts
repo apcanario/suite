@@ -5,6 +5,7 @@ import { Strip } from '../strip/strip.js';
 import { W } from '../words.ts';
 import { optionOf } from './option.ts';
 import type { Run } from './run.ts';
+import { playKeys } from './finger.ts';
 
 export const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text?: string): HTMLElementTagNameMap[K] => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; if (tag === 'button') (e as unknown as HTMLButtonElement).type = 'button'; return e; };
 interface Row { sig: string; box: HTMLElement; sync(): void; end?(): void }
@@ -69,7 +70,8 @@ export function panel(run: Run, box: HTMLElement, list: string[]): Panel {
       const g = el('div', 'chips acts'); for (const a of c.acts(run.s, run.n)) { const b = el('button', '', a.name); b.dataset.at = a.id; b.disabled = !!a.off; b.addEventListener('click', () => void c.run(a.id, run.hand)); g.append(b); } g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', id); row.append(g); if (c.acts(run.s, run.n).length === 1) label.classList.add('sr');
     } else if (c.kind === 'surface') {
       const cv = el('canvas', 'surface'), at = (e: PointerEvent): [number, number] => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width, 1 - (e.clientY - b.top) / b.height]; }; let on = -1;
-      cv.addEventListener('pointerdown', e => { if (on >= 0) return; on = e.pointerId; cv.setPointerCapture(on); c.down(...at(e), run.hand); }); cv.addEventListener('pointermove', e => { if (e.pointerId === on) c.move(...at(e), run.hand); }); for (const n of ['pointerup', 'pointercancel'] as const) cv.addEventListener(n, e => { if (e.pointerId === on) { on = -1; c.up(run.hand); } });
+      cv.addEventListener('pointerdown', e => { if (on >= 0 || e.button) return; on = e.pointerId; cv.setPointerCapture(on); c.down(...at(e), run.hand); }); cv.addEventListener('pointermove', e => { if (e.pointerId === on) c.move(...at(e), run.hand); }); for (const n of ['pointerup', 'pointercancel'] as const) cv.addEventListener(n, e => { if (e.pointerId === on) { on = -1; c.up(run.hand); } });
+      cv.setAttribute('role', 'application'); cv.setAttribute('aria-labelledby', id); cv.dataset.at = 'main'; playKeys(cv, { on: () => on < 0, down: (x, y) => c.down(x, 1 - y, run.hand), move: (x, y) => c.move(x, 1 - y, run.hand), up: () => c.up(run.hand) });
       more.push(() => { const d = Math.min(3, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight; if (!w) return; cv.width = w * d; cv.height = h * d; const g = cv.getContext('2d')!; g.scale(d, d); c.draw({ g, w, h, upright: false, ink: run.house.ink(), s: run.s, n: run.n }); }); row.append(cv);
     }
     if (auto) row.append(auto); if (c.hint) { row.append(hint); more.push(() => { const t = c.hint!(run.s, run.n); hint.textContent = t; hint.hidden = !t; }); }

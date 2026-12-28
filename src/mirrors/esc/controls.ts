@@ -1,5 +1,6 @@
 // Every control of esc: what a person sees, and where it goes in the state. Pure; the sound follows the state by itself.
 import { breath, CHOICES, LAYERS, MOODS, PALETTES } from '#esc';
+import { least } from '../least.ts';
 import type { Control, Step, Steps } from '../../contract.ts';
 import { FONT } from '../../strip/strip.js';
 import { NAMED, noteName } from './picture.ts';
@@ -42,7 +43,7 @@ export const controls: C[] = [
   { id: 'fields', name: 'Fields', rows: ['The pan, nine fields'], kind: 'surface',
     down: (u, _, hand) => { held = field(u); void host.touch(held, 0.75); hand.draw(); }, move: (u, _, hand) => { const n = field(u); if (n !== held) { held = n; void host.touch(n, 0.75); hand.draw(); } }, up: () => { held = -2; host.lift(); },
     draw({ g, w, h, upright, ink, s }) {
-      const L = (upright ? h : w) / 9; g.font = `400 ${upright ? 22 : Math.min(19, L * 0.48)}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      const L = (upright ? h : w) / 9; g.font = `400 ${upright ? 22 : least(Math.min(19, L * 0.48))}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
       for (let i = 0; i < 9; i++) { const n = i - 1, a = upright ? h - (i + 1) * L : i * L, on = n === held; g.fillStyle = on ? ink.mark : n < 0 ? ink.shut : ink.plane; if (upright) g.fillRect(0, a + 1, w, L - 2); else g.fillRect(a + 1, 0, L - 2, h); g.fillStyle = on ? ink.plane : ink.mark; g.fillText(noteName(s.work.mood, n), upright ? w / 2 : a + L / 2, upright ? a + L / 2 : h / 2); }
     } },
 ];

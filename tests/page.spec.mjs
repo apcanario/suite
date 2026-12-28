@@ -11,8 +11,10 @@ import './page/rstr.mjs';
 import './page/toy.mjs';
 import './page/suite.mjs';
 import './page/one-app.mjs';
+import './page/desktop.mjs';
 import './page/vdo.mjs';
 import './page/film.mjs';
+import './page/flash.mjs';
 import './page/play.mjs';
 import './page/tv.mjs';
 import './page/chain.mjs';
@@ -23,8 +25,11 @@ import './page/shared.mjs';
 // "less motion" below asks the same when they are there.
 verifySite({ base: 'dist', rules: RULE_NAMES.filter(r => r !== 'motion'), pages: ['/index.html', '/index.html#rstr'], widths: [360, 390, 1024, 1180], allowEmpty: ['images', 'diagram', 'shots', 'cover', 'measure', 'words', 'collide', 'rhythm'] });
 
-let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site.close());
 export const SIZES = { small: [360, 640], phone: [390, 844], side: [1024, 768], wide: [1180, 820] };
+// A step before all stands inside a group, never at the top of this file: there it would count for every test, and Playwright then gives them to its workers in fixed blocks
+// (tests/page/flash.mjs).
+test.describe('the page', () => { test.describe.configure({ mode: 'parallel' });
+let site; test.beforeAll(async () => { site = await serve('dist'); }); test.afterAll(() => site.close());
 const open = async (browser, [width, height], more = {}) => { const c = await browser.newContext({ viewport: { width, height }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block', ...more }), page = await c.newPage(), bad = []; page.setDefaultTimeout(6000); page.on('pageerror', e => bad.push(e.message)); page.on('request', r => { if (!r.url().startsWith(site.origin) && !r.url().startsWith('blob:')) bad.push(`asks ${r.url()}`); }); await same(page); await page.goto(`${site.origin}/#rstr`); await page.waitForFunction(() => suite.run.settled); const h = await hand(page); return { page, h, bad, end: async () => { expect(bad).toEqual([]); await c.close(); } }; };
 
 for (const colorScheme of ['light', 'dark']) test(`${colorScheme}: each file is in the build, and a start with no network gives the same page`, async ({ browser }) => {
@@ -119,4 +124,5 @@ test('the look: every corner is square, nothing has a shadow, and the only colou
   await look('simple'); await page.locator('.stage canvas').tap(); await look('words'); await page.keyboard.press('Enter'); await page.getByRole('button', { name: 'Keep' }).tap(); await page.getByRole('radio', { name: 'Advanced' }).tap();
   for (const [s, tabs] of await page.evaluate(() => suite.m.sections.map(s => [s.name, s.tabs.map(t => t.name)]))) for (const t of tabs) { await page.evaluate(([s, t]) => suite.f.open(s, t), [s, t]); await look(`${s}, ${t}`); }
   await page.locator('.views button', { hasText: 'Kept' }).tap(); await look('kept'); await page.locator('.sf-grid').tap(); await look('menu'); await page.locator('.sheet .sf-head button').tap(); await page.locator('.sf-out').tap(); await look('export'); expect([...new Set(bad)]).toEqual([]); await end();
+});
 });

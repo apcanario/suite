@@ -87,7 +87,7 @@ function perform(h: Hand<St, N>, back: () => void) {
     const id = e.lent as Lender | null, q = e.poster; if (q) host.sounds.stop();
     h.put(s => ({ work: { ...s.work, show: q ? 'poster' : 'film', film: e.work, lent: id, poster: q ? { ...s.work.poster, poster: q.poster, at: null, way: q.way, source: id ?? 'none' } : s.work.poster }, desk: q ? { ...s.desk, poster: { ...s.desk.poster, mark: q.mark } } : s.desk }));
     // the picture goes on, and the sound with it
-    if (!q) host.on = true; else if (!calm()) poster.sound!.play(POSTER.of(h.s)); back();
+    if (!q) host.resume(e.last); else if (!calm()) poster.sound!.play(POSTER.of(h.s)); back();
   });
 }
 

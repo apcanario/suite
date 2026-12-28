@@ -58,9 +58,10 @@
 .sf-tabs [aria-selected=true]::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: 6px; height: 1px; background: var(--strip-ink); }
 .sf-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 14px 10px; }
 
-/* the tablet on its side: the work at one side, the strip upright under the thumb */
-.strip-frame[data-side=right], .strip-frame[data-side=left] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 336px; grid-template-areas: "work top" "work hand"; }
-.strip-frame[data-side=left] { grid-template-columns: 336px minmax(0, 1fr); grid-template-areas: "top work" "hand work"; }
+/* the tablet on its side and the desktop: the work at one side, the strip upright under the thumb. On a wide window the hand grows a little; the work gets most of it */
+.strip-frame { --hand: 336px; } @media (min-width: 1181px) { .strip-frame { --hand: min(480px, 336px + (100vw - 1180px) * .4); } }
+.strip-frame[data-side=right], .strip-frame[data-side=left] { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--hand); grid-template-areas: "work top" "work hand"; }
+.strip-frame[data-side=left] { grid-template-columns: var(--hand) minmax(0, 1fr); grid-template-areas: "top work" "hand work"; }
 [data-side=right] .sf-top, [data-side=left] .sf-top { grid-area: top; background: var(--strip-hand); }
 [data-side=right] .sf-work, [data-side=left] .sf-work { grid-area: work; }
 [data-side=right] .sf-hand, [data-side=left] .sf-hand { grid-area: hand; max-height: none; }

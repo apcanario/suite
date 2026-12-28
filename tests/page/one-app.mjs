@@ -50,6 +50,16 @@ test.describe('one app, point by point', { tag: '@second' }, () => { test.descri
     await page.evaluate(() => suite.goHome()); await expect(page.locator('.home')).toBeVisible(); await page.locator('.home [data-app=grv]').tap(); await key.tap(); await page.evaluate(() => history.back()); await expect(page.locator('.full')).toHaveCount(0); await h.wait(200); await page.evaluate(() => history.forward()); await h.wait(200); await page.evaluate(() => suite.goHome()); await expect(page.locator('.home')).toBeVisible(); await end();
   });
 
+  test('1: the key again right after the whole screen has ended: it opens, however late the browser says that the old one is over', async ({ browser }) => {
+    const { page, h, end } = await open(browser, 'vdo'), key = page.locator('.pass .square'), on = () => page.evaluate(() => suite.whole.on), steps = await page.evaluate(() => history.length);
+    for (const late of [0, 4, 40]) for (const way of ['key', 'back']) {
+      await key.tap(); await h.wait(250); expect(await on()).toBe(true);
+      await page.evaluate(async ([way, late]) => { const w = suite.whole; if (way === 'key') w.leave(); else history.back(); while (w.on) await new Promise(r => setTimeout(r)); if (late) await new Promise(r => setTimeout(r, late)); document.querySelector('.pass .square').click(); }, [way, late]); await h.wait(400); expect(await on(), `${way}, ${late} ms`).toBe(true);
+      // and one step back ends it, with the app still there
+      await page.evaluate(() => history.back()); await expect.poll(on, `${way}, ${late} ms: Back`).toBe(false); await h.wait(150); expect(await page.evaluate(() => [suite.run.m.id, location.hash, !!document.querySelector('.home'), !!document.fullscreenElement])).toEqual(['vdo', '#vdo', false, false]);
+    } expect(await page.evaluate(() => history.length)).toBeLessThanOrEqual(steps + 2); await end();
+  });
+
   test('2: the change of app is the same grid of fields in Simple and in Advanced, in every app', async ({ browser }) => {
     const { page, go, mode, end } = await open(browser, 'rstr'), seen = new Set();
     for (const id of ALL) { await go(id); for (const m of ['Simple', 'Advanced']) { await mode(m); await page.locator('.sf-grid').tap(); seen.add(await page.locator('.apps button').evaluateAll(l => l.map(b => b.dataset.app).join())); await expect(page.locator('.apps [aria-current]')).toHaveAttribute('data-app', id); await page.locator('.sf-grid').tap(); await expect(page.locator('.sheet')).toHaveCount(0); } await mode('Simple'); }

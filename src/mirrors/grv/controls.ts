@@ -2,6 +2,7 @@
 import * as G from '#grv';
 import type { Act, Control, Hand, Mix, Range, Step, Steps, Surface, Switch, Text } from '../../contract.ts';
 import { groove, morphOf } from './groove.ts';
+import { least } from '../least.ts';
 import type { Desk, St } from './types.ts';
 
 type C = Control<St, null>; type E = G.Engine; type H = Hand<St, null>;
@@ -69,7 +70,7 @@ const cells: Mix<St, null> = { id: 'drums-steps', name: 'Steps', rows: ['Steps: 
 /** A square to slide in: along it one value, across it another. */
 const square = (id: string, name: string, rows: string[], words: [string, string], get: (s: St) => [number, number], set: (s: St, u: number, c: number) => St): Surface<St, null> => {
   const put = (u: number, c: number, h: H) => { const f = (v: number) => Math.max(0, Math.min(1, v)); h.put(s => set(s, f(u), f(c)), id); };
-  return { id, name, rows, kind: 'surface', down: put, move: put, up() {}, draw({ g, w, h, ink, s }) { const [u, c] = get(s), x = u * w, y = (1 - c) * h; g.fillStyle = ink.plane; g.fillRect(0, 0, w, h); g.fillStyle = ink.soft; g.fillRect(x, 0, 1, h); g.fillRect(0, y, w, 1); g.font = '13px system-ui,sans-serif'; g.textAlign = 'right'; g.fillText(words[0], w - 8, h - 9); g.textAlign = 'left'; g.fillText(words[1], 8, 18); g.fillStyle = '#ff7a5c'; g.beginPath(); g.arc(Math.max(11, Math.min(w - 11, x)), Math.max(11, Math.min(h - 11, y)), 11, 0, 7); g.fill(); } };
+  return { id, name, rows, kind: 'surface', down: put, move: put, up() {}, draw({ g, w, h, ink, s }) { const [u, c] = get(s), x = u * w, y = (1 - c) * h; g.fillStyle = ink.plane; g.fillRect(0, 0, w, h); g.fillStyle = ink.soft; g.fillRect(x, 0, 1, h); g.fillRect(0, y, w, 1); g.font = `${least(13)}px system-ui,sans-serif`; g.textAlign = 'right'; g.fillText(words[0], w - 8, h - 9); g.textAlign = 'left'; g.fillText(words[1], 8, 18); g.fillStyle = '#ff7a5c'; g.beginPath(); g.arc(Math.max(11, Math.min(w - 11, x)), Math.max(11, Math.min(h - 11, y)), 11, 0, 7); g.fill(); } };
 };
 const drums: C[] = [
   steps('drums-beat', 'Beat', ['Beat'], () => list(G.DRUM_PRESETS, x => G.BEAT_NAMES[x].name), s => here(s).drums.grid ? null : here(s).drums.preset, (s, id) => groove.edit(s, (e, i) => { e.setDrumPreset(i, id); }), { hint: s => here(s).drums.grid ? `${G.BEAT_NAMES[here(s).drums.preset].name}, changed in Steps` : '' }),

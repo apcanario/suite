@@ -1,7 +1,7 @@
 // Play of vdo in the suite. It is the page of the real app as it stands in its repo (apps/vdo/src/play/): the pads, the held effects, the tempo, the second
 // window. The suite lays two things into it. The poster of rstr is one bank more, its eight ways to move are the pads. rdr, grv and esc stand beside Beat, Mic and
 // File. Nothing of vdo is changed for it: `PosterFilm` takes the calls of the film that are about the poster, and lets all others through.
-import { among, Calm, host, nextBar, Play, POSTER, THEMES, type PlayFilm } from '#vdo';
+import { among, Calm, host, nextBar, Play, POSTER, THEMES, type PlayFilm, type Last } from '#vdo';
 import type { Other, Parts } from '../../contract.ts';
 import type { Lent } from './lent.ts';
 import { Follower, loopOf } from './poster/ear.ts';
@@ -161,7 +161,7 @@ export class PosterFilm {
 
 /** What Play begins with, and what it gives back. */
 export interface Begin { film: FilmSt; poster: boolean; lent: string | null }
-export interface End { work: FilmSt['work']; lent: string | null; poster: PosterFilm['end'] }
+export interface End { work: FilmSt['work']; lent: string | null; poster: PosterFilm['end']; /** What a person saw last in Play: the film of the page goes on from there. */ last?: Last }
 export class Pads {
   readonly play: Play; both: PosterFilm | null = null; private stage: Stage; private in: Inner; private lent: string | null = null; private keys = new Map<string, HTMLButtonElement>(); private mic: HTMLButtonElement; private from: Begin | null = null; private done: ((e: End) => void) | null = null;
   constructor(stage: Stage, lenders: readonly { id: string; name: string }[], home: SVGElement, word: string) {
@@ -169,7 +169,7 @@ export class Pads {
     const p = this.play = among(() => new Play({
       box: document.body, state: () => this.from!.film,
       open: () => { this.poster = stage.poster(); this.both = this.lay(this.from!.poster); },
-      close: work => { const poster = this.both!.end, done = this.done!; this.both!.leave(); this.both = null; this.done = null; document.removeEventListener('visibilitychange', this.away); done({ work, lent: this.lent, poster }); },
+      close: (work, last) => { const poster = this.both!.end, done = this.done!; this.both!.leave(); this.both = null; this.done = null; document.removeEventListener('visibilitychange', this.away); done({ work, lent: this.lent, poster, last }); },
     })), q = this.in = p as unknown as Inner, d = p.display, { begin } = d, step = d.step.bind(d), was = { names: q.names.bind(p), paint: q.paint.bind(p), listen: q.listen.bind(p) };
     q.names = () => among(was.names); this.mic = q.sources.get('mic')!; q.sources.delete('mic'); q.paint = () => { was.paint(); this.paint(); }; q.listen = async s => { if (s === 'mic') this.quiet(); await was.listen(s); if (host.sounds.on !== 'mic') this.quiet(); q.paint(); };
     // a TV on the cable (tv.ts): the film begins anew on both sides, and with it the poster; what the suite does goes with the steps

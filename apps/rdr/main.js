@@ -116,7 +116,7 @@ function render(){
   // on the bloom side the Harmony tab is the Bloom tab: its own card, its own name
   const bl=bloomSide();$('t_'+(bl?'harmony':'bloom')).hidden=true;
   for(const t of TABS){const card=$('t_'+(t==='harmony'&&bl?'bloom':t)),inR=land&&t===tabR,home=$(inR?'panelR':'panel');if(card.parentNode!==home)home.append(card);card.hidden=!(t===tabL||inR);}
-  for(const b of /** @type {NodeListOf<HTMLElement>} */(document.querySelectorAll('[data-tab=harmony]'))){b.dataset.full=bl?'Bloom':'Harmony';b.dataset.short=bl?'Blm':'Har';b.setAttribute('aria-label',bl?'Bloom':'Harmony');}
+  for(const b of /** @type {NodeListOf<HTMLElement>} */(document.querySelectorAll('[data-tab=harmony]'))){b.dataset.full=bl?'Bloom':'Harmony';b.setAttribute('aria-label',bl?'Bloom':'Harmony');}
   for(const [id,on] of [['tabsL',tabL],['tabsR',tabR]])inside(id).forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===on)));
   $('panel').style.setProperty('--c',tint(tabL));$('panelR').style.setProperty('--c',tint(tabR));
   $(land?'trR':'trL').append($('dice'),$('reset'));

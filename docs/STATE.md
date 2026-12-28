@@ -48,6 +48,10 @@ Where it still felt like separate apps, what was done about it and the two quest
 - `.gitleaksignore` holds two false alarms: sums of public files in the first shape of the lock.
 
 ## Traps
+- Play gives its last picture when it closes, and the wiring of the suite must hand it on: `Pads` in `src/mirrors/vdo/play.ts`, then `host.resume(e.last)` in `src/mirrors/vdo.ts`, and the wrapper draws at once (`settle` in `lone`, `src/shell/shell.ts`). When vdo changes what `close` or `resume` gets, no type says that something is thrown away: read `new Play({ ... })` at the end of its `src/play/page.ts`.
+- A `beforeAll` at the top of `tests/page.spec.mjs` counts for every test, and Playwright then gives them to its workers in fixed blocks, so one worker can have the two longest ones while another has nothing to do. Put it inside a group (`tests/page/flash.mjs`).
+- The desk of Play (two screens) names its keys from the end (`nth-last-child`), and the suite adds three after them. After a take of vdo that changes `play.css`, look at "two screens" in `src/app.css` and at the test "Play on a desktop". Play lays itself out in its next frame: a test that changes the window waits for the classes `lies` and `tight`, not for a time.
+- The desktop rules begin at 900 px, in `src/app.css`, and for what is drawn in `src/mirrors/least.ts`. Below that nothing may change: compare pictures at 390 px.
 - The gate gives each part of the page tests 10 minutes (`.agent/gate.toml`), and `page:beside` needs about 9 on GitHub, `page:quiet` too. Over it the step says `timeout` though each test is green (SU-9). A new test that makes a film of 4 s costs up to a minute there: take one bar, `seconds: 2` in the work, as `tests/page/vdo.mjs` does.
 - The finish of a poster is measured on the engine of rstr, with greys (`src/mirrors/vdo/poster/finish.ts`). When a new take of rstr makes "the finish ... is in the film" red, look first whether a step came in that depends on more than the brightness of its place.
 - The bundle runs as three kinds of worker: the bench, the one of vdo, and the one of the finish, which has the name `finish` (`src/main.ts`).
