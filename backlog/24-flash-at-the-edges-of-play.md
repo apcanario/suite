@@ -22,7 +22,7 @@ Measured in the suite, Brutalist, with a film that already runs, flashes in a se
 | Edge | vdo 37996eb | vdo 18cdf5a |
 |---|---|---|
 | Play opens over a wild bar | 2.5 to 3 in most openings | 2, in 42 openings on 42 fresh pages |
-| Play closes after wild fingers, no bar, a finger still down | up to 3 | 2, in 18 closes |
+| Play closes after wild fingers, no bar, a finger still down | over 2 in 4 of 21 closes, up to 3 | 2, in 129 closes |
 | Play closes with a wild bar | 2 (`22-flash-when-play-closes.md`) | 2, in 12 closes |
 
 `tests/page/flash.mjs` holds all three; the first two are red with 37996eb. All of it in Chromium with no graphics card; no phone was measured.
