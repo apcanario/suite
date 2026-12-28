@@ -118,8 +118,8 @@ export interface GraphicItem {
   quad: Quad;                // world extent
   /** The composition transform (tilt, quarter turn): box, clip and xf are in its local frame. */
   frame?: Xf;
-  /** The clip: the box (default) or the disc inscribed in it, for a graphic cut into another (spec 8.0). */
-  cut?: 'rect' | 'disc';
+  /** The clip: the box (default), the disc inscribed in it, for a graphic cut into another (spec 8.0), or a photo's broken edges in the water (`photoswell.ts`, 8.9). */
+  cut?: 'rect' | 'disc' | 'swell';
   /** Filled inside the clip before the graphic draws: the plate a cut-in sits on. */
   plate?: string;
   /**
@@ -196,6 +196,13 @@ export interface Scene {
   tiles?: SceneTile[];
   /** De Stijl (spec 8.14): its fields, the area that its lattice is drawn in, and the room a field keeps inside its edges. */
   fields?: SceneField[];
+  /** Constructivist (spec 8.15): the design's angle, as `layout.angle` counts it, and after which word its title is split. */
+  angle?: number;
+  /** What of that angle the page shows: the angle itself, only its side (`corner`: which corner the rays grow from), or `level` for nothing. */
+  slant?: string;
+  split?: number;
+  /** The rooms that its text was given, whatever the face made of them: the logo keeps off these, so a new face moves no logo (9.3). */
+  rooms?: Quad[];
   lattice?: { r: import('./geom').Rect; pad: number };
   modules?: { text: number; graphic: number; photo: number; colour: number };
   designRoles?: ('ground' | 'ink' | 'accent' | 'accent2' | 'accent3' | 'paper' | 'toner' | 'spot' | 'window' | 'windowInk' | 'chrome')[][];

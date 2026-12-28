@@ -137,8 +137,8 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Type | pairing | yes |
 | This design has no use for it | pairing: when it is not there |  |
 | Style | style | yes |
-| Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus, De Stijl | style: steps |  |
-| Bars and right angles | style: line under it |  |
+| Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus, De Stijl, Constructivist | style: steps |  |
+| Flat tiles, one thing in each | style: line under it |  |
 | Dialect | dialect | yes |
 | Only in Swiss, Brutalist, Postmodern and Bauhaus | dialect: when it is not there |  |
 | Graphic tiles | tiles-graphic | yes |
@@ -233,6 +233,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | New palettes | new-palettes: steps | yes |
 | Any style | any | yes |
 | Shelf | shelf | yes |
+| All, House | shelf: steps |  |
 | Ground colour | colour-ground | yes |
 | Ink colour | colour-ink | yes |
 | Accent colour | accents | yes |
@@ -1026,6 +1027,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | Key | key | yes |
 | C, C#, D, D#, E, F, F#, G, G#, A, A#, B | key: steps |  |
 | Colour | colour | yes |
+| Dark, Sad, Deep | colour: steps |  |
 | From darker to brighter, on the next bar | colour: line under it |  |
 | Follow the pad | follow | yes |
 | Lead, Arp, Synth, Pad | follow: steps |  |

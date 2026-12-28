@@ -25,7 +25,7 @@ const rgba=(i,a)=>'rgba('+RGB[i].join(',')+','+a+')';
 export const cv=$('cv');
 /** @type {HTMLCanvasElement} */ const sc=$('strip');
 const g=cv.getContext('2d'),sg=sc.getContext('2d');
-let W=0,CW=0,CH=0;
+let W=0,CW=0,CH=0,NAME=9;   // NAME: the size of the note names on the pad
 // The chord as weather: each tone a faint colour cloud over the whole tile. `sets` is [[pitch classes, weight, n]].
 function nebula(sets,tt){const ox=(CW-W)/2,oy=(CH-W)/2;
   g.globalCompositeOperation='lighter';
@@ -70,11 +70,11 @@ function drawBloom(view){
 }
 function drawPad(now){
   const P=C.P,[lo,hi]=padRange(),Y=n=>CH*(hi-n)/(hi-lo),sc=scalePcs(),h0=hp(),ch=H.chordPcs(h0,H.progress(h0,turnNow()).n);
-  g.font='9px "Space Mono",monospace';g.textBaseline='middle';
+  g.font=NAME+'px "Space Mono",monospace';g.textBaseline='middle';const big=NAME>9,edge=big?NAME/2+3:8,from=big?14+Math.ceil(NAME*1.84):34;let last=CH*2;
   // one line per note of the scale; the current chord's notes are brighter and named
   for(let n=Math.ceil(lo);n<=hi;n++){const pc=((n%12)+12)%12;if(!sc.includes(pc))continue;const y=Math.round(Y(n))+.5,inCh=ch.includes(pc);
-    g.strokeStyle=inCh?'rgba(255,255,255,.30)':'rgba(255,255,255,.09)';g.beginPath();g.moveTo(inCh?34:0,y);g.lineTo(CW,y);g.stroke();
-    if(inCh&&y>8&&y<CH-8){g.fillStyle='rgba(141,141,153,.9)';g.fillText(NAMES[pc]+(Math.floor(n/12)-1),8,y);}}
+    g.strokeStyle=inCh?'rgba(255,255,255,.30)':'rgba(255,255,255,.09)';g.beginPath();g.moveTo(inCh?from:0,y);g.lineTo(CW,y);g.stroke();
+    if(inCh&&y>edge&&y<CH-edge&&(!big||last-y>=NAME)){last=y;g.fillStyle=big?TX:'rgba(141,141,153,.9)';g.fillText(NAMES[pc]+(Math.floor(n/12)-1),8,y);}}
   C.flashes=[];  C.thumps=C.thumps.filter(t=>now-t<0.45);
   // fingers: a fading trail, a ring where the finger is, and a short bar at the pitch that is actually sounding
   for(const t of C.touches.values()){const col=COL[t.col];g.strokeStyle=col;g.lineWidth=2;
@@ -86,7 +86,8 @@ function drawPad(now){
 const radar=stage(cv,{draw}),strip=stage(sc,{draw,box:()=>[sc.clientWidth,28]});
 export function size(){if(!cv.clientWidth)return;const d=window.devicePixelRatio||1;
   cv.width=cv.width;   // the pen starts new, also when the size is the same: else the round joins of the bloom side stay on the rings
-  const {w,h}=radar.size();CW=w;CH=h;W=Math.min(CW,CH);g.setTransform(d,0,0,d,0,0);strip.size();sg.setTransform(d,0,0,d,0,0);draw();}
+  const {w,h}=radar.size();CW=w;CH=h;const f=parseFloat(getComputedStyle(cv).fontSize);NAME=f<14?9:f;   // the wide layout has larger words
+  W=Math.min(CW,CH);g.setTransform(d,0,0,d,0,0);strip.size();sg.setTransform(d,0,0,d,0,0);draw();}
 export function draw(){
   if(!W||!(coloured||colours()))return;const now=S.now();
   g.clearRect(0,0,CW,CH);g.lineWidth=1;
