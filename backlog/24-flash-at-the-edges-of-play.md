@@ -27,4 +27,4 @@ Measured in the suite, Brutalist, with a film that already runs, flashes in a se
 
 `tests/page/flash.mjs` holds all three; with 37996eb the first two were red in each of three runs or more (the closes of that test alone: 7 of 18 over the limit). All of it in Chromium with no graphics card; no phone was measured.
 
-Still open, each in a file of its own: the first pictures after a new start of the page (`26-flash-when-the-film-starts.md`) and the counter of the poster (`27-flash-count-of-the-poster.md`).
+The first pictures after a new start of the page are closed with SU-33 (`26-flash-when-the-film-starts.md`). Still open: the counter of the poster (`27-flash-count-of-the-poster.md`).
