@@ -113,6 +113,8 @@ SU-7. Found while the ten-minute round was measured. It is no leak: it has a cei
 
 Found and measured in vdo with VD-33, by its `backlog/33`: 2 to 3 flashes in a second when Play opens over a wild recorded bar, and when it closes after wild fingers with no bar that repeats. The limit is 2. Not measured in the suite. After the take look at the wiring here too: with VD-33 the files alone were not enough (`22-flash-when-play-closes.md`).
 
+Found by reading in the review of DT-8, not measured: the poster counts its flashes in a counter of its own (`PosterFilm.calm` in `src/mirrors/vdo/play.ts`). When it has just given way to a scene with a recorded bar and Play closes within about a second, those of the poster are not handed to `host.resume`.
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -152,6 +154,10 @@ DT-8, 28 December: with every test green the check took 20 min 02 s on GitHub an
 ### 23-harmony-before-play · grv: a finger leaves the harmony pad before the first Play (S)
 
 Found with DT-8. `Engine.harmony(null)` asks `Tone.getTransport().bpm.value`, and before the first Play Tone has no clock in the suite, so it throws after the finger is taken away. The suite catches that in `rest` (`src/mirrors/grv/groove.ts`), and `tests/page/desktop.mjs` holds it. The repair for the engine: ask for the tempo only when there is a graph. Whether the real app has the fault was not looked at.
+
+### 25-app-right-after-the-whole-screen · Another app in the moment in which the whole screen ends (S)
+
+Found in the review of DT-8, and older: `suite.whole.leave(); suite.go('rstr')` in one go ends on vdo again. The step back that `leave` asks for comes a few ms later, and the wrapper then goes to the app of the old address. By hand it needs a tap within those few ms; it was seen only from a script. A way: a `popstate` that `Whole` has asked for does not go through `route()`; the wrapper keeps its app and writes its address again.
 
 ## Done
 

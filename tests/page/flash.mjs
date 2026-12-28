@@ -1,8 +1,11 @@
 // The flashes of vdo in the suite. Each of these tests has a server of its own and no step before all: Playwright gives tests with such a step to its workers in fixed blocks, and then the
 // two longest ones of the round stand one behind the other while a worker has nothing to do.
-import { expect, test } from '@playwright/test';
+import { expect, test as plain } from '@playwright/test';
 import { serve } from 'toolkit/verify';
 import { hand, same } from './hand.mjs';
+
+/** A server for each test, closed after it, also when it is red. A fixture is no step before all. */
+const test = plain.extend({ site: async ({}, use) => { const s = await serve('dist'); await use(s); s.close(); } });
 
 test.describe('vdo', () => {
   const open = async (browser, site, [width, height] = [412, 915], more = {}) => {
@@ -14,8 +17,8 @@ test.describe('vdo', () => {
   // The limit of vdo, asked again in the suite: here its film is drawn from the suite's own bundle. Phosphor with a hard beat, the controls at their ends and, for each second film, all
   // effects at 100. A flash: the light of the picture, or of a quarter of it, goes up and down by a tenth and more. SEED=1000 takes other films.
   // In a round of their own (@light): with no graphics card they take every processor, and other tests beside them run out of their time. They measure no time, so they stand side by side.
-  for (const part of [0, 1]) test(`Phosphor never flashes more than twice in a second, over several seeds, with all effects and without, part ${part + 1} @light`, async ({ browser }) => {
-    test.setTimeout(150000); const site = await serve('dist'), { page, end } = await open(browser, site); await set(page, 'theme', 'phosphor'); const r = await page.evaluate(async ([part, more]) => {
+  for (const part of [0, 1]) test(`Phosphor never flashes more than twice in a second, over several seeds, with all effects and without, part ${part + 1} @light`, async ({ browser, site }) => {
+    test.setTimeout(150000); const { page, end } = await open(browser, site); await set(page, 'theme', 'phosphor'); const r = await page.evaluate(async ([part, more]) => {
       film.stop(); const { Walk, Follower, rules, themeOf, visit } = film.parts, w = 36, h = 52, fps = 30, S = 6, W0 = w * fps, lin = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }), whole = suite.run.s, base = { work: whole.work.film, desk: whole.desk.film }, t = themeOf(base.work), ends = [[50, 50], [100, 100], [0, 100], [100, 50], [50, 100], [0, 0]], all = []; let worst = 0;
       const films = [...['drift', 'meter'].flatMap(id => [0, 1, 2, 3, 4, 5, 6, 7].map(k => [id, k])), ...t.scenes.map(q => q.id).filter(id => id !== 'drift' && id !== 'meter').map((id, i) => [id, i])].filter((_, i) => i % 2 === part);
       for (const [n, [id, k]] of films.entries()) {
@@ -27,12 +30,12 @@ test.describe('vdo', () => {
           areas.forEach((a, j) => { const v = sum[j] / c[j]; a.last ??= v; const step = v - a.last; if (Math.abs(step) >= .1) { const dir = Math.sign(step); if (dir !== a.dir) { a.dir = dir; a.turns.push(i / fps); } a.last = v; } else if (Math.sign(step) === a.dir) a.last = v; while (a.turns.length && a.turns[0] < i / fps - 1) a.turns.shift(); if (a.turns.length / 2 > top) { top = a.turns.length / 2; at = ` at ${(i / fps).toFixed(1)} s`; } }); }
         if (light < .002) all.push(`${id} ${k} is black`); worst = Math.max(worst, top); all.push(`${id} ${k}${loud ? ' fx' : ''}: ${top}${at}`); await new Promise(r => setTimeout(r)); }
       return { worst, all }; }, [part, +(process.env.SEED ?? 0)]);
-    console.log(`vdo, Phosphor, part ${part + 1}: at most ${r.worst} flashes in a second; ${r.all.join(', ')}`); expect(r.all.filter(t => /black/.test(t))).toEqual([]); expect(r.worst).toBeLessThanOrEqual(2); await end(); site.close();
+    console.log(`vdo, Phosphor, part ${part + 1}: at most ${r.worst} flashes in a second; ${r.all.join(', ')}`); expect(r.all.filter(t => /black/.test(t))).toEqual([]); expect(r.worst).toBeLessThanOrEqual(2); await end();
   });
 
   // Play closes with a wild bar that repeats, as a person sees it: 1.2 s of the picture of Play, then the stage of vdo. The way of vdo (tests/page/kept.mjs there, VD-33), on the wiring of the suite
-  test('when Play closes with a wild bar: at most two flashes in a second, and the stage goes on from the last picture of Play @alone', async ({ browser }) => {
-    test.setTimeout(90000); const site = await serve('dist'), { page, end } = await open(browser, site, [390, 844]); await set(page, 'theme', 'brutalist');
+  test('when Play closes with a wild bar: at most two flashes in a second, and the stage goes on from the last picture of Play @alone', async ({ browser, site }) => {
+    test.setTimeout(90000); const { page, end } = await open(browser, site, [390, 844]); await set(page, 'theme', 'brutalist');
     await page.evaluate(() => {
       // taps as fast as they go, at far places, and two fingers that go in and out
       const WILD = { at: .5, moves: [...Array.from({ length: 24 }, (_, i) => [[i / 8, i % 2 ? .9 : -.9, i % 4 < 2 ? .9 : -.9, 0, 3], [i / 8 + .06]]).flat(), ...Array.from({ length: 9 }, (_, i) => [3 + i / 9, .1, .1, i / 9, i ? 0 : 3, 0, 0, i % 2 ? .8 : -.8, i % 2 ? 2.5 : .5])] };
@@ -48,6 +51,6 @@ test.describe('vdo', () => {
         return { top, last: off(first, last), before: off(before, last), bar: !!suite.run.s.work.film.bar }; };
     });
     const l = []; for (let i = 0; i < 3; i++) l.push(await page.evaluate(i => closing(i * 130), i)); console.log(`Play closes with a wild bar: at most ${l.map(q => q.top).join(', ')} flashes in a second; the first picture is ${l.map(q => q.last.toFixed(1)).join(', ')} of 255 from the last of Play, and that of before ${l.map(q => q.before.toFixed(1)).join(', ')}`);
-    for (const q of l) { expect(q.bar, 'the bar goes on').toBe(true); expect(q.top).toBeLessThanOrEqual(2); expect(q.last, 'the stage goes on from the last picture of Play').toBeLessThan(3); } expect(Math.max(...l.map(q => q.before)), 'the one from before Play is another one, else this asks nothing').toBeGreaterThan(8); await end(); site.close();
+    for (const q of l) { expect(q.bar, 'the bar goes on').toBe(true); expect(q.top).toBeLessThanOrEqual(2); expect(q.last, 'the stage goes on from the last picture of Play').toBeLessThan(3); } expect(Math.max(...l.map(q => q.before)), 'the one from before Play is another one, else this asks nothing').toBeGreaterThan(8); await end();
   });
 });
