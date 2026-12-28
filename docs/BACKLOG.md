@@ -183,7 +183,7 @@ Measured in the suite, Brutalist, with a film that already runs, flashes in a se
 | Play closes after wild fingers, no bar, a finger still down | over 2 in 4 of 21 closes, up to 3 | 2, in 129 closes |
 | Play closes with a wild bar | 2 (`22-flash-when-play-closes.md`) | 2, in 12 closes |
 
-`tests/page/flash.mjs` holds all three; the first two are red with 37996eb. All of it in Chromium with no graphics card; no phone was measured.
+`tests/page/flash.mjs` holds all three; with 37996eb the first two were red in each of three runs or more (the closes of that test alone: 7 of 18 over the limit). All of it in Chromium with no graphics card; no phone was measured.
 
 Still open, each in a file of its own: the first pictures after a new start of the page (`26-flash-when-the-film-starts.md`) and the counter of the poster (`27-flash-count-of-the-poster.md`).
 
