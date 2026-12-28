@@ -58,7 +58,7 @@ test.describe('vdo', () => {
         const had = film.stats.pictures, m = meter(), from = performance.now(), now = () => (performance.now() - from) / 1000, bar = () => suite.run.put(s => ({ ...s, work: { ...s.work, film: { ...s.work.film, bar: { ...WILD, at } } } })); let top = 0, first = 0, done = false;
         const steps = (async () => { if (how === 'once') start(true); else { start(false); await sleep(wait); if (how === 'into') { const { stop } = film; film.stop = () => {}; start(true); film.stop = stop; } } bar(); done = true; })();
         while (!done || !first || now() < first + 3) { if (now() > 40) break; await frame(); top = m(suite.run.stage, now()); if (!first && film.stats.pictures > had) first = now(); }
-        await steps; return { top, had, first, pictures: film.stats.pictures - had, bar: !!suite.run.s.work.film.bar }; };
+        await steps; return { top, had, first, pictures: film.stats.pictures - had, bar: !!film.repeat({ work: suite.run.s.work.film, desk: suite.run.s.desk.film }) }; };
       // the fingers are real ones, so this has two parts: Play is open and looked at, then it closes
       globalThis.played = async () => { start(false); await sleep(700); document.querySelector('[data-name=alone]').click(); pads.play.idle = () => false; while (pads.play.film.stats.shown < 2) await sleep(20); const m = meter(), from = performance.now(); globalThis.look = { m, now: () => (performance.now() - from) / 1000, on: true }; void (async () => { while (look.on) { await frame(); if (look.on) m(pads.play.picture, look.now()); } })(); const r = pads.play.picture.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
       globalThis.shut = async () => { const { m, now } = look, { held } = pads.play.film.stats; look.on = false; m(pads.play.picture, now()); pads.close(); const at = now(); let top = m(suite.run.stage, at); while (now() < at + 1.15) { await frame(); top = m(suite.run.stage, now()); } return { top, held, bar: !!suite.run.s.work.film.bar }; };
@@ -82,11 +82,14 @@ test.describe('vdo', () => {
   // With the vdo of before, 18cdf5a, about half of the pages are over, up to three in a second
   test('a page that was just opened, and a wild bar in its film: at most two flashes in a second from the first picture on @alone', async ({ playwright, launchOptions, site }) => {
     test.setTimeout(120000); const one = async i => {
-      const own = await playwright.chromium.launch(launchOptions), c = await own.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block' }), page = await c.newPage(), bad = []; page.setDefaultTimeout(30000); page.on('pageerror', e => bad.push(e.message)); await same(page); await page.goto(`${site.origin}/#vdo`); await page.waitForFunction(() => globalThis.film && suite.run.n?.scene); await set(page, 'theme', 'brutalist'); await edges(page);
-      const r = await page.evaluate(a => fresh(...a), [['only', 'into', 'once'][i % 3], 60 + i * 140, i * .6 % 4]); expect(bad).toEqual([]); await own.close(); return r; }, l = [];
-    for (let i = 0; i < 12; i += 4) l.push(...await Promise.all([0, 1, 2, 3].map(k => one(i + k))));
+      const own = await playwright.chromium.launch(launchOptions); try { const c = await own.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block' }), page = await c.newPage(), bad = []; page.setDefaultTimeout(30000); page.on('pageerror', e => bad.push(e.message)); await same(page); await page.goto(`${site.origin}/#vdo`); await page.waitForFunction(() => globalThis.film && suite.run.n?.scene); await set(page, 'theme', 'brutalist'); await edges(page);
+      const r = await page.evaluate(a => fresh(...a), [['only', 'into', 'once'][i % 3], 60 + i * 140, i * .6 % 4]); expect(bad).toEqual([]); return r; } finally { await own.close(); } }, l = [];
+    // on a slow machine the worker can have a picture before the bar is there: that page is not a new one any more, and another one is opened
+    const cold = async i => { let r = await one(i); for (let k = 0; k < 2 && r.had; k++) r = await one(i); return r; };
+    for (let i = 0; i < 12; i += 4) l.push(...await Promise.all([0, 1, 2, 3].map(k => cold(i + k))));
     console.log(`a page just opened: at most ${l.map(q => q.top).join(', ')} flashes in a second; the first picture after ${l.map(q => q.first.toFixed(1)).join(', ')} s`);
-    for (const q of l) { expect(q.had, 'the worker has made no picture before, else the page is not a new one').toBe(0); expect(q.pictures, 'the film runs').toBeGreaterThan(5); expect(q.bar).toBe(true); expect(q.top).toBeLessThanOrEqual(2); }
+    expect(Math.max(...l.map(q => q.top)), 'the bar is wild, else this asks nothing').toBeGreaterThanOrEqual(1);
+    for (const q of l) { expect(q.had, 'the worker has made no picture before, else the page is not a new one').toBe(0); expect(q.pictures, 'the film runs').toBeGreaterThan(5); expect(q.bar, 'the film repeats the bar').toBe(true); expect(q.top).toBeLessThanOrEqual(2); }
   });
 
   test('when Play closes after wild fingers, with no bar and one finger still down: at most two flashes in a second @alone', async ({ browser, site }) => {
