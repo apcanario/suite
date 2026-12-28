@@ -13,6 +13,8 @@ const text = JSON.stringify, clone = <T>(x: T): T => JSON.parse(text(x)) as T, c
 const FOLLOWS = ['lead', 'arp', 'synth', 'pad'] as const;
 
 export interface Take { file: Blob; name: string; seconds: number }
+/** The finger goes. Before the first Play the engine asks a clock that is not there yet, after it has let the finger go: then there is nothing more to do. */
+const rest = (e: Engine) => { try { e.harmony(null); } catch (x) { if (e.ready) throw x; } };
 class Groove {
   /** The engine that sounds. Made when grv is opened, in the page only. */ live: Engine | null = null;
   finger: Pos | null = null; take: Take | null = null; trouble = ''; /** A take that nobody has saved yet. */ fresh = false;
@@ -125,7 +127,7 @@ class Groove {
   // ---- played with a finger ----
   press(p: Pos) { this.finger = p; this.live?.harmony(p); }
   /** With Latch the place stays with the section: that is a change of the song. */
-  lift(hand: Hand<St, null>) { const p = this.finger; this.finger = null; if (!p) return; if (!hand.s.desk.latch) { this.live?.harmony(null); return; } hand.put(s => this.edit(s, e => { e.harmony(p, { latch: true }); e.harmony(null); }, this.section(s))); }
+  lift(hand: Hand<St, null>) { const p = this.finger; this.finger = null; if (!p) return; if (!hand.s.desk.latch) { if (this.live) rest(this.live); return; } hand.put(s => this.edit(s, e => { e.harmony(p, { latch: true }); rest(e); }, this.section(s))); }
   punch(pad: string, on: boolean) { this.live?.punch(pad, on); }
 
   // ---- takes ----
