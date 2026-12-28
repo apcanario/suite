@@ -48,7 +48,7 @@ Where it still felt like separate apps, what was done about it and the two quest
 - `.gitleaksignore` holds two false alarms: sums of public files in the first shape of the lock.
 
 ## Traps
-- The desk of Play (two screens) names its keys from the end (`nth-last-child`), and the suite adds three after them. After a take of vdo that changes `play.css`, look at "two screens" in `src/app.css` and at the test "Play on a desktop".
+- The desk of Play (two screens) names its keys from the end (`nth-last-child`), and the suite adds three after them. After a take of vdo that changes `play.css`, look at "two screens" in `src/app.css` and at the test "Play on a desktop". Play lays itself out in its next frame: a test that changes the window waits for the classes `lies` and `tight`, not for a time.
 - The desktop rules begin at 900 px, in `src/app.css`, and for what is drawn in `src/mirrors/least.ts`. Below that nothing may change: compare pictures at 390 px.
 - The gate gives each part of the page tests 10 minutes (`.agent/gate.toml`), and `page:beside` needs about 9 on GitHub, `page:quiet` too. Over it the step says `timeout` though each test is green (SU-9). A new test that makes a film of 4 s costs up to a minute there: take one bar, `seconds: 2` in the work, as `tests/page/vdo.mjs` does.
 - The finish of a poster is measured on the engine of rstr, with greys (`src/mirrors/vdo/poster/finish.ts`). When a new take of rstr makes "the finish ... is in the film" red, look first whether a step came in that depends on more than the brightness of its place.
