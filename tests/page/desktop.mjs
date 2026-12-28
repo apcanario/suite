@@ -54,7 +54,9 @@ test.describe('the desktop', { tag: '@second' }, () => { test.describe.configure
       await go(id); await page.evaluate(v => { const c = suite.run.control(suite.m.views), i = c.steps(suite.run.s, suite.run.n).findIndex(q => q.id === v); suite.run.put(s => c.set(s, i, suite.run.n)); }, view); await page.waitForFunction(() => suite.run.settled && suite.m.work.touch.on(suite.run.s)); await spy(page);
       await drag('.stage canvas', 60, 40, 'right'); expect(await did(page), `${id}: right button`).toBe(''); await drag('.stage canvas', 60, 40); expect(await did(page), `${id}: held and drawn along`).toBe('down move up');
       await page.locator('.stage canvas').focus(); await page.keyboard.down('Enter'); await page.keyboard.press('ArrowRight'); await page.keyboard.up('Enter'); expect(await did(page), `${id}: the same by keys`).toBe('down move up');
-    } await end();
+    }
+    // Latch keeps the note, also before the first Play
+    await page.evaluate(() => suite.run.put(s => ({ ...s, desk: { ...s.desk, latch: true } }))); await drag('.stage canvas', 0, 20); expect(await page.evaluate(() => suite.run.s.work.song.sections.filter(q => q.harmony).length)).toBe(1); await end();
   });
 
   test('the keys: each button is reached with Tab, a playing surface is played, and Escape in Advanced keeps the focus', async ({ browser }) => {

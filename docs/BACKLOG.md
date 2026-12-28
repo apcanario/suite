@@ -109,6 +109,10 @@ SU-7. Found while the ten-minute round was measured. It is no leak: it has a cei
 - **Beside it, in the same engine, each with a ceiling:** 16 drawn solids (`raster.ts`, lines 24 and 47), 24 meshes (`bodies.ts`, line 20), 23 more fonts in 40 rounds.
 - **The repair, for the repo of rstr:** as the last line of `raster`, after line 133: `if (n > 1 << 20) { zs = new Float32Array(0); ts = new Int32Array(0); }`. Tried in a copy outside the repo: the heap of the worker after 40 rounds is 41 MB in the place of 82. The time of a drawing and the pictures were not compared.
 
+### 22-flash-when-play-closes · Flashes when Play closes (S · waits for vdo: row VD-33, at most two flashes in a second when Play closes)
+
+Found in vdo with DT-7 (`backlog/31` there), older than it, and in the suite too since it has the recorded bar of vdo (53b1112). With a wild recorded bar 2.5 to 4 flashes in a second were measured there when Play closes; the limit is 2. It was not measured here. The repair is row VD-33 in the repo of vdo. It was not in `main` of vdo when DT-8 ended, at 53b1112. Then: `node tools/apps.mjs take vdo`, or the sync takes it by itself.
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -144,6 +148,10 @@ A product with its own slices has no item that carries this. In the repo: `pytho
 ### 21-speed-up-the-gate-page-beside · Speed up the gate: page:beside (S)
 
 
+
+### 23-harmony-before-play · grv: a finger leaves the harmony pad before the first Play (S)
+
+Found with DT-8. `Engine.harmony(null)` asks `Tone.getTransport().bpm.value`, and before the first Play Tone has no clock in the suite, so it throws after the finger is taken away. The suite catches that in `rest` (`src/mirrors/grv/groove.ts`), and `tests/page/desktop.mjs` holds it. The repair for the engine: ask for the tempo only when there is a graph. Whether the real app has the fault was not looked at.
 
 ## Done
 

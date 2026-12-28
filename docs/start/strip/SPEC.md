@@ -31,6 +31,7 @@ The part is `src/strip/strip.js` with `strip.css` in this repo; `tests/page.spec
 
 What takes height from the work without need gets smaller or goes. There is no separate large value over the strip: the chosen one stands in its middle.
 A word that is too long goes into two lines or gets smaller, it is never cut. A step can have a short word for the strip (`short`).
+**A desktop** has the frame of the tablet on its side. From 1181 px of width on the hand grows by 0.4 px for each px of the window, from 336 to at most 480 (1440: 440), and the strip in it from 124 to at most 180. From 900 px on no text is under 14 px, and each key of the hand has the same place in all apps: the name has 74 px, Export keeps its place where an app has none, Undo and Keep have 22 % each, at the two ends. A word on a level strip that does not stand whole is not there. The arrows lead a mark over a playing surface, with Shift in long steps, and Enter or Space holds it down.
 **On its side** means: wider than high, and at least 900 wide, or less than 500 high (a phone on its side). Then the work fills one side and the strip stands upright at the other: right by default, left by one setting (`setSide('auto', true)`). Up is more. A tablet that stands upright has the frame of the phone.
 
 ## 3. The scale
