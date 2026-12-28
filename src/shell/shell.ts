@@ -9,6 +9,7 @@ import { COLOURS, FONT, STEP, frame, type Frame, type FrameAct, type Mode, type 
 import { NAME, W } from '../words.ts';
 import { grid, house, keys, MARKS, sign, square } from './icons.ts';
 import { optionOf, room } from './option.ts';
+import { playKeys } from './finger.ts';
 import { el, panel, type Panel } from './panel.ts';
 import { Run, spend, type Stored } from './run.ts';
 import { store, type Prefs } from './store.ts';
@@ -32,7 +33,7 @@ export class Shell {
     this.body.append(this.views, this.place, this.over, this.note, this.pass); this.wide.type = 'button'; this.wide.addEventListener('click', () => this.widen()); this.wider(); this.small.append(this.smallCv); this.over.hidden = true; this.note.hidden = true;
     this.theme(); this.route(); addEventListener('popstate', () => this.route()); addEventListener('hashchange', () => this.route());
     new ResizeObserver(() => { if (this.away) return; if (!this.run.fits) this.run.draw(); this.beside(); this.lay(); }).observe(this.place);
-    addEventListener('keydown', e => { if (this.away) return; if (this.whole.on) { if (e.key === 'Escape') { e.preventDefault(); this.whole.leave(); } return; } if (e.key === 'Escape') { if (this.sheet?.classList.contains('bare')) this.back(true); else if (this.sheet || this.line) this.shut(true); else if (this.extra) this.setExtra(null); else if (!this.simple && this.panel) { this.panel.destroy(); this.panel = null; this.f.close(); } } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
+    addEventListener('keydown', e => { if (this.away) return; if (this.whole.on) { if (e.key === 'Escape') { e.preventDefault(); this.whole.leave(); } return; } if (e.key === 'Escape') { if (this.sheet?.classList.contains('bare')) this.back(true); else if (this.sheet || this.line) this.shut(true); else if (this.extra) this.setExtra(null); else if (!this.simple && this.panel && this.root.dataset.side === 'no' /* beside the picture a panel is always open */) { this.panel.destroy(); this.panel = null; this.f.close(); } } else if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z' && !(e.target as HTMLElement).matches?.('input:not([type=range]),textarea')) { e.preventDefault(); this.undo(); } });
     // a browser sends no click for a second finger: while one hand plays the picture, the other can still press a button
     const down = new Map<number, Element>(); root.addEventListener('pointerdown', e => { const b = (e.target as Element).closest('button'); if (b && !e.isPrimary && e.pointerType === 'touch') down.set(e.pointerId, b); }, true);
     root.addEventListener('pointerup', e => { const b = down.get(e.pointerId) as HTMLButtonElement | undefined; down.delete(e.pointerId); if (b && !b.closest('.strip') && b.contains(document.elementFromPoint(e.clientX, e.clientY))) b.click(); }, true); root.addEventListener('pointercancel', e => { down.delete(e.pointerId); }, true);
@@ -362,23 +363,12 @@ export class Shell {
   // ---- a finger on the picture, and words ----
   private fingers(r: Run, c: HTMLCanvasElement) {
     const at = (e: PointerEvent): [number, number] => { const b = c.getBoundingClientRect(); return [Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)), Math.max(0, Math.min(1, (e.clientY - b.top) / b.height))]; }, t = r.m.work.touch, tap = r.m.work.tap, hand = r.hand as Hand<State, unknown>; const on = new Set<number>(); let down: [number, number] | null = null;
-    c.addEventListener('pointerdown', e => { if (t?.on(r.s)) { on.add(e.pointerId); c.setPointerCapture(e.pointerId); t.down(e.pointerId, ...at(e), hand); } else down = [e.clientX, e.clientY]; });
+    c.addEventListener('pointerdown', e => { if (e.button) return; if (t?.on(r.s)) { on.add(e.pointerId); c.setPointerCapture(e.pointerId); t.down(e.pointerId, ...at(e), hand); } else down = [e.clientX, e.clientY]; });
     c.addEventListener('pointermove', e => { if (on.has(e.pointerId)) t!.move(e.pointerId, ...at(e), hand); }); for (const n of ['pointerup', 'pointercancel'] as const) c.addEventListener(n, e => { if (on.delete(e.pointerId)) t!.up(e.pointerId, hand); });
     c.addEventListener('click', e => { if (!tap || t?.on(r.s) || (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 10)) return; const id = tap(...at(e as PointerEvent), hand); if (id) this.write(id); });
     if (tap && c === r.stage) { c.tabIndex = 0; c.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && !t?.on(r.s)) { e.preventDefault(); const id = tap(.5, .4, hand); if (id) this.write(id); } }); }
-    if (t && c === r.stage) this.playKeys(r, c);
+    if (t && c === r.stage) playKeys(c, { on: () => t.on(r.s), down: (x, y) => t.down(-1, x, y, hand), move: (x, y) => t.move(-1, x, y, hand), up: () => t.up(-1, hand) });
     c.style.touchAction = t ? 'none' : 'manipulation';
-  }
-  /** The keys are one more finger of a picture that is played: the arrows move a mark, Enter or Space holds it down. */
-  private playKeys(r: Run, c: HTMLCanvasElement) {
-    const t = r.m.work.touch!, hand = r.hand as Hand<State, unknown>, KEY = -1, mark = el('i', 'mark'); let x = .5, y = .5, held = false; c.tabIndex = 0;
-    const show = () => { const p = c.parentElement!; if (mark.parentNode !== p) p.append(mark); const a = c.getBoundingClientRect(), b = p.getBoundingClientRect(); mark.style.transform = `translate(${a.x - b.x + x * a.width}px,${a.y - b.y + y * a.height}px)`; }, lift = () => { if (held) { held = false; t.up(KEY, hand); } };
-    c.addEventListener('keydown', e => {
-      if (!t.on(r.s) || e.ctrlKey || e.metaKey || e.altKey) return; const z = e.shiftKey ? .1 : .02, d = ({ ArrowLeft: [-z, 0], ArrowRight: [z, 0], ArrowUp: [0, -z], ArrowDown: [0, z] } as Record<string, number[]>)[e.key];
-      if (d) { e.preventDefault(); x = Math.max(0, Math.min(1, x + d[0])); y = Math.max(0, Math.min(1, y + d[1])); show(); if (held) t.move(KEY, x, y, hand); }
-      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat && !held) { held = true; show(); t.down(KEY, x, y, hand); } }
-    });
-    c.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') lift(); }); c.addEventListener('blur', () => { lift(); mark.remove(); }); c.addEventListener('pointerdown', () => mark.remove());
   }
   /** Own words go into one line at the top, and the work follows each letter. */
   write(id: string) {
@@ -392,7 +382,7 @@ export class Shell {
   // ---- the tablet on its side: the picture a second time, under the thumb ----
   private beside() {
     const s = this.f.strip, m = this.m, on = this.simple && !this.extra && s.V && this.root.clientHeight >= 500 && !!m.work.small?.includes(s.word?.k), low = this.root.querySelector('.sf-low'); if (!on || !low) { this.small.remove(); return; }
-    if (this.small.parentNode !== low) { low.append(this.small); const c = el('canvas'); this.smallCv.replaceWith(c); this.smallCv = c; this.fingers(this.run, c); c.setAttribute('aria-hidden', 'true'); } this.small.dataset.side = this.prefs.left ? 'left' : 'right'; this.tiny();
+    if (this.small.parentNode !== low) { low.append(this.small); const c = el('canvas'); this.smallCv.replaceWith(c); this.smallCv = c; this.fingers(this.run, c); c.setAttribute('aria-hidden', 'true'); } this.small.dataset.side = this.prefs.left ? 'left' : 'right'; this.small.style.setProperty('--by', `${s.R + 16}px`); this.tiny();
   }
   private tiny() { if (!this.small.isConnected) return; const s = this.run.stage, c = this.smallCv, w = this.small.clientWidth, h = this.small.clientHeight; if (!w || !s.width) return; const k = Math.min(w / s.width, h / s.height), d = Math.min(2, devicePixelRatio || 1); c.style.width = `${s.width * k}px`; c.style.height = `${s.height * k}px`; const W2 = Math.round(s.width * k * d), H2 = Math.round(s.height * k * d); if (c.width !== W2 || c.height !== H2) { c.width = W2; c.height = H2; } const g = c.getContext('2d')!; g.clearRect(0, 0, W2, H2); g.imageSmoothingQuality = 'high'; g.drawImage(s, 0, 0, W2, H2); }
 

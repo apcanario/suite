@@ -61,7 +61,7 @@ export class Strip {
   size() {
     const b = this.box, w = b.clientWidth, h = b.clientHeight; if (!w || !h) return;
     this.W = w; this.H = h; this.dpr = Math.min(3, window.devicePixelRatio || 1); this.cv.width = Math.round(w * this.dpr); this.cv.height = Math.round(h * this.dpr);
-    if (this.V) { this.R = Math.min(124, w * 0.46); this.O = w - this.R; this.L = h; } else { this.R = Math.min(108, h - 44); this.O = h - this.R; this.L = w; }
+    if (this.V) { this.R = w > 336 ? Math.round(Math.min(180, 124 + (w - 336) * 0.4)) : Math.min(124, w * 0.46); this.O = w - this.R; this.L = h; } else { this.R = Math.min(108, h - 44); this.O = h - this.R; this.L = w; }
     const s = this.rule.style, l = this.line.style;
     if (this.V) { s.cssText = `${this.o.left ? 'left' : 'right'}:0;top:0;bottom:0;width:${this.R}px`; l.cssText = `${this.o.left ? 'right' : 'left'}:0;top:0;bottom:0;width:${this.O}px`; }
     else { s.cssText = `left:0;right:0;bottom:0;height:${this.R}px`; l.cssText = `left:0;right:0;top:0;height:${this.O}px`; }
@@ -102,14 +102,14 @@ export class Strip {
   sizeOf(w) { const r = this.rng(w), key = [r.lo, r.hi, w.unit, this.R, this.V, this.dpr, r.hi - r.lo < 60 ? w.say?.(r.lo) + w.say?.(r.hi) : ''].join(), had = w.lay; if (had?.key === key) return had.z; const room = this.V ? this.R - 34 : w.unit - 14; let z = w.step ? (w.fig ? BIG : WORD) : BIG; for (let v = r.lo; v <= r.hi && v < r.lo + 60; v += w.step ? 1 : w.every) z = Math.min(z, Math.max(19, this.lay(this.said(w, v), z, w.step ? room : 1e4).z)); w.lay = { key, z }; return z; }
   wide(t, z) { this.g.font = `${WEIGHT} ${z}px ${FONT}`; return this.g.measureText(t).width; }
   /** 1 for a word that stands whole on the strip at x; it fades as it goes over an edge. Upright, where the edges are near, it has gone before it reaches one, so none is cut. */
-  whole(w, v, z, x, room) { const q = this.lay(this.said(w, v), z, this.V ? this.R - 34 : room, 0.97); if (this.V) { const half = q.z * (0.6 + (q.l.length - 1) * 0.58); return clamp((Math.min(x, this.L - x) - half) / 16, 0, 1); } const half = Math.max(...q.l.map(t => this.wide(t, q.z))) / 2; return clamp(1 - Math.max(0, half - x, x + half - this.L) / 24, 0, 1); }
+  whole(w, v, z, x, room) { const q = this.lay(this.said(w, v), z, this.V ? this.R - 34 : room, 0.97); if (this.V) { const half = q.z * (0.6 + (q.l.length - 1) * 0.58); return clamp((Math.min(x, this.L - x) - half) / 16, 0, 1); } const half = Math.max(...q.l.map(t => this.wide(t, q.z))) / 2; /* on a desktop as upright: none is seen in part */ if (innerWidth >= 900) return clamp((Math.min(x, this.L - x) - half) / 16, 0, 1); return clamp(1 - Math.max(0, half - x, x + half - this.L) / 24, 0, 1); }
   /** The words beside the chosen one stand whole: a step is at most a third of the strip, and never less than its longest word needs. */
   fitted(w) { if (!w.step || w.fig || w.pad || w.block || this.V) return; const r = this.rng(w), key = `${this.L} ${r.lo} ${r.hi}`; if (w.fit === key) return; w.fit = key; w.full ??= w.unit; let need = 78; for (let v = r.lo; v <= r.hi && v < r.lo + 60; v++) for (const t of this.said(w, v).split(' ')) need = Math.max(need, this.wide(t, 19) + 14); w.unit = Math.round(Math.min(w.full, Math.max(this.L / 3, need))); }
   said(w, v) { return w.say ? w.say(v) : String(v); }
   text(t, x, y, z, room) { const g = this.g, q = this.lay(t, z, room, 0.97); g.font = `${WEIGHT} ${q.z}px ${FONT}`; g.textAlign = 'center'; q.l.forEach((s, i) => g.fillText(s, x, y + q.z * 0.355 + (i - (q.l.length - 1) / 2) * q.z * 1.16)); }
   ruler(w, off) {
     if (!w) return; this.fitted(w); const g = this.g, C = this.col, r = this.rng(w), p = w.p ?? w.get(), u = w.unit, X = v => this.at(v, p, u, off);
-    if (w.pad) { g.fillStyle = C.plane; this.bar(off || 0, 0, this.L, this.R); g.fillStyle = g.strokeStyle = C.mark; w.pad.draw(g, this, off || 0); return; }
+    if (w.pad) { g.fillStyle = C.plane; this.bar(off || 0, 0, this.L, this.R); g.fillStyle = g.strokeStyle = C.mark; w.pad.draw(g, this, off || 0); if (this.key && !off) this.keyMark(); return; }
     const a = Math.max(0, off || 0), b = Math.min(this.L, this.L + (off || 0)); if (b <= a) return;
     g.save(); g.beginPath(); if (this.V) g.rect(this.o.left ? 0 : this.W - this.R, a, this.R, b - a); else g.rect(a, this.O, b - a, this.R); g.clip();
     const v1 = (this.L / 2 + Math.abs(off) + 90) / u, mid = this.L / 2 + (off || 0), now = Math.round(w.now ?? w.get()), z = this.sizeOf(w), cc = this.mid;
@@ -127,6 +127,8 @@ export class Strip {
     }
     g.restore();
   }
+  /** Where the keys stand on a playing surface. */
+  keyMark() { const g = this.g, { u, c } = this.key, x = this.V ? (this.o.left ? 0 : this.W - this.R) + c * this.R : u * this.L, y = this.V ? u * this.L : this.O + c * this.R; g.strokeStyle = this.col.mark; g.lineWidth = 2; g.strokeRect(x - 7, y - 7, 14, 14); }
   val(w) { return this.said(w, Math.round(w.now ?? w.get())); }
   /** The words in a row: the chosen one in the middle, white; the others grey, all of one size. */
   row() {
@@ -172,12 +174,19 @@ export class Strip {
   }
 
   // ---- fingers and keys ----
+  /** The keys are one more finger of a playing surface: the arrows move a mark, Enter or Space holds it down. */
+  padKey(e, pad) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return; const z = e.shiftKey ? 0.1 : 0.02, d = { ArrowLeft: [-z, 0], ArrowRight: [z, 0], ArrowUp: [0, -z], ArrowDown: [0, z] }[e.key], press = e.key === 'Enter' || e.key === ' '; if (!d && !press) return;
+    e.preventDefault(); const k = this.key ??= { u: 0.5, c: 0.5, pad: null };
+    if (d) { const [u, c] = this.V ? [d[1], d[0]] : d; k.u = clamp(k.u + u, 0, 1); k.c = clamp(k.c + c, 0, 1); k.pad?.move(k.u, k.c); } else if (!e.repeat && !k.pad && !this.held) { k.pad = pad; this.held = true; pad.down(k.u, k.c); } this.kick();
+  }
+  padUp() { const k = this.key; if (!k?.pad) return; const p = k.pad; k.pad = null; this.held = false; p.up(); this.kick(); }
   bind() {
     const z = () => this.o.zoom ? this.o.zoom() : 1, m = e => (this.V ? -e.clientY : e.clientX) / z(), rel = e => { const b = this.rule.getBoundingClientRect(); return [(this.V ? e.clientY - b.top : e.clientX - b.left) / z(), (this.V ? e.clientX - b.left : e.clientY - b.top) / z()]; }, R = this.rule, part = e => rel(e).map((v, i) => v / (i ? this.R : this.L)); let d = null;
     // a flick is a throw for the browser, which then takes the next tap on any button away
     noThrow(this.box, '.strip:not([data-up]) > *', true); noThrow(this.box, '.strip[data-up] > *', true);
     R.addEventListener('pointerdown', e => {
-      if (d) return; R.setPointerCapture(e.pointerId); if (this.slide) { this.pos = this.slide.to; this.slide = this.jump = null; this.arrive(); } const w = this.word;
+      if (d || e.button) return; R.setPointerCapture(e.pointerId); if (this.slide) { this.pos = this.slide.to; this.slide = this.jump = null; this.arrive(); } const w = this.word;
       if (w.pad) { this.held = true; d = { id: e.pointerId, w, pad: true }; w.pad.down(...part(e)); return this.kick(); }
       const run = this.spin && this.spin.w === w, at = w.p, goal = run && this.spin.tap ? this.spin.to : undefined; if (run) { this.spin = null; this.settle(w); w.p = at; } else this.end(); w.p ??= w.get(); d = { run, goal, id: e.pointerId, x: m(e), x0: m(e), w, p: w.p, v: 0, t: e.timeStamp, far: 0 }; this.held = true; this.kick();
     });
@@ -199,11 +208,12 @@ export class Strip {
     };
     R.addEventListener('pointerup', up); R.addEventListener('pointercancel', up);
     R.addEventListener('keydown', e => {
-      const w = this.word; if (!w || w.pad) return; if ((e.key === ' ' || e.key === 'Enter') && w.toggle) { e.preventDefault(); this.begin(w); w.toggle(Math.round(w.get())); this.settle(w); return; }
+      const w = this.word; if (!w) return; if (w.pad) return this.padKey(e, w.pad); if ((e.key === ' ' || e.key === 'Enter') && w.toggle) { e.preventDefault(); this.begin(w); w.toggle(Math.round(w.get())); this.settle(w); return; }
       this.end(); const r = this.rng(w), v = w.get(), to = { ArrowRight: v + 1, ArrowUp: v + 1, ArrowLeft: v - 1, ArrowDown: v - 1, PageUp: v + w.every, PageDown: v - w.every, Home: r.lo, End: r.hi }[e.key]; if (to === undefined) return; e.preventDefault(); this.begin(w); this.glide(w, to, GO.key);
     });
+    R.addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') this.padUp(); }); R.addEventListener('blur', () => { this.padUp(); this.key = null; this.kick(); });
     const L = this.line, lp = e => (this.V ? e.clientY : e.clientX) / z(); let h = null;
-    L.addEventListener('pointerdown', e => { if (h) return; L.setPointerCapture(e.pointerId); this.end(); this.slide = this.jump = null; h = this.h = { id: e.pointerId, x: lp(e), x0: lp(e), v: 0, t: e.timeStamp, far: 0 }; });
+    L.addEventListener('pointerdown', e => { if (h || e.button) return; L.setPointerCapture(e.pointerId); this.end(); this.slide = this.jump = null; h = this.h = { id: e.pointerId, x: lp(e), x0: lp(e), v: 0, t: e.timeStamp, far: 0 }; });
     L.addEventListener('pointermove', e => { if (!h || e.pointerId !== h.id) return; const x = lp(e), dx = x - h.x, dt = Math.max(1, e.timeStamp - h.t); h.far = Math.max(h.far, Math.abs(x - h.x0)); if (h.far < TAP) return; h.v = lerp(h.v, -dx / dt, 0.5); h.x = x; h.t = e.timeStamp; this.pos = clamp(this.pos - dx / (this.V ? 56 : 130), -0.25, this.words.length - 0.75); this.cur = Math.round(clamp(this.pos, 0, this.words.length - 1)); this.kick(); });
     const lift = e => {
       if (!h || e.pointerId !== h.id) return; const { far, v } = h; h = this.h = null; if (e.type === 'pointercancel') { this.slide = { to: this.cur }; return this.kick(); } const b = L.getBoundingClientRect(), x = (this.V ? e.clientY - b.top : e.clientX - b.left) / z();
@@ -212,7 +222,7 @@ export class Strip {
     };
     L.addEventListener('pointerup', lift); L.addEventListener('pointercancel', lift);
     // the strip goes away under a finger: its pointerup never comes, so what the finger held ends here, where it was
-    this.letGo = () => { if (d) { const k = d; d = null; this.held = false; this.push = 0; if (k.pad) k.w.pad.up(); else if (k.w.now !== undefined) this.settle(k.w); else k.w.p = undefined; } if (h) { h = this.h = null; this.pos = this.cur; this.slide = this.jump = null; } };
+    this.letGo = () => { this.padUp(); this.key = null; if (d) { const k = d; d = null; this.held = false; this.push = 0; if (k.pad) k.w.pad.up(); else if (k.w.now !== undefined) this.settle(k.w); else k.w.p = undefined; } if (h) { h = this.h = null; this.pos = this.cur; this.slide = this.jump = null; } };
     L.addEventListener('keydown', e => { const to = { ArrowRight: this.cur + 1, ArrowDown: this.cur + 1, ArrowLeft: this.cur - 1, ArrowUp: this.cur - 1, Home: 0, End: this.words.length - 1 }[e.key]; if (to === undefined) return; e.preventDefault(); const i = clamp(to, 0, this.words.length - 1); this.choose(i); this.aria(); L.children[i].focus({ preventScroll: true }); });
   }
 }
@@ -260,7 +270,7 @@ export function frame(root, app, set = {}) {
     const to = open?.tab;
     root.dataset.mode = mode; root.dataset.side = isSide() ? (left ? 'left' : 'right') : 'no';
     if (mode === 'simple') { if (strip.box.parentNode !== low || low.children.length > 1) low.replaceChildren(strip.box); const L = app.options(); strip.set(L, L.some(w => w.k === chosen) ? chosen : L[0].k); chosen = strip.word.k; strip.size(); }
-    else { const bar = el('div', 'sf-sections'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', words.sections); app.sections.forEach(s => { const on = open?.section === s.name, b = el('button', '', s.name); b.dataset.name = s.name; b.setAttribute('aria-expanded', on); b.addEventListener('click', () => { on ? close(true) : openAt(s.name); [...low.querySelectorAll('.sf-sections button')].find(q => q.dataset.name === s.name)?.focus({ preventScroll: true }); }); bar.append(b); }); low.replaceChildren(...(open ? [panel()] : []), bar); if (open) last = open.section; if (to && open && !open.tab) { const h = low.querySelector(`[data-tab="${CSS.escape(to)}"]`), b = low.querySelector('.sf-body'); /* scrollIntoView would move the frame too */ if (h && b) b.scrollTop = [...b.children].indexOf(h) ? h.getBoundingClientRect().top - b.getBoundingClientRect().top : 0; } }
+    else { const bar = el('div', 'sf-sections'); bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', words.sections); app.sections.forEach(s => { const on = open?.section === s.name, b = el('button', '', s.name); b.dataset.name = s.name; b.setAttribute('aria-expanded', on); b.addEventListener('click', () => { on ? close(true) : openAt(s.name); [...low.querySelectorAll('.sf-sections button')].find(q => q.dataset.name === s.name)?.focus({ preventScroll: true }); }); bar.append(b); }); low.replaceChildren(...(open ? [panel()] : []), bar); if (open) last = open.section; if (to && open && !open.tab) { const h = low.querySelector(`[data-tab="${CSS.escape(to)}"]`), b = low.querySelector('.sf-body'); /* scrollIntoView would move the frame too */ if (h && b) { /* a heading for the ear alone has no place of its own: its group counts */ const at = h.classList.contains('sr') ? h.nextElementSibling ?? h : h; b.scrollTop = [...b.children].indexOf(h) ? at.getBoundingClientRect().top - b.getBoundingClientRect().top : 0; } } }
     drawActs();
   }
   function openAt(section, tab) { open = { section, tab }; drawLow(); app.opened && app.opened(open); }

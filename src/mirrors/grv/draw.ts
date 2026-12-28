@@ -4,13 +4,14 @@ import * as G from '#grv';
 import type { Draw, Hand, Ink } from '../../contract.ts';
 import { chooseSection, chordName, isLane, lane, MODES, NAME } from './controls.ts';
 import { clock, groove } from './groove.ts';
+import { least } from '../least.ts';
 import type { St } from './types.ts';
 
 type Pen = CanvasRenderingContext2D; interface Box { x: number; y: number; w: number; h: number }
 export const HUES: Record<G.Inst, string> = { drums: '#ff7a5c', bass: '#f2b134', synth: '#35b8a6', layer1: '#8b7cf6', layer2: '#4f9de8' };
 const FACE = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', TAU = Math.PI * 2, I = G.INSTRUMENTS, clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v)), still = (s: St) => s.desk.still || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
 const rect = (g: Pen, b: Box, c: string) => { g.fillStyle = c; g.fillRect(b.x, b.y, b.w, b.h); };
-function say(g: Pen, t: string, x: number, y: number, size: number, colour: string, o: { bold?: boolean; align?: CanvasTextAlign; room?: number } = {}) { g.font = `${o.bold ? 600 : 400} ${size}px ${FACE}`; const w = o.room ? g.measureText(t).width : 0; if (o.room && w > o.room) g.font = `${o.bold ? 600 : 400} ${Math.max(10, size * o.room / w)}px ${FACE}`; g.textAlign = o.align ?? 'left'; g.fillStyle = colour; g.fillText(t, x, y, o.room); }
+function say(g: Pen, t: string, x: number, y: number, size: number, colour: string, o: { bold?: boolean; align?: CanvasTextAlign; room?: number } = {}) { size = least(size); g.font = `${o.bold ? 600 : 400} ${size}px ${FACE}`; const w = o.room ? g.measureText(t).width : 0; if (o.room && w > o.room) g.font = `${o.bold ? 600 : 400} ${Math.max(least(10), size * o.room / w)}px ${FACE}`; g.textAlign = o.align ?? 'left'; g.fillStyle = colour; g.fillText(t, x, y, o.room); }
 /** Waiting for the next bar: a frame that breathes. */
 const waiting = (g: Pen, b: Box, c: string, calm: boolean) => { g.save(); g.strokeStyle = c; g.lineWidth = 2; g.setLineDash([6, 5]); if (!calm) g.lineDashOffset = -performance.now() / 40; g.strokeRect(b.x + 1, b.y + 1, b.w - 2, b.h - 2); g.restore(); };
 
@@ -74,7 +75,7 @@ function jam(g: Pen, w: number, h: number, s: St, ink: Ink, quiet: boolean) {
   // the build fills the picture from below, the way down empties it
   if (d && d.phase !== 'on') { g.globalAlpha = .18; rect(g, { x: 0, y: floor * (1 - d.far), w, h: floor * d.far }, '#f2b134'); g.globalAlpha = 1; }
   if (head >= 0) rect(g, { x: L + 4 + (w - L - 8) * head / 16, y: 0, w: 1.5, h: boxes[4].y + boxes[4].h }, ink.mark);
-  if (s.desk.apart && groove.edits(s) !== k) { const t = `Changes go to ${String.fromCharCode(65 + groove.edits(s))}`; g.font = `600 13px ${FACE}`; const z = g.measureText(t).width + 16; rect(g, { x: w - z, y: 0, w: z, h: 24 }, ink.mark); say(g, t, w - 8, 17, 13, ink.shut, { bold: true, align: 'right' }); }
+  if (s.desk.apart && groove.edits(s) !== k) { const t = `Changes go to ${String.fromCharCode(65 + groove.edits(s))}`; g.font = `600 ${least(13)}px ${FACE}`; const z = g.measureText(t).width + 16; rect(g, { x: w - z, y: 0, w: z, h: 24 }, ink.mark); say(g, t, w - 8, 17, 13, ink.shut, { bold: true, align: 'right' }); }
 }
 function grid(g: Pen, w: number, h: number, s: St, ink: Ink) {
   const song = groove.song(s), now = groove.section(s), next = groove.asked(s), bar = groove.lanes(s), wait = groove.pending(s), calm = still(s), head = groove.head(calm), at = gridIn(w, h, song.sections.length), heard = groove.live && !groove.loading(s) ? groove.live.getSong() : song;

@@ -117,7 +117,7 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 /* in the corner; a picture that is played ends over it, so nothing of it is covered */
 #app .full button { position: absolute; right: calc(8px + env(safe-area-inset-right)); bottom: calc(8px + env(safe-area-inset-bottom)); padding: 0 16px; background: var(--strip-main); color: var(--strip-on-main); font-weight: 600; }
 /* where the keys stand on a picture that is played */
-.stage, .full { position: relative; } .full { position: absolute; } .mark { position: absolute; left: -9px; top: -9px; width: 14px; height: 14px; outline: 2px solid var(--strip-ink); outline-offset: 0; pointer-events: none; }
+.stage, .full, .ctl-surface { position: relative; } .full { position: absolute; } .mark { position: absolute; left: -9px; top: -9px; width: 14px; height: 14px; outline: 2px solid var(--strip-ink); outline-offset: 0; pointer-events: none; }
 .hop { position: absolute; left: 0; top: 0; z-index: 9; pointer-events: none; }
 
 /* a tip about the picture, under it: it takes the place of the row there for a moment. The row is still there for a finger and a screen reader */
@@ -128,22 +128,31 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 
 /* the tablet on its side */
 [data-side=right] .sf-low, [data-side=left] .sf-low { position: relative; }
-.small { position: absolute; top: 6px; z-index: 2; width: 188px; height: min(188px, calc(50% - 100px)); display: grid; place-items: center; } .small[data-side=right] { right: 140px; } .small[data-side=left] { left: 140px; } .small canvas { display: block; }
+.small { position: absolute; top: 6px; z-index: 2; width: 188px; height: min(188px, calc(50% - 100px)); display: grid; place-items: center; } .small[data-side=right] { right: var(--by); } .small[data-side=left] { left: var(--by); } .small canvas { display: block; }
 [data-side=right] .ctl .l, [data-side=left] .ctl .l { width: 100%; padding-top: 4px; } [data-side=right] .ctl-switch .l, [data-side=left] .ctl-switch .l { width: auto; flex: 1; }
-.strip-frame[data-side=right] .sheet, .strip-frame[data-side=left] .sheet { width: 420px; left: auto; right: 0; top: 0; max-height: none; border: 0; } .strip-frame[data-side=left] .sheet { left: 0; right: auto; }
+.strip-frame[data-side=right] .sheet, .strip-frame[data-side=left] .sheet { width: max(420px, var(--hand)); left: auto; right: 0; top: 0; max-height: none; border: 0; } .strip-frame[data-side=left] .sheet { left: 0; right: auto; }
 /* the switch of apps opens beside the hand, at its foot */
-.strip-frame[data-side=right] .sheet[data-is=menu], .strip-frame[data-side=left] .sheet[data-is=menu] { top: auto; right: 336px; bottom: 0; max-height: 100%; } .strip-frame[data-side=left] .sheet[data-is=menu] { left: 336px; right: auto; }
-[data-side=right] .veil { inset: 0 336px 0 0; } [data-side=left] .veil { inset: 0 0 0 336px; }
+.strip-frame[data-side=right] .sheet[data-is=menu], .strip-frame[data-side=left] .sheet[data-is=menu] { width: 420px; top: auto; right: var(--hand); bottom: 0; max-height: 100%; } .strip-frame[data-side=left] .sheet[data-is=menu] { left: var(--hand); right: auto; }
+[data-side=right] .veil { inset: 0 var(--hand) 0 0; } [data-side=left] .veil { inset: 0 0 0 var(--hand); }
 [data-side=right] .stage, [data-side=left] .stage { padding: 24px; } @media (max-height: 500px) { [data-side=right] .stage, [data-side=left] .stage { padding: 8px; } }
-[data-side=right] .toast, [data-side=left] .toast { left: calc(50% - 168px); top: 24px; max-width: calc(100% - 368px); } [data-side=left] .toast { left: calc(50% + 168px); }
+[data-side=right] .toast, [data-side=left] .toast { left: calc(50% - var(--hand) / 2); top: 24px; max-width: calc(100% - var(--hand) - 32px); } [data-side=left] .toast { left: calc(50% + var(--hand) / 2); }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 /* a mode of an app that has the page: the wrapper is away, and its key is there also on a phone that lies */
 #app[hidden] { display: none; }
 /* Play of vdo, with what the suite lays into it: one bank more, three sounds more, and the sign that brings the suite back in the place of Watch */
 .play .play-banks { grid-template-columns: repeat(5, auto); } .play .play-banks button { font-size: 13px; }
 .play .play-door { display: none; } .play:not(.desk) .play-more .play-tap { grid-column: span 2; } .play:not(.desk) .play-more:has(.play-out:not([hidden])) .play-tap { grid-column: span 1; }
-/* two screens: Output, rdr, grv and esc are the second row, nine banks stand in fives */
-.play.desk .play-out { grid-column: 1; } .play.desk .play-banks { grid-template-columns: repeat(5, 1fr); } .play.desk.lies { grid-template-rows: 2fr 2fr 2fr; } .play.desk.lies .play-more { grid-template-columns: repeat(4, 1fr); } .play.desk.lies .play-more > .play-out, .play.desk.lies .play-more > [data-lends] { grid-row: 2 !important; }
+/* two screens. The desk of vdo gives its last three keys a place, and those are rdr, grv and esc here: so each source is named from the end. Upright the row has six fields: Output goes up beside
+   the tempo, in the place of Watch, and the six sources are the second row. On its side Loop, Colour, Output and the three apps are the last row at the left. Nine banks stand in fives */
+.play.desk .play-banks { grid-template-columns: repeat(5, 1fr); } .play.desk .play-more { grid-template-columns: repeat(6, 1fr); } .play.desk .play-out { grid-area: 1 / 4; } .play.desk .play-more > button:nth-last-child(-n+6) { grid-row: 2; }
+.play.desk:not(.lies) .play-tint { width: calc((100% - 20px) / 3 + 4px / 3); }
+@container (orientation: portrait) and (max-width: 388px) { .play.desk .play-loop { width: calc((100% - 20px) / 6); } .play.desk:not(.lies) .play-tint { left: calc((100% + 4px) * 4 / 6); width: calc((100% - 20px) / 6); } }
+.play.desk.lies:not(.tight) { grid-template-columns: repeat(6, minmax(0, 1fr)) repeat(12, calc((max(410px, 47%) - 44px) / 12)); } .play.desk.lies:not(.tight) .play-holds { grid-column: 1 / 7; } .play.desk.lies:not(.tight) .play-tint { grid-area: 5 / 2 / 6 / 3; } .play.desk.lies:not(.tight) .play-out { grid-area: 5 / 3 / 6 / 4; }
+.play.desk.lies .play-more > button:nth-last-child(6) { grid-area: 1 / -7 / 2 / -5; } .play.desk.lies .play-more > button:nth-last-child(5) { grid-area: 1 / -5 / 2 / -3; } .play.desk.lies .play-more > button:nth-last-child(4) { grid-area: 1 / -3 / 2 / -1; }
+.play.desk.lies:not(.tight) .play-more > button:nth-last-child(3) { grid-area: 5 / 4 / 6 / 5; } .play.desk.lies:not(.tight) .play-more > button:nth-last-child(2) { grid-area: 5 / 5 / 6 / 6; } .play.desk.lies:not(.tight) .play-more > button:last-child { grid-area: 5 / 6 / 6 / 7; }
+/* with little room at the left a row more, a little lower each: the three apps under the sources */
+.play.desk.lies.tight { --key: 56px; grid-template-rows: repeat(6, minmax(0, 1fr)); } .desk.lies.tight .play-place { grid-row-end: 4; } .play.desk.lies.tight .play-holds { grid-area: 4 / 1 / 6 / 4; } .play.desk.lies.tight .play-loop { grid-area: 5 / 3 / 6 / 4; } .play.desk.lies.tight .play-tint { grid-area: 6 / 1 / 7 / 2; } .play.desk.lies.tight .play-out { grid-area: 6 / 2 / 7 / 3; } .desk.lies.tight .play-banks { grid-area: 3 / -13 / 5 / -1; } .desk.lies.tight .play-pads { grid-area: 5 / -13 / 7 / -1; } .play.desk.lies.tight .play-colours { grid-area: 3 / -13 / 7 / -1; }
+.play.desk.lies.tight .play-more > button:nth-last-child(3) { grid-area: 2 / -13 / 3 / -9; } .play.desk.lies.tight .play-more > button:nth-last-child(2) { grid-area: 2 / -9 / 3 / -5; } .play.desk.lies.tight .play-more > button:last-child { grid-area: 2 / -5 / 3 / -1; }
 .play .play-home { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: calc(8px + env(safe-area-inset-right)); width: 44px; padding: 0; display: grid; place-items: center; transition: opacity .15s, visibility .15s; } .play.away .play-home { opacity: 0; visibility: hidden; } .play .play-note { max-width: calc(100% - 128px); }
 @media (prefers-reduced-motion: reduce) { .play .play-home { transition: none; } }
 /* the first page: one question, and a field for each app that fills what is there. The sign is a drawing in one thick line that never closes a gap of the drawing, so it follows a small sign; all of one height (--sign) and one weight (--line) */
@@ -171,3 +180,16 @@ html[data-theme=light], html[data-theme=light] body { background: #e4e3df; }
 @media (max-height: 500px) { #app .pass:not([hidden]) { position: absolute; right: 8px; bottom: 8px; display: flex; flex-direction: column; padding: 0; } #app .pass button:not(.square):not([data-name=alone]) { display: none; } #app .pass [data-name=alone] { flex: none; width: 56px; height: 56px; padding: 0; } .pass [data-name=alone] span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #app:not(.whole) .body:has(.pass:not([hidden])) .stage { padding-right: 72px; } }
 /* the desk on its side: the cross and the words stand on the picture, over no key */
 .play.desk.lies .play-home { right: auto; left: calc(8px + env(safe-area-inset-left)); } .play.desk.lies .play-note { left: calc(26% + 24px); max-width: calc(52% - 90px); }
+
+/* the desktop. The hand is at one place in all six apps, and each key in it too. No text under 14 px. Below 900 px nothing of this is there */
+@media (min-width: 900px) {
+  #app { --text-small: 14px; } #app .sf-sections button, #app .sf-tabs button, #app .apps small, #app .sheet .files, .play .play-banks button { font-size: 14px; }
+  #app:not([data-side=no]) .sf-name { flex: none; width: 74px; padding: 0 0 0 2px; } #app:not([data-side=no]) .sf-switch { max-width: none; margin: 0; } #app:not([data-side=no]) .sf-out { flex: none; } #app:not([data-side=no]) .sf-out[hidden] { display: block !important; visibility: hidden; }
+  #app:not([data-side=no]) .sf-acts:has([data-name=keep]) button:not(.main, .sf-grid) { flex: 1 1 0; } #app:not([data-side=no]) .sf-acts:has([data-name=keep]) :is([data-name=Undo], [data-name=keep]) { flex: none; width: 22%; } #app .sf-acts [data-name=keep] { margin-left: auto; }
+  /* a word that comes stands under the row of views, and the key lies on the picture, as far from both its edges */
+  #app:not([data-side=no])[data-mode=advanced] .toast { top: 60px; } #app:not(.whole, [data-side=no]) .stage ~ .square { margin: -92px 36px 36px 0; }
+  /* what only a screen reader hears scrolls with the panel */
+  #app .sf-body { position: relative; } .kept { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 24px; padding: 24px; }
+}
+@media (min-width: 900px) and (max-height: 500px) { #app:not(.whole, [data-side=no]) .stage ~ .square { margin: -76px 20px 20px 0; } }
+@media (min-width: 1400px) { #app:not([data-side=no]) .sf-sections { width: 108px; } #app:not([data-side=no]) .sf-body { padding: 8px 20px 16px; } #app:not([data-side=no]) .ctl .strip { flex-basis: calc(100% + 40px); margin: 0 -20px; } }

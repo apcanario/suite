@@ -3,6 +3,7 @@
 import { B, C, H, S, angle, bp, derive, hp, layout, padNow, padPitch, padRange, scalePcs, turnNow, type Settings } from '#rdr';
 import type { Draw, Pen } from '../../contract.ts';
 import { fingers, ghosts, type Finger } from './sound.ts';
+import { least } from '../least.ts';
 import { NAMES, mod, noteName, picked, progOf, type St } from './state.ts';
 
 const TAU = Math.PI * 2, FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', HIT = .45;
@@ -107,7 +108,7 @@ export const padY = (y: number) => { const { h } = box(); return Math.min(1, y *
 export function padStrip({ g, w, h, upright, ink }: { g: Pen; w: number; h: number; upright: boolean; ink: { mark: string; soft: string; plane: string } }) {
   const l: Lay = { g, w, h, u: 1, col: light(ink.plane) ? COL.light : COL.dark, mark: ink.mark, soft: ink.soft, page: ink.plane }, [lo, hi] = padRange(), long = upright ? h : w, across = upright ? w : h, at = (n: number) => { const v = (n - lo) / (hi - lo); return upright ? long * (1 - v) : long * v; }, sc = scalePcs(), k = hp(), pcs = H.chordPcs(k, H.progress(k, turnNow()).n);
   g.save(); g.fillStyle = ink.plane; g.fillRect(0, 0, w, h);
-  for (let n = Math.ceil(lo); n <= hi; n++) { const p = mod(n, 12); if (!sc.includes(p)) continue; const on = pcs.includes(p), a = Math.round(at(n)); g.fillStyle = on ? l.mark : l.soft; g.globalAlpha = on ? .8 : .4; const z = on ? 2 : 1, from = upright && on ? 38 : 0; if (upright) g.fillRect(from, a - z / 2, across - from, z); else g.fillRect(a - z / 2, 0, z, across - (on ? 20 : 0)); g.globalAlpha = 1; if (on && a > 14 && a < long - 14) upright ? write(l, noteName(n), 6, a + 5, 13, l.mark) : write(l, noteName(n), a, h - 5, 13, l.mark, 'center'); }
+  for (let n = Math.ceil(lo); n <= hi; n++) { const p = mod(n, 12); if (!sc.includes(p)) continue; const on = pcs.includes(p), a = Math.round(at(n)); g.fillStyle = on ? l.mark : l.soft; g.globalAlpha = on ? .8 : .4; const z = on ? 2 : 1, from = upright && on ? 38 : 0; if (upright) g.fillRect(from, a - z / 2, across - from, z); else g.fillRect(a - z / 2, 0, z, across - (on ? 20 : 0)); g.globalAlpha = 1; if (on && a > 14 && a < long - 14) upright ? write(l, noteName(n), 6, a + 5, least(13), l.mark) : write(l, noteName(n), a, h - 5, least(13), l.mark, 'center'); }
   const now = S.now(); for (const t of fingers.values()) if (!t.fixed) touchOf(l, t, x => (upright ? x : 1 - t.y) * w, y => (upright ? y : 1 - t.x) * h, now, false);
   g.restore();
 }
@@ -118,7 +119,7 @@ const range = () => { const b = bp(), p = typeof b.progression === 'object' ? b.
 function place(w: number, h: number, u: number, T: number, still: boolean) { const L = C.P.stageLaps, H2 = h - foot(h, u), [lo, hi] = range(), span = ACROSS * L, mid = still ? (Math.floor(T / span) + .5) * span : T, x = (t: number) => w / 2 + (t - mid) / span * w; return { L, x, head: x(T), time: (x: number) => mid + (x - w / 2) / w * span, y: (n: number) => EDGE * H2 + (1 - 2 * EDGE) * H2 * (hi - n) / (hi - lo), H2, span, mid }; }
 function bloom(l: Lay, { T, still }: Now, s: St) {
   const { g, w, h, u, col } = l, q = place(w, h, u, T, still), n = progOf(s.work).stages.length, sel = picked(s), from = Math.floor((q.mid - q.span / 2) / q.L), to = Math.ceil((q.mid + q.span / 2) / q.L), b = bp(), v = padNow(T);
-  for (let k = from; k < to; k++) { const x = q.x(k * q.L), W = w / ACROSS; if (sel && mod(k, n) === sel.stage && k >= 0) { g.fillStyle = l.mark; g.globalAlpha = .1; g.fillRect(x, 0, W, q.H2); g.globalAlpha = 1; } g.fillStyle = l.soft; g.globalAlpha = .4; g.fillRect(Math.round(x), 0, Math.max(1, u), q.H2); g.globalAlpha = 1; if (k >= 0) write(l, String(mod(k, n) + 1), x + W / 2, q.H2 - 6 * u, 13, k === Math.floor(T / q.L) ? l.mark : l.soft, 'center'); }
+  for (let k = from; k < to; k++) { const x = q.x(k * q.L), W = w / ACROSS; if (sel && mod(k, n) === sel.stage && k >= 0) { g.fillStyle = l.mark; g.globalAlpha = .1; g.fillRect(x, 0, W, q.H2); g.globalAlpha = 1; } g.fillStyle = l.soft; g.globalAlpha = .4; g.fillRect(Math.round(x), 0, Math.max(1, u), q.H2); g.globalAlpha = 1; if (k >= 0) write(l, String(mod(k, n) + 1), x + W / 2, q.H2 - 6 * u, least(13), k === Math.floor(T / q.L) ? l.mark : l.soft, 'center'); }
   // the lines are the pitches of the pad itself, so what is seen is what sounds. A sample for each 4 px is enough for the eye
   const many = Math.max(24, Math.min(140, Math.round(w / u / 4))), past: [number, number[]][] = [], next: [number, number[]][] = [[q.head, v]]; for (let i = 0; i <= many; i++) { const t = q.time(w * i / many); if (t < T) past.push([q.x(t), C.manual ? padNow(t) : B.voicesAt(b, t)]); else next.push([q.x(t), C.manual ? padNow(t) : B.voicesAt(b, t)]); } past.push([q.head, v]);
   for (const [pts, a, z] of [[next, .5, 1.5], [past, 1, 2.5]] as const) for (let k = 0; k < 8; k++) { g.strokeStyle = col[k % 6]; g.globalAlpha = a; g.lineWidth = (sel?.voice === k ? z + 2.5 : z) * u; g.beginPath(); pts.forEach(([x, p], i) => { i ? g.lineTo(x, q.y(p[k])) : g.moveTo(x, q.y(p[k])); }); g.stroke(); }
