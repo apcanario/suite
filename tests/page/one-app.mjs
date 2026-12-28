@@ -52,11 +52,14 @@ test.describe('one app, point by point', { tag: '@second' }, () => { test.descri
 
   test('1: the key again right after the whole screen has ended: it opens, however late the browser says that the old one is over', async ({ browser }) => {
     const { page, h, end } = await open(browser, 'vdo'), key = page.locator('.pass .square'), on = () => page.evaluate(() => suite.whole.on), steps = await page.evaluate(() => history.length);
-    for (const late of [0, 4, 40]) for (const way of ['key', 'back']) {
-      await key.tap(); await h.wait(250); expect(await on()).toBe(true);
+    // `owed`: what the browser was asked for and has not answered. It ends its fullscreen with a frame that it draws, and while vdo starts none comes for up to half a second; a request that was on its way when the person went back is granted first, and ended then.
+    // `slow`: it needs so many ms more for each ending, so each run has such a browser
+    await page.evaluate(() => { globalThis.owed = 0; globalThis.slow = 0; for (const [o, k] of [[Element.prototype, 'requestFullscreen'], [Document.prototype, 'exitFullscreen']]) { const real = o[k]; o[k] = function (...a) { owed++; const p = slow && k === 'exitFullscreen' ? new Promise(r => setTimeout(r, slow)).then(() => real.apply(this, a)) : real.apply(this, a), done = () => { owed--; }; p.then(done, done); return p; }; } });
+    for (const [late, slow] of [[0, 0], [4, 0], [40, 0], [0, 400]]) for (const way of ['key', 'back']) {
+      await page.evaluate(v => { slow = v; }, slow); await key.tap(); await h.wait(250); expect(await on()).toBe(true);
       await page.evaluate(async ([way, late]) => { const w = suite.whole; if (way === 'key') w.leave(); else history.back(); while (w.on) await new Promise(r => setTimeout(r)); if (late) await new Promise(r => setTimeout(r, late)); document.querySelector('.pass .square').click(); }, [way, late]); await h.wait(400); expect(await on(), `${way}, ${late} ms`).toBe(true);
-      // and one step back ends it, with the app still there
-      await page.evaluate(() => history.back()); await expect.poll(on, `${way}, ${late} ms: Back`).toBe(false); await h.wait(150); expect(await page.evaluate(() => [suite.run.m.id, location.hash, !!document.querySelector('.home'), !!document.fullscreenElement])).toEqual(['vdo', '#vdo', false, false]);
+      // and one step back ends it, with the app still there: after all that the browser still says too
+      await page.evaluate(() => history.back()); await expect.poll(on, `${way}, ${late} ms: Back`).toBe(false); await expect.poll(() => page.evaluate(() => [owed, !!document.fullscreenElement]), `${way}, ${late} ms, ends ${slow} ms late: the browser has its bars again`).toEqual([0, false]); await h.wait(150); expect(await page.evaluate(() => [suite.run.m.id, location.hash, !!document.querySelector('.home'), !!document.fullscreenElement])).toEqual(['vdo', '#vdo', false, false]);
     } expect(await page.evaluate(() => history.length)).toBeLessThanOrEqual(steps + 2); await end();
   });
 

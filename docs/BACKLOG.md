@@ -109,11 +109,15 @@ SU-7. Found while the ten-minute round was measured. It is no leak: it has a cei
 - **Beside it, in the same engine, each with a ceiling:** 16 drawn solids (`raster.ts`, lines 24 and 47), 24 meshes (`bodies.ts`, line 20), 23 more fonts in 40 rounds.
 - **The repair, for the repo of rstr:** as the last line of `raster`, after line 133: `if (n > 1 << 20) { zs = new Float32Array(0); ts = new Int32Array(0); }`. Tried in a copy outside the repo: the heap of the worker after 40 rounds is 41 MB in the place of 82. The time of a drawing and the pictures were not compared.
 
-### 24-flash-at-the-edges-of-play · Two more places at Play with more flashes than the limit (S · waits for vdo: backlog/33-flash-at-the-edges-of-play.md)
+### 26-flash-when-the-film-starts · Flashes in the first pictures of the film, after a new start of the page (S · waits for vdo: the first pictures of its worker over a wild bar)
 
-Found and measured in vdo with VD-33, by its `backlog/33`: 2 to 3 flashes in a second when Play opens over a wild recorded bar, and when it closes after wild fingers with no bar that repeats. The limit is 2. Not measured in the suite. After the take look at the wiring here too: with VD-33 the files alone were not enough (`22-flash-when-play-closes.md`).
+Found and measured with SU-32. A fresh page, vdo, Brutalist, and at once a film with a wild recorded bar: when the very first pictures of the worker come, the light of the stage can turn five times in about half a second. That is 2.5 flashes in a second; the limit is 2. It is not the edge of Play: it happens on the stage, before Play opens.
 
-Found by reading in the review of DT-8, not measured: the poster counts its flashes in a counter of its own (`PosterFilm.calm` in `src/mirrors/vdo/play.ts`). When it has just given way to a scene with a recorded bar and Play closes within about a second, those of the poster are not handed to `host.resume`.
+- With vdo 18cdf5a: 20 of 28 fresh pages with four browsers side by side, 1 of 8 with one alone; 2.5 each time that was written down.
+- With vdo 37996eb: 23 of 28 side by side, up to 3. So it is older than SU-32.
+- When the film has made 30 pictures: 0 of 42.
+
+What was seen: the worker needs about a second for its first picture, and then several come within 0.1 s. A guess, not proved: the worker counts a turn when it has made a picture, the page shows them later and closer together. `Calm.shown` in `apps/vdo/src/engine/calm.ts` moves the times for that, and it may miss the first ones. The film is vdo's own, so the repair is for its repo.
 
 ## Ready
 
@@ -159,7 +163,29 @@ Found with DT-8. `Engine.harmony(null)` asks `Tone.getTransport().bpm.value`, an
 
 Found in the review of DT-8, and older: `suite.whole.leave(); suite.go('rstr')` in one go ends on vdo again. The step back that `leave` asks for comes a few ms later, and the wrapper then goes to the app of the old address. By hand it needs a tap within those few ms; it was seen only from a script. A way: a `popstate` that `Whole` has asked for does not go through `route()`; the wrapper keeps its app and writes its address again.
 
+### 27-flash-count-of-the-poster · The poster counts its flashes in a counter of its own (S)
+
+Found by reading in the review of DT-8, not measured; moved here from `24-flash-at-the-edges-of-play.md`. The poster has its own counter (`PosterFilm.calm` in `src/mirrors/vdo/play.ts`). When it has just given way to a scene with a recorded bar and Play closes within about a second, its flashes are not handed to `host.resume`.
+
+Since vdo 18cdf5a Play also takes over the counter of the stage when it opens (`host.give`). The poster does not read that one: when Play opens with the poster over a wild bar, the flashes of the stage are not counted by it. This too is read and not measured.
+
 ## Done
+
+### 24-flash-at-the-edges-of-play · Two more places at Play with more flashes than the limit (S · closed 2026-12-28)
+
+Found in vdo with VD-33, by its `backlog/33`: 2 to 3 flashes in a second when Play opens over a wild recorded bar, and when it closes after wild fingers with no bar that repeats. The limit is 2. Repaired there, and taken with SU-32 (vdo 18cdf5a). The wiring of the suite needed no change: `Play` of vdo asks the film of the stage itself.
+
+Measured in the suite, Brutalist, with a film that already runs, flashes in a second at most:
+
+| Edge | vdo 37996eb | vdo 18cdf5a |
+|---|---|---|
+| Play opens over a wild bar | 2.5 to 3 in most openings | 2, in 42 openings on 42 fresh pages |
+| Play closes after wild fingers, no bar, a finger still down | up to 3 | 2, in 18 closes |
+| Play closes with a wild bar | 2 (`22-flash-when-play-closes.md`) | 2, in 12 closes |
+
+`tests/page/flash.mjs` holds all three; the first two are red with 37996eb. All of it in Chromium with no graphics card; no phone was measured.
+
+Still open, each in a file of its own: the first pictures after a new start of the page (`26-flash-when-the-film-starts.md`) and the counter of the poster (`27-flash-count-of-the-poster.md`).
 
 ### 22-flash-when-play-closes · Flashes when Play closes (S · closed 2026-12-28)
 
