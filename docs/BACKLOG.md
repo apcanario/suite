@@ -147,7 +147,7 @@ A product with its own slices has no item that carries this. In the repo: `pytho
 
 ### 21-speed-up-the-gate-page-beside · Speed up the gate: page:beside (S)
 
-
+DT-8, 28 December: with every test green the check took 20 min 02 s on GitHub and was red, because over 20 minutes it is red by rule. `page:beside` took 552 s and `page:quiet` 557 s; the desktop tests are 62 s of that on two workers. The two parts of "Phosphor never flashes more than twice in a second" (96 and 90 s) ran one after the other in the round of the light, because they stand in one file. They stand side by side now, with the same films and the same limit. The next longest: `fnt.mjs` "byte for byte" 66 s, `film.mjs` "the export: a film with the live sound of rdr" 60 s, `play.mjs` "the poster in Play, flashes, part 3" 59 s. The guard says itself that the tests are long enough for more than one machine: that is a change of `.agent/gate.toml` and of the workflow.
 
 ### 23-harmony-before-play · grv: a finger leaves the harmony pad before the first Play (S)
 

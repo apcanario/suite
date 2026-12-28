@@ -72,7 +72,7 @@ test.describe('vdo', () => {
   // The limit of vdo, asked again in the suite: here its film is drawn from the suite's own bundle. Phosphor with a hard beat, the controls at their ends and, for each second film, all
   // effects at 100. A flash: the light of the picture, or of a quarter of it, goes up and down by a tenth and more. SEED=1000 takes other films.
   // In a round of their own (@light): with no graphics card they take every processor, and other tests beside them run out of their time. They measure no time, so they stand side by side.
-  for (const part of [0, 1]) test(`Phosphor never flashes more than twice in a second, over several seeds, with all effects and without, part ${part + 1} @light`, async ({ browser }) => {
+  test.describe('side by side', () => { test.describe.configure({ mode: 'parallel' }); for (const part of [0, 1]) test(`Phosphor never flashes more than twice in a second, over several seeds, with all effects and without, part ${part + 1} @light`, async ({ browser }) => {
     test.setTimeout(150000); const { page, end } = await open(browser); await set(page, 'theme', 'phosphor'); const r = await page.evaluate(async ([part, more]) => {
       film.stop(); const { Walk, Follower, rules, themeOf, visit } = film.parts, w = 36, h = 52, fps = 30, S = 6, W0 = w * fps, lin = Float32Array.from({ length: 256 }, (_, i) => { const v = i / 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }), whole = suite.run.s, base = { work: whole.work.film, desk: whole.desk.film }, t = themeOf(base.work), ends = [[50, 50], [100, 100], [0, 100], [100, 50], [50, 100], [0, 0]], all = []; let worst = 0;
       const films = [...['drift', 'meter'].flatMap(id => [0, 1, 2, 3, 4, 5, 6, 7].map(k => [id, k])), ...t.scenes.map(q => q.id).filter(id => id !== 'drift' && id !== 'meter').map((id, i) => [id, i])].filter((_, i) => i % 2 === part);
@@ -86,7 +86,7 @@ test.describe('vdo', () => {
         if (light < .002) all.push(`${id} ${k} is black`); worst = Math.max(worst, top); all.push(`${id} ${k}${loud ? ' fx' : ''}: ${top}${at}`); await new Promise(r => setTimeout(r)); }
       return { worst, all }; }, [part, +(process.env.SEED ?? 0)]);
     console.log(`vdo, Phosphor, part ${part + 1}: at most ${r.worst} flashes in a second; ${r.all.join(', ')}`); expect(r.all.filter(t => /black/.test(t))).toEqual([]); expect(r.worst).toBeLessThanOrEqual(2); await end();
-  });
+  }); });
 
   for (const size of [[360, 640], [412, 915], [1180, 820]]) test(`${size.join(' x ')}: every button of the film is 44 px and on the screen, in all panels`, async ({ browser }) => {
     test.setTimeout(60000); const { page, h, end } = await open(browser, size), bad = [], look = async where => { bad.push(...(await page.evaluate(() => [...document.querySelectorAll('#app button, #app input')].filter(e => !e.closest('.strip-words') && e.offsetParent && getComputedStyle(e).visibility !== 'hidden').map(e => [e.textContent || e.type, e.getBoundingClientRect(), e.tagName === 'BUTTON' ? e.scrollWidth - e.clientWidth : 0]).filter(([, r, o]) => r.width < 43.5 || r.height < 43.5 || r.left < -1 || r.right > innerWidth + 1 || o > 1).map(([n, r, o]) => `${n} ${Math.round(r.width)} x ${Math.round(r.height)}${o > 1 ? ' cut' : ''}`))).map(t => `${where}: ${t}`)); };
