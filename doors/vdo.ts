@@ -5,6 +5,7 @@ import { Play } from '../apps/vdo/src/play/page.ts';
 import { Screen } from '../apps/vdo/src/play/screen.ts';
 import { clock, Display } from '../apps/vdo/src/play/display.ts';
 import { host } from '../apps/vdo/src/mirrors/vdo/host.ts';
+export type { Last } from '../apps/vdo/src/mirrors/vdo/host.ts';
 import type { Sounds } from '../apps/vdo/src/mirrors/vdo/sound.ts';
 import { Stream } from '../apps/vdo/src/engine/stream.ts';
 import type { Theme } from '../apps/vdo/src/engine/types.ts';

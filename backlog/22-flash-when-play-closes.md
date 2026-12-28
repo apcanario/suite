@@ -2,7 +2,7 @@
 id: 22-flash-when-play-closes
 type: code
 size: S
-state: waiting
+state: done
 blocked_by: []
 touches: apps/vdo, by the sync; src/mirrors/vdo/play.ts
 needs_pedro:
@@ -10,9 +10,9 @@ place: C-cloud
 model:
 done_when: vdo has VD-33 in main, the sync took it, and the suite makes at most two flashes in a second when Play closes
 claim:
-waits_for: vdo: row VD-33, at most two flashes in a second when Play closes
+closed: 2026-12-28
 ---
 
 # Flashes when Play closes
 
-Found in vdo with DT-7 (`backlog/31` there), older than it, and in the suite too since it has the recorded bar of vdo (53b1112). With a wild recorded bar 2.5 to 4 flashes in a second were measured there when Play closes; the limit is 2. It was not measured here. The repair is row VD-33 in the repo of vdo. It was not in `main` of vdo when DT-8 ended, at 53b1112. Then: `node tools/apps.mjs take vdo`, or the sync takes it by itself.
+Found in vdo with DT-7, repaired there with VD-33 (37996eb) and taken with DT-8. The files alone changed nothing here: the suite made `host.on = true` itself and threw away the last picture that Play gives when it closes. Measured in the suite with the wild bar of vdo, Brutalist: up to 3 flashes in a second before, 2 at most after, 12 closes of 12. `tests/page/flash.mjs` holds it. Two more places are open: `24-flash-at-the-edges-of-play.md`.
