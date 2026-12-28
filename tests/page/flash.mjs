@@ -51,8 +51,14 @@ test.describe('vdo', () => {
         const last = small(pads.play.picture); pads.close(); const at = now(); /* at once: a picture of the worker that comes before the stage takes them is counted by the limit and not seen */ const takes = !!film.stream.live, first = small(suite.run.stage); top = m(suite.run.stage, now()); while (now() < at + 1.6) { await frame(); top = m(suite.run.stage, now()); }
         return { takes, top, last: off(first, last), before: off(before, last), bar: !!suite.run.s.work.film.bar }; };
       globalThis.opening = async wait => {
-        const had = film.stream?.count ?? 0; start(true); /* the edge of a film that runs: its very first pictures are another matter, backlog/26-flash-when-the-film-starts.md */ while ((film.stream?.count ?? 0) < had + 30) await sleep(20); await sleep(wait); const m = meter(), from = performance.now(), now = () => (performance.now() - from) / 1000; let top = 0; while (now() < 1.2) { await frame(); top = m(suite.run.stage, now()); }
+        const had = film.stream?.count ?? 0; start(true); /* the edge of a film that runs: the first pictures have a test of their own, below */ while ((film.stream?.count ?? 0) < had + 30) await sleep(20); await sleep(wait); const m = meter(), from = performance.now(), now = () => (performance.now() - from) / 1000; let top = 0; while (now() < 1.2) { await frame(); top = m(suite.run.stage, now()); }
         document.querySelector('[data-name=alone]').click(); pads.play.idle = () => false; const at = now(); top = m(pads.play.picture, at); while (now() < at + 1.15) { await frame(); top = m(pads.play.picture, now()); } const { shown } = pads.play.film.stats; pads.close(); return { top, shown }; };
+      /** A page that was just opened, and what a person sees from its first picture on. `how`: `once`, a film with a wild bar begins; `into`, one with no bar begins, and after `wait` ms another state with the bar comes into it while it runs, as Undo does it; `only`, the same, and nothing but the bar comes. */
+      globalThis.fresh = async (how, wait, at) => {
+        const had = film.stats.pictures, m = meter(), from = performance.now(), now = () => (performance.now() - from) / 1000, bar = () => suite.run.put(s => ({ ...s, work: { ...s.work, film: { ...s.work.film, bar: { ...WILD, at } } } })); let top = 0, first = 0, done = false;
+        const steps = (async () => { if (how === 'once') start(true); else { start(false); await sleep(wait); if (how === 'into') { const { stop } = film; film.stop = () => {}; start(true); film.stop = stop; } } bar(); done = true; })();
+        while (!done || !first || now() < first + 3) { if (now() > 40) break; await frame(); top = m(suite.run.stage, now()); if (!first && film.stats.pictures > had) first = now(); }
+        await steps; return { top, had, first, pictures: film.stats.pictures - had, bar: !!suite.run.s.work.film.bar }; };
       // the fingers are real ones, so this has two parts: Play is open and looked at, then it closes
       globalThis.played = async () => { start(false); await sleep(700); document.querySelector('[data-name=alone]').click(); pads.play.idle = () => false; while (pads.play.film.stats.shown < 2) await sleep(20); const m = meter(), from = performance.now(); globalThis.look = { m, now: () => (performance.now() - from) / 1000, on: true }; void (async () => { while (look.on) { await frame(); if (look.on) m(pads.play.picture, look.now()); } })(); const r = pads.play.picture.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
       globalThis.shut = async () => { const { m, now } = look, { held } = pads.play.film.stats; look.on = false; m(pads.play.picture, now()); pads.close(); const at = now(); let top = m(suite.run.stage, at); while (now() < at + 1.15) { await frame(); top = m(suite.run.stage, now()); } return { top, held, bar: !!suite.run.s.work.film.bar }; };
@@ -70,6 +76,17 @@ test.describe('vdo', () => {
   test('when Play opens over a wild bar: at most two flashes in a second @alone', async ({ browser, site }) => {
     test.setTimeout(90000); const { page, end } = await open(browser, site, [390, 844]); await set(page, 'theme', 'brutalist'); await edges(page); const l = []; for (let i = 0; i < 3; i++) l.push(await page.evaluate(i => opening(i), i * 130));
     console.log(`Play opens over a wild bar: at most ${l.map(q => q.top).join(', ')} flashes in a second`); for (const q of l) { expect(q.shown, 'Play has its own pictures').toBeGreaterThan(10); expect(q.top).toBeLessThanOrEqual(2); } await end();
+  });
+
+  // The first pictures of a page that was just opened (backlog/26-flash-when-the-film-starts.md), measured as in docs/flashes.md of vdo: a new browser for each page, four side by side. One alone shows it seldom, and four pages in one browser wait for each other.
+  // With the vdo of before, 18cdf5a, about half of the pages are over, up to three in a second
+  test('a page that was just opened, and a wild bar in its film: at most two flashes in a second from the first picture on @alone', async ({ playwright, launchOptions, site }) => {
+    test.setTimeout(120000); const one = async i => {
+      const own = await playwright.chromium.launch(launchOptions), c = await own.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, colorScheme: 'dark', serviceWorkers: 'block' }), page = await c.newPage(), bad = []; page.setDefaultTimeout(30000); page.on('pageerror', e => bad.push(e.message)); await same(page); await page.goto(`${site.origin}/#vdo`); await page.waitForFunction(() => globalThis.film && suite.run.n?.scene); await set(page, 'theme', 'brutalist'); await edges(page);
+      const r = await page.evaluate(a => fresh(...a), [['only', 'into', 'once'][i % 3], 60 + i * 140, i * .6 % 4]); expect(bad).toEqual([]); await own.close(); return r; }, l = [];
+    for (let i = 0; i < 12; i += 4) l.push(...await Promise.all([0, 1, 2, 3].map(k => one(i + k))));
+    console.log(`a page just opened: at most ${l.map(q => q.top).join(', ')} flashes in a second; the first picture after ${l.map(q => q.first.toFixed(1)).join(', ')} s`);
+    for (const q of l) { expect(q.had, 'the worker has made no picture before, else the page is not a new one').toBe(0); expect(q.pictures, 'the film runs').toBeGreaterThan(5); expect(q.bar).toBe(true); expect(q.top).toBeLessThanOrEqual(2); }
   });
 
   test('when Play closes after wild fingers, with no bar and one finger still down: at most two flashes in a second @alone', async ({ browser, site }) => {

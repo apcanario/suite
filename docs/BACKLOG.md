@@ -109,16 +109,6 @@ SU-7. Found while the ten-minute round was measured. It is no leak: it has a cei
 - **Beside it, in the same engine, each with a ceiling:** 16 drawn solids (`raster.ts`, lines 24 and 47), 24 meshes (`bodies.ts`, line 20), 23 more fonts in 40 rounds.
 - **The repair, for the repo of rstr:** as the last line of `raster`, after line 133: `if (n > 1 << 20) { zs = new Float32Array(0); ts = new Int32Array(0); }`. Tried in a copy outside the repo: the heap of the worker after 40 rounds is 41 MB in the place of 82. The time of a drawing and the pictures were not compared.
 
-### 26-flash-when-the-film-starts · Flashes in the first pictures of the film, after a new start of the page (S · waits for vdo: the first pictures of its worker over a wild bar)
-
-Found and measured with SU-32. A fresh page, vdo, Brutalist, and at once a film with a wild recorded bar: when the very first pictures of the worker come, the light of the stage can turn five times in about half a second. That is 2.5 flashes in a second; the limit is 2. It is not the edge of Play: it happens on the stage, before Play opens.
-
-- With vdo 18cdf5a: 20 of 28 fresh pages with four browsers side by side, 1 of 8 with one alone; 2.5 each time that was written down.
-- With vdo 37996eb: 23 of 28 side by side, up to 3. So it is older than SU-32.
-- When the film has made 30 pictures: 0 of 42.
-
-What was seen: the worker needs about a second for its first picture, and then several come within 0.1 s. A guess, not proved: the worker counts a turn when it has made a picture, the page shows them later and closer together. `Calm.shown` in `apps/vdo/src/engine/calm.ts` moves the times for that, and it may miss the first ones. The film is vdo's own, so the repair is for its repo.
-
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -171,6 +161,31 @@ Since vdo 18cdf5a Play also takes over the counter of the stage when it opens (`
 
 ## Done
 
+### 26-flash-when-the-film-starts · Flashes in the first pictures of the film, after a new start of the page (S · closed 2026-12-28)
+
+Found and measured with SU-32. A fresh page, vdo, Brutalist, and at once a film with a wild recorded bar: when the very first pictures of the worker come, the light of the stage can turn five times in about half a second. That is 2.5 flashes in a second; the limit is 2. It is not the edge of Play: it happens on the stage, before Play opens.
+
+- With vdo 18cdf5a: 20 of 28 fresh pages with four browsers side by side, 1 of 8 with one alone; 2.5 each time that was written down.
+- With vdo 37996eb: 23 of 28 side by side, up to 3. So it is older than SU-32.
+- When the film has made 30 pictures: 0 of 42.
+
+#### Done with SU-33: vdo 53ca1ea
+The repair is that of vdo (its row VD-35). Nothing in the wiring of the suite had to change. Measured in the built suite in the way of `docs/flashes.md` of vdo: a new browser for each page, four side by side on four cores with no graphics chip, every picture of the stage from the first one on, and the bar 60 to 1660 ms after the start of the film. One difference: there two meters looked, here only the one of the tests (60 x 60 points). "Over" is more than two flashes in a second.
+
+| The page is opened on vdo, unless the row says something else | vdo 18cdf5a: over | the most | vdo 53ca1ea: over | the most |
+|---|---|---|---|---|
+| Brutalist, 390 px, a wild bar comes into the film | 16 of 28 | 3 | 0 of 60 | 2 |
+| Brutalist, 1440 px, the same | 7 of 28 | 2.5 | 0 of 60 | 2 |
+| Brutalist, 390 px, a film with a wild bar begins at once | 7 of 28 | 2.5 | 0 of 60 | 2 |
+| Brutalist, 1440 px, the same | not measured | | 0 of 60 | 2 |
+| Swiss, 390 px, a wild bar comes into the film | not measured | | 0 of 20 | 2 |
+| Brutalist, 390 px, the same, the page is opened on rstr and then goes to vdo | not measured | | 0 of 20 | 2 |
+
+All together: 30 of 84 pages before, 0 of 280 now. The test "a page that was just opened" in `tests/page/flash.mjs` holds it with 12 pages in about 16 s: with 18cdf5a it was red in 3 of 3 runs, with 53ca1ea green in 4 of 4. Not measured: a phone, Safari, Firefox, the page on the TV.
+
+#### What was seen before (SU-32)
+What was seen: the worker needs about a second for its first picture, and then several come within 0.1 s. A guess, not proved: the worker counts a turn when it has made a picture, the page shows them later and closer together. `Calm.shown` in `apps/vdo/src/engine/calm.ts` moves the times for that, and it may miss the first ones. The film is vdo's own, so the repair is for its repo. vdo tested the guess, and it is not the cause: the limit did not know what the film without the bar had shown just before.
+
 ### 24-flash-at-the-edges-of-play · Two more places at Play with more flashes than the limit (S · closed 2026-12-28)
 
 Found in vdo with VD-33, by its `backlog/33`: 2 to 3 flashes in a second when Play opens over a wild recorded bar, and when it closes after wild fingers with no bar that repeats. The limit is 2. Repaired there, and taken with SU-32 (vdo 18cdf5a). The wiring of the suite needed no change: `Play` of vdo asks the film of the stage itself.
@@ -185,7 +200,7 @@ Measured in the suite, Brutalist, with a film that already runs, flashes in a se
 
 `tests/page/flash.mjs` holds all three; with 37996eb the first two were red in each of three runs or more (the closes of that test alone: 7 of 18 over the limit). All of it in Chromium with no graphics card; no phone was measured.
 
-Still open, each in a file of its own: the first pictures after a new start of the page (`26-flash-when-the-film-starts.md`) and the counter of the poster (`27-flash-count-of-the-poster.md`).
+The first pictures after a new start of the page are closed with SU-33 (`26-flash-when-the-film-starts.md`). Still open: the counter of the poster (`27-flash-count-of-the-poster.md`).
 
 ### 22-flash-when-play-closes · Flashes when Play closes (S · closed 2026-12-28)
 
