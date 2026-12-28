@@ -109,6 +109,29 @@ SU-7. Found while the ten-minute round was measured. It is no leak: it has a cei
 - **Beside it, in the same engine, each with a ceiling:** 16 drawn solids (`raster.ts`, lines 24 and 47), 24 meshes (`bodies.ts`, line 20), 23 more fonts in 40 rounds.
 - **The repair, for the repo of rstr:** as the last line of `raster`, after line 133: `if (n > 1 << 20) { zs = new Float32Array(0); ts = new Int32Array(0); }`. Tried in a copy outside the repo: the heap of the worker after 40 rounds is 41 MB in the place of 82. The time of a drawing and the pictures were not compared.
 
+### 28-tap-after-a-quick-lift · The tap after a quick lift from the harmony pad can be lost (S · needs Pedro)
+
+Found with SU-33, on the harmony pad of grv, in Chromium with touches made by a test. The finger is lifted while it still moves, and then Undo is tapped: the page gets `touchstart` and `touchend` on Undo, and no `click`, so nothing happens. The canvas has `touch-action: none`. That the browser takes the drag for a fling, and the next tap for the end of it, is a guess; the numbers are measured:
+
+| The finger rests before it lifts | Taps lost |
+|---|---|
+| up to 40 ms, seven kinds of drag | 84 of 84 |
+| 80 ms | 0 of 12 |
+| 150 ms | 0 of 53 |
+
+After a quick lift (16 ms of rest) and then a pause of 1.5 s before the tap 6 of 14 were still lost. While grv plays here a step of the test takes about 50 ms, so it is seldom seen. It is most likely why "Drop, Harmony and Song are played with a finger" was red one time on GitHub: with quick steps the test gives the same error here, 9 of 9, but that run left no record of its clicks. That test rests for 150 ms now before it lifts, as `tests/page/hand.mjs` does. Not measured: a real finger on a real phone, and the other played pictures.
+
+#### For Pedro
+Device: phone
+App: the browser, https://apcanario.github.io/suite/#grv ; press Play, choose View Harmony, turn Latch on in Advanced
+Button: Undo, at once after a finger was flicked over the picture and lifted while it moved; five times
+Paste:
+```
+suite, backlog/28: on my phone each Undo after a flick worked: yes. Close the item.
+```
+You see: the mark on the picture goes away with each Undo. If it stays one time, the tap was lost: write no in the place of yes.
+Minutes: 2
+
 ## Ready
 
 ### 02-nightly · Add the nightly full run (S · blocked by 01-idea)
@@ -160,18 +183,6 @@ Found in the review of DT-8, and older: `suite.whole.leave(); suite.go('rstr')` 
 Found by reading in the review of DT-8, not measured; moved here from `24-flash-at-the-edges-of-play.md`. The poster has its own counter (`PosterFilm.calm` in `src/mirrors/vdo/play.ts`). When it has just given way to a scene with a recorded bar and Play closes within about a second, its flashes are not handed to `host.resume`.
 
 Since vdo 18cdf5a Play also takes over the counter of the stage when it opens (`host.give`). The poster does not read that one: when Play opens with the poster over a wild bar, the flashes of the stage are not counted by it. This too is read and not measured.
-
-### 28-tap-after-a-quick-lift · The tap after a quick lift from the harmony pad can be lost (S · needs Pedro)
-
-Found with SU-33, on the harmony pad of grv, in Chromium with touches made by a test. The finger is lifted while it still moves, and then Undo is tapped: the page gets `touchstart` and `touchend` on Undo, and no `click`, so nothing happens. The canvas has `touch-action: none`. That the browser takes the drag for a fling, and the next tap for the end of it, is a guess; the numbers are measured:
-
-| The finger rests before it lifts | Taps lost |
-|---|---|
-| up to 40 ms, seven kinds of drag | 84 of 84 |
-| 80 ms | 0 of 12 |
-| 150 ms | 0 of 53 |
-
-After a quick lift (16 ms of rest) and then a pause of 1.5 s before the tap 6 of 14 were still lost. While grv plays here a step of the test takes about 50 ms, so it is seldom seen. It is most likely why "Drop, Harmony and Song are played with a finger" was red one time on GitHub: with quick steps the test gives the same error here, 9 of 9, but that run left no record of its clicks. That test rests for 150 ms now before it lifts, as `tests/page/hand.mjs` does. Not measured: a real finger on a real phone, and the other played pictures.
 
 ## Done
 
