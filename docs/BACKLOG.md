@@ -163,7 +163,7 @@ Found in the review of DT-8, and older: `suite.whole.leave(); suite.go('rstr')` 
 
 ### 22-flash-when-play-closes · Flashes when Play closes (S · closed 2026-12-28)
 
-Found in vdo with DT-7, repaired there with VD-33 (37996eb) and taken with DT-8. The files alone changed nothing here: the suite made `host.on = true` itself and threw away the last picture that Play gives when it closes. Measured in the suite with the wild bar of vdo, Brutalist: up to 3 flashes in a second before, 2 at most after, 12 closes of 12. `tests/page/flash.mjs` holds it. Two more places are open: `24-flash-at-the-edges-of-play.md`.
+Found in vdo with DT-7, repaired there with VD-33 (37996eb) and taken with DT-8. The files alone changed nothing here: the suite made `host.on = true` itself and threw away the last picture that Play gives when it closes. Measured in the suite with the wild bar of vdo, Brutalist: up to 3 flashes in a second before. With the picture handed on 2 of 180 closes still went over the limit, with 2.5 and 3: the wrapper drew the film with the next frame and not at once, as vdo does (`run.settle`), so a picture of the worker that came in between was counted and not seen. With that too none of 180 did; vdo itself: none of 192. `tests/page/flash.mjs` holds it. Two more places are open: `24-flash-at-the-edges-of-play.md`.
 
 ### 20-files-of-an-app · The files of an app come by what it imports (S · closed 2026-12-27)
 

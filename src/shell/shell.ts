@@ -129,7 +129,7 @@ export class Shell {
   /** `from`: the row in which its key stands; the key can be a new one when the person comes back. */
   private lone(from: HTMLElement) {
     if (this.gone || this.busy) return; const q = this.m.alone!; this.shut(); this.gone = true; this.root.hidden = true;
-    const back = () => { if (!this.gone) return; this.gone = false; if (this.step) { this.step = false; history.back(); } this.root.hidden = false; this.f.refresh(); this.passes(); this.run.draw(); this.beside(); from.querySelector<HTMLElement>('[data-name=alone]')?.focus({ preventScroll: true }); };
+    const back = () => { if (!this.gone) return; this.gone = false; if (this.step) { this.step = false; history.back(); } this.root.hidden = false; this.f.refresh(); this.passes(); /* at once, not with the next frame: a picture that comes in between would be counted by who looks at the light, and not be seen */ this.run.settle(); this.beside(); from.querySelector<HTMLElement>('[data-name=alone]')?.focus({ preventScroll: true }); };
     try { history.pushState({ ...history.state, alone: true }, ''); this.step = true; } catch { /* a closed frame has no history */ }
     try { q.open(this.run.hand, back); } catch (e) { back(); this.say(e instanceof Error && e.message ? e.message : W.wrong); }
   }
