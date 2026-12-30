@@ -5,6 +5,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- MP-1 · 2026-12-30 · 13:32 to 13:33 UTC · 1 min. `AGENTS.md` has one rule more: all text for Pedro follows the Minto Pyramid Principle.
 - PV-3 · 2026-12-27 · 20:22 to 20:28 UTC · 6 min. The promise on the privacy page: no data is gathered, and neither the app nor what is made with it trains AI. With it a part Copyright, and the reservation of text and data in the head of both pages and of `dist/suite.html`. `tests/privacy.test.mjs` holds the words (`docs/privacy/phone.png`). The copies of fnt and rstr have the older text until the sync takes them.
 - SU-26 · 2026-12-27 · 19:47 to 19:50 UTC · 3 min. A test holds that Crush and Shifter of grv sound after another choice under Audio, with no error (`tests/page/grv.mjs`). The repair came from groovebox with the sync; with the fault put back the test is red. It takes about 6.3 seconds on one of the two workers of `page:beside`. `backlog/09-second-engine-of-grv.md` is done.
 - SU-31 · 2026-12-27 · 18:48 to 19:23 UTC · 35 min. One key for the whole screen in Simple, 56 px large, at one place in all six apps: at the right end of the row under the picture, so it covers nothing that is played (`docs/one-app/1-key.png`). The same key, Back on a phone and Escape bring the controls back; in esc a tap on the scene does. It takes the place of the small key on the picture of vdo and of the word Full in the row of buttons of esc, which has one button less now. On a phone on its side the key stands beside the picture.
