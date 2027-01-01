@@ -15,7 +15,7 @@ npm run build                                   # dist/, and dist/suite.html: al
 Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the mirrors, 10 every control), then `docs/CONTRACT.md`. The example of a mirror is `src/mirrors/rstr.ts`.
 
 ## What works
-- The sync (`docs/sync.md`): once an hour, when GitHub starts it, the newest green version of an app comes into main by itself, or one pull request says what broke. Then it starts `pages.yml`, so the site is published. It also starts the next run of itself, until nothing is new (SU-33; not seen on GitHub yet). Takes on GitHub were seen on 26 December. Not seen yet: that the sync starts `pages.yml` there.
+- The sync (`docs/sync.md`): once an hour, when GitHub starts it, the newest green version of an app comes into main by itself, or one pull request says what broke. Then it starts `pages.yml`, so the site is published. It also starts the next run of itself, until nothing is new (SU-33). All of it was seen on GitHub, the last time on 30 December 2026 with vdo 5cf3804. On 1 January 2027 five apps wait because their newest version does not fit (`docs/NEXT.md`).
 - Six apps in one wrapper: rstr, fnt, esc, rdr, grv, vdo, each on its real engine with all its controls (`docs/<app>.md`; rstr is the example in `docs/CONTRACT.md`).
 - The chain, by touch: a font of fnt, a poster of rstr, a film of vdo, the live sound of rdr, grv or esc, an MP4 with its sound (`tests/page/chain.mjs`, `docs/vdo.md`).
 - The wrapper has no word about any app: Simple with one strip, Advanced with sections and panels, the change of app, Undo, Keep, Full, Export, dark and light, the tablet on its side with the strip at the right or the left.
@@ -33,7 +33,7 @@ Read `docs/start/strip/SPEC.md` (sections 1 to 7 the strip and the look, 9 the m
 - In a closed frame a page may not save a file. The one-file build then shows the picture to hold.
 - The recordings of esc are not in the offline shell: with no network the engine makes those sounds.
 - The ten-minute round is inside its limit for the memory, five runs of five; one of them was red on the sound nodes, and why is not known (`backlog/10-vdo.md`, points 6 and 8).
-- rstr keeps two tables of up to 50 MB after a large solid thing was drawn. The repair is for the repo of rstr and stands in `backlog/13-memory-of-rstr.md`.
+- rstr kept two tables of up to 50 MB after a large solid thing was drawn. The repair is in; the ten-minute round with it was not run (`backlog/13-memory-of-rstr.md`).
 - `backlog/02-nightly.md` is open.
 
 ## What the reviewers found by touch, and is open

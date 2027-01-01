@@ -31,7 +31,7 @@ Dark grey first, off-white as the light mode. Colour belongs to the work. The en
 A coloured strip: coloured things on it did not stand out.
 
 ## 11. Open questions
-All words. Whether the repo becomes public.
+All words. Whether the suite goes on beside hikite, which has the six apps too (open on 1 January 2027). The repo is public.
 
 ## 12. Status
 go

@@ -14,7 +14,7 @@ claim:
 
 # vdo in the suite: what is open
 
-1. **The hourly sync.** The repo of vdo is public now, so the sync can read it with no token. Not seen yet: a run on GitHub that takes vdo.
+1. **The hourly sync:** done. The sync took vdo by itself on GitHub, the last time 5cf3804 on 30 December 2026.
 2. **Keep stores the moment:** done (SU-3), for the own scenes and for the poster (`docs/vdo.md`). The contract has two optional lines for it, `now` and `opened`: a ruling of the conductor, not of the owner. Two repairs make it simpler. **Both are in the suite since vdo 707517c**, taken on 27 December while SU-24 ran. The suite works with it as it is. What can go here now, tried in a copy for `begin`:
    - `begin` and `FILM` in `doors/vdo.ts`, with their test "what the suite needs of the film is there": `opened` in `src/mirrors/vdo.ts` then calls `host.again()`. The state is there already: the wrapper puts it before it calls `opened`. The tests "Keep stores the moment of the film" in `tests/page/film.mjs` must stay green.
    - The joining of equal pieces in `short`, `src/mirrors/vdo/moment.ts`: vdo joins them itself (`join` in its `src/engine/past.ts`). The rounding there stays. Measure the letters of a Phosphor film that is kept in its first seconds before and after: some 2,000.

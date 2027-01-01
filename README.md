@@ -2,6 +2,8 @@
 
 One wrapper and one look for a set of creative apps, with the engines of the real apps inside. The apps in it are rstr, fnt, esc, rdr, grv and vdo. All names are in small letters.
 
+The same six apps are also in hikite: https://hikite.org/. Kuro is an old name, and this page and the app still carry it.
+
 It is a test beside the apps, not in their place. The real apps stay as they are, in their own repos, and nothing goes from here into them.
 
 - **The first page** asks where to start: a field for each app (`docs/home.png`). An address such as `#rdr` opens that app at once.
