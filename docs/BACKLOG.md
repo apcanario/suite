@@ -77,38 +77,6 @@ suite, backlog/07: point 5, a line of Bloom gets thicker and brighter while it s
 You see: a pull request with pictures of Bloom. For a no, write no in the place of yes.
 Minutes: 2
 
-### 12-empty-second-window · The second window of Play can be empty for a moment (S · waits for vdo: src/play/output.ts and src/play/page.ts give a new window the picture that is there)
-
-SU-22. Found through a page test that was red at times on GitHub ("the poster is there", in `tests/page/play.mjs`). The test was right.
-
-- **What a person sees:** Play, quick presses of Invert, then Output. The new window is black for a moment while the desk has its picture: up to 0.1 s with the poster, up to 0.2 s with a scene of vdo, measured in Chromium. After another size of the window in such a moment the picture is far too dark. On a slow machine the window is empty until the next frame. It fills by itself as soon as pictures come again.
-- **Cause:** `apps/vdo/src/play/output.ts`, line 10: `open` makes an empty canvas. It gets its first picture from `show` in `page.ts`, line 143, so with the next frame. When the limit of the flashes gives nothing of a picture, `show` is not called at all: the desk keeps its last picture, the new window has none. Line 15 empties the canvas at each new size, and a part of a picture then comes over black.
-- **To see it:** let no frame come for 1200 ms from the tap on Output on, then look as the test does. Before: 20 red of 20, the canvas untouched. After: 0 red of 24.
-
-#### 1. The poster of rstr: repaired here
-`fill` in `src/mirrors/vdo/play.ts` lays the picture of the desk into a window that has none of its size, at once after the touch and before each new picture. Test: "two screens: the other window is never empty". Each of its three parts was red before.
-
-#### 2. The scenes of vdo: open, for the repo of vdo
-The same moment, three rounds of 8 tries: 16 of 24 had an empty window, the longest 102, 140 and 201 ms. With this repair, tried in a copy outside the repo, none of 8.
-- `src/play/output.ts`, line 15, in `show`: `resize(c, w, h);` from `./film.ts` in the place of `if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }`. It keeps the picture that is there.
-- `src/play/page.ts`, line 109, in `out`: after `this.output.open(NAME)` gave true, also `const o = this.output.size(); if (o) this.output.show(this.picture, 1, ...o);`.
-
-When the sync has taken it, `fill` here can go: the test of the poster then holds it alone.
-
-Looked at again in SU-24: vdo 707517c does not have this repair. Nothing in its `src/play/` changed since b46efef. So `fill` stays, and this item waits as before.
-
-#### Not proved
-That the red run on GitHub had late frames and not a held picture: its log does not say it. A second red run, 51995597530, which stopped the sync of vdo 67a0a58, looks the same; that version changes nothing in Play. In 33 comings of the poster, over 17 scenes, the limit held nothing back, so late frames are the likely one. Both leave the window empty in the same way, and both are repaired for the poster.
-
-### 13-memory-of-rstr · rstr keeps 40 to 50 MB of tables for the rest of the visit (S · waits for rstr: src/engine/graphics/solid/raster.ts gives its two tables back after a large picture)
-
-SU-7. Found while the ten-minute round was measured. It is no leak: it has a ceiling. On a phone it is still much memory for nothing.
-
-- **Where:** `apps/rstr/src/engine/graphics/solid/raster.ts`, lines 25 and 75. `zs` and `ts` have four places for each point of the picture, 8 bytes for each. They grow to the largest solid thing that was drawn, up to 50 MB for a sheet of 1080 x 1440, and are never given back.
-- **The proof:** a snapshot of the heap of the worker after 40 rounds: 82 MB in all, and 40 MB of it are these two, held by `zs` and `ts` themselves. After the first round they are not there.
-- **Beside it, in the same engine, each with a ceiling:** 16 drawn solids (`raster.ts`, lines 24 and 47), 24 meshes (`bodies.ts`, line 20), 23 more fonts in 40 rounds.
-- **The repair, for the repo of rstr:** as the last line of `raster`, after line 133: `if (n > 1 << 20) { zs = new Float32Array(0); ts = new Int32Array(0); }`. Tried in a copy outside the repo: the heap of the worker after 40 rounds is 41 MB in the place of 82. The time of a drawing and the pictures were not compared.
-
 ### 28-tap-after-a-quick-lift · The tap after a quick lift from the harmony pad can be lost (S · needs Pedro)
 
 Found with SU-33, on the harmony pad of grv, in Chromium with touches made by a test. The finger is lifted while it still moves, and then Undo is tapped: the page gets `touchstart` and `touchend` on Undo, and no `click`, so nothing happens. The canvas has `touch-action: none`. That the browser takes the drag for a fling, and the next tap for the end of it, is a guess; the numbers are measured:
@@ -140,7 +108,7 @@ A product with its own slices has no item that carries this. In the repo: `pytho
 
 ### 10-vdo · vdo in the suite: what is open (M)
 
-1. **The hourly sync.** The repo of vdo is public now, so the sync can read it with no token. Not seen yet: a run on GitHub that takes vdo.
+1. **The hourly sync:** done. The sync took vdo by itself on GitHub, the last time 5cf3804 on 30 December 2026.
 2. **Keep stores the moment:** done (SU-3), for the own scenes and for the poster (`docs/vdo.md`). The contract has two optional lines for it, `now` and `opened`: a ruling of the conductor, not of the owner. Two repairs make it simpler. **Both are in the suite since vdo 707517c**, taken on 27 December while SU-24 ran. The suite works with it as it is. What can go here now, tried in a copy for `begin`:
    - `begin` and `FILM` in `doors/vdo.ts`, with their test "what the suite needs of the film is there": `opened` in `src/mirrors/vdo.ts` then calls `host.again()`. The state is there already: the wrapper puts it before it calls `opened`. The tests "Keep stores the moment of the film" in `tests/page/film.mjs` must stay green.
    - The joining of equal pieces in `short`, `src/mirrors/vdo/moment.ts`: vdo joins them itself (`join` in its `src/engine/past.ts`). The rounding there stays. Measure the letters of a Phosphor film that is kept in its first seconds before and after: some 2,000.
@@ -163,6 +131,42 @@ A product with its own slices has no item that carries this. In the repo: `pytho
    - The copier layer of the photocopy style is still not in the film. It could lie over it by the same way.
    - A real phone: how long a file with a finish takes, and the warmth of the phone in Play. Here there was no graphics card, and a picture took 0.17 to 0.27 s.
 12. **The page tests are near the limit of the gate** (found in SU-9): `page:beside` 494 s on main of 27 December and `page:quiet` 492 s, the limit is 600 for each. The next rows with page tests will reach it. For the one who may change `.agent`: a third part, or the split over two machines that the gate itself proposes at the end of its log.
+
+### 12-empty-second-window · The second window of Play can be empty for a moment (S)
+
+SU-22. Found through a page test that was red at times on GitHub ("the poster is there", in `tests/page/play.mjs`). The test was right.
+
+- **What a person sees:** Play, quick presses of Invert, then Output. The new window is black for a moment while the desk has its picture: up to 0.1 s with the poster, up to 0.2 s with a scene of vdo, measured in Chromium. After another size of the window in such a moment the picture is far too dark. On a slow machine the window is empty until the next frame. It fills by itself as soon as pictures come again.
+- **Cause:** `apps/vdo/src/play/output.ts`, line 10: `open` makes an empty canvas. It gets its first picture from `show` in `page.ts`, line 143, so with the next frame. When the limit of the flashes gives nothing of a picture, `show` is not called at all: the desk keeps its last picture, the new window has none. Line 15 empties the canvas at each new size, and a part of a picture then comes over black.
+- **To see it:** let no frame come for 1200 ms from the tap on Output on, then look as the test does. Before: 20 red of 20, the canvas untouched. After: 0 red of 24.
+
+#### 1. The poster of rstr: repaired here
+`fill` in `src/mirrors/vdo/play.ts` lays the picture of the desk into a window that has none of its size, at once after the touch and before each new picture. Test: "two screens: the other window is never empty". Each of its three parts was red before.
+
+**State, 1 January 2027, half done:** vdo has the repair and the suite has that vdo (`resize` in `apps/vdo/src/play/output.ts`, `out` in `apps/vdo/src/play/page.ts`, vdo 5cf3804). Left: `fill` in `src/mirrors/vdo/play.ts` goes, and a test here opens Output on a scene of vdo.
+
+#### 2. The scenes of vdo: repaired in the repo of vdo
+The same moment, three rounds of 8 tries: 16 of 24 had an empty window, the longest 102, 140 and 201 ms. With this repair, tried in a copy outside the repo, none of 8.
+- `src/play/output.ts`, line 15, in `show`: `resize(c, w, h);` from `./film.ts` in the place of `if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }`. It keeps the picture that is there.
+- `src/play/page.ts`, line 109, in `out`: after `this.output.open(NAME)` gave true, also `const o = this.output.size(); if (o) this.output.show(this.picture, 1, ...o);`.
+
+When the sync has taken it, `fill` here can go: the test of the poster then holds it alone.
+
+In SU-24 vdo 707517c did not have this repair yet.
+
+#### Not proved
+That the red run on GitHub had late frames and not a held picture: its log does not say it. A second red run, 51995597530, which stopped the sync of vdo 67a0a58, looks the same; that version changes nothing in Play. In 33 comings of the poster, over 17 scenes, the limit held nothing back, so late frames are the likely one. Both leave the window empty in the same way, and both are repaired for the poster.
+
+### 13-memory-of-rstr · rstr keeps 40 to 50 MB of tables for the rest of the visit (S)
+
+SU-7. Found while the ten-minute round was measured. It is no leak: it has a ceiling. On a phone it is still much memory for nothing.
+
+- **Where:** `apps/rstr/src/engine/graphics/solid/raster.ts`, lines 25 and 75. `zs` and `ts` have four places for each point of the picture, 8 bytes for each. They grow to the largest solid thing that was drawn, up to 50 MB for a sheet of 1080 x 1440, and are never given back.
+- **The proof:** a snapshot of the heap of the worker after 40 rounds: 82 MB in all, and 40 MB of it are these two, held by `zs` and `ts` themselves. After the first round they are not there.
+- **Beside it, in the same engine, each with a ceiling:** 16 drawn solids (`raster.ts`, lines 24 and 47), 24 meshes (`bodies.ts`, line 20), 23 more fonts in 40 rounds.
+- **The repair, for the repo of rstr:** as the last line of `raster`, after line 133: `if (n > 1 << 20) { zs = new Float32Array(0); ts = new Int32Array(0); }`. Tried in a copy outside the repo: the heap of the worker after 40 rounds is 41 MB in the place of 82. The time of a drawing and the pictures were not compared.
+
+**State, 1 January 2027, half done:** rstr has a repair of its own (its row RS-17) and the suite has it: a body is drawn in slabs of rows, so the two tables are small and go after each drawing (`raster` in `apps/rstr/src/engine/graphics/solid/raster.ts`). Left: `node tests/round.mjs 10` with it, which nobody has run on record. When it is green this item is done.
 
 ### 21-speed-up-the-gate-page-beside · Speed up the gate: page:beside (S)
 
