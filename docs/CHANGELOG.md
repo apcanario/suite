@@ -75,7 +75,7 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - vdo is the one of 5cf3804, taken by the sync.
 - grv is the one of 9044384, taken by the sync.
 - rdr is the one of 8538285, taken by the sync.
-- esc is the one of 1c95530, taken by the sync.
+- esc is the one of dbb4c63, taken by the sync.
 - The shared library is the newest one (toolkit `1b80b05`). When you come back to the page with Back, each control shows its real value. A note that slides in under a finger no longer takes the tap.
 - fnt is the one of bbd3191, taken by the sync.
 - The gate runs the page tests in two halves, `page:beside` and `page:quiet`, and each has ten minutes for itself. The tests and their limits are the same.

@@ -27,9 +27,10 @@ export function clean(raw) {
   return out;
 }
 const store = s => s ?? globalThis.localStorage;
-export function load(storage) {
-  try { const s = store(storage)?.getItem(KEY); return clean(s ? JSON.parse(s) : null); } catch { return clean(null); }
+// key: a theme has settings of its own (engine/look.js). from: where it reads the first ones; it never writes there
+export function load(storage, key = KEY, from = key) {
+  try { const s = store(storage)?.getItem(key) ?? store(storage)?.getItem(from); return clean(s ? JSON.parse(s) : null); } catch { return clean(null); }
 }
-export function save(settings, storage) {
-  try { store(storage)?.setItem(KEY, JSON.stringify(clean(settings))); return true; } catch { return false; }
+export function save(settings, storage, key = KEY) {
+  try { store(storage)?.setItem(key, JSON.stringify(clean(settings))); return true; } catch { return false; }
 }
