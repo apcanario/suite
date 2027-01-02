@@ -29,7 +29,7 @@
     "preact": "11.2.0",
     "standardized-audio-context": "25.3.77",
     "tone": "15.1.22",
-    "toolkit": "github:apcanario/toolkit#29442dacda7034709a53872c3c536905cb96f76d",
+    "toolkit": "github:apcanario/toolkit#451fb7970be3d777ac6ca28a7aabbc4c57373cfb",
     "typescript": "7.1.2",
     "vite": "8.4.5",
     "vitest": "5.1.2"
