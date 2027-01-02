@@ -123,3 +123,4 @@ The format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - Simple says how many files it saves, and has Bleed for Print.
 - The strip goes to the left side at once. A phone on its side has the strip beside the work. The poster is sharper while the finger moves.
 - Project template updated to v0.27.0-799-g29442dac.
+- Project template updated to v0.27.0-2598-g451fb7970.
