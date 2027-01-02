@@ -138,7 +138,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | This design has no use for it | pairing: when it is not there |  |
 | Style | style | yes |
 | Swiss, Brutalist, Postmodern, Vaporwave, Tiles, Bauhaus, De Stijl, Constructivist | style: steps |  |
-| Grid, one accent | style: line under it |  |
+| Bars and right angles | style: line under it |  |
 | Dialect | dialect | yes |
 | Only in Swiss, Brutalist, Postmodern and Bauhaus | dialect: when it is not there |  |
 | Graphic tiles | tiles-graphic | yes |
@@ -233,7 +233,6 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | New palettes | new-palettes: steps | yes |
 | Any style | any | yes |
 | Shelf | shelf | yes |
-| All, House | shelf: steps |  |
 | Ground colour | colour-ground | yes |
 | Ink colour | colour-ink | yes |
 | Accent colour | accents | yes |
@@ -1108,7 +1107,7 @@ Each word here is a draft. None is approved. The name "kuro suite" and the names
 | None, Beat, Mic, File, rdr, grv, esc | source: steps |  |
 | The film goes by its own tempo | source: line under it |  |
 | Theme | theme | yes |
-| Swiss, Phosphor, Brutalist, Liquid | theme: steps |  |
+| Swiss, Phosphor, Brutalist, Liquid, Escape | theme: steps |  |
 | Flat forms on a grid | theme: line under it |  |
 | Scene | scene | yes |
 | Dots, Triangles, Tiles, Dot waves, Ball, Stripes, Hidden disc, Rings, Fine lines, Half circles, Bulge, Globe, Funnel, Corridor, Cubes, Waves, Swarm | scene: steps |  |
