@@ -7,6 +7,7 @@ import * as S from './sound.js';
 import * as W from './saw.js';
 import { C, PROG, bloomSide, bProgOf, change, derive, reset, start, stop, padNow, padRange, scalePcs, padPitch, hp, turnNow } from './clock.js';
 import { NAMES, cv, draw, size } from './screen.js';
+import { LOOK, stored } from './look.js';   // what a theme says; that of rdr is empty
 import { radar, pad, bloom, face, lay } from './plate.js';   // the parts that lie on the canvases
 import { marksOf } from './lib/instruments/radar.js';
 import { choose } from './lib/instruments/bloom.js';
@@ -47,8 +48,9 @@ const DEF=[
 /** @type {(e: any) => string} */ const chosen=e=>e.target.value;
 // Only a new word is written: the library watches the page, and then an equal word costs a layout too.
 const word=(el,t,range)=>{t=String(t);if(el.textContent===t)return;el.textContent=t;range?.setAttribute('aria-valuetext',t);};   // a range says its word, "mid", and not its number
-const ui={},grp={};
-for(const [k,label,min,max,step,fmt,tab,glides,head,show] of DEF){
+const ui={},grp={};let frame=null;   // frame: the named places of a theme (rows.js), which take the controls in; rdr has none and keeps its three layouts
+for(const [k,label,min,max,step,own,tab,glides,head,show] of DEF){
+  const fmt=v=>LOOK.value(k,v,String(own(v)));
   const box=$('t_'+tab);
   if(head||!grp[tab]){grp[tab]=document.createElement('div');grp[tab].className='grp';box.append(grp[tab]);}
   let hd=null;if(head){hd=document.createElement('div');hd.className='sub';hd.textContent=head;grp[tab].append(hd);}
@@ -82,11 +84,12 @@ const MAXST=12,NB=B.PROGRESSIONS.length;
 const okProg=p=>p&&typeof p.name==='string'&&Array.isArray(p.stages)&&p.stages.length>0&&p.stages.length<=MAXST&&p.stages.every(s=>Array.isArray(s)&&s.length===8&&s.every(Number.isFinite))&&(Number.isFinite(p.start)||(Array.isArray(p.start)&&p.start.length===8&&p.start.every(Number.isFinite)));
 // `low`, beside the stages and as long: 1 where Fine stands at -50, and not there when it stands so nowhere. A tie (62.5) is D4 at +50 or D#4 at -50, the same sound; with no `low`, as in all that is older, it is the lower note at +50.
 const LOW=()=>Array(8).fill(0),okLow=p=>Array.isArray(p.low)&&p.low.length===p.stages.length&&p.low.every(s=>Array.isArray(s)&&s.length===8&&s.every(x=>x===0||x===1));
-try{const m=JSON.parse(localStorage.getItem('rdr.mine')||'[]');if(Array.isArray(m)){C.mine=m.filter(okProg);for(const p of C.mine)if('low' in p&&!okLow(p))delete p.low;const n=C.mine.findIndex(p=>p.open===1);if(n>=0)C.P.bProg=NB+n;}}catch(e){}
-const keep=()=>{try{localStorage.setItem('rdr.mine',JSON.stringify(C.mine));}catch(e){}};
+const KEY=stored('mine');
+try{const m=JSON.parse(localStorage.getItem(KEY)||'[]');if(Array.isArray(m)){C.mine=m.filter(okProg);for(const p of C.mine)if('low' in p&&!okLow(p))delete p.low;const n=C.mine.findIndex(p=>p.open===1);if(n>=0)C.P.bProg=NB+n;}}catch(e){}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(C.mine));}catch(e){}};
 // `open`: 1 in the one of Mine that is chosen, so that the page opens on it again; in none when a built-in one is. A choice writes only this mark, into what is stored now: another page may have saved more since.
 const mark=list=>{const n=C.mine[C.P.bProg-NB]?.name;for(const p of list)if(okProg(p)){if(p.name===n)p.open=1;else delete p.open;}return list;};
-const chose=()=>{try{const m=localStorage.getItem('rdr.mine');if(m)localStorage.setItem('rdr.mine',JSON.stringify(mark(JSON.parse(m))));}catch(e){}};
+const chose=()=>{try{const m=localStorage.getItem(KEY);if(m)localStorage.setItem(KEY,JSON.stringify(mark(JSON.parse(m))));}catch(e){}};
 function fillB(){const s=$('bprog');s.textContent='';opts(s,B.PROGRESSIONS.map(p=>p.name+' · '+p.key),B.PROGRESSIONS.map((_,n)=>n));
   if(C.mine.length){const og=document.createElement('optgroup');og.label='Mine';C.mine.forEach((p,i)=>{const o=document.createElement('option');o.textContent='Mine · '+p.name+' · '+p.key;o.value=String(NB+i);og.append(o);});s.append(og);}}
 function edit(fn,quiet){const P=C.P;if(!C.sel)return;if(!quiet)buzz(10);
@@ -104,7 +107,7 @@ function editUI(){const b=bProgOf(C.P.bProg),len=(typeof b==='object'?b:B.PROGRE
   $('bdn').disabled=$('bup').disabled=!on;$('bcopy').disabled=$('badd').disabled=!on||len>=MAXST;$('bdel').disabled=!on||len<=1;
   $('bdn').className=$('bup').className=on?'on':'';
   const fv=on&&C.sel.v>=0,fi=$('s_fine');fi.disabled=!fv;const p=typeof b==='object'?b:B.PROGRESSIONS[b],c=fv?cents(p.stages[C.sel.s][C.sel.v],p.low?.[C.sel.s][C.sel.v]):0;
-  if(!fining)fi.value=String(c);word($('o_fine'),fv?(c>0?'+':'')+c+' ct':'—',fi);}
+  if(!fining)fi.value=String(c);word($('o_fine'),fv?LOOK.value('fine',c,(c>0?'+':'')+c+' ct'):'—',fi);}
 // Layout. On a tablet on its side there are two panels, each with its own tabs, so two layers are open at once.
 // A card lives in one place: picking a tab that is open on the other side swaps the two.
 const main=document.querySelector('main'),TABS=['melody','harmony','sound','fx','drum'];
@@ -112,6 +115,7 @@ let mode='',tabL='melody',tabR='fx';
 inside('tabsL').forEach(b=>{const c=/** @type {HTMLElement} */(b.cloneNode(true));c.setAttribute('aria-controls','panelR');$('tabsR').append(c);});
 const tint=t=>/** @type {HTMLElement} */($('tabsL').querySelector('[data-tab='+t+']')).style.getPropertyValue('--c');
 function render(){
+  if(frame)return frame.show();
   const land=mode==='land';if(land&&tabR===tabL)tabR=tabL==='fx'?'melody':'fx';
   // on the bloom side the Harmony tab is the Bloom tab: its own card, its own name
   const bl=bloomSide();$('t_'+(bl?'harmony':'bloom')).hidden=true;
@@ -143,7 +147,7 @@ function sync(){const P=C.P;for(const k in ui){const u=ui[k];u[0].value=P[k];wor
   $('root').value=String(P.root);$('scale').value=C.scaleKey;$('prog').value=C.progKey;derive();
   if(P.bProg>=NB+C.mine.length)P.bProg=0;$('bprog').value=String(P.bProg);$('border').value=P.bOrder;$('unison').className=P.unison?'on':'';$('rover').className=P.rOver?'on':'';$('saw').className=P.saw?'on':'';for(const [id,on] of /** @type {[string, any][]} */([['unison',P.unison],['rover',P.rOver],['saw',P.saw]]))set($(id),'aria-pressed',!!on);W.set(P.saw);editUI();
   face();marksOf(radar).forEach((b,k)=>set(b,'aria-pressed',!!P.bars[k]));choose(bloom,C.sel?C.sel.s:-1,C.sel?C.sel.v:-1);
-  S.apply(P,C.playing);tellPad();draw();}
+  S.apply(P,C.playing);tellPad();draw();frame?.show();}
 const hand=apply=>{change(apply);sync();};   // a Harmony change made by hand glides (see clock.js)
 $('root').onchange=e=>hand(()=>{C.P.root=+chosen(e)});
 $('scale').onchange=e=>hand(()=>{C.scaleKey=chosen(e)});
@@ -161,11 +165,12 @@ $('rover').onclick=()=>{buzz(12);C.P.rOver=C.P.rOver?0:1;sync();};
 $('saw').onclick=()=>{buzz(12);C.P.saw=C.P.saw?0:1;sync();};   // the saw layer (saw.js) follows whichever side is playing
 $('dSync').onclick=()=>{C.P.dSync=C.P.dSync?0:1;C.D=0;sync();};
 $('dOwn').onclick=()=>{C.P.dOwn=C.P.dOwn?0:1;sync();};
+const says=(w,text)=>{if(frame)frame.put($('play'),w);else $('play').textContent=text;};
 function play(){start();
   awake(true);   // keep the screen on while it plays, where the browser allows
-  $('play').textContent='Stop';kick();}
-function halt(){stop();awake(false);$('play').textContent='Play';draw();}
-$('play').onclick=()=>{buzz(C.playing?15:25);try{C.playing?halt():play()}catch(e){$('play').textContent='Audio blocked'}};
+  says('stop','Stop');kick();}
+function halt(){stop();awake(false);says('play','Play');draw();}
+$('play').onclick=()=>{buzz(C.playing?15:25);try{C.playing?halt():play()}catch(e){says('blocked','Audio blocked')}};
 $('reset').onclick=()=>{buzz(40);keysUp();reset();C.sel=null;sync();chose();};
 $('dice').onclick=()=>{buzz(25);C.P.seed=1+Math.floor(Math.random()*9999);draw();};
 // The rim of the radar: a tap turns the nearest of the eight on or off. On the bloom side a tap picks the stage under the finger, and the voice if it lands on a line.
@@ -222,13 +227,17 @@ function letGo(){keysUp();for(const f of [...touches.keys()])pad.firstElementChi
 const NEXT={radar:'pad',pad:'bloom',bloom:'radar'},LABEL={radar:'Radar',pad:'Pad',bloom:'Bloom'};
 // Its name for a screen reader begins with the word that it shows.
 const nameView=()=>{const w=LABEL[NEXT[C.view]];$('view').textContent=w;$('view').setAttribute('aria-label',w+': switch between the radar, the touch pad and the bloom side');};nameView();
-$('view').onclick=()=>{buzz(15);const to=NEXT[C.view];
+$('view').onclick=()=>turn(NEXT[C.view]);
+function turn(to){buzz(15);
   letGo();
   if(pad.contains(document.activeElement))/** @type {HTMLElement} */(document.activeElement).blur();   // not each browser takes the focus from what is hidden
   if(to==='bloom'||C.view==='bloom')change(()=>{C.view=to});else C.view=to;
-  nameView();$('view').className=C.view==='radar'?'':'on';render();sync();};
+  nameView();$('view').className=C.view==='radar'?'':'on';render();sync();}
 // Frame after frame while the music plays or a finger is on the pad; the last one is drawn when both have ended.
-const show=stage(cv,{draw(){bendTouches();draw();if(!C.playing&&!touches.size)show.stop();}});
+const show=stage(cv,{draw(){bendTouches();draw();if(!C.playing&&!touches.size&&!frame?.moving())show.stop();}});
 function kick(){show.start();}
-addEventListener('resize',()=>{arrange();size();});arrange();sync();size();lay();mount(document);
+if(LOOK.rows){
+  frame=LOOK.rows({C,draw,turn,letGo,kick,group:()=>tabL,pick:t=>pick('L',t),sliders:DEF.map(([k,,min,max,step,,tab])=>({k,min,max,step,tab,row:ui[k][3],say:ui[k][2]}))});
+  sync();mount(document);
+}else{addEventListener('resize',()=>{arrange();size();});arrange();sync();size();lay();mount(document);}
 console.log('release: page ready');

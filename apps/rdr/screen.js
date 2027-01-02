@@ -84,11 +84,15 @@ function drawPad(now){
 }
 // Each canvas has the size of its box. Only the size is taken here: the frames are asked for in main.js, and both canvases are drawn in one.
 const radar=stage(cv,{draw}),strip=stage(sc,{draw,box:()=>[sc.clientWidth,28]});
-export function size(){if(!cv.clientWidth)return;const d=window.devicePixelRatio||1;
+/** @type {(() => void) | null} */ let other=null;
+/** The places of a theme have a drawing of their own (flat.js): then draw() and size() do that one. */
+export const drawWith=f=>{other=f;};
+export function size(){if(other)return other();if(!cv.clientWidth)return;const d=window.devicePixelRatio||1;
   cv.width=cv.width;   // the pen starts new, also when the size is the same: else the round joins of the bloom side stay on the rings
   const {w,h}=radar.size();CW=w;CH=h;const f=parseFloat(getComputedStyle(cv).fontSize);NAME=f<14?9:f;   // the wide layout has larger words
   W=Math.min(CW,CH);g.setTransform(d,0,0,d,0,0);strip.size();sg.setTransform(d,0,0,d,0,0);draw();}
 export function draw(){
+  if(other)return other();
   if(!W||!(coloured||colours()))return;const now=S.now();
   g.clearRect(0,0,CW,CH);g.lineWidth=1;
   if(C.view==='pad')drawPad(now);else if(C.view==='bloom')Bloom.draw(Plate.bloom);else Radar.draw(Plate.radar);
